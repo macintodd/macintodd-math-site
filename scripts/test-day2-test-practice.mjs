@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import vm from 'node:vm'
 import katex from 'katex'
 import {readFileSync} from 'node:fs'
-import {bank,freshTest,testReducer as reduce,fieldRight,hintsFor,givenTex,solutionTex,lineFor,testScore,testSnapshot,readTestSnapshot,completedProblems,testStars} from '../src/lib/day2-test-practice.ts'
+import {bank,freshTest,testReducer as reduce,fieldRight,hintsFor,givenTex,solutionTex,lineFor,testScore,testSnapshot,readTestSnapshot,completedProblems,testStars,testSkill} from '../src/lib/day2-test-practice.ts'
 import {lessonBridgeBootstrap} from '../src/lib/mathboard/lesson-bridge.ts'
 import {readStarTrail} from '../src/lib/function-family-stars.ts'
 import {spanishText} from '../src/lib/beta-spanish.ts'
@@ -10,6 +10,7 @@ const start=()=>{let s=freshTest();for(const [field,value]of [['first','Test'],[
 const answers=[['y=3x/7-5'],['-3/5','(0,4)','y=-3x/5+4'],['y=-3x-5'],['y=3x+2'],['y=-3x/4+2'],['y=-7'],['C(m)=0.65m+7','40']]
 const input=(s,j,v)=>reduce(s,{type:'input',field:j,value:v,selection:[v.length,v.length]})
 const valid=s=>{const snap=testSnapshot(s,'es',125);assert.deepEqual(readTestSnapshot(JSON.parse(JSON.stringify(snap))),snap);assert.deepEqual(readStarTrail(testStars(s)).completed,s.runs)}
+const reflection=`How independently can you ${testSkill[0].toLowerCase()+testSkill.slice(1).replace(/\.$/,'')}?`;assert.notEqual(spanishText(reflection),reflection);
 let s=start();valid(s);assert.equal(testScore(s),0)
 for(let i=0;i<7;i++){s=reduce(s,{type:'navigate',index:i});for(let j=0;j<answers[i].length;j++){assert(fieldRight(i,j,answers[i][j]));s=input(s,j,answers[i][j])}s=reduce(s,{type:'check'});assert(s.items[i].results.every(Boolean));valid(s);const same=reduce(s,{type:'check'});assert.equal(same,s);if(i===0){assert.equal(s.dialog,'success');s=reduce(s,{type:'dialog',value:null})}}
 assert.equal(completedProblems(s),7);assert.equal(testScore(s),10);assert.equal(s.correct,7)

@@ -1,4 +1,5 @@
-export const day2TestSpanish=String.raw`Unit 1B Day 2 · Test Practice	Unidad 1B Día 2 · Práctica para el examen
+export const day2TestSpanish=String.raw`How independently can you write linear equations from slopes, graphs and points, and use a linear cost model?	¿Con cuánta independencia puedes escribir ecuaciones lineales a partir de pendientes, gráficas y puntos, y usar un modelo de costo lineal?
+Unit 1B Day 2 · Test Practice	Unidad 1B Día 2 · Práctica para el examen
 Different clues. One line.	Distintas pistas. Una recta.
 Write it. Check it. Explain it.	Escribe. Comprueba. Explica.
 Write linear equations from slopes, graphs and points, and use a linear cost model.	Escribe ecuaciones lineales a partir de pendientes, gráficas y puntos, y usa un modelo de costo lineal.
