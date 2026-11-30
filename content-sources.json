@@ -1293,6 +1293,14 @@
       "sourceSha256": "cf1b1803711950eabc7bd129eea4bc6c997d2a6786a231aa92ceedac7683ba7a",
       "publishedSha256": "87a6041fc4a198a3d8927ac2893acef1321b224fb2af737d4b2e7fefa3fe3331",
       "publishedPages": 1
+    },
+    {
+      "generated": true,
+      "output": "algebra-2/unit-1b-day-2-test-practice/handout.pdf",
+      "generator": "scripts/create-day2-test-practice-handout.py",
+      "selectionReason": "Teacher-requested new blank Form P1 for the seven-problem beta test practice widget. Canonical JSON supplies both widget and handout. No original private assessment is published.",
+      "publishedSha256": "7c715e3e8eaf2880e85623c254309deabc2e579cf4bb2b73ab39e77241ee6f44",
+      "publishedPages": 2
     }
   ]
 }

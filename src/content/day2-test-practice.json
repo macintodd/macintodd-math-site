@@ -1,0 +1,14 @@
+{
+  "formId": "P1",
+  "title": "Unit 1B Day 2 - Test Practice",
+  "directions": "Show your work on this handout. For a point and slope, use point-slope form, then simplify to slope-intercept form.",
+  "problems": [
+    {"number":1,"type":"slope-intercept","prompt":"Write the equation of a line with the given slope and y-intercept.","slope":[3,7],"intercept":-5},
+    {"number":2,"type":"graph","prompt":"Write the equation of the graphed line. State the slope and y-intercept.","slope":[-3,5],"intercept":4,"extent":8},
+    {"number":3,"type":"point-slope","prompt":"Write the equation of the line through the given point with the given slope.","point":[-4,7],"slope":[-3,1]},
+    {"number":4,"type":"two-points","prompt":"Write the equation of the line through the two points.","points":[[-3,-7],[2,8]]},
+    {"number":5,"type":"two-points","prompt":"Write the equation of the line through the two points.","points":[[-4,5],[4,-1]]},
+    {"number":6,"type":"horizontal","prompt":"Write the equation of a horizontal line through the given point.","point":[5,-7]},
+    {"number":7,"type":"cost","prompt":"A ride-share company charges a $7.00 base fee plus $0.65 per mile driven.","feeCents":700,"rateCents":65,"budgetCents":3300,"functionName":"C","variable":"m","partA":"Write a function C(m) for the cost, in dollars, of a ride of m miles.","partB":"Use your function to find how many miles a $33.00 budget pays for."}
+  ]
+}
