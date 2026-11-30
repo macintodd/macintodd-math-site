@@ -1,4 +1,7 @@
-export const day2TestSpanish=String.raw`How independently can you write linear equations from slopes, graphs and points, and use a linear cost model?	¿Con cuánta independencia puedes escribir ecuaciones lineales a partir de pendientes, gráficas y puntos, y usar un modelo de costo lineal?
+export const day2TestSpanish=String.raw`Tap an integer point to show or hide coordinates. No hint cost.	Toca un punto entero para mostrar u ocultar sus coordenadas. No cuesta una pista.
+Answer tools	Herramientas de respuesta
+Check the highlighted answers. Correct parts keep their credit.	Revisa las respuestas resaltadas. Las partes correctas conservan su crédito.
+How independently can you write linear equations from slopes, graphs and points, and use a linear cost model?	¿Con cuánta independencia puedes escribir ecuaciones lineales a partir de pendientes, gráficas y puntos, y usar un modelo de costo lineal?
 Unit 1B Day 2 · Test Practice	Unidad 1B Día 2 · Práctica para el examen
 Different clues. One line.	Distintas pistas. Una recta.
 Write it. Check it. Explain it.	Escribe. Comprueba. Explica.
