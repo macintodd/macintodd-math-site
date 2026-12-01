@@ -97,3 +97,8 @@
  .pfl-tool-toggle button{min-height:40px}
  .pfl-mode{margin-bottom:6px}
 }
+
+@media(orientation:portrait) and (min-width:761px){
+ .pfl-workspace{grid-template-columns:1fr}
+ .pfl-grid{max-height:none}
+}
