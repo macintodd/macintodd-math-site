@@ -49,20 +49,26 @@ export const reviewBank = [
   ]
  },
  {
-  "id": "end-parameter",
-  "topic": "End behavior",
-  "stem": "Which value of c produces the stated horizontal asymptote?",
-  "given": "F(x)=\\frac{cx^3+9}{8x^3-5},\\qquad y=\\frac34",
+  "id": "graph-one-sided",
+  "topic": "Reading behavior",
+  "stem": "Which limit describes the branch as x approaches −3 from the right?",
+  "given": "\\lim_{x\\to-3^+}f(x)",
   "options": [
-   "c=6",
-   "c=8",
-   "c=\\frac{3}{32}",
-   "c=3"
+   "-\\infty",
+   "+\\infty",
+   "-1",
+   "0"
   ],
-  "reason": "Set the leading-coefficient ratio equal to the asymptote height.",
+  "reason": "Follow the branch just to the right of the vertical asymptote. Its outputs fall without bound; the horizontal asymptote describes a different limit.",
   "work": [
-   "\\frac c8=\\frac34\\implies c=6"
-  ]
+   "f(x)=-1-\\frac2{x+3}",
+   "x\\to-3^+\\implies x+3\\to0^+\\implies f(x)\\to-\\infty"
+  ],
+  "graph": {
+   "a": -3,
+   "k": -1,
+   "c": -2
+  }
  },
  {
   "id": "va-cancel",
@@ -130,80 +136,44 @@ export const reviewBank = [
   ]
  },
  {
-  "id": "table-limits",
-  "topic": "Reading behavior",
-  "stem": "Which statement is supported by the nearby values?",
-  "given": "",
+  "id": "zeros-excluded",
+  "topic": "Zeros and multiplicity",
+  "stem": "Which set contains exactly the zeros of the original function?",
+  "given": "Z(x)=\\frac{(x+6)(x-2)^2(x-4)}{(x+6)^2(x-4)}",
   "options": [
-   "\\lim_{x\\to1^-}f(x)=+\\infty,\\ \\lim_{x\\to1^+}f(x)=-\\infty",
-   "\\lim_{x\\to1}f(x)=0",
-   "\\lim_{x\\to1}f(x)=+\\infty",
-   "\\lim_{x\\to1}f(x)=-\\infty"
+   "\\{2\\}",
+   "\\{2,4\\}",
+   "\\{-6,2\\}",
+   "\\{-6,2,4\\}"
   ],
-  "reason": "The outputs grow positive on the left and negative on the right. Opposite signs rule out a common infinite limit.",
+  "reason": "A zero must be an allowed input. The canceled input 4 is a hole, and −6 remains a vertical asymptote; neither is a zero.",
   "work": [
-   "f(x)=\\frac{-3}{x-1}\\ \\text{is consistent with these values}"
-  ],
-  "table": [
-   [
-    "0.9",
-    "30"
-   ],
-   [
-    "0.99",
-    "300"
-   ],
-   [
-    "1",
-    "undefined"
-   ],
-   [
-    "1.01",
-    "−300"
-   ],
-   [
-    "1.1",
-    "−30"
-   ]
+   "Z(x)=\\frac{(x-2)^2}{x+6},\\quad x\\ne-6,4",
+   "Z(2)=0"
   ]
  },
  {
-  "id": "table-even",
+  "id": "graph-expression",
   "topic": "Reading behavior",
-  "stem": "Which formula matches every entry of this table?",
+  "stem": "Which expression can produce the entire graph, including its excluded point?",
   "given": "",
   "options": [
-   "f(x)=\\frac{2}{(x-4)^2}",
-   "f(x)=\\frac{2}{x-4}",
-   "f(x)=\\frac{-2}{(x-4)^2}",
-   "f(x)=2(x-4)^2"
+   "\\frac{(x-1)(x+5)}{(x-1)(x+2)}",
+   "\\frac{x+5}{x+2}",
+   "\\frac{(x-1)(x+4)}{(x-1)(x+2)}",
+   "\\frac{(x-1)(x+5)}{(x-1)(x-2)}"
   ],
-  "reason": "Squaring gives the same positive output at equal distances on both sides. Substitution verifies the scale.",
+  "reason": "Read all features together: vertical asymptote x = −2, horizontal asymptote y = 1, zero at −5, and an open circle at (1, 2).",
   "work": [
-   "f(3.5)=\\frac2{(-0.5)^2}=8"
+   "f(x)=\\frac{x+5}{x+2},\\quad x\\ne-2,1",
+   "\\lim_{x\\to1}f(x)=2"
   ],
-  "table": [
-   [
-    "3",
-    "2"
-   ],
-   [
-    "3.5",
-    "8"
-   ],
-   [
-    "4",
-    "undefined"
-   ],
-   [
-    "4.5",
-    "8"
-   ],
-   [
-    "5",
-    "2"
-   ]
-  ]
+  "graph": {
+   "a": -2,
+   "k": 1,
+   "c": 3,
+   "hole": 1
+  }
  },
  {
   "id": "graph-va",
@@ -243,21 +213,26 @@ export const reviewBank = [
   ]
  },
  {
-  "id": "hole-coordinate",
+  "id": "graph-hole-limit",
   "topic": "Holes and domain",
-  "stem": "Where is the removable discontinuity?",
-  "given": "K(x)=\\frac{x^2-16}{x-4}",
+  "stem": "As x approaches −1, what value do the outputs approach, even though that point is missing?",
+  "given": "\\lim_{x\\to-1}f(x)",
   "options": [
-   "(4,8)",
-   "(4,0)",
-   "(-4,0)",
-   "(0,4)"
+   "-3",
+   "-1",
+   "0",
+   "-\\infty"
   ],
-  "reason": "The canceled input is still excluded. The reduced function x + 4 approaches 8 there.",
+  "reason": "The curve approaches the height of the open circle from both sides. The function is undefined at the hole, but the finite limit still exists.",
   "work": [
-   "K(x)=x+4,\\quad x\\ne4",
-   "\\lim_{x\\to4}K(x)=8"
-  ]
+   "\\lim_{x\\to-1}f(x)=-3,\\qquad f(-1)\\text{ undefined}"
+  ],
+  "graph": {
+   "a": 3,
+   "k": -2,
+   "c": 4,
+   "hole": -1
+  }
  },
  {
   "id": "hole-domain",
@@ -359,109 +334,94 @@ export const reviewBank = [
   ]
  },
  {
-  "id": "equiv-remainder",
+  "id": "end-cancellation",
+  "topic": "End behavior",
+  "stem": "After the highest-degree terms cancel, which horizontal asymptote remains?",
+  "given": "F(x)=\\frac{(2x-1)^3-8x^3+12x^2}{3x+5}",
+  "options": [
+   "y=2",
+   "y=-4",
+   "y=0",
+   "\\text{No horizontal asymptote}"
+  ],
+  "reason": "Expand before comparing degrees. Both the cubic and quadratic terms cancel, leaving a linear numerator.",
+  "work": [
+   "(2x-1)^3=8x^3-12x^2+6x-1",
+   "F(x)=\\frac{6x-1}{3x+5}",
+   "\\lim_{x\\to\\pm\\infty}F(x)=\\frac63=2"
+  ]
+ },
+ {
+  "id": "sign-nonpositive",
+  "topic": "Signs and inequalities",
+  "stem": "Which interval gives exactly the inputs where the output is nonpositive?",
+  "given": "Q(x)=\\frac{(x+4)(x-1)}{(x-3)^2}",
+  "options": [
+   "[-4,1]",
+   "(-\\infty,-4]\\cup[1,\\infty)",
+   "(-4,1)",
+   "[-4,3)"
+  ],
+  "reason": "The squared denominator is positive wherever defined. The two numerator factors have opposite signs between their zeros; include the zeros for a nonpositive inequality.",
+  "work": [
+   "(x+4)(x-1)\\le0\\iff -4\\le x\\le1",
+   "x=3\\text{ is excluded but is outside this interval}"
+  ]
+ },
+ {
+  "id": "graph-trend",
+  "topic": "Reading behavior",
+  "stem": "On the branch to the right of x = −1, how do the outputs and their rate of change behave as x increases?",
+  "given": "",
+  "options": [
+   "\\text{Increasing at a decreasing rate}",
+   "\\text{Increasing at an increasing rate}",
+   "\\text{Decreasing at a decreasing rate}",
+   "\\text{Decreasing at an increasing rate}"
+  ],
+  "reason": "Moving right, the curve rises but becomes flatter. Equal steps in x give positive increases that get smaller.",
+  "work": [
+   "f(0)=1,\\quad f(1)=\\frac52,\\quad f(2)=3",
+   "\\Delta y:\\ \\frac32,\\ \\frac12"
+  ],
+  "graph": {
+   "a": -1,
+   "k": 4,
+   "c": -3
+  }
+ },
+ {
+  "id": "sign-positive",
+  "topic": "Signs and inequalities",
+  "stem": "On which set of inputs is the function positive?",
+  "given": "P(x)=\\frac{x+4}{x-1}",
+  "options": [
+   "(-\\infty,-4)\\cup(1,\\infty)",
+   "(-4,1)",
+   "(-\\infty,-4]\\cup[1,\\infty)",
+   "(-\\infty,1)"
+  ],
+  "reason": "The numerator and denominator have the same sign outside the two critical inputs. A zero is not positive, and an undefined input is never included.",
+  "work": [
+   "x=-4:\\ P(x)=0;\\qquad x=1:\\ P(x)\\text{ undefined}",
+   "P(x)>0\\iff x<-4\\ \\text{or}\\ x>1"
+  ]
+ },
+ {
+  "id": "construct-numerator",
   "topic": "Equivalent forms",
-  "stem": "What is the remainder when p(x) is divided by x − 3?",
-  "given": "p(x)=x^3-4x^2+2x+9",
+  "stem": "Choose N(x) so that the rational function has a hole at x = −4, a vertical asymptote at x = 2, and horizontal asymptote y = −2.",
+  "given": "R(x)=\\frac{N(x)}{(x+4)(x-2)}",
   "options": [
-   "6",
-   "0",
-   "−6",
-   "12"
+   "N(x)=-2(x+4)(x-5)",
+   "N(x)=-2(x-2)(x-5)",
+   "N(x)=-2(x+4)",
+   "N(x)=2(x+4)(x-5)"
   ],
-  "reason": "The remainder theorem gives p(3). A nonzero remainder means x − 3 is not a factor.",
+  "reason": "All three conditions must hold: cancel x + 4 completely, retain x − 2 below, and use equal degrees with leading-coefficient ratio −2.",
   "work": [
-   "p(3)=27-36+6+9=6"
-  ]
- },
- {
-  "id": "model-inverse",
-  "topic": "Models and applications",
-  "stem": "A sensor signal is inversely proportional to the square of distance. It reads 54 units at 2 meters. What does it read at 6 meters?",
-  "given": "S(d)=\\frac{k}{d^2}",
-  "options": [
-   "6",
-   "18",
-   "162",
-   "486"
-  ],
-  "reason": "Tripling distance divides an inverse-square output by nine.",
-  "work": [
-   "k=54(2^2)=216",
-   "S(6)=\\frac{216}{36}=6"
-  ]
- },
- {
-  "id": "model-rate",
-  "topic": "Models and applications",
-  "stem": "A cooling model gives temperature in degrees Celsius t minutes after cooling begins. What is its average rate of change from t = 1 to t = 5, in degrees Celsius per minute?",
-  "given": "T(t)=20+\\frac{60}{t+1}",
-  "options": [
-   "−5",
-   "5",
-   "−20",
-   "−10"
-  ],
-  "reason": "Average rate of change is change in output divided by change in input, not the final temperature.",
-  "work": [
-   "T(1)=50,\\quad T(5)=30",
-   "\\frac{30-50}{5-1}=-5"
-  ]
- },
- {
-  "id": "model-regression",
-  "topic": "Models and applications",
-  "stem": "A greenhouse records plant mass (grams) t weeks after planting. Use linear regression on all five data pairs. At approximately what week does the fitted model predict 35 grams? Round to two decimals.",
-  "given": "",
-  "options": [
-   "6.61",
-   "5.00",
-   "6.14",
-   "8.86"
-  ],
-  "reason": "The least-squares model uses all data, not just the endpoints. Solve the fitted linear equation for the target output.",
-  "work": [
-   "\\widehat M(t)=3.6t+11.2",
-   "t=\\frac{35-11.2}{3.6}\\approx6.61"
-  ],
-  "calc": true,
-  "table": [
-   [
-    "0",
-    "11"
-   ],
-   [
-    "1",
-    "15"
-   ],
-   [
-    "2",
-    "18"
-   ],
-   [
-    "3",
-    "23"
-   ],
-   [
-    "4",
-    "25"
-   ]
-  ]
- },
- {
-  "id": "model-piecewise",
-  "topic": "Models and applications",
-  "stem": "A workshop charges $28 for up to 3 hours of tool rental and $6 per additional hour. Which model gives cost C(h), for h ≥ 0?",
-  "given": "",
-  "options": [
-   "C(h)=\\begin{cases}28&0\\le h\\le3\\\\28+6(h-3)&h>3\\end{cases}",
-   "C(h)=\\begin{cases}28&0\\le h\\le3\\\\28+6h&h>3\\end{cases}",
-   "C(h)=28+6(h+3)",
-   "C(h)=6h"
-  ],
-  "reason": "Only hours beyond the included three create the extra charge. Both pieces agree at the threshold.",
-  "work": [
-   "C(5)=28+6(5-3)=40"
+   "R(x)=-2\\frac{x-5}{x-2},\\quad x\\ne-4,2",
+   "\\lim_{x\\to\\pm\\infty}R(x)=-2"
   ]
  }
 ] as const

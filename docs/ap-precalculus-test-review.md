@@ -1,6 +1,6 @@
 # AP Precalculus test review
 
-`/apps/ap-precalculus-test-review` is original AP-style practice, not an official AP assessment. Its 24 authored questions cover rational end behavior, vertical asymptotes and one-sided behavior, tables/graphs, holes and domain restrictions, equivalent forms/binomial expansion/polynomial division, and function models. The regression question explicitly permits a calculator; other questions are no-calculator.
+`/apps/ap-precalculus-test-review` is original AP-style practice, not an official AP assessment. The current version (2) has 24 authored, no-calculator questions covering rational end behavior, vertical asymptotes and one-sided behavior, graphs, holes/domain restrictions, zeros/multiplicity, sign inequalities, graph trends, equivalent forms/binomial expansion/polynomial division, and constructing a numerator for specified features. Regression and modeling items were removed from new sessions after the teacher supplied a more specific private test reference. The actual assessment/answer key is not published or reproduced.
 
 ## Confidential source boundary
 
@@ -14,6 +14,8 @@ The teacher supplied confidential assessments as private skill references. **Nev
 - Second score is recovered / first-pass misses. The combined corrected count is also displayed, but never replaces the first score. A perfect first pass needs no second round; never display a 0/0 grade.
 - First-pass misses do not expose the answer key. Worked explanations appear on the second check and in the final question-by-question review. No streak gate or deduction for misses.
 - Both local five-star reflections precede the final named, dated/timed completion image. Return to practice preserves answers and scores. No student-data uploads or browser persistence.
+
+Question sets are versioned: fresh sessions use version 2, while pre-update resume codes/native snapshots without a version retain their original version-1 questions and earned scores. The old bank contains only the previously published, independently authored practice, not source assessments. A restored old session is visibly labeled; a new session uses the revised no-calculator set. The version occupies existing resume-code header bits, so older codes remain valid.
 
 Question and choice order are deterministically shuffled by a session seed; each session contains every authored item once. Local `APT1-` codes preserve the seed, checked answers on both passes, phase/current question and completion time. The checksum/initial-and-hour binding detects mistakes, not deliberate tampering. Codes do not preserve scratch work or reflections; this is explained in the save dialog. Name initials are hashed, not printed in the code.
 

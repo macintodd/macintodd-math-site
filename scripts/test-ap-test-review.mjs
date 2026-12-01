@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import katex from 'katex'
+import {legacyReviewBank} from '../src/lib/ap-test-review-bank-v1.ts'
 import {reviewBank} from '../src/lib/ap-test-review-bank.ts'
 import {reviewDeck,freshReview,recordReviewAnswer,reviewTotals,validReview,saveReview,loadReview} from '../src/lib/ap-test-review.ts'
 import {spanishText} from '../src/lib/beta-spanish.ts'
@@ -38,3 +39,19 @@ for(const right of [true,false]){const d=reviewDeck(42);let p={...freshReview(42
 console.log('AP review: 2,400 shuffled item checks, first/second-pass locks and scores, resume integrity, Spanish, KaTeX, and independent algebra/model/table checks passed.')
 const {practiceApps,appCategories}=await import('../src/content/practice-apps.ts')
 assert(appCategories.includes('AP Precalculus'));assert.deepEqual(practiceApps.filter(a=>a.category==='AP Precalculus').map(a=>a.slug).sort(),['ap-precalculus-1-7-1-11b','ap-precalculus-test-review','ap-rational-practice'])
+
+assert(reviewBank.every(q=>!q.calc&&!q.id.startsWith('model-')))
+assert(!reviewBank.some(q=>/regression|calculator|workshop|sensor|cooling|greenhouse/i.test(q.stem)))
+// Old issued codes must keep their original deck and original earned grade.
+const oldDeck=reviewDeck(987,1),oldProgress={...freshReview(987),version:undefined,first:oldDeck.map(q=>q.answer),phase:'first-summary'}
+assert.deepEqual(oldDeck.map(q=>q.id).sort(),legacyReviewBank.map(q=>q.id).sort())
+const oldCode=saveReview(oldProgress,ids),oldRestored=loadReview(oldCode,ids)
+assert.equal(oldRestored.version,undefined);assert.equal(reviewTotals(oldRestored).firstCorrect,24)
+// Original sign-interval answers and graph trend: test points on every interval and endpoints.
+for(const x of [-12,-5,-4,-3,0,0.99,1,1.01,2,5,12]){if(x!==1)assert.equal((x+4)/(x-1)>0,x<-4||x>1);if(x!==3)assert.equal((x+4)*(x-1)/(x-3)**2<=0,x>=-4&&x<=1)}
+const trend=x=>4-3/(x+1);assert(trend(0)<trend(1)&&trend(1)<trend(2));assert(trend(1)-trend(0)>trend(2)-trend(1))
+for(const x of [-8,-3,0,2,5]){if(x!==-2&&x!==1)near(((x-1)*(x+5))/((x-1)*(x+2)),1+3/(x+2));if(x!==-4&&x!==2)near(-2*(x+4)*(x-5)/((x+4)*(x-2)),-2*(x-5)/(x-2));if(x!==-6&&x!==4)near((x+6)*(x-2)**2*(x-4)/((x+6)**2*(x-4)),(x-2)**2/(x+6));if(x!==-5/3)near(((2*x-1)**3-8*x**3+12*x*x)/(3*x+5),(6*x-1)/(3*x+5))}
+console.log('Updated no-calculator rational-only coverage, sign intervals, zeros, graph features/trend, canceled leading terms, and backward-compatible legacy codes passed.')
+
+near(4/(-1-3)-2,-3);assert(-1-2/0.001<-1000)
+for(const q of reviewBank.filter(q=>q.graph)){assert(q.graph.a>=-6&&q.graph.a<=6);assert(q.graph.k>=-6&&q.graph.k<=6);if(q.graph.hole!==undefined){const y=q.graph.k+q.graph.c/(q.graph.hole-q.graph.a);assert(Math.abs(y)<6);if(q.id==='graph-hole-limit')near(y,-3);if(q.id==='graph-expression')near(y,2)}}

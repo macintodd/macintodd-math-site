@@ -101,7 +101,38 @@ One attempt. Then revisit the misses.	Un intento. Después revisa los errores.
 Horizontal asymptote?	¿Asíntota horizontal?
 AP Precalculus	Precálculo AP
 `
-export const apTestExtraSpanish=String.raw`Answer workspace	Espacio de respuesta
+export const apTestExtraSpanish=String.raw`Which limit describes the branch as x approaches −3 from the right?	¿Qué límite describe la rama cuando x se acerca a −3 por la derecha?
+Follow the branch just to the right of the vertical asymptote. Its outputs fall without bound; the horizontal asymptote describes a different limit.	Sigue la rama justo a la derecha de la asíntota vertical. Sus salidas disminuyen sin límite; la asíntota horizontal describe otro límite.
+As x approaches −1, what value do the outputs approach, even though that point is missing?	Cuando x se acerca a −1, ¿a qué valor se acercan las salidas aunque falte ese punto?
+The curve approaches the height of the open circle from both sides. The function is undefined at the hole, but the finite limit still exists.	La curva se acerca a la altura del círculo abierto desde ambos lados. La función no está definida en el hueco, pero el límite finito existe.
+Earlier saved question set: your original questions and scores are preserved. Start a new session for the updated no-calculator review.	Conjunto anterior guardado: se conservan tus preguntas y puntajes originales. Inicia una sesión nueva para el repaso actualizado sin calculadora.
+Analyze rational-function graphs, limits, signs, zeros, holes, asymptotes, and equivalent forms.	Analizar gráficas racionales, límites, signos, ceros, huecos, asíntotas y formas equivalentes.
+Rational graphs and limits, sign intervals, zeros, holes, asymptotes, and equivalent forms. No calculators or regression.	Gráficas racionales y límites, intervalos de signos, ceros, huecos, asíntotas y formas equivalentes. Sin calculadora ni regresión.
+Original AP-style multiple choice · No calculator	Opción múltiple original al estilo AP · Sin calculadora
+Signs and inequalities	Signos y desigualdades
+Zeros and multiplicity	Ceros y multiplicidad
+Increasing at a decreasing rate	Creciente a una tasa decreciente
+Increasing at an increasing rate	Creciente a una tasa creciente
+Decreasing at a decreasing rate	Decreciente a una tasa decreciente
+Decreasing at an increasing rate	Decreciente a una tasa creciente
+is excluded but is outside this interval	está excluido, pero está fuera de este intervalo
+or	o
+How independently can you analyze rational-function graphs, limits, signs, zeros, holes, asymptotes, and equivalent forms?	¿Con qué independencia puedes analizar gráficas racionales, límites, signos, ceros, huecos, asíntotas y formas equivalentes?
+On which set of inputs is the function positive?	¿En qué conjunto de entradas es positiva la función?
+The numerator and denominator have the same sign outside the two critical inputs. A zero is not positive, and an undefined input is never included.	El numerador y el denominador tienen el mismo signo fuera de las dos entradas críticas. Un cero no es positivo y una entrada no definida nunca se incluye.
+Which interval gives exactly the inputs where the output is nonpositive?	¿Qué intervalo da exactamente las entradas donde la salida es no positiva?
+The squared denominator is positive wherever defined. The two numerator factors have opposite signs between their zeros; include the zeros for a nonpositive inequality.	El denominador al cuadrado es positivo donde está definido. Los factores del numerador tienen signos opuestos entre sus ceros; incluye los ceros en una desigualdad no positiva.
+On the branch to the right of x = −1, how do the outputs and their rate of change behave as x increases?	En la rama a la derecha de x = −1, ¿cómo cambian las salidas y su tasa de cambio cuando x aumenta?
+Moving right, the curve rises but becomes flatter. Equal steps in x give positive increases that get smaller.	Al avanzar a la derecha, la curva sube pero se aplana. Pasos iguales en x dan aumentos positivos cada vez menores.
+Choose N(x) so that the rational function has a hole at x = −4, a vertical asymptote at x = 2, and horizontal asymptote y = −2.	Elige N(x) para que la función racional tenga un hueco en x = −4, una asíntota vertical en x = 2 y una asíntota horizontal y = −2.
+All three conditions must hold: cancel x + 4 completely, retain x − 2 below, and use equal degrees with leading-coefficient ratio −2.	Deben cumplirse las tres condiciones: cancelar x + 4 por completo, conservar x − 2 abajo y usar grados iguales con razón de coeficientes principales −2.
+Which expression can produce the entire graph, including its excluded point?	¿Qué expresión puede producir toda la gráfica, incluido su punto excluido?
+Read all features together: vertical asymptote x = −2, horizontal asymptote y = 1, zero at −5, and an open circle at (1, 2).	Lee todas las características: asíntota vertical x = −2, asíntota horizontal y = 1, cero en −5 y un círculo abierto en (1, 2).
+After the highest-degree terms cancel, which horizontal asymptote remains?	Después de cancelar los términos de mayor grado, ¿qué asíntota horizontal queda?
+Expand before comparing degrees. Both the cubic and quadratic terms cancel, leaving a linear numerator.	Expande antes de comparar grados. Se cancelan los términos cúbico y cuadrático y queda un numerador lineal.
+Which set contains exactly the zeros of the original function?	¿Qué conjunto contiene exactamente los ceros de la función original?
+A zero must be an allowed input. The canceled input 4 is a hole, and −6 remains a vertical asymptote; neither is a zero.	Un cero debe ser una entrada permitida. La entrada cancelada 4 es un hueco y −6 sigue siendo una asíntota vertical; ninguna es un cero.
+Answer workspace	Espacio de respuesta
 Scratch board	Pizarra de trabajo
 Every answer was correct. No second pass is needed.	Todas las respuestas fueron correctas. No necesitas una segunda ronda.
 Which polynomial is the expansion of the given expression?	¿Qué polinomio es la expansión de la expresión dada?
