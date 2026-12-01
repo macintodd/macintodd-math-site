@@ -1,5 +1,6 @@
 import {day2TestSpanish} from './day2-test-practice-spanish.ts'
 import {parentLessonSpanish} from './parent-function-lesson-spanish.ts'
+import {a2SequenceSpanish,a2SequenceTemplate} from './a2-sequence-spanish.ts'
 import {equationFamilySpanish} from './function-family-equations-spanish.ts'
 import {familyGraphSpanish} from './function-family-graphs-spanish.ts'
 import {precalcReviewSpanish} from './precalc-review.ts'
@@ -432,7 +433,7 @@ All hints shown	Todas las pistas mostradas
 Given point and given line.	Punto dado y recta dada.
 `;
 const normalize=(s:string)=>s.replace(/&amp;/g,'&').replace(/\s+/g,' ').trim()
-const translations=new Map((transformationSpanish.trim()+'\n'+transformationConfidence.trim()+'\n'+completionSpanish.trim()+'\n'+rows.trim()+'\n'+equationSpanish.trim()+'\n'+scaleSpanish.trim()+'\n'+horizontalVerticalSpanish.trim()+'\n'+slopeTwoPointsSpanish.trim()+'\n'+parallelClassroomSpanish.trim()+'\n'+parallelDrawingSpanish.trim()+'\n'+apUnitSpanish.trim()+'\n'+rationalSpanish.trim()+'\n'+parentGraphSpanish.trim()+'\n'+linearWorksheetSpanish.trim()+'\n'+day2Spanish.trim()+'\n'+day2ReviewUiSpanish.trim()+'\n'+day1Spanish.trim()+'\n'+day1ReviewUiSpanish.trim()+'\n'+precalcReviewSpanish.trim()+'\n'+precalcReviewUiSpanish.trim()+'\n'+familyGraphSpanish.trim()+'\n'+equationFamilySpanish.trim()+'\n'+parentLessonSpanish.trim()+'\n'+day2TestSpanish.trim()).split('\n').map(row=>{const i=row.indexOf('\t');return [normalize(row.slice(0,i)).toLowerCase(),row.slice(i+1)]}))
+const translations=new Map((transformationSpanish.trim()+'\n'+transformationConfidence.trim()+'\n'+completionSpanish.trim()+'\n'+rows.trim()+'\n'+equationSpanish.trim()+'\n'+scaleSpanish.trim()+'\n'+horizontalVerticalSpanish.trim()+'\n'+slopeTwoPointsSpanish.trim()+'\n'+parallelClassroomSpanish.trim()+'\n'+parallelDrawingSpanish.trim()+'\n'+apUnitSpanish.trim()+'\n'+rationalSpanish.trim()+'\n'+parentGraphSpanish.trim()+'\n'+linearWorksheetSpanish.trim()+'\n'+day2Spanish.trim()+'\n'+day2ReviewUiSpanish.trim()+'\n'+day1Spanish.trim()+'\n'+day1ReviewUiSpanish.trim()+'\n'+precalcReviewSpanish.trim()+'\n'+precalcReviewUiSpanish.trim()+'\n'+familyGraphSpanish.trim()+'\n'+equationFamilySpanish.trim()+'\n'+parentLessonSpanish.trim()+'\n'+a2SequenceSpanish.trim()+'\n'+day2TestSpanish.trim()).split('\n').map(row=>{const i=row.indexOf('\t');return [normalize(row.slice(0,i)).toLowerCase(),row.slice(i+1)]}))
 export function spanishText(value:string,context=''):string{
  const body=normalize(value);if(!body)return value
  let translated=translations.get(body.toLowerCase())
@@ -472,12 +473,13 @@ export function spanishText(value:string,context=''):string{
  [/^Point (\(.+\))$/,(_,point)=>`Punto ${point}`],
  [/^(Confidence|Difficulty) ([1-5]) of 5$/,(_,kind,n)=>`${kind==='Confidence'?'Confianza':'Dificultad'} ${n} de 5`]
  ]
- if(!translated){const match=body.match(/^Translated (up|down|left|right) (\d+) units?$/i);if(match)translated=`Traslación ${match[2]} unidades ${({up:'hacia arriba',down:'hacia abajo',left:'hacia la izquierda',right:'hacia la derecha'} as Record<string,string>)[match[1].toLowerCase()]}`}
+ if(!translated){const match=body.match(/^Translated (up|down|left|right) (\d+) units?$/i);if(match)translated=`Traslación ${match[2]} ${match[2]==='1'?'unidad':'unidades'} ${({up:'hacia arriba',down:'hacia abajo',left:'hacia la izquierda',right:'hacia la derecha'} as Record<string,string>)[match[1].toLowerCase()]}`}
  if(!translated){const match=body.match(/^([\d./]+) units (up|down|left|right)\.$/);if(match)translated=`${match[1]} unidades ${({up:'hacia arriba',down:'hacia abajo',left:'hacia la izquierda',right:'hacia la derecha'} as Record<string,string>)[match[2]]}.`}
  if(!translated){const match=body.match(/^Multiply vertical distances from k by ([\d./]+)\.$/);if(match)translated=`Multiplica las distancias verticales desde k por ${match[1]}.`}
  if(!translated){const match=body.match(/^Horizontal distances from h multiply by ([\d./]+)\.$/);if(match)translated=`Las distancias horizontales desde h se multiplican por ${match[1]}.`}
  if(!translated)for(const [pattern,replace] of patterns){const match=body.match(pattern);if(match){translated=replace(...match);break}}
- if(!translated&&body.includes('; then ')){const parts=body.split('; then '),next=parts.map(part=>spanishText(part,context));if(next.every((part,i)=>part!==parts[i]))translated=next.join('; después ')}
+ if(!translated&&body.includes('; then ')){const parts=body.split('; then '),next=parts.map(part=>spanishText(part,context));if(next.every((part,i)=>part!==parts[i]))translated=next.map((part,i)=>i?part.charAt(0).toLocaleLowerCase('es')+part.slice(1):part).join('; después ')}
+ if(!translated)translated=a2SequenceTemplate(body,chunk=>spanishText(chunk,context))
  if(!translated)translated=parallelDrawingTemplate(body)
  if(!translated)translated=transformationTemplate(body,chunk=>spanishText(chunk,context))
  if(!translated)translated=equationTemplate(body,chunk=>spanishText(chunk,context))

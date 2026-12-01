@@ -6,3 +6,7 @@ Route: `/apps/beta/two-rigid-graphs`. Algebra 2 copy of Rigid Transformations Sk
 - Generator `a2DoubleQuestion` in `src/lib/rigid-skills.ts`: family chosen with equal probability, then Skill 5's two-move patterns (shift both ways; reflect over x then shift either way; reflect over y then shift vertically; both reflections), retried until the result cannot be described with fewer moves (`looksSimpler`, e.g. y = x shifted right and up, or a parabola reflected over the y-axis). Distractors are genuine two-move descriptions and never equivalent to the answer. Reflections are listed before translations.
 - Unscored example: quadratic shifted left 2, then up 1 (Skill 5's example used a square root). Scoring as Skill 5: 10 correct and a best streak of 5.
 - Test: `scripts/test-a2-single-rigid.mjs` (4,000 two-move questions plus the single-move suite).
+
+## Spanish (December 1, 2026)
+
+The page is wrapped in `BilingualWidget spanishFirst`, like widgets 1–3: English by default; Español translates the whole page with tap-to-English text and EN tags on controls. Strings and numbered-sentence patterns live in `src/lib/a2-sequence-spanish.ts` (registered in `src/lib/beta-spanish.ts`; entries that already existed elsewhere keep their existing wording). Rigid choice/feedback text also uses the shared rigid-transformation translations. `scripts/test-a2-explorer.mjs` checks the explorer questions and rigid feedback translate without leftover English.

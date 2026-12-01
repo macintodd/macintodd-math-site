@@ -29,3 +29,11 @@ for(let round=0;round<300;round++)for(const f of explorerFamilies)for(const sel 
 }
 assert.deepEqual(varOrder,['k','h','a','b'])
 console.log('Passed A2 explorer: equation lines/KaTeX, h-b exclusion, point mapping, 16,800 guided question sets.')
+// Spanish: every A2 sequence phrase translates without leftover English (widgets 4, 5, 6 and the explorer)
+{const {spanishText}=await import('../src/lib/beta-spanish.ts'),{a2DoubleQuestion,a2SingleQuestion,rigidQuestion}=await import('../src/lib/rigid-skills.ts')
+ const leftovers=/\b(the|and|every|points?|moves|graph|your|with|value|on f|is)\b/
+ const check=s=>{if(!/[A-Za-z]{3}/.test(s))return;const t=spanishText(s);assert.notEqual(t,s,s);assert(!leftovers.test(t),`${s} → ${t}`)}
+ for(let r=0;r<40;r++)for(const f of explorerFamilies)for(const sel of [['k'],['h'],['a'],['b'],['k','h','a']])for(const q of questionSet(sel,f,r,rng)){check(q.prompt);check(q.explain);q.choices.forEach(check)}
+ for(let i=0;i<60;i++)for(const q of [a2SingleQuestion(i),a2DoubleQuestion(i),rigidQuestion(1,i,false,0)]){check(`Correct answer: ${q.answer}. ${q.hint}`);q.choices.forEach(check)}
+ assert.equal(spanishText('Translated up 1 unit'),'Traslación 1 unidad hacia arriba')
+ console.log('Passed A2 sequence Spanish for explorer questions and rigid widget feedback.')}
