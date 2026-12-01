@@ -2,7 +2,7 @@
 
 - Teacher asked for Skill 5 copied into the A2 sequence with widget 4's changes (A2 parents only, notebook look, axis numbering, no curve-tool buttons, Transformation Rules tab). Added `/apps/beta/two-rigid-graphs` (variant `double`), `a2DoubleQuestion`/`looksSimpler`, card, scorecard skill text and preview. Constant is excluded because a horizontal line cannot show two distinct moves. Opening-screen goals now read "Correct answers 10 / Best streak 5" and "All transformations 6/6" (fixes "10correct" spacing on widget 4). See docs/a2-two-rigid-graphs.md.
 - Validation: typecheck, lint, content check, a2 rigid (5,000 single + 4,000 double), rigid-skills, rigid-skills-flow, rigid-graph, app-directory, previews, widget-cards and scorecards regressions; production build. Chrome 1180×820 walkthrough: entry, example, scored answers, stars, rules flip, report; no overflow or page errors. Screenshots reviewed.
-- Deployment: on branch `claude/a2-two-rigid-graphs`, awaiting teacher approval to publish.
+- Deployment: teacher approved; published `411c266` to main. Both [production macintodd-math-site-nhx6](https://vercel.com/shawns-projects-8713e706/macintodd-math-site-nhx6/DozdJvdutcAo1XCnSrEo7kFEPU35) and [duplicate macintodd-math-site](https://vercel.com/shawns-projects-8713e706/macintodd-math-site/8e1fGY1ikCK9BSPsq47dCpWg2iFA) reported success. Live iPad check is with the teacher.
 
 ## A2 Transformation Sequence widgets 4 and 6 · notebook redesign · December 1, 2026
 
