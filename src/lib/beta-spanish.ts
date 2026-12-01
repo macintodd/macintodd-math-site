@@ -1,3 +1,4 @@
+import {plantSpanish} from './plant-growth-spanish.ts'
 import {day2TestSpanish} from './day2-test-practice-spanish.ts'
 import {parentLessonSpanish} from './parent-function-lesson-spanish.ts'
 import {a2SequenceSpanish,a2SequenceTemplate} from './a2-sequence-spanish.ts'
@@ -433,7 +434,7 @@ All hints shown	Todas las pistas mostradas
 Given point and given line.	Punto dado y recta dada.
 `;
 const normalize=(s:string)=>s.replace(/&amp;/g,'&').replace(/\s+/g,' ').trim()
-const translations=new Map((transformationSpanish.trim()+'\n'+transformationConfidence.trim()+'\n'+completionSpanish.trim()+'\n'+rows.trim()+'\n'+equationSpanish.trim()+'\n'+scaleSpanish.trim()+'\n'+horizontalVerticalSpanish.trim()+'\n'+slopeTwoPointsSpanish.trim()+'\n'+parallelClassroomSpanish.trim()+'\n'+parallelDrawingSpanish.trim()+'\n'+apUnitSpanish.trim()+'\n'+rationalSpanish.trim()+'\n'+parentGraphSpanish.trim()+'\n'+linearWorksheetSpanish.trim()+'\n'+day2Spanish.trim()+'\n'+day2ReviewUiSpanish.trim()+'\n'+day1Spanish.trim()+'\n'+day1ReviewUiSpanish.trim()+'\n'+precalcReviewSpanish.trim()+'\n'+precalcReviewUiSpanish.trim()+'\n'+familyGraphSpanish.trim()+'\n'+equationFamilySpanish.trim()+'\n'+parentLessonSpanish.trim()+'\n'+a2SequenceSpanish.trim()+'\n'+day2TestSpanish.trim()).split('\n').map(row=>{const i=row.indexOf('\t');return [normalize(row.slice(0,i)).toLowerCase(),row.slice(i+1)]}))
+const translations=new Map((transformationSpanish.trim()+'\n'+transformationConfidence.trim()+'\n'+completionSpanish.trim()+'\n'+rows.trim()+'\n'+equationSpanish.trim()+'\n'+scaleSpanish.trim()+'\n'+horizontalVerticalSpanish.trim()+'\n'+slopeTwoPointsSpanish.trim()+'\n'+parallelClassroomSpanish.trim()+'\n'+parallelDrawingSpanish.trim()+'\n'+apUnitSpanish.trim()+'\n'+rationalSpanish.trim()+'\n'+parentGraphSpanish.trim()+'\n'+linearWorksheetSpanish.trim()+'\n'+day2Spanish.trim()+'\n'+day2ReviewUiSpanish.trim()+'\n'+day1Spanish.trim()+'\n'+day1ReviewUiSpanish.trim()+'\n'+precalcReviewSpanish.trim()+'\n'+precalcReviewUiSpanish.trim()+'\n'+familyGraphSpanish.trim()+'\n'+equationFamilySpanish.trim()+'\n'+parentLessonSpanish.trim()+'\n'+a2SequenceSpanish.trim()+'\n'+day2TestSpanish.trim()+'\n'+plantSpanish.trim()).split('\n').map(row=>{const i=row.indexOf('\t');return [normalize(row.slice(0,i)).toLowerCase(),row.slice(i+1)]}))
 export function spanishText(value:string,context=''):string{
  const body=normalize(value);if(!body)return value
  let translated=translations.get(body.toLowerCase())

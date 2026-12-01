@@ -1,3 +1,4 @@
+import {plantInfo,plantTitle} from '../lib/plant-growth.ts'
 import {testInfo} from '../lib/day2-test-practice.ts'
 import {parentLessonInfo} from '../lib/parent-function-lesson.ts'
 import {equationFamilyInfo} from '../lib/function-family-equation-info.ts'
@@ -12,9 +13,10 @@ export type LessonReference={course:AppCourse;slug:string}
 export type PracticeApp={slug:string;title:string;description:string;descriptionBullets?:readonly {label:string;value:string}[];category:AppCategory;courses:AppCourse[];lessons:LessonReference[];note?:string;activityType?:'practice'|'demonstration';group?:string}
 const a=(slug:string):LessonReference=>({course:'algebra-2',slug})
 const p=(slug:string):LessonReference=>({course:'precalculus',slug})
-// Beta/All views group these numbered Algebra 2 widgets under one sequence heading instead of their skill category
+// The A2 sequence also appears in the Transformations course disclosures; Beta/All retain their sequence heading.
 export const a2TransformationSequence='A2 Transformation Sequence'
 export const practiceApps:PracticeApp[]=[
+ {slug:'beta/plant-growth',title:plantTitle,description:plantInfo.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:plantInfo,activityType:'demonstration',category:'Functions',courses:['algebra-2','precalculus'],lessons:[],note:'Beta · 3 cm at Day 0 · tappable ruler · day-height table · MathBoard mirroring'},
  {slug:'beta/unit-1b-day-2-test-practice',title:'Unit 1B Day 2 · Test Practice',description:'Seven new linear equation problems and a matching blank handout.',descriptionBullets:testInfo,category:'Linear graphs and equations',courses:['algebra-2'],lessons:[],note:'Beta · fixed Form P1 · matching handout · teaching hints · MathBoard'},
  {slug:'beta/a2-transformation-explorer',title:explorerTitle,description:explorerInfo.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:explorerInfo,category:'Transformations',group:a2TransformationSequence,courses:['algebra-2'],lessons:[],note:'Beta · Algebra 2 version of the Transformation Explorer · guided questions · matching worksheet'},
  {slug:'beta/rigid-transformation-notation',title:a2RigidTitles.notation,description:a2RigidInfo.notation.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:a2RigidInfo.notation,category:'Transformations',group:a2TransformationSequence,courses:['algebra-2'],lessons:[],note:'Beta · Algebra 2 copy of Rigid Transformations Skill 1 · Transformation Rules flip side · Star Launch'},

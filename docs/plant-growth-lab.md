@@ -1,0 +1,9 @@
+# Plant Growth Lab
+
+Route `/apps/beta/plant-growth`; Beta/All directory listing, demonstration, both courses. This unscored concept tool deliberately uses the idealized linear model H(d)=2d+3 for 0≤d≤90, in centimeters. It starts at 3 cm, ends at 183 cm, and states that actual corn growth is not constant. No identity, grade, completion, browser persistence or server data collection is added.
+
+Play runs the summer in 15 seconds, with pause, day slider and reset. The ruler uses the actual SVG inverse screen transform, not a bounding rectangle offset: tap/keyboard chooses an exact whole-centimeter height within the model's domain and records the corresponding (possibly half) day. Save this point snaps the current animation to a half day. Data are deduplicated, retain Day 0 and up to 12 points, and support selecting two distinct rows or graph points for comparison. Rate and function rule reveal independently. The graph and plant use the same authoritative function; ruler, soil level and plant-tip marker use the same centimeter mapping.
+
+MathBoard follows Pattern 3. The early shared installer queues restoration; publication starts only after trusted interaction, never on load or restoration. Snapshot contains all exploration controls, chosen points, reveal/dialog/language/scroll state and play start time. Animation clocks derive locally; no per-tick publication. Explicit `?mathboardDisplay=1` is read-only. External mirroring needs physical iPad/projector confirmation, not a claim of classroom testing. Spanish/tap-English and the shared local fonts/math renderer are included. Card/info bullets come from the same model module.
+
+Validation: model and bridge tests in `scripts/test-plant-growth.mjs`, directory regressions, typecheck, lint, content and production build. Browser/responsive/deployment results are recorded in `docs/ai-handoff.md`.

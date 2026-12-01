@@ -13,7 +13,7 @@ const {parseDirectoryCategory,filterDirectoryApps,defaultCategory}=directory
 assert.equal(defaultCategory,'Functions')
 for(const invalid of [undefined,'','%zz','unrecognized'])assert.equal(parseDirectoryCategory(invalid),'Functions')
 for(const category of [...content.appCategories,'all','beta'])assert.equal(parseDirectoryCategory(encodeURIComponent(category)),category)
-for(const category of content.appCategories)assert.deepEqual(filterDirectoryApps(content.practiceApps,category).map(app=>app.slug),content.practiceApps.filter(app=>app.category===category&&!app.slug.startsWith('beta/')).map(app=>app.slug))
+for(const category of content.appCategories)assert.deepEqual(filterDirectoryApps(content.practiceApps,category).map(app=>app.slug),content.practiceApps.filter(app=>app.category===category&&(!app.slug.startsWith('beta/')||category==='Transformations'&&app.group===content.a2TransformationSequence)).map(app=>app.slug))
 assert.equal(filterDirectoryApps(content.practiceApps,'all').length,content.practiceApps.length)
 assert(filterDirectoryApps(content.practiceApps,'beta').every(app=>app.slug.startsWith('beta/')))
 assert(filterDirectoryApps(content.practiceApps,'Functions','precalculus','PARENT').every(app=>app.courses.includes('precalculus')&&`${app.title} ${app.description}`.toLowerCase().includes('parent')))
@@ -22,10 +22,11 @@ const apps=content.practiceApps.map(app=>({...app,lessons:app.lessons.map(ref=>(
 const testModule={exports:{}}
 const modules={'@/components/StudySketch':{SketchDivider:()=>jsx.jsx('svg',{'aria-hidden':true})},'react':React,'react/jsx-runtime':jsx,'@/content/practice-apps':content,'@/lib/practice-directory':directory,'./category-preference':{subscribeCategory:()=>()=>{},readCategory:()=>defaultCategory,rememberCategory:()=>{}},'./WidgetCard':{__esModule:true,default:({app})=>jsx.jsx('article',{children:jsx.jsx('a',{href:`/apps/${app.slug}`,children:app.title})})}}
 vm.runInNewContext(ts.transpileModule(fs.readFileSync('src/app/apps/AppDirectory.tsx','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true}}).outputText,{module:testModule,exports:testModule.exports,require(name){assert(name in modules,name);return modules[name]}})
-for(const category of ['Functions','beta','all']){
+for(const category of ['Functions','Transformations','beta','all']){
  const html=renderToStaticMarkup(jsx.jsx(testModule.exports.default,{apps,initialCategory:category}))
  assert.equal((html.match(/<article>/g)??[]).length,filterDirectoryApps(content.practiceApps,category).length)
  assert(html.includes('Beta apps')&&html.includes('All categories'))
+ if(category==='Transformations'){assert(html.indexOf('PC Transformations')<html.indexOf('A2 Transformations'));assert.equal((html.match(/class="transformation-course-group"/g)??[]).length,2);assert(!html.includes('class="transformation-course-group" open=""'));assert.equal(directory.transformationGroups(filterDirectoryApps(content.practiceApps,'Transformations'))[1].apps.length,7);assert.deepEqual(directory.transformationGroups(filterDirectoryApps(content.practiceApps,'Transformations'))[1].apps.slice(0,6).map(a=>parseInt(a.title)),[1,2,3,4,5,6])}
  if(category==='Functions')assert(!html.includes('href="/apps/beta/'))
 }
 let cookie='';const listeners=new Set(),window={addEventListener:(name,fn)=>listeners.add(fn),removeEventListener:(name,fn)=>listeners.delete(fn),dispatchEvent:()=>listeners.forEach(fn=>fn())}
