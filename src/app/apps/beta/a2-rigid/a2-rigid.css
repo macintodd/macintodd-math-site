@@ -40,7 +40,6 @@
 .a2r-rules dt{font:700 17px/1.25 Georgia,'Times New Roman',serif}
 .a2r-rules dt span{display:block}
 .a2r-rules dd{margin:0;font-size:18px;white-space:nowrap}
-.a2r-app .skill-welcome-goal p{gap:8px;flex-wrap:wrap}
 .a2r-welcome-notation{display:grid;gap:12px;font-size:23px}
 .a2r-welcome-notation p{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0}
 .a2r-welcome-notation span{font:600 21px var(--study-hand);color:#a65324}

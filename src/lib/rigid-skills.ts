@@ -38,6 +38,23 @@ export function a2SingleQuestion(id:number,demo=false,rng=Math.random):A2RigidQu
  for(const candidate of shuffled(pool,rng)){const label=transformLabel(candidate);if(choices.includes(label)||sameCurve(family,identity,candidate)||accepted.some(a=>sameCurve(family,a,candidate)))continue;choices.push(label);accepted.push(candidate);if(choices.length===6)break}
  return {id,transform:t,tex:transformTex(t),answer,choices:shuffled(choices,rng),hint:memoryHint(t)+' Compare a vertex or another matching point. Tap matching points to read their coordinates.',family}
 }
+// Algebra 2 two graphical transformations. A constant graph is a horizontal line, so every pair of moves on it looks like one vertical shift:
+// the constant parent cannot carry a two-transformation question and only the other four A2 parents are used.
+export const a2DoubleFamilies=['linear','absolute','quadratic','cubic'] as const
+const simpler:Transform[]=[identity,{h:0,k:0,rx:true,ry:false},{h:0,k:0,rx:false,ry:true}]
+for(let n=1;n<=12;n++)for(const d of [-n,n])simpler.push({h:d,k:0,rx:false,ry:false},{h:0,k:d,rx:false,ry:false})
+// True when the graph change could be described with fewer than two moves
+export function looksSimpler(family:RigidFamily,t:Transform){return simpler.some(u=>sameCurve(family,u,t))}
+export function a2DoubleQuestion(id:number,demo=false,rng=Math.random):A2RigidQuestion{
+ if(demo)rng=()=>.25
+ const family:RigidFamily=demo?'quadratic':a2DoubleFamilies[Math.floor(rng()*a2DoubleFamilies.length)]
+ let t:Transform=demo?{h:-2,k:1,rx:false,ry:false}:doubleTransform(rng)
+ for(let i=0;i<200&&looksSimpler(family,t);i++)t=doubleTransform(rng)
+ const answer=transformLabel(t),choices=[answer],accepted:Transform[]=[t],pool:Transform[]=[]
+ for(const n of [1,2,3,4])for(const h of [-n,n])for(const k of [-n,n])pool.push({h,k,rx:false,ry:false},{h,k:0,rx:true,ry:false},{h:0,k,rx:true,ry:false},{h:0,k,rx:false,ry:true})
+ for(const candidate of shuffled(pool,rng)){const label=transformLabel(candidate);if(choices.includes(label)||looksSimpler(family,candidate)||accepted.some(a=>sameCurve(family,a,candidate)))continue;choices.push(label);accepted.push(candidate);if(choices.length===6)break}
+ return {id,transform:t,tex:transformTex(t),answer,choices:shuffled(choices,rng),hint:memoryHint(t)+' Compare a vertex or another matching point. Tap matching points to read their coordinates.',family}
+}
 export function parseRigidNotation(input:string):Transform|null{
  const s=input.replace(/\s/g,'').replace(/[−–]/g,'-').replace(/\+-/g,'-').replace(/--/g,'+'),m=s.match(/^(?:g\(x\)=)?(-?)f\((-?)x([+-]\d+)?\)([+-]\d+)?$/)
  if(!m)return null;const ry=!!m[2],c=Number(m[3]??0);return {rx:!!m[1],ry,h:ry?c:-c,k:Number(m[4]??0)}

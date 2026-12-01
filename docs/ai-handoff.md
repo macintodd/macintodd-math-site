@@ -1,3 +1,9 @@
+## A2 Transformation Sequence · 5. Identify Two Rigid Transformations Graphically · December 1, 2026
+
+- Teacher asked for Skill 5 copied into the A2 sequence with widget 4's changes (A2 parents only, notebook look, axis numbering, no curve-tool buttons, Transformation Rules tab). Added `/apps/beta/two-rigid-graphs` (variant `double`), `a2DoubleQuestion`/`looksSimpler`, card, scorecard skill text and preview. Constant is excluded because a horizontal line cannot show two distinct moves. Opening-screen goals now read "Correct answers 10 / Best streak 5" and "All transformations 6/6" (fixes "10correct" spacing on widget 4). See docs/a2-two-rigid-graphs.md.
+- Validation: typecheck, lint, content check, a2 rigid (5,000 single + 4,000 double), rigid-skills, rigid-skills-flow, rigid-graph, app-directory, previews, widget-cards and scorecards regressions; production build. Chrome 1180×820 walkthrough: entry, example, scored answers, stars, rules flip, report; no overflow or page errors. Screenshots reviewed.
+- Deployment: on branch `claude/a2-two-rigid-graphs`, awaiting teacher approval to publish.
+
 ## A2 Transformation Sequence widgets 4 and 6 · notebook redesign · December 1, 2026
 
 - Teacher asked for widgets 4 and 6 to get the series look, for graphs numbered along the axes instead of the outer edges, for the Both curves/Parent points/Transformed points buttons to go, and for the Transformation Rules "cheat sheet" tab behind the answers on the graph widgets too; then publish both. Skill 5 copy follows separately.
