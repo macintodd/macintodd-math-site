@@ -1,9 +1,10 @@
-## Beta A2 Transformation Sequence · 5. Identify Rigid Transformation from f(x) Notation · December 1, 2026
+## Beta A2 Transformation Sequence · 6. Identify Rigid Transformations from f(x) Notation · December 1, 2026
 
 - Teacher request: copy Rigid Transformations Skill 1 into Beta as number 5 named "5. Identify Rigid Transformation from f(x) Notation", rename the Beta Transformations group to "A2 Transformation Sequence", and add the attached Transformation Rules sheet as a flip side reachable by a tab above the answers. See docs/a2-rigid-transformation-notation.md.
 - `PracticeApp` gained optional `group`; Beta/All directory views group by `group ?? category`, placing a group right after its category. Beta widgets 1, 2, 3 and 5 use `a2TransformationSequence`. The site-wide Transformations category and non-beta views are unchanged. `/apps/beta` hub lists the new card automatically.
 - `SkillPractice` accepts an optional `variant`; with none, Precalculus Skill 1–6 pages render as before (verified Skill 1 heading and no tabs).
-- Validation: typecheck, lint, content check, app-directory, app-previews, widget-cards and scorecards regressions, production build. Chrome 1180×820: Beta directory shows the A2 Transformation Sequence group (5, 3, 2, 1), new widget entry/example, rules flip and return, answering, original Skill 1 unchanged; no overflow or page errors. Screenshots reviewed.
+- Validation: typecheck, lint, content check, app-directory, app-previews, widget-cards and scorecards regressions, production build. Chrome 1180×820: Beta directory shows the A2 Transformation Sequence group (newest first), new widget entry/example, rules flip and return, answering, original Skill 1 unchanged; no overflow or page errors. Screenshots reviewed.
+- Teacher then renamed it **6. Identify Rigid Transformations from f(x) Notation** (number 6, plural); slug unchanged. Beta widgets 1, 2, 3 and 6 form the group.
 - Deployment: on branch `claude/a2-rigid-notation-rules`, awaiting teacher approval to publish.
 
 ## Graphing and Evaluating Parent Functions · time-away trial data · December 1, 2026
