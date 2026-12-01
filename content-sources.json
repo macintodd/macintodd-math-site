@@ -1301,6 +1301,14 @@
       "selectionReason": "Teacher-requested new blank Form P1 for the seven-problem beta test practice widget. Canonical JSON supplies both widget and handout. No original private assessment is published.",
       "publishedSha256": "7c715e3e8eaf2880e85623c254309deabc2e579cf4bb2b73ab39e77241ee6f44",
       "publishedPages": 2
+    },
+    {
+      "generated": true,
+      "output": "algebra-2/a2-transformation-explorer/worksheet.pdf",
+      "generator": "scripts/create-a2-transformation-explorer-worksheet.py",
+      "selectionReason": "Teacher-requested blank worksheet for the A2 Transformation Sequence Transformation Explorer (k, h, a, b fill-in prompts). Generated, no answers; no source document published.",
+      "publishedSha256": "1ad7732c370cc38e5630df5d532743d0d4ad0de7de060298539a61f3df79e9c3",
+      "publishedPages": 2
     }
   ]
 }

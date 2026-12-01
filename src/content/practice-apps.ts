@@ -4,6 +4,7 @@ import {equationFamilyInfo} from '../lib/function-family-equation-info.ts'
 import {familyGraphInfo} from '../lib/function-family-graph-info.ts'
 import {rigidSkills,skillTitles,skillGoals} from '../lib/rigid-skills.ts'
 import {a2RigidInfo,a2RigidTitles} from '../lib/a2-rigid-info.ts'
+import {explorerInfo,explorerTitle} from '../lib/a2-explorer.ts'
 export const appCategories=['Arithmetic foundations','Equations and factoring','Functions','Transformations','Linear graphs and equations','Games','Puzzles'] as const
 export type AppCategory=typeof appCategories[number]
 export type AppCourse='algebra-2'|'precalculus'
@@ -15,6 +16,7 @@ const p=(slug:string):LessonReference=>({course:'precalculus',slug})
 export const a2TransformationSequence='A2 Transformation Sequence'
 export const practiceApps:PracticeApp[]=[
  {slug:'beta/unit-1b-day-2-test-practice',title:'Unit 1B Day 2 · Test Practice',description:'Seven new linear equation problems and a matching blank handout.',descriptionBullets:testInfo,category:'Linear graphs and equations',courses:['algebra-2'],lessons:[],note:'Beta · fixed Form P1 · matching handout · teaching hints · MathBoard'},
+ {slug:'beta/a2-transformation-explorer',title:explorerTitle,description:explorerInfo.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:explorerInfo,category:'Transformations',group:a2TransformationSequence,courses:['algebra-2'],lessons:[],note:'Beta · Algebra 2 version of the Transformation Explorer · guided questions · matching worksheet'},
  {slug:'beta/rigid-transformation-notation',title:a2RigidTitles.notation,description:a2RigidInfo.notation.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:a2RigidInfo.notation,category:'Transformations',group:a2TransformationSequence,courses:['algebra-2'],lessons:[],note:'Beta · Algebra 2 copy of Rigid Transformations Skill 1 · Transformation Rules flip side · Star Launch'},
  {slug:'beta/two-rigid-graphs',title:a2RigidTitles.double,description:a2RigidInfo.double.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:a2RigidInfo.double,category:'Transformations',group:a2TransformationSequence,courses:['algebra-2'],lessons:[],note:'Beta · Algebra 2 copy of Rigid Transformations Skill 5 · four A2 parent families · Transformation Rules flip side · Star Launch'},
  {slug:'beta/single-rigid-graphs',title:a2RigidTitles.single,description:a2RigidInfo.single.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:a2RigidInfo.single,category:'Transformations',group:a2TransformationSequence,courses:['algebra-2'],lessons:[],note:'Beta · Algebra 2 copy of Rigid Transformations Skill 4 · five A2 parent families · Transformation Rules flip side · Star Launch'},
