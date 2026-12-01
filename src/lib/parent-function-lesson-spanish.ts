@@ -25,6 +25,9 @@ GRAPH A PARENT FUNCTION	GRAFICA UNA FUNCIÓN BASE
 EVALUATE A PARENT FUNCTION	EVALÚA UNA FUNCIÓN BASE
 Close scratch paper	Cerrar papel de borrador
 Scratch paper	Papel de borrador
+Points	Puntos
+Keypad	Teclado
+Work tools	Herramientas de trabajo
 INPUT → OUTPUT → POINT	ENTRADA → SALIDA → PUNTO
 Determine y when	Determina y cuando
 What is	¿Cuánto vale
