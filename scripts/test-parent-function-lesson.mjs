@@ -48,6 +48,13 @@ for(const mutate of [v=>v.customState.state.credits.cubic=3,v=>v.customState.sta
 const window={location:{pathname:'/apps/beta/graph-evaluate-parent-functions',search:''},addEventListener(){}}
 vm.runInNewContext(lessonBridgeBootstrap,{window,URLSearchParams});assert.equal(typeof window.mathBoardAppletSetState,'function');const snap=parentLessonSnapshot(bank,'en',0);window.mathBoardAppletSetState(snap);let restored;window.mathBoardLessonBridge.listen(v=>{restored=readParentLessonSnapshot(v);return !!restored});assert.deepEqual(restored,snap);assert.equal(window.mathBoardLessonBridge.canPublish(),false)
 for(const text of [parentLessonInfo[1].value,parentLessonInfo[2].value,'3. Graphing and Evaluating Parent Functions','How independently can you graph and evaluate constant, linear, absolute value, quadratic, and cubic parent functions?'])assert.notEqual(spanishText(text),text,text)
+// Trial away-time data: ignored before start and under one second, accumulated during practice, restored, and optional in older snapshots.
+{let s=reduce(freshParentLesson(),{type:'away',ms:5000});assert.equal(s.awayCount,0)
+ s=reduce(reduce(reduce(reduce(s,{type:'identity',field:'first',value:'A'}),{type:'identity',field:'last',value:'B'}),{type:'identity',field:'hour',value:'3'}),{type:'start',seed:7})
+ s=reduce(reduce(reduce(s,{type:'away',ms:999}),{type:'away',ms:2500}),{type:'away',ms:61000});assert.deepEqual([s.awayCount,s.awayMs],[2,63500])
+ const snap=JSON.parse(JSON.stringify(parentLessonSnapshot(s,'en',0)));assert.equal(readParentLessonSnapshot(snap).customState.state.awayMs,63500)
+ delete snap.customState.state.awayCount;delete snap.customState.state.awayMs;assert.deepEqual([readParentLessonSnapshot(snap).customState.state.awayCount,readParentLessonSnapshot(snap).customState.state.awayMs],[0,0])
+ snap.customState.state.awayCount=-1;assert.equal(readParentLessonSnapshot(snap),null)}
 // Parent examples check the real five-family geometry using the existing checker.
 for(const f of familyIds){const q={family:f,constant:1};assert(parentGraphCheck(q,parentGraphExamples(q)).correct)}
 console.log('Passed five-family/two-graph mastery, five balanced evaluations per perfect run/all notations, negative-input arithmetic/KaTeX, missed/assisted graph requeue, repeated evaluation debt/recovery, no credit duplication, partial/final native reports, quiet early restore, malformed snapshots, stars and Spanish.')

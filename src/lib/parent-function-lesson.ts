@@ -20,8 +20,10 @@ export type ParentLessonState={
  result:null|'right'|'wrong'|'guided';recoveredThis:boolean;graphAttempts:number;graphCorrect:number;evalAttempts:number;evalCorrect:number;evalMisses:number;recovered:number;debt:number;hints:number
  correct:number;streak:number;best:number;runs:number[];infoOpen:boolean;scratchOpen:boolean;scratch:ScratchStroke[];erase:boolean
  completedAt:number;reportReturn:'practice'|'complete';completion:CompletionDisplayState|null
+ // Trial data: times and total milliseconds the page was hidden or unfocused (≥1 s each) during practice
+ awayCount:number;awayMs:number
 }
-export function freshParentLesson():ParentLessonState{return {scene:'welcome',first:'',last:'',hour:'',seed:0,index:0,question:{kind:'graph',family:'linear',label:'f',input:0},graphCursor:0,evalSerial:0,graphsSinceEval:0,credits:{constant:0,linear:0,absolute:0,quadratic:0,cubic:0},points:[],cursor:{x:0,y:0},gridFocus:false,hintUsed:false,input:'',invalid:false,result:null,recoveredThis:false,graphAttempts:0,graphCorrect:0,evalAttempts:0,evalCorrect:0,evalMisses:0,recovered:0,debt:0,hints:0,correct:0,streak:0,best:0,runs:[],infoOpen:false,scratchOpen:false,scratch:[],erase:false,completedAt:0,reportReturn:'practice',completion:null}}
+export function freshParentLesson():ParentLessonState{return {scene:'welcome',first:'',last:'',hour:'',seed:0,index:0,question:{kind:'graph',family:'linear',label:'f',input:0},graphCursor:0,evalSerial:0,graphsSinceEval:0,credits:{constant:0,linear:0,absolute:0,quadratic:0,cubic:0},points:[],cursor:{x:0,y:0},gridFocus:false,hintUsed:false,input:'',invalid:false,result:null,recoveredThis:false,graphAttempts:0,graphCorrect:0,evalAttempts:0,evalCorrect:0,evalMisses:0,recovered:0,debt:0,hints:0,correct:0,streak:0,best:0,runs:[],infoOpen:false,scratchOpen:false,scratch:[],erase:false,completedAt:0,reportReturn:'practice',completion:null,awayCount:0,awayMs:0}}
 export const graphSpec=(q:LessonQuestion)=>({family:q.family,constant:1})
 export const lessonEquation=(q:LessonQuestion)=>parentGraphTex(graphSpec(q)).replace('y=',q.label==='y'?'y=':`${q.label}(x)=`)
 export const lessonValue=(q:LessonQuestion)=>parentGraphValue(graphSpec(q),q.input)!
@@ -52,7 +54,7 @@ export type ParentLessonAction=
  |{type:'identity';field:'first'|'last'|'hour';value:string}|{type:'start';seed:number}
  |{type:'point';point:ParentPoint}|{type:'cursor';point:ParentPoint}|{type:'grid-focus';value:boolean}|{type:'clear'}|{type:'hint'}
  |{type:'input';value:string}|{type:'key';key:string}|{type:'check'}|{type:'next'}
- |{type:'info';open:boolean}|{type:'scratch-open';open:boolean}|{type:'scratch';strokes:ScratchStroke[]}|{type:'erase';value:boolean}
+ |{type:'info';open:boolean}|{type:'away';ms:number}|{type:'scratch-open';open:boolean}|{type:'scratch';strokes:ScratchStroke[]}|{type:'erase';value:boolean}
  |{type:'report';now:number}|{type:'return'}|{type:'completion';value:CompletionDisplayState}|{type:'restore';value:ParentLessonState}
 function answerStars(s:ParentLessonState,right:boolean){const streak=right?s.streak+1:0;return {correct:s.correct+(right?1:0),streak,best:Math.max(s.best,streak),runs:!right&&s.streak?[...s.runs,s.streak]:s.runs}}
 const validPoint=(p:ParentPoint)=>Number.isInteger(p.x)&&Number.isInteger(p.y)&&Math.abs(p.x)<=10&&Math.abs(p.y)<=10
@@ -61,6 +63,7 @@ export function parentLessonReducer(s:ParentLessonState,a:ParentLessonAction):Pa
   case 'identity':return s.scene==='welcome'?{...s,[a.field]:a.value.slice(0,40)}:s
   case 'start':return s.scene==='welcome'&&s.first.trim()&&s.last.trim()&&/^[1-8]$/.test(s.hour)?nextGraph({...s,scene:'practice',seed:a.seed>>>0},0):s
   case 'info':return s.infoOpen===a.open?s:{...s,infoOpen:a.open}
+  case 'away':return s.scene!=='welcome'&&Number.isFinite(a.ms)&&a.ms>=1000?{...s,awayCount:s.awayCount+1,awayMs:s.awayMs+Math.round(a.ms)}:s
   case 'point':if(s.scene!=='practice'||s.question.kind!=='graph'||s.result||!validPoint(a.point))return s;return {...s,points:s.points.some(p=>p.x===a.point.x&&p.y===a.point.y)?s.points.filter(p=>p.x!==a.point.x||p.y!==a.point.y):[...s.points,a.point],cursor:a.point,invalid:false}
   case 'cursor':return s.scene==='practice'&&s.question.kind==='graph'&&!s.result&&validPoint(a.point)?{...s,cursor:a.point,gridFocus:true}:s
   case 'grid-focus':return s.gridFocus===a.value?s:{...s,gridFocus:a.value}
@@ -121,7 +124,8 @@ export function readParentLessonSnapshot(value:unknown):ReturnType<typeof parent
  if(s.completion!==null){const c=s.completion;if(!object(c)||!count(c.confidence,5)||!count(c.difficulty,5)||typeof c.notice!=='boolean'||typeof c.error!=='string')return null
   if(c.record!==null&&(!object(c.record)||typeof c.record.image!=='string'||!c.record.image.startsWith('data:image/png;base64,')||typeof c.record.identity!=='string'||!['en','es'].includes(String(c.record.language))))return null
  }
- const state=s as unknown as ParentLessonState
+ if(s.awayCount!==undefined&&!count(s.awayCount)||s.awayMs!==undefined&&!count(s.awayMs,Number.MAX_SAFE_INTEGER))return null
+ const state={...s,awayCount:s.awayCount??0,awayMs:s.awayMs??0} as unknown as ParentLessonState
  if(state.graphCorrect>state.graphAttempts||state.evalCorrect+state.evalMisses!==state.evalAttempts||state.recovered+state.debt!==state.evalMisses||state.recovered>state.evalCorrect||state.correct!==state.graphCorrect+state.evalCorrect||state.best>state.correct||state.streak>state.best||state.runs.some(n=>n>state.best)||state.runs.reduce((sum,n)=>sum+n,0)+state.streak!==state.correct||graphCredits(state)>state.graphCorrect)return null
  if(state.graphAttempts+state.evalAttempts!==state.index+(state.result===null?0:1)||state.debt>0&&q.kind!=='evaluate'||state.scene==='complete'&&!parentLessonMastered(state)||q.kind==='evaluate'&&state.result==='guided')return null
  return parentLessonSnapshot(state,language as 'en'|'es',scrollY)

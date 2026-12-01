@@ -56,12 +56,30 @@ export default function ParentLesson(){
   if(!native||!interacted.current||readOnly.current||!host.mathBoardLessonBridge?.canPublish())return
   host.MathBoardApplet?.publishState?.(parentLessonSnapshot(state,language,scrollY))
  },[native,state,language,scrollY])
+ // Trial data: note each time the page is hidden (tab/app switch) or loses focus during practice, until the completion image exists
+ const tracking=!displayOnly&&(state.scene==='practice'||state.scene==='complete'||state.scene==='report'&&!state.completion?.record)
+ useEffect(()=>{
+  if(!tracking||readOnly.current)return
+  // Focus is tracked from blur/focus events rather than document.hasFocus(), so a web view that never reports focus still counts tab/app switches
+  let since:number|null=null,blurred=false
+  const check=(event:Event)=>{
+   if(event.type==='blur')blurred=true
+   if(event.type==='focus'||event.type==='pageshow'||event.type==='visibilitychange'&&document.visibilityState==='visible')blurred=false
+   const away=document.visibilityState==='hidden'||blurred,now=Date.now()
+   if(away){if(since===null)since=now}
+   else if(since!==null){const ms=now-since;since=null;dispatch({type:'away',ms})}
+  }
+  const events=['visibilitychange','blur','focus','pagehide','pageshow'] as const
+  for(const name of events)(name==='visibilitychange'?document:window).addEventListener(name,check)
+  return()=>{for(const name of events)(name==='visibilitychange'?document:window).removeEventListener(name,check)}
+ },[tracking])
+ const awayClock=`${Math.floor(state.awayMs/60000)}:${String(Math.floor(state.awayMs/1000)%60).padStart(2,'0')}`
  const report=()=>dispatch({type:'report',now:Date.now()})
  const worked=evaluationWork(question),right=state.result==='right'||state.result==='guided'
  const nextKind=isGraph?state.result!=='right'||state.graphAttempts===1||state.graphsSinceEval>=2?'evaluate':'graph':state.debt>0?'evaluate':'graph'
  const details=['Goal: graph every family twice without hints.','Each missed evaluation deducts one point. Each correct recovery evaluation restores one point.']
  if(state.scene==='report')return <div className="ffg-report"><CompletionFlow key={`${state.completedAt}-${restoreRevision}`} slug={parentLessonSlug} name={`${state.first.trim()} ${state.last.trim()}`} hour={state.hour} completedAt={state.completedAt} score={`${score}/10`}
-  stats={[{label:'Graphs without hints',value:graphCredits(state)},{label:'Graph attempts',value:state.graphAttempts},{label:'Evaluations correct',value:state.evalCorrect},{label:'Evaluation attempts',value:state.evalAttempts},{label:'Points to earn back',value:state.debt},{label:'Points earned back',value:state.recovered},{label:'Hints used',value:state.hints}]}
+  stats={[{label:'Graphs without hints',value:graphCredits(state)},{label:'Graph attempts',value:state.graphAttempts},{label:'Evaluations correct',value:state.evalCorrect},{label:'Evaluation attempts',value:state.evalAttempts},{label:'Points to earn back',value:state.debt},{label:'Points earned back',value:state.recovered},{label:'Hints used',value:state.hints},{label:'Left the widget (trial data)',value:`${state.awayCount} ${t(state.awayCount===1?'time':'times')} · ${awayClock} ${t('total')}`}]}
   details={[...details,...familyIds.map(f=>`${t(familyNames[f])}: ${state.credits[f]}/2`)]}
   onReturn={()=>dispatch({type:'return'})} readOnly={displayOnly} mirror={state.completion} onMirrorChange={completionChanged}/></div>
  return <main className={`ffg-app pfl-app ${displayOnly?'ffg-display':''}`} inert={displayOnly?true:undefined}>

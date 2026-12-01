@@ -33,6 +33,10 @@ Scratch paper	Papel de borrador
 Points	Puntos
 Keypad	Teclado
 Work tools	Herramientas de trabajo
+Left the widget (trial data)	Salió del widget (datos de prueba)
+time	vez
+times	veces
+total	en total
 INPUT → OUTPUT → POINT	ENTRADA → SALIDA → PUNTO
 Determine y when	Determina y cuando
 What is	¿Cuánto vale

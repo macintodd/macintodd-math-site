@@ -1,3 +1,10 @@
+## Graphing and Evaluating Parent Functions · time-away trial data · December 1, 2026
+
+- Teacher asked whether a widget can tell if the student left it (other tab/app) and to try it on this widget's final report, labeled as trial data. Added `awayCount`/`awayMs` to the lesson state (`away` reducer action, ≥1 s only, ignored on the welcome scene). Tracking runs from Start until the completion image exists (practice, complete, and report-before-image), so reflection-screen switching is included and saving the image is not. Hidden page or window blur counts; blur state resets on focus/pageshow/visible. Read-only displays skip tracking.
+- Report screen and local PNG show "Left the widget (trial data): N times · m:ss total" (Spanish: "Salió del widget (datos de prueba)", vez/veces, en total). Grade, scoring, MathBoard score/extraData fields unchanged; values ride along in existing `customState.state` and older snapshots default to 0. See docs/parent-function-lesson.md.
+- Validation: typecheck, lint, parent-function-lesson regression (new away-time/back-compat cases), production build. Chrome 1180×760 simulated blur ≥1 s, sub-second blip, hidden app switch returning without focus event, pre-start focus loss, reflection-screen switch, and post-image switch: counts 2 → 3, blips/pre-start/post-image ignored; report text and PNG line verified; no page errors. Physical iPad (Split View/Slide Over, app switch, Control Center) and MathBoard web view still need teacher testing.
+- Deployment: committed on branch `claude/parent-lesson-away-tracking`; not merged to main pending teacher approval.
+
 ## Graphing and Evaluating Parent Functions · graph heading, arrows, no open circles · December 1, 2026
 
 - Graph questions: the right column now opens with a dark-blue heading "Graph the CUBIC parent function" (family name uppercased from `familyNames`), with the equation centered beneath at the previous 30px size. The "GRAPH A PARENT FUNCTION" chip and separate family/equation row are gone; "Build this graph from points." is a smaller direction line. Evaluation questions keep their chip. Spanish sentences added for all five families.

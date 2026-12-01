@@ -24,6 +24,10 @@ Plot integer intersections by touch/mouse or arrow keys + Enter/Space; tap again
 
 English default, full-page Spanish/tap-English mode. Required shared two-rating reflections precede the named, dated local PNG and manual Classroom submission. Reflections do not change math scores. No names, answers or records are sent to a website server or browser storage.
 
+## Time away (trial data)
+
+Added December 2026 at the teacher's request as a trial. From Start Skill Practice until the completion image exists, the widget notes each time the page is hidden (tab/app switch, home screen, lock) or the window loses focus, and how long until it returns. Periods under one second are ignored. Focus is tracked from blur/focus events (reset when the page becomes visible again) rather than `document.hasFocus()`, so a web view that never reports focus still counts tab/app switches. Read-only displays do not track. The report screen and local completion image show **Left the widget (trial data): N times · m:ss total**. It never changes the grade. State fields `awayCount`/`awayMs` restore through `customState`; older snapshots without them read as zero. Not reported in MathBoard score/extraData fields. Split View/Slide Over and MathBoard's web view behavior need physical iPad confirmation; notification/control-center pulls can cause false counts.
+
 ## MathBoard
 
 App identifier `algebra2-parent-graph-evaluation`, version 1. Existing installer is unchanged; early route bootstrap now includes this route even in a regular browser. Publish only after this widget's own trusted input, never on mount/restore; foreign or malformed snapshots are rejected. Explicit `?mathboardDisplay=1` is read-only.
