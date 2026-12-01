@@ -6,7 +6,7 @@
 - Keypad is a 4-column parchment tray styled after Level 3: digits, tan ± sign, pink backspace, full-width red Clear answer, 3D key shadows, hand-drawn digits; buttons prevent focus theft. Reducer keys/actions unchanged. Short landscape windows (≤740px tall) get slightly smaller keys and input.
 - Spanish entries added: Points, Keypad, Work tools.
 - Validation: typecheck, lint, content check (37 lessons/121 PDFs), parent-function-lesson, graph-parent-functions and mathboard regressions, production build (after the existing framework advisory reminder; retry succeeded). Chrome production-build walkthrough at 1180×760, 1024×700, 1133×680 and 390×844: real grid taps, Points/Scratch tabs, graph check, next evaluation, keypad sign/backspace/digit entry, wrong-answer worked steps, Spanish labels, no horizontal overflow, no page errors. At 1133×680 the Check output button sits about 12px below the fold; others fit. Screenshots reviewed. Physical iPad/MathBoard check remains for the teacher.
-- Deployment: not yet pushed; see conversation for status.
+- Deployment: published commit `f2b8f9b` to main. Both [production macintodd-math-site-nhx6](https://vercel.com/shawns-projects-8713e706/macintodd-math-site-nhx6/EnU5tSnkJv6jjMkDYAb2DoyNK3sg) and [duplicate macintodd-math-site](https://vercel.com/shawns-projects-8713e706/macintodd-math-site/B1sev9SwpNWuqj1t9nRVMMvC3Z6j) reported success. The cloud session's network could not load macintodd.net, so the live page was not browser-checked; the teacher should confirm on an iPad.
 
 ## New series widget 3 · Graphing and Evaluating Parent Functions · November 25, 2026
 
