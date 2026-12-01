@@ -1,3 +1,10 @@
+## Graphing and Evaluating Parent Functions · graph heading, arrows, no open circles · December 1, 2026
+
+- Graph questions: the right column now opens with a dark-blue heading "Graph the CUBIC parent function" (family name uppercased from `familyNames`), with the equation centered beneath at the previous 30px size. The "GRAPH A PARENT FUNCTION" chip and separate family/equation row are gone; "Build this graph from points." is a smaller direction line. Evaluation questions keep their chip. Spanish sentences added for all five families.
+- Revealed graphs no longer draw the large open example circles (they appeared off the student's points on constant/linear and as green rings around matching points). Example coordinates still appear as text in the right column. Plotted points shrink from r6 to r4.5 once the curve is revealed and stay above the curve.
+- Revealed curves end in hand-drawn open arrowheads (two slightly curved, uneven arms, round caps) where they leave the −10…10 window, computed with the same 1/40 sampling as `parentGraphPath`.
+- Validation: typecheck, lint, content check, parent-function-lesson and graph-parent-functions regressions, production build. Chrome 1180×760 walkthrough revealed all five families (2 arrows each, no example circles), checked heading/equation layout, evaluation keypad flow and Spanish, no page errors. Screenshots reviewed.
+
 ## Graphing and Evaluating Parent Functions · larger graph and side tools · December 1, 2026
 
 - Teacher request for `/apps/beta/graph-evaluate-parent-functions`: (1) larger plotting graph, like Graphing Parent Functions; (2) keypad and scratch paper beside the question, tabbed like Write the Linear Equation Level 3. Hand-drawn notebook style kept.

@@ -1,8 +1,21 @@
 'use client'
 import {useId,type PointerEvent} from 'react'
 import {useWidgetLanguage} from '@/components/practice/BilingualWidget'
-import {parentGraphPath,parentGraphSnap,parentPointCorrect} from '@/lib/graph-parent-functions'
-import {graphSpec,lessonExamples,type ParentLessonState,type ParentLessonAction} from '@/lib/parent-function-lesson'
+import {parentGraphPath,parentGraphSnap,parentGraphValue,parentPointCorrect,type ParentGraphQuestion} from '@/lib/graph-parent-functions'
+import {graphSpec,type ParentLessonState,type ParentLessonAction} from '@/lib/parent-function-lesson'
+// Hand-drawn open arrowheads where the revealed curve leaves the grid (same 1/40 sampling as parentGraphPath)
+function curveArrows(q:ParentGraphQuestion){
+ const visible:{x:number;y:number}[]=[]
+ for(let i=0;i<=800;i++){const x=-10+i/40,y=parentGraphValue(q,x);if(y!==null&&Math.abs(y)<=10)visible.push({x:250+x*20,y:250-y*20})}
+ if(visible.length<3)return []
+ const tips=[[visible[0],visible[2]],[visible[visible.length-1],visible[visible.length-3]]]
+ return tips.map(([tip,back])=>{
+  const dx=tip.x-back.x,dy=tip.y-back.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len
+  const arm=(angle:number,size:number)=>{const c=Math.cos(angle),s=Math.sin(angle);return {x:tip.x-size*(ux*c-uy*s),y:tip.y-size*(uy*c+ux*s)}}
+  const a=arm(0.5,15),b=arm(-0.46,14)
+  return `M${a.x.toFixed(1)} ${a.y.toFixed(1)}Q${((a.x+tip.x)/2+uy*0.8).toFixed(1)} ${((a.y+tip.y)/2-ux*0.8).toFixed(1)} ${tip.x.toFixed(1)} ${tip.y.toFixed(1)}Q${((b.x+tip.x)/2-uy*0.8).toFixed(1)} ${((b.y+tip.y)/2+ux*0.8).toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`
+ })
+}
 export default function ParentLessonGraph({state,dispatch,readOnly=false}:{state:ParentLessonState;dispatch:(a:ParentLessonAction)=>void;readOnly?:boolean}){
  const id=useId().replace(/:/g,''),{translate:t}=useWidgetLanguage(),locked=readOnly||!!state.result,q=graphSpec(state.question),reveal=state.hintUsed||!!state.result
  const sx=(x:number)=>250+x*20,sy=(y:number)=>250-y*20
@@ -17,8 +30,9 @@ export default function ParentLessonGraph({state,dispatch,readOnly=false}:{state
  <path d="M40 250H460M250 460V40" stroke="#233f5b" strokeWidth="2"/><path d="M460 250l-9-5v10zM40 250l9-5v10zM250 40l-5 9h10zM250 460l-5-9h10z" fill="#233f5b"/>
  <g aria-hidden="true"><text x="465" y="242" className="pfl-axis">x</text><text x="260" y="33" className="pfl-axis">y</text><text x="237" y="268">0</text></g>
  <g clipPath={`url(#${id}-clip)`}>
-  {reveal&&<><path className="pfl-parent-curve" d={parentGraphPath(q)} stroke="#187351" fill="none" strokeWidth="3.5"/>{lessonExamples(state.question).map(p=><circle className="pfl-example-point" key={`${p.x},${p.y}`} cx={sx(p.x)} cy={sy(p.y)} r="7.5" fill="white" stroke="#187351" strokeWidth="2.5"/>)}</>}
-  {state.points.map(p=><circle className="pfl-plotted-point" key={`${p.x},${p.y}`} cx={sx(p.x)} cy={sy(p.y)} r="6" stroke="white" strokeWidth="1.5" fill={state.result&&!parentPointCorrect(q,p)?'#bd4d40':'#235eb3'}><title>({p.x}, {p.y})</title></circle>)}
+  {reveal&&<path className="pfl-parent-curve" d={parentGraphPath(q)} stroke="#187351" fill="none" strokeWidth="3.5" strokeLinecap="round"/>}
+  {state.points.map(p=><circle className="pfl-plotted-point" key={`${p.x},${p.y}`} cx={sx(p.x)} cy={sy(p.y)} r={reveal?4.5:6} stroke="white" strokeWidth={reveal?1:1.5} fill={state.result&&!parentPointCorrect(q,p)?'#bd4d40':'#235eb3'}><title>({p.x}, {p.y})</title></circle>)}
+  {reveal&&curveArrows(q).map(d=><path key={d} className="pfl-curve-arrow" d={d} stroke="#187351" fill="none" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/>)}
   {state.gridFocus&&!locked&&<path className="pfl-cursor" d={`M${sx(state.cursor.x)-10} ${sy(state.cursor.y)}h20M${sx(state.cursor.x)} ${sy(state.cursor.y)-10}v20`} stroke="#9b5b21" strokeWidth="2"/>}
  </g>
  {state.points.some(p=>p.x===state.cursor.x&&p.y===state.cursor.y)&&<text className="pfl-point-label" x={Math.min(400,sx(state.cursor.x)+11)} y={Math.max(32,sy(state.cursor.y)-14)}>({state.cursor.x}, {state.cursor.y})</text>}

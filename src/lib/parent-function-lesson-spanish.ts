@@ -22,6 +22,11 @@ Each missed evaluation deducts one point. Each correct recovery evaluation resto
 You know your parent functions!	¡Conoces tus funciones base!
 You graphed all five families twice without hints and recovered every evaluation point.	Graficaste las cinco familias dos veces sin pistas y recuperaste todos los puntos de evaluación.
 GRAPH A PARENT FUNCTION	GRAFICA UNA FUNCIÓN BASE
+Graph the CONSTANT parent function	Grafica la función base CONSTANTE
+Graph the LINEAR parent function	Grafica la función base LINEAL
+Graph the ABSOLUTE VALUE parent function	Grafica la función base de VALOR ABSOLUTO
+Graph the QUADRATIC (SQUARE) parent function	Grafica la función base CUADRÁTICA (CUADRADO)
+Graph the CUBIC parent function	Grafica la función base CÚBICA
 EVALUATE A PARENT FUNCTION	EVALÚA UNA FUNCIÓN BASE
 Close scratch paper	Cerrar papel de borrador
 Scratch paper	Papel de borrador
