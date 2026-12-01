@@ -1,0 +1,64 @@
+/* A2 Transformation Sequence rigid-transformation widgets: notebook style shared with widgets 1–3 (family-graphs.css supplies the ffg-* header, progress and star classes). */
+.a2r-app .a2r-paper{position:relative;isolation:isolate;min-width:0;background:#fff;border:1px solid transparent;border-radius:4px 9px 5px 7px;padding:14px 16px;box-shadow:2px 3px 0 #b8aa9414,0 5px 15px #2c292608}
+.a2r-app h2{font-family:var(--study-serif);font-weight:500;color:var(--ink-navy,#0f3460);font-size:25px;line-height:1.15;margin:0 0 10px}
+.a2r-status{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0 10px}
+.a2r-status>button{margin-left:auto;min-height:40px;padding:6px 14px;font-size:14px}
+.a2r-workspace{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(320px,1fr);gap:18px;align-items:start}
+.a2r-problem>p{font-size:16px;line-height:1.4;margin:4px 0 8px}
+.a2r-formula{font-size:40px;text-align:center;background:#f5f8fb;border-left:3px solid #638eb1;border-radius:3px 8px 4px 6px;padding:28px 10px;margin:14px 0}
+.a2r-tip{color:#5b4a35}
+.a2r-parent-label .math-inline{font-size:21px}
+.a2r-legend{display:flex;gap:18px;justify-content:center;font-weight:700;font-size:14px;margin:2px 0 4px}
+.a2r-parent{color:#245ecb}.a2r-child{color:#b84d13}
+.a2r-graph{display:block;width:100%;height:auto;max-height:max(400px,calc(100dvh - 330px));margin:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.a2r-graph:focus-visible{outline:3px solid #d7a743}
+.a2r-axis-numbers text{font:12px Arial,sans-serif;fill:#435f76;stroke:white;stroke-width:3px;paint-order:stroke}
+.a2r-axis-name{font:italic 18px Georgia,serif;fill:#233f5b}
+.a2r-graph-note{margin:4px 0 0;color:#78664e;font:600 16px/1.25 var(--study-hand);text-align:center}
+.a2r-tabs{display:flex;gap:10px;margin:0 0 12px}
+.a2r-app .a2r-tabs button{flex:1;min-height:44px;font-size:15px;padding:8px 12px}
+.a2r-app .a2r-tabs [aria-selected=true]{background:#e9f0f8;border-color:var(--ink-navy,#173f6c);color:var(--ink-navy,#173f6c);font-weight:700;box-shadow:inset 0 -3px 0 #173f6c33}
+.a2r-face{animation:a2r-flip .35s ease both;transform-origin:center}
+@keyframes a2r-flip{from{transform:perspective(900px) rotateY(80deg);opacity:.2}to{transform:none;opacity:1}}
+.a2r-choices{display:grid;gap:8px}
+.a2r-app .a2r-choices button{display:flex;align-items:center;gap:12px;text-align:left;min-height:46px;padding:8px 14px;font-size:16px;font-weight:500}
+.a2r-choices button span{font:700 22px/1 var(--study-hand);color:#a65324;min-width:18px}
+.a2r-app .a2r-choices .a2r-correct{background:#f0f9f3;border-color:#28815c;color:#145c3e;box-shadow:0 0 12px #28815c44;opacity:1}
+.a2r-app .a2r-choices .a2r-wrong{background:#fff3f0;border-color:#bd4d40;color:#8d382d;opacity:1}
+.a2r-choices button:disabled:not(.a2r-correct):not(.a2r-wrong){opacity:.6}
+.a2r-feedback{margin:12px 0 0;padding:9px 12px;border-left:3px solid #bd4d40;background:#fff7f4;font-size:15px;line-height:1.4}
+.a2r-feedback.a2r-right{border-color:#2f6b4f;background:#f2f7f3}
+.a2r-feedback strong{font:700 22px var(--study-hand);color:#8d382d}
+.a2r-feedback.a2r-right strong{color:#187351}
+.a2r-feedback p{margin:4px 0}
+.a2r-feedback .math-display{font-size:21px}
+.a2r-next{margin-top:12px;font-size:22px}
+.a2r-rules{border:1.5px solid #3b3a36;border-radius:3px 7px 4px 6px;padding:12px 16px;background:#fff;color:#111}
+.a2r-rules h2{text-align:center;font:700 21px var(--study-ui);color:#111;margin:0 0 8px}
+.a2r-rules dl{margin:0;display:grid;gap:10px}
+.a2r-rules dl>div{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr);gap:8px;align-items:start}
+.a2r-rules dt{font:700 17px/1.25 Georgia,'Times New Roman',serif}
+.a2r-rules dt span{display:block}
+.a2r-rules dd{margin:0;font-size:18px;white-space:nowrap}
+.a2r-app .skill-welcome-goal p{gap:8px;flex-wrap:wrap}
+.a2r-welcome-notation{display:grid;gap:12px;font-size:23px}
+.a2r-welcome-notation p{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0}
+.a2r-welcome-notation span{font:600 21px var(--study-hand);color:#a65324}
+.a2r-app .skill-welcome-visual svg{width:100%;max-width:280px;display:block;margin:auto}
+.a2r-resume{margin-top:14px;font-size:14px}
+.a2r-resume summary{cursor:pointer;color:var(--ink-saddle,#6b4a2b)}
+.a2r-resume input{font:inherit;min-height:44px;padding:8px;margin:8px 8px 0 0;border:1px solid #b9a58d;border-radius:5px 9px 3px 6px}
+.a2r-error{color:#9b4034;font-weight:600}
+.a2r-privacy{font-size:13px;color:var(--ffg-muted)}
+.a2r-praise-name{font:700 26px var(--study-hand);color:#a65324}
+@media(min-width:761px){
+ .a2r-practicing{padding-top:12px}
+ .a2r-compact-header{margin-bottom:6px}
+ .a2r-compact-header>div:first-child{display:flex;align-items:center;gap:13px}
+ .a2r-compact-header .ffg-eyebrow{display:none}
+ .a2r-compact-header h1{font-size:25px;line-height:1.1}
+ .a2r-app .ffg-progress{margin-bottom:6px}
+}
+@media(orientation:portrait) and (min-width:761px){.a2r-workspace{grid-template-columns:1fr}.a2r-graph{max-height:none}}
+@media(max-width:760px){.a2r-workspace{grid-template-columns:1fr}.a2r-graph{max-height:none}.a2r-formula{font-size:32px}.a2r-rules dl>div{grid-template-columns:1fr;gap:2px}.a2r-rules dd{white-space:normal}}
+@media(prefers-reduced-motion:reduce){.a2r-face{animation:none}}

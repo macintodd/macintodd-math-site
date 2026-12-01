@@ -1,9 +1,15 @@
+## A2 Transformation Sequence widgets 4 and 6 · notebook redesign · December 1, 2026
+
+- Teacher asked for widgets 4 and 6 to get the series look, for graphs numbered along the axes instead of the outer edges, for the Both curves/Parent points/Transformed points buttons to go, and for the Transformation Rules "cheat sheet" tab behind the answers on the graph widgets too; then publish both. Skill 5 copy follows separately.
+- New `src/app/apps/beta/a2-rigid/` (A2RigidPractice, A2RigidGraph, TransformationRules moved here, a2-rigid.css) and `src/lib/a2-rigid-info.ts`. Precalculus `SkillPractice.tsx`, `RigidGraph.tsx` and `rigid.css` restored to their pre-December-1 versions (byte-identical to `3c55b1b`). `A2RigidQuestion` keeps Precalculus `RigidQuestion` typing unchanged. See docs/a2-single-rigid-graphs.md and docs/a2-rigid-transformation-notation.md.
+- Validation: typecheck, lint, content check, rigid-skills, rigid-skills-flow, rigid-graph, a2-single-rigid, app-directory, previews, widget-cards and scorecards regressions; production build. Chrome walkthroughs at 1180×820 (both widgets: entry, example, scored answers, stars/Star Launch, rules flip, report), 1024×768 (graph 503×438, resume code save/return/restore, reflections, completion PNG) and 768×1024 portrait (graph 698px); no overflow or page errors. Screenshots reviewed. No MathBoard bridge or Spanish mode in these copies yet.
+
 ## Beta A2 Transformation Sequence · 4. Identify Single Rigid Transformations Graphically · December 1, 2026
 
 - Teacher asked for an Algebra 2 copy of the single-transformation graph skill with only constant, linear, absolute value, quadratic and cubic parents. Their link was Skill 5; they confirmed Skill 4 (one transformation). Added `/apps/beta/single-rigid-graphs`, card in the A2 Transformation Sequence group, scorecard skill text and preview. See docs/a2-single-rigid-graphs.md.
 - Also fixed a regression from the earlier widget-6 change: `test-rigid-skills-flow` overflowed because the tab row rendered `undefined` for non-variant skills (its tree walker treats undefined as the root). The tab row now renders null, and the flip state is declared after the original hooks. Live pages were not affected.
 - Validation: typecheck, lint, content check, rigid-skills, rigid-skills-flow, rigid-graph, new test-a2-single-rigid (5,000 questions: families, visible changes, six unique non-equivalent choices, equal family share), app-directory, previews, widget-cards and scorecards regressions; production build. Chrome 1180×820: example, 30 scored questions covering all five families, constant line rendering, Precalculus Skill 4 heading unchanged, no overflow or page errors. Screenshots reviewed.
-- Deployment: on branch `claude/a2-single-rigid-graphs`, awaiting teacher approval to publish.
+- Superseded before release by the notebook redesign entry above; published together with it.
 
 ## Beta A2 Transformation Sequence · 6. Identify Rigid Transformations from f(x) Notation · December 1, 2026
 

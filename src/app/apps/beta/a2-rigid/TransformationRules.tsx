@@ -11,7 +11,7 @@ const rules:[string,string|null,string][]=[
  ['Horizontal Dilation:',null,String.raw`y=f(bx),\ \text{by factor }\dfrac{\mathbf{1}}{\mathbf{b}}`],
 ]
 export default function TransformationRules(){
- return <section className="rt-rules" aria-label="Transformation Rules">
+ return <section className="a2r-rules" aria-label="Transformation Rules">
   <h2>Transformation Rules</h2>
   <dl>{rules.map(([name,note,tex])=><div key={name}><dt><strong>{name}</strong>{note&&<span>{note}</span>}</dt><dd><Formula>{tex}</Formula></dd></div>)}</dl>
  </section>

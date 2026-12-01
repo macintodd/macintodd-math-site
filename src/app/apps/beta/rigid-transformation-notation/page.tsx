@@ -1,3 +1,5 @@
-import SkillPractice from '../../rigid-transformations/SkillPractice'
+import A2RigidPractice from '../a2-rigid/A2RigidPractice'
+import '../function-family-graphs/family-graphs.css'
+import '../a2-rigid/a2-rigid.css'
 export const metadata={title:'6. Identify Rigid Transformations from f(x) Notation'}
-export default function Page(){return <SkillPractice skill={1} variant={{slug:'beta/rigid-transformation-notation',title:'6. Identify Rigid Transformations from f(x) Notation',backHref:'/apps/beta',backLabel:'← Beta apps',eyebrow:'A2 TRANSFORMATION SEQUENCE · ALGEBRA 2',rulesCard:true}}/>}
+export default function Page(){return <div className="ffg-root a2r-root"><A2RigidPractice variant="notation"/></div>}

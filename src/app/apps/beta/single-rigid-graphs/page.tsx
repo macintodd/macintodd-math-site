@@ -1,3 +1,5 @@
-import SkillPractice from '../../rigid-transformations/SkillPractice'
+import A2RigidPractice from '../a2-rigid/A2RigidPractice'
+import '../function-family-graphs/family-graphs.css'
+import '../a2-rigid/a2-rigid.css'
 export const metadata={title:'4. Identify Single Rigid Transformations Graphically'}
-export default function Page(){return <SkillPractice skill={4} variant={{slug:'beta/single-rigid-graphs',title:'4. Identify Single Rigid Transformations Graphically',backHref:'/apps/beta',backLabel:'← Beta apps',eyebrow:'A2 TRANSFORMATION SEQUENCE · ALGEBRA 2',a2Families:true}}/>}
+export default function Page(){return <div className="ffg-root a2r-root"><A2RigidPractice variant="single"/></div>}

@@ -7,7 +7,8 @@ export const skillTitles:Record<RigidSkill,string>={1:'Identify Rigid Transforma
 export const skillGoals:Record<RigidSkill,string>={1:'Identify the direction of a shift or the axis of a reflection from symbolic function notation.',2:'Identify one rigid transformation and its distance from numerical function notation.',3:'Identify two rigid transformations in order: reflections first, then translations.',4:'Compare a parent graph and a transformed graph to identify one rigid transformation.',5:'Compare parent and transformed graphs to identify two rigid transformations in order.',6:'Identify transformations from graphs and write the transformed function using f.'}
 // The Algebra 2 beta copy also uses the constant parent f(x)=1, which the shared transformation library does not model
 export type RigidFamily=TransformationFamily|'constant'
-export type RigidQuestion={id:number;transform:Transform;tex:string;answer:string;choices:string[];hint:string;family:RigidFamily;kind?:Kind}
+export type RigidQuestion={id:number;transform:Transform;tex:string;answer:string;choices:string[];hint:string;family:TransformationFamily;kind?:Kind}
+export type A2RigidQuestion=Omit<RigidQuestion,'family'>&{family:RigidFamily}
 export const freshRigidStats=():Stats=>({correct:0,attempts:0,streak:0,best:0})
 export function curveValue(family:RigidFamily,t:Transform,x:number){const y=family==='constant'?1:parentValue(family,(t.ry?-1:1)*(x-t.h));return y===null?null:(t.rx?-y:y)+t.k}
 export function sameCurve(family:RigidFamily,a:Transform,b:Transform){for(let i=-80;i<=80;i++){const x=i/2,u=curveValue(family,a,x),v=curveValue(family,b,x);if(u===null||v===null){if(u!==v)return false}else if(Math.abs(u-v)>1e-7)return false}return true}
@@ -28,7 +29,7 @@ export function rigidQuestion(skill:RigidSkill,id:number,demo=false,mask=0,rng=M
 // Algebra 2 single graphical transformation: constant, linear, absolute value, quadratic and cubic parents only.
 // Each transformation visibly changes the graph; choices exclude invisible and equivalent moves.
 export const a2RigidFamilies=['constant','linear','absolute','quadratic','cubic'] as const
-export function a2SingleQuestion(id:number,demo=false,rng=Math.random):RigidQuestion{
+export function a2SingleQuestion(id:number,demo=false,rng=Math.random):A2RigidQuestion{
  if(demo)return rigidQuestion(4,id,true)
  // Family first (equal share), then a transformation that visibly changes that family
  const family=a2RigidFamilies[Math.floor(rng()*a2RigidFamilies.length)],n=1+Math.floor(rng()*4),visible=kinds.filter(k=>!sameCurve(family,identity,fromKind(k,n))),t=fromKind(visible[Math.floor(rng()*visible.length)],n)
