@@ -1,0 +1,32 @@
+# AP Precalculus test review
+
+`/apps/ap-precalculus-test-review` is original AP-style practice, not an official AP assessment. Its 24 authored questions cover rational end behavior, vertical asymptotes and one-sided behavior, tables/graphs, holes and domain restrictions, equivalent forms/binomial expansion/polynomial division, and function models. The regression question explicitly permits a calculator; other questions are no-calculator.
+
+## Confidential source boundary
+
+The teacher supplied confidential assessments as private skill references. **Never add those PDFs, extracted text, screenshots, source question wording or answer choices to GitHub, public assets, a catalog or a remote authoring/translation service.** Only the independently authored review questions are public. There are no new classroom-document uploads or changes to the PDF allowlist.
+
+## Scores and attempts
+
+- First pass: 24 questions, one locked check per question, one point for each correct answer. Main score remains this result out of 24, with a percentage.
+- Students may navigate between questions and change an unchecked choice. They cannot recheck a locked attempt.
+- Completing the first pass opens a score summary. Only missed questions return for one separate second-pass attempt each. First-pass answers are never overwritten.
+- Second score is recovered / first-pass misses. The combined corrected count is also displayed, but never replaces the first score. A perfect first pass needs no second round; never display a 0/0 grade.
+- First-pass misses do not expose the answer key. Worked explanations appear on the second check and in the final question-by-question review. No streak gate or deduction for misses.
+- Both local five-star reflections precede the final named, dated/timed completion image. Return to practice preserves answers and scores. No student-data uploads or browser persistence.
+
+Question and choice order are deterministically shuffled by a session seed; each session contains every authored item once. Local `APT1-` codes preserve the seed, checked answers on both passes, phase/current question and completion time. The checksum/initial-and-hour binding detects mistakes, not deliberate tampering. Codes do not preserve scratch work or reflections; this is explained in the save dialog. Name initials are hashed, not printed in the code.
+
+## Native MathBoard
+
+Uses the shared early `lesson-bridge` installer. The new route is included in the head bootstrap; queued restores do not publish. Trusted input arms publication; restoring a snapshot suppresses echo until another input. The JSON `customState` includes identity, both answer arrays, seed/phase/index, selected choice, language, scroll, scratch strokes/tool, open dialogs, and completion/resume image state. Committed scratch strokes publish on pointer-up, not every move. `?mathboardDisplay=1` renders read-only.
+
+Pattern 1 reports the widget-owned first score /24. Second-pass correct/total and combined correct are enrichment fields. `isComplete` becomes true only when the rated completion image exists. It does not become true merely because the last item was checked.
+
+## Directory and validation
+
+The new **AP Precalculus** skill category includes this review and both existing AP practice widgets. Existing AP scoring and questions are unchanged. Other course categories and transformation disclosures are preserved.
+
+- `node --experimental-strip-types scripts/test-ap-test-review.mjs`: seeded choice/question permutations, unique choices, KaTeX, Spanish stems/reasoning, independent numerical identities, tables/regression, immutable first score, duplicate-check guards, all-right/all-wrong paths, code checksum/identity and valid state.
+- `scripts/test-app-directory.mjs`: existing directory regression.
+- Browser checks: full 24-item first pass, four misses, second score 2/4 while first stays 20/24; resume restores locked attempt; both reflections required; local image; queued native restore without load/echo publication; read-only scratch mirror; Spanish; 1024×768 and 390px no page overflow; AP category contains three cards.

@@ -2,6 +2,7 @@ import {skillGoals,skillTitles,type RigidSkill} from './rigid-skills.ts'
 import {practiceApps} from '@/content/practice-apps'
 export const reportColors={activity:'#174d8c',student:'#653d91',score:'#087366',text:'#111111',muted:'#425466',paper:'#ffffff'}
 const skills:Record<string,string>={
+ 'ap-precalculus-test-review':'Analyze rational-function behavior, equivalent expressions, and function models.',
  'beta/unit-1b-day-2-test-practice':'Write linear equations from slopes, graphs and points, and use a linear cost model.',
  'beta/a2-transformation-explorer':'Explain how k, h, a and b move, reflect and stretch the graph of a parent function.',
  'beta/two-rigid-graphs':'Compare linear, absolute value, quadratic, and cubic parent graphs with a transformed graph to identify two rigid transformations in order.',
