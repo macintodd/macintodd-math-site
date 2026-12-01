@@ -54,4 +54,4 @@ export function installLessonBridge(host:LessonMathBoardWindow):LessonBridge{
  return bridge
 }
 
-export const lessonBridgeBootstrap=`if(/^\\/apps\\/beta\\/(?:function-family-(?:graphs|equations)|graph-evaluate-parent-functions|plant-growth|unit-1b-day-2-test-practice)\\/?$/.test(window.location.pathname) || /^\\/apps\\/ap-precalculus-test-review\\/?$/.test(window.location.pathname) || window.MathBoardApplet && /^\\/apps\\/beta\\/(?:parallel-perpendicular-lesson|parallel-lines)(?:\\/teacher)?\\/?$/.test(window.location.pathname)){(${installLessonBridge.toString()})(window)}`
+export const lessonBridgeBootstrap=`if(/^\\/apps\\/beta\\/(?:function-family-(?:graphs|equations)|graph-evaluate-parent-functions|plant-growth|unit-1b-day-2-test-practice)\\/?$/.test(window.location.pathname) || /^\\/apps\\/(?:ap-precalculus-test-review|function-match)\\/?$/.test(window.location.pathname) || window.MathBoardApplet && /^\\/apps\\/beta\\/(?:parallel-perpendicular-lesson|parallel-lines)(?:\\/teacher)?\\/?$/.test(window.location.pathname)){(${installLessonBridge.toString()})(window)}`

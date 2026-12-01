@@ -2,6 +2,7 @@ import {skillGoals,skillTitles,type RigidSkill} from './rigid-skills.ts'
 import {practiceApps} from '@/content/practice-apps'
 export const reportColors={activity:'#174d8c',student:'#653d91',score:'#087366',text:'#111111',muted:'#425466',paper:'#ffffff'}
 const skills:Record<string,string>={
+ 'function-match':'Match constant, linear, absolute value, quadratic, and cubic equations to their graphs, including horizontal and vertical shifts.',
  'ap-precalculus-test-review':'Analyze rational-function graphs, limits, signs, zeros, holes, asymptotes, and equivalent forms.',
  'beta/unit-1b-day-2-test-practice':'Write linear equations from slopes, graphs and points, and use a linear cost model.',
  'beta/a2-transformation-explorer':'Explain how k, h, a and b move, reflect and stretch the graph of a parent function.',
