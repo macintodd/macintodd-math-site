@@ -4,7 +4,7 @@
 import {graphSegments,parentValue,type TransformationFamily} from './transformations.ts'
 
 export const explorerSlug='beta/a2-transformation-explorer'
-export const explorerTitle='7. Transformation Explorer'
+export const explorerTitle='A2 Transformation Explorer'
 export const explorerHandoutUrl='/materials/algebra-2/a2-transformation-explorer/worksheet.pdf'
 export const explorerFamilies=['constant','linear','absolute','quadratic','cubic','squareRoot','rational'] as const
 export type ExplorerFamily=typeof explorerFamilies[number]

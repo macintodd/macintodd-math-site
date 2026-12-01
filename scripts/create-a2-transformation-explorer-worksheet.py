@@ -14,7 +14,7 @@ def generate(output=DEFAULT):
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
     c = canvas.Canvas(str(output), pagesize=letter, invariant=1)
-    c.setTitle('7. Transformation Explorer Worksheet')
+    c.setTitle('A2 Transformation Explorer Worksheet')
     c.setAuthor('MacIntodd Math')
     c.setSubject('Blank worksheet for the A2 Transformation Sequence Transformation Explorer')
     state = {'y': 0, 'page': 0}
@@ -42,7 +42,7 @@ def generate(output=DEFAULT):
         if state['page']:
             c.showPage()
         state['page'] += 1
-        text(40, 752, '7. Transformation Explorer  -  Worksheet', 15, 'Helvetica-Bold')
+        text(40, 752, 'A2 Transformation Explorer  -  Worksheet', 15, 'Helvetica-Bold')
         text(40, 728, 'Name: ________________________________   Hour: ______   Date: ______________')
         text(40, 32, f'MacIntodd Math | A2 Transformation Sequence | Page {state["page"]} of 2', 9)
         state['y'] = 698

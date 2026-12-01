@@ -1306,8 +1306,8 @@
       "generated": true,
       "output": "algebra-2/a2-transformation-explorer/worksheet.pdf",
       "generator": "scripts/create-a2-transformation-explorer-worksheet.py",
-      "selectionReason": "Teacher-requested blank worksheet for the A2 Transformation Sequence Transformation Explorer (k, h, a, b fill-in prompts). Generated, no answers; no source document published.",
-      "publishedSha256": "1ad7732c370cc38e5630df5d532743d0d4ad0de7de060298539a61f3df79e9c3",
+      "selectionReason": "Teacher-requested blank worksheet for the A2 Transformation Sequence A2 Transformation Explorer (k, h, a, b fill-in prompts). Generated, no answers; no source document published.",
+      "publishedSha256": "b4aa474008400b1177a26dc04cdaeaae64ba0836113db2e64d270aa7e8885ea4",
       "publishedPages": 2
     }
   ]

@@ -1,8 +1,9 @@
-## A2 Transformation Sequence · 7. Transformation Explorer and worksheet · December 1, 2026
+## A2 Transformation Sequence · A2 Transformation Explorer and worksheet · December 1, 2026
 
 - Teacher asked for a hand-drawn A2 version of the Transformation Explorer with the constant function, the family order constant, linear, absolute value, cubic, square root, rational (quadratic kept, since their example used x²), no Equation B or Inputs & outputs, a four-line equation panel, tappable matching points on f and g that follow the sliders, a guided multiple-choice panel for the chosen variables (k, h, a reflection + stretch sections, b reflection only), and a matching worksheet. Added `/apps/beta/a2-transformation-explorer`, `src/lib/a2-explorer.ts`, the worksheet generator and allowlisted PDF, card (practice style; the demonstration count test is unchanged), scorecard skill text and preview. See docs/a2-transformation-explorer.md.
 - Validation: typecheck, lint, content check (122 PDFs), new a2-explorer test (teacher's equation examples, KaTeX for every family/variable mix, h–b exclusion, point mapping/inverse, 16,800 question sets), a2 rigid, app-directory, previews, widget-cards and scorecards regressions; production build; worksheet renders reproducibly (2 pages, reviewed). Chrome 1180×820: entry, variable choice, all families listed in order, k set answered with slider gating, equations, pinned (2, 4) → (2, 7) following k, full a set incl. stretch, b with square root (4, 2) → (−4, 2), report; no overflow or page errors. Screenshots reviewed.
-- Deployment: on branch `claude/a2-transformation-explorer`, awaiting teacher approval to publish.
+- Teacher named it **A2 Transformation Explorer** (no number) at publication; widget and worksheet titles updated, worksheet regenerated and re-allowlisted.
+- Deployment: teacher approved; published to main (see follow-up record).
 
 ## A2 Transformation Sequence · 5. Identify Two Rigid Transformations Graphically · December 1, 2026
 
