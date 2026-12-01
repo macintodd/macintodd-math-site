@@ -5,7 +5,7 @@
 - `SkillPractice` accepts an optional `variant`; with none, Precalculus Skill 1–6 pages render as before (verified Skill 1 heading and no tabs).
 - Validation: typecheck, lint, content check, app-directory, app-previews, widget-cards and scorecards regressions, production build. Chrome 1180×820: Beta directory shows the A2 Transformation Sequence group (newest first), new widget entry/example, rules flip and return, answering, original Skill 1 unchanged; no overflow or page errors. Screenshots reviewed.
 - Teacher then renamed it **6. Identify Rigid Transformations from f(x) Notation** (number 6, plural); slug unchanged. Beta widgets 1, 2, 3 and 6 form the group.
-- Deployment: on branch `claude/a2-rigid-notation-rules`, awaiting teacher approval to publish.
+- Deployment: teacher approved; published `2bac4a0` to main. Both [production macintodd-math-site-nhx6](https://vercel.com/shawns-projects-8713e706/macintodd-math-site-nhx6/6qcin81dXXF2cTwdN9ohEm6TUEyD) and [duplicate macintodd-math-site](https://vercel.com/shawns-projects-8713e706/macintodd-math-site/D8gvZjP9FMw6AJqfFzsHze8q17sL) reported success. The cloud session cannot load macintodd.net; live iPad check is with the teacher.
 
 ## Graphing and Evaluating Parent Functions · time-away trial data · December 1, 2026
 
