@@ -5,6 +5,7 @@
 - Revealed curves end in hand-drawn open arrowheads (two slightly curved, uneven arms, round caps) where they leave the −10…10 window, computed with the same 1/40 sampling as `parentGraphPath`.
 - Portrait iPads (orientation portrait, width ≥761px) now stack the graph above the tool column, so the grid fills the width (702px at 768×1024 instead of 364px). Reviewed against docs/webwidget-Design-Guidelines.md: bridge, scoring and snapshot fields unchanged; navy Newsreader heading; arrowheads end exactly at the window boundary without distorting the graph.
 - Validation: typecheck, lint, content check, parent-function-lesson and graph-parent-functions regressions, production build. Chrome 1180×760 walkthrough revealed all five families (2 arrows each, no example circles), checked heading/equation layout, evaluation keypad flow and Spanish, no page errors; 768×1024 portrait and 1024×768 landscape checked for overflow. Screenshots reviewed.
+- Deployment: published `95e78e1` (feature commits `c1c9b1e`, `95e78e1`) to main. Both [production macintodd-math-site-nhx6](https://vercel.com/shawns-projects-8713e706/macintodd-math-site-nhx6/3B9GiNaNLSVG6DBQdR1MpEW3yYHD) and [duplicate macintodd-math-site](https://vercel.com/shawns-projects-8713e706/macintodd-math-site/7HVTbCmGC6JPHiX8aScsNTU1X45z) reported success. The cloud session cannot load macintodd.net, so the live page awaits the teacher's iPad check.
 
 ## Graphing and Evaluating Parent Functions · larger graph and side tools · December 1, 2026
 
