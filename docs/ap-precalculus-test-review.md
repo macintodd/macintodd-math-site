@@ -17,6 +17,10 @@ The teacher supplied confidential assessments as private skill references. **Nev
 
 Question and choice order are deterministically shuffled by a session seed; each session contains every authored item once. Local `APT1-` codes preserve the seed, checked answers on both passes, phase/current question and completion time. The checksum/initial-and-hour binding detects mistakes, not deliberate tampering. Codes do not preserve scratch work or reflections; this is explained in the save dialog. Name initials are hashed, not printed in the code.
 
+## Answer workspace
+
+Every first- and second-pass question has Answer choices / Scratch board tabs in the right panel. The question remains visible on the left. Flipping preserves local ink and the unchecked answer; checking still locks the attempt. The board supports pen, eraser, undo and clear. Moving to another question starts fresh scratch work, as before.
+
 ## Native MathBoard
 
 Uses the shared early `lesson-bridge` installer. The new route is included in the head bootstrap; queued restores do not publish. Trusted input arms publication; restoring a snapshot suppresses echo until another input. The JSON `customState` includes identity, both answer arrays, seed/phase/index, selected choice, language, scroll, scratch strokes/tool, open dialogs, and completion/resume image state. Committed scratch strokes publish on pointer-up, not every move. `?mathboardDisplay=1` renders read-only.

@@ -101,7 +101,9 @@ One attempt. Then revisit the misses.	Un intento. Después revisa los errores.
 Horizontal asymptote?	¿Asíntota horizontal?
 AP Precalculus	Precálculo AP
 `
-export const apTestExtraSpanish=String.raw`Every answer was correct. No second pass is needed.	Todas las respuestas fueron correctas. No necesitas una segunda ronda.
+export const apTestExtraSpanish=String.raw`Answer workspace	Espacio de respuesta
+Scratch board	Pizarra de trabajo
+Every answer was correct. No second pass is needed.	Todas las respuestas fueron correctas. No necesitas una segunda ronda.
 Which polynomial is the expansion of the given expression?	¿Qué polinomio es la expansión de la expresión dada?
 Use the cubic binomial coefficients 1, 3, 3, 1. Keep the powers of 2 and the alternating signs.	Usa los coeficientes binomiales cúbicos 1, 3, 3, 1. Conserva las potencias de 2 y los signos alternados.
 Second pass follows the first pass	La segunda ronda sigue a la primera

@@ -1,3 +1,9 @@
+## AP review · answer/scratch tabs · December 1, 2026
+
+- Moved scratch work from the question disclosure to two accessible tabs at the top of the right answer panel: Answer choices / Scratch board. Applies to every question on both passes; the prompt/graph/table stays visible on the left. Board is 340 px tall with existing pen, eraser, undo and clear controls.
+- Both panels stay mounted; ink and the unchecked selection survive flipping. Checked-answer locks and scoring are unchanged. Existing scratch/tool/native state is reused; local resume codes still save checked progress rather than scratch work. Spanish labels and arrow/Home/End tab navigation included.
+- Typecheck, lint, content check and production build pass. Production-build browser check at 1024×768 verified retained ink/selection, locked checked answer, tabs on all 24 retry questions, visible prompt, Spanish and phone no-overflow; screenshot inspected. Deployment/live verification pending.
+
 ## AP Precalculus category and original two-pass test review · December 1, 2026
 
 - Added `/apps/ap-precalculus-test-review`: 24 original AP-style MCQs across rational end behavior, vertical asymptotes/nearby behavior, holes, equivalent forms/binomial expansion/division, and modeling. Confidential assessment sources and derivatives stayed outside the checkout; none are published. See `docs/ap-precalculus-test-review.md` for the source boundary, score rules, and resume/native details.
