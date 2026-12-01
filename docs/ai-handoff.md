@@ -1,3 +1,10 @@
+## Beta A2 Transformation Sequence · 4. Identify Single Rigid Transformations Graphically · December 1, 2026
+
+- Teacher asked for an Algebra 2 copy of the single-transformation graph skill with only constant, linear, absolute value, quadratic and cubic parents. Their link was Skill 5; they confirmed Skill 4 (one transformation). Added `/apps/beta/single-rigid-graphs`, card in the A2 Transformation Sequence group, scorecard skill text and preview. See docs/a2-single-rigid-graphs.md.
+- Also fixed a regression from the earlier widget-6 change: `test-rigid-skills-flow` overflowed because the tab row rendered `undefined` for non-variant skills (its tree walker treats undefined as the root). The tab row now renders null, and the flip state is declared after the original hooks. Live pages were not affected.
+- Validation: typecheck, lint, content check, rigid-skills, rigid-skills-flow, rigid-graph, new test-a2-single-rigid (5,000 questions: families, visible changes, six unique non-equivalent choices, equal family share), app-directory, previews, widget-cards and scorecards regressions; production build. Chrome 1180×820: example, 30 scored questions covering all five families, constant line rendering, Precalculus Skill 4 heading unchanged, no overflow or page errors. Screenshots reviewed.
+- Deployment: on branch `claude/a2-single-rigid-graphs`, awaiting teacher approval to publish.
+
 ## Beta A2 Transformation Sequence · 6. Identify Rigid Transformations from f(x) Notation · December 1, 2026
 
 - Teacher request: copy Rigid Transformations Skill 1 into Beta as number 5 named "5. Identify Rigid Transformation from f(x) Notation", rename the Beta Transformations group to "A2 Transformation Sequence", and add the attached Transformation Rules sheet as a flip side reachable by a tab above the answers. See docs/a2-rigid-transformation-notation.md.

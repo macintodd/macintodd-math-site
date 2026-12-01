@@ -5,10 +5,12 @@ export type RigidSkill=1|2|3|4|5|6
 export const rigidSkills:RigidSkill[]=[1,2,3,4,5,6]
 export const skillTitles:Record<RigidSkill,string>={1:'Identify Rigid Transformations in Notation',2:'Identify Single Rigid Transformations Numerically',3:'Identify Two Rigid Transformations in Order Numerically',4:'Identify a Single Transformation Graphically',5:'Identify Two Transformations Graphically',6:'Identify Transformations Graphically and Write Function Notation'}
 export const skillGoals:Record<RigidSkill,string>={1:'Identify the direction of a shift or the axis of a reflection from symbolic function notation.',2:'Identify one rigid transformation and its distance from numerical function notation.',3:'Identify two rigid transformations in order: reflections first, then translations.',4:'Compare a parent graph and a transformed graph to identify one rigid transformation.',5:'Compare parent and transformed graphs to identify two rigid transformations in order.',6:'Identify transformations from graphs and write the transformed function using f.'}
-export type RigidQuestion={id:number;transform:Transform;tex:string;answer:string;choices:string[];hint:string;family:TransformationFamily;kind?:Kind}
+// The Algebra 2 beta copy also uses the constant parent f(x)=1, which the shared transformation library does not model
+export type RigidFamily=TransformationFamily|'constant'
+export type RigidQuestion={id:number;transform:Transform;tex:string;answer:string;choices:string[];hint:string;family:RigidFamily;kind?:Kind}
 export const freshRigidStats=():Stats=>({correct:0,attempts:0,streak:0,best:0})
-export function curveValue(family:TransformationFamily,t:Transform,x:number){const y=parentValue(family,(t.ry?-1:1)*(x-t.h));return y===null?null:(t.rx?-y:y)+t.k}
-export function sameCurve(family:TransformationFamily,a:Transform,b:Transform){for(let i=-80;i<=80;i++){const x=i/2,u=curveValue(family,a,x),v=curveValue(family,b,x);if(u===null||v===null){if(u!==v)return false}else if(Math.abs(u-v)>1e-7)return false}return true}
+export function curveValue(family:RigidFamily,t:Transform,x:number){const y=family==='constant'?1:parentValue(family,(t.ry?-1:1)*(x-t.h));return y===null?null:(t.rx?-y:y)+t.k}
+export function sameCurve(family:RigidFamily,a:Transform,b:Transform){for(let i=-80;i<=80;i++){const x=i/2,u=curveValue(family,a,x),v=curveValue(family,b,x);if(u===null||v===null){if(u!==v)return false}else if(Math.abs(u-v)>1e-7)return false}return true}
 function doubleTransform(rng:()=>number):Transform{const n=1+Math.floor(rng()*4),v=1+Math.floor(rng()*4),h=(rng()<.5?-1:1)*n,k=(rng()<.5?-1:1)*v;return [{h,k,rx:false,ry:false},{h,k:0,rx:true,ry:false},{h:0,k,rx:true,ry:false},{h:0,k,rx:false,ry:true},{h:0,k:0,rx:true,ry:true}][Math.floor(rng()*5)]}
 const identity:Transform={h:0,k:0,rx:false,ry:false}
 export function rigidQuestion(skill:RigidSkill,id:number,demo=false,mask=0,rng=Math.random):RigidQuestion{
@@ -22,6 +24,18 @@ export function rigidQuestion(skill:RigidSkill,id:number,demo=false,mask=0,rng=M
  const choices=[answer],accepted:Transform[]=[t]
  for(const candidate of shuffled(pool,rng)){const count=Number(candidate.rx)+Number(candidate.ry)+Number(candidate.h!==0)+Number(candidate.k!==0);if(count!==(skill===4?1:2))continue;const label=transformLabel(candidate);if(choices.includes(label)||skill>=4&&accepted.some(a=>sameCurve(family,a,candidate)))continue;choices.push(label);accepted.push(candidate);if(choices.length===6)break}
  return {id,transform:t,tex:transformTex(t),answer,choices:shuffled(choices,rng),hint:memoryHint(t)+(skill>=4?' Compare a vertex, endpoint, or asymptote. Tap matching points to read their coordinates.':''),family}
+}
+// Algebra 2 single graphical transformation: constant, linear, absolute value, quadratic and cubic parents only.
+// Each transformation visibly changes the graph; choices exclude invisible and equivalent moves.
+export const a2RigidFamilies=['constant','linear','absolute','quadratic','cubic'] as const
+export function a2SingleQuestion(id:number,demo=false,rng=Math.random):RigidQuestion{
+ if(demo)return rigidQuestion(4,id,true)
+ // Family first (equal share), then a transformation that visibly changes that family
+ const family=a2RigidFamilies[Math.floor(rng()*a2RigidFamilies.length)],n=1+Math.floor(rng()*4),visible=kinds.filter(k=>!sameCurve(family,identity,fromKind(k,n))),t=fromKind(visible[Math.floor(rng()*visible.length)],n)
+ const answer=transformLabel(t),choices=[answer],accepted:Transform[]=[t],pool:Transform[]=[]
+ for(const n of [1,2,3,4])for(const k of kinds)pool.push(fromKind(k,n))
+ for(const candidate of shuffled(pool,rng)){const label=transformLabel(candidate);if(choices.includes(label)||sameCurve(family,identity,candidate)||accepted.some(a=>sameCurve(family,a,candidate)))continue;choices.push(label);accepted.push(candidate);if(choices.length===6)break}
+ return {id,transform:t,tex:transformTex(t),answer,choices:shuffled(choices,rng),hint:memoryHint(t)+' Compare a vertex or another matching point. Tap matching points to read their coordinates.',family}
 }
 export function parseRigidNotation(input:string):Transform|null{
  const s=input.replace(/\s/g,'').replace(/[−–]/g,'-').replace(/\+-/g,'-').replace(/--/g,'+'),m=s.match(/^(?:g\(x\)=)?(-?)f\((-?)x([+-]\d+)?\)([+-]\d+)?$/)
