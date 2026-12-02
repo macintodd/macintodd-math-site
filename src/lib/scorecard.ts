@@ -5,6 +5,7 @@ const skills:Record<string,string>={
  'function-match':'Match constant, linear, absolute value, quadratic, and cubic equations to their graphs, including horizontal and vertical shifts.',
  'ap-precalculus-test-review':'Analyze rational-function graphs, limits, signs, zeros, holes, asymptotes, and equivalent forms.',
  'beta/unit-1b-day-2-test-practice':'Write linear equations from slopes, graphs and points, and use a linear cost model.',
+ 'beta/a2-transformations-lesson':'Describe and write vertical translations of parent functions using g(x) = f(x) + k.',
  'beta/a2-transformation-explorer':'Explain how k, h, a and b move, reflect and stretch the graph of a parent function.',
  'beta/two-rigid-graphs':'Compare linear, absolute value, quadratic, and cubic parent graphs with a transformed graph to identify two rigid transformations in order.',
  'beta/single-rigid-graphs':'Compare constant, linear, absolute value, quadratic, and cubic parent graphs with a transformed graph to identify one rigid transformation.',

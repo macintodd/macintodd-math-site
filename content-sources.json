@@ -1309,6 +1309,14 @@
       "selectionReason": "Teacher-requested blank worksheet for the A2 Transformation Sequence A2 Transformation Explorer (k, h, a, b fill-in prompts). Generated, no answers; no source document published.",
       "publishedSha256": "b4aa474008400b1177a26dc04cdaeaae64ba0836113db2e64d270aa7e8885ea4",
       "publishedPages": 2
+    },
+    {
+      "generated": true,
+      "output": "algebra-2/a2-transformations-lesson/transformations-guide.pdf",
+      "generator": "scripts/create-a2-transformations-guide.py",
+      "selectionReason": "Teacher-requested blank Transformations Guide (student notes/recording sheet) for the A2 Transformations Lesson: notation summary, Section 1 (k) boxes. Generated, no answers.",
+      "publishedSha256": "7cd7f3f06b179ab79dd45e391e431ac6ca03a22b478b271ede17331f64b0fb5d",
+      "publishedPages": 3
     }
   ]
 }

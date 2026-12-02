@@ -53,6 +53,49 @@
           }
         }
       }
+    },
+    "a2LessonBoard": {
+      ".read": "auth != null",
+      "$id": {
+        ".write": "auth != null && newData.exists() && newData.child('uid').val() === auth.uid && (!data.exists() || data.child('uid').val() === auth.uid)",
+        ".validate": "$id.length <= 40 && newData.hasChildren(['uid','color','icon','hour','section','points','best','status','startedAt','updatedAt'])",
+        "uid": {
+          ".validate": "newData.isString()"
+        },
+        "color": {
+          ".validate": "newData.isString() && newData.val().length <= 24"
+        },
+        "icon": {
+          ".validate": "newData.isString() && newData.val().length <= 24"
+        },
+        "hour": {
+          ".validate": "newData.isString() && newData.val().length <= 2"
+        },
+        "section": {
+          ".validate": "newData.val() === 'k' || newData.val() === 'h' || newData.val() === 'a'"
+        },
+        "points": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 300"
+        },
+        "best": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 300"
+        },
+        "status": {
+          ".validate": "newData.val() === 'live' || newData.val() === 'done'"
+        },
+        "startedAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "updatedAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "finishedAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
     }
   }
 }
