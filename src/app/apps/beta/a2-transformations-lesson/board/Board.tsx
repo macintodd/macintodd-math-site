@@ -14,7 +14,7 @@ export default function Board(){
   <header><h1>Speed-round leaderboard</h1><p>A2 Transformations Lesson · find your color and icon. <span className="a2l-live-key">Green = playing</span> <span className="a2l-done-key">Red = finished</span></p>
    <label>Class hour<select value={hour} onChange={e=>setHour(e.target.value)}><option value="">All hours</option>{Array.from({length:8},(_,i)=><option key={i+1} value={String(i+1)}>{i+1}</option>)}</select></label></header>
   {status&&<p role="status">{status}</p>}
-  <section><h2>Now</h2>{rows.length?<ol className="a2l-ladder">{rows.map((r,i)=><li key={r.id} className={r.live?'a2l-live':'a2l-finished'}><b className="a2l-rank">{i+1}</b><Badge e={r}/><span className="a2l-pts">{r.points} <small>pts</small></span><span className="a2l-streak">best streak {r.best}</span><span className="a2l-hour">hour {r.hour}</span></li>)}</ol>:<p>No speed rounds in the last 20 minutes.</p>}</section>
+  <section><h2>Now</h2>{rows.length?<ol className="a2l-ladder">{rows.map((r,i)=><li key={r.id} className={r.live?'a2l-live':'a2l-finished'}><b className="a2l-rank">{i+1}</b><Badge e={r}/><span className="a2l-pts">{r.points} <small>pts</small></span><span className="a2l-streak">best streak {r.best}</span><span className="a2l-hour">{`Section ${({k:1,h:2,a:3} as Record<string,number>)[r.section]??1} · hour ${r.hour}`}</span></li>)}</ol>:<p>No speed rounds in the last 20 minutes.</p>}</section>
   <section className="a2l-records"><div><h2>All-time points</h2><ol>{topPoints.map(r=><li key={r.id}><Badge e={r}/> <b>{r.points}</b> pts · hour {r.hour}</li>)}</ol></div><div><h2>All-time best streak</h2><ol>{topStreak.map(r=><li key={r.id}><Badge e={r}/> <b>{r.best}</b> in a row · hour {r.hour}</li>)}</ol></div></section>
  </main>
 }

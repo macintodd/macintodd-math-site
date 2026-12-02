@@ -1,8 +1,8 @@
 'use client'
 import {useEffect,useRef,useState} from 'react'
 import {Math as Formula} from '@/components/Math'
-import {identityVars,type ExplorerFamily} from '@/lib/a2-explorer'
-import {familyNames,lessonBoardPath,speedGraph,warmUp,type SpeedGraph} from '@/lib/a2-lesson'
+import {type ExplorerFamily} from '@/lib/a2-explorer'
+import {familyNames,lessonBoardPath,speedGraph,warmUp,type SectionId,type SpeedGraph} from '@/lib/a2-lesson'
 import {badgeGlyph,badgeHex,connectBoard,type Badge,type BoardBackend,type BoardEntry} from '@/lib/a2-lesson-board'
 import ExplorerGraph from '../a2-transformation-explorer/ExplorerGraph'
 
@@ -13,12 +13,12 @@ type Phase={mode:'warmup';which:1|2;step:'family'|'equation'|'feedback';graph:Sp
 export function BadgeChip({badge}:{badge:Badge}){return <span className="a2l-badge" style={{background:badgeHex(badge.color)}} data-no-translate><span aria-hidden="true">{badgeGlyph(badge.icon)}</span> {badge.color} {badge.icon}</span>}
 
 /** Two warm-ups (not timed), then 60 seconds of graphs: name the family, then pick g(x). 1 point per correct answer. */
-export default function SpeedRound({family,badge,hour,onDone}:{family:ExplorerFamily;badge:Badge;hour:string;onDone:(result:SpeedResult)=>void}){
- const [phase,setPhase]=useState<Phase>(()=>({mode:'warmup',which:1,step:'family',graph:warmUp(1,family,Math.random),message:'',ok:false}))
+export default function SpeedRound({sec,family,badge,hour,onDone}:{sec:SectionId;family:ExplorerFamily;badge:Badge;hour:string;onDone:(result:SpeedResult)=>void}){
+ const [phase,setPhase]=useState<Phase>(()=>({mode:'warmup',which:1,step:'family',graph:warmUp(sec,1,family,Math.random),message:'',ok:false}))
  const [points,setPoints]=useState(0),[streak,setStreak]=useState(0),[best,setBest]=useState(0),[graphs,setGraphs]=useState(0),[endsAt,setEndsAt]=useState(0),[now,setNow]=useState(0),[boardNote,setBoardNote]=useState('')
  const board=useRef<{backend:BoardBackend;id:string;startedAt:number}|null>(null),counter=useRef(0)
  const left=phase.mode==='timed'?Math.max(0,endsAt-now):ROUND_MS
- function post(status:'live'|'done',p=points,b=best){const b0=board.current;if(!b0)return;const t=b0.backend.now(),entry:BoardEntry={uid:b0.backend.uid,color:badge.color,icon:badge.icon,hour,section:'k',points:p,best:b,status,startedAt:b0.startedAt,updatedAt:t,...(status==='done'?{finishedAt:t}:{})};b0.backend.save(b0.id,entry).catch(()=>setBoardNote('The leaderboard is offline. Your score still counts here.'))}
+ function post(status:'live'|'done',p=points,b=best){const b0=board.current;if(!b0)return;const t=b0.backend.now(),entry:BoardEntry={uid:b0.backend.uid,color:badge.color,icon:badge.icon,hour,section:sec,points:p,best:b,status,startedAt:b0.startedAt,updatedAt:t,...(status==='done'?{finishedAt:t}:{})};b0.backend.save(b0.id,entry).catch(()=>setBoardNote('The leaderboard is offline. Your score still counts here.'))}
  // The clock ticks from an interval; when it runs out, finish() reads the latest totals through a ref
  const finish=useRef(()=>{}),ending=useRef(0)
  useEffect(()=>{finish.current=()=>{setPhase({mode:'done'});post('done');onDone({points,best,graphs})};ending.current=endsAt})
@@ -26,7 +26,7 @@ export default function SpeedRound({family,badge,hour,onDone}:{family:ExplorerFa
  function start(){
   setPoints(0);setStreak(0);setBest(0);setGraphs(0);counter.current=0
   const t=Date.now();setEndsAt(t+ROUND_MS);setNow(t)
-  setPhase({mode:'timed',graph:speedGraph('t0',0,Math.random),step:'family',flash:null})
+  setPhase({mode:'timed',graph:speedGraph(sec,'t0',0,Math.random),step:'family',flash:null})
   connectBoard().then(backend=>{board.current={backend,id:`${backend.uid.slice(0,12)}-${t.toString(36)}`,startedAt:backend.now()};post('live',0,0)}).catch(()=>setBoardNote('The leaderboard is offline. Your score still counts here.'))
  }
  function score(correct:boolean){const p=points+(correct?1:0),s=correct?streak+1:0,b=Math.max(best,s);setPoints(p);setStreak(s);setBest(b);post('live',p,b);return {p,b}}
@@ -34,7 +34,7 @@ export default function SpeedRound({family,badge,hour,onDone}:{family:ExplorerFa
   if(phase.mode!=='timed'||phase.flash||left<=0)return
   if(phase.step==='family'){const correct=choice===phase.graph.family;score(correct);setPhase({...phase,flash:correct?`right:${choice}`:`wrong:${choice}`});setTimeout(()=>setPhase(p=>p.mode==='timed'?{...p,step:'equation',flash:null}:p),correct?250:900);return}
   const correct=choice===phase.graph.answer;score(correct);setGraphs(g=>g+1);setPhase({...phase,flash:correct?`right:${choice}`:`wrong:${choice}`})
-  setTimeout(()=>{counter.current++;setPhase(p=>p.mode==='timed'?{mode:'timed',graph:speedGraph(`t${counter.current}`,counter.current,Math.random),step:'family',flash:null}:p)},correct?250:900)
+  setTimeout(()=>{counter.current++;setPhase(p=>p.mode==='timed'?{mode:'timed',graph:speedGraph(sec,`t${counter.current}`,counter.current,Math.random),step:'family',flash:null}:p)},correct?250:900)
  }
  // Warm-ups: family must be right (a miss shows the other parent); an equation miss starts the warm-ups over
  function answerWarm(choice:string){
@@ -43,10 +43,10 @@ export default function SpeedRound({family,badge,hour,onDone}:{family:ExplorerFa
   if(phase.step==='family'){
    if(choice===g.family){setPhase({...phase,step:'equation',message:'',ok:true});return}
    const other:ExplorerFamily=g.family==='quadratic'?'absolute':g.family==='absolute'?'quadratic':family
-   setPhase({...phase,graph:phase.which===1?speedGraph(`w1-${++counter.current}`,9,Math.random,{family:other,sign:1,count:4}):warmUp(2,family,Math.random),message:`Not quite: that graph was ${familyNames[g.family].toLowerCase()}. Here is a new graph. Name its parent function.`,ok:false});return
+   setPhase({...phase,graph:phase.which===1?speedGraph(sec,`w1-${++counter.current}`,9,Math.random,{family:other,spec:sec==='a'?{a:2}:sec==='h'?{h:3}:{k:3},count:4}):warmUp(sec,2,family,Math.random),message:`Not quite: that graph was ${familyNames[g.family].toLowerCase()}. Here is a new graph. Name its parent function.`,ok:false});return
   }
   if(choice===g.answer){setPhase({...phase,step:'feedback',message:phase.which===1?'Correct! One more warm-up.':'Correct! You are ready for the timed round.',ok:true});return}
-  setPhase({mode:'warmup',which:1,step:'family',graph:warmUp(1,family,Math.random),message:'Not quite. The warm-ups start over with a new graph. The equation was:',ok:false,tex:g.answer})
+  setPhase({mode:'warmup',which:1,step:'family',graph:warmUp(sec,1,family,Math.random),message:'Not quite. The warm-ups start over with a new graph. The equation was:',ok:false,tex:g.answer})
  }
  const graph=phase.mode==='warmup'||phase.mode==='timed'?phase.graph:null,step=phase.mode==='warmup'||phase.mode==='timed'?phase.step:null
  const flash=phase.mode==='timed'?phase.flash:null
@@ -57,13 +57,13 @@ export default function SpeedRound({family,badge,hour,onDone}:{family:ExplorerFa
   {phase.mode==='ready'?<div className="a2l-card"><h2>Warm-ups done!</h2><p>The timed round lasts 60 seconds. Name each graph&apos;s parent function, then pick its equation. Each correct answer is 1 point, so a graph is worth 2.</p><button className="ffg-primary" type="button" onClick={start}>Start the 60-second round</button></div>
   :phase.mode==='done'?null
   :graph&&<div className="a2l-speed-work">
-   <div className="a2l-speed-graph">{phase.mode==='warmup'&&<p className="ffg-chip">{`WARM-UP ${phase.which} OF 2 · NOT TIMED`}</p>}<div className="a2r-legend" aria-hidden="true"><span className="a2r-parent">┄ Parent f</span><span className="a2r-child">━ g</span></div><ExplorerGraph family={graph.family} values={{...identityVars,k:graph.k}} pinned={[]} onToggle={()=>{}}/></div>
+   <div className="a2l-speed-graph">{phase.mode==='warmup'&&<p className="ffg-chip">{`WARM-UP ${phase.which} OF 2 · NOT TIMED`}</p>}<div className="a2r-legend" aria-hidden="true"><span className="a2r-parent">┄ Parent f</span><span className="a2r-child">━ g</span></div><ExplorerGraph family={graph.family} values={graph.vars} pinned={[]} onToggle={()=>{}}/></div>
    <div className="a2l-card">
     {step==='family'?<><h2>Name the parent function.</h2><div className="a2l-choices">{graph.familyChoices.map(f=><button key={f} type="button" className={mark(f)} onClick={()=>phase.mode==='timed'?answerTimed(f):answerWarm(f)}>{familyNames[f]}</button>)}</div></>
     :step==='equation'?<><h2>What is the equation of the transformed function g(x)?</h2><div className="a2l-choices">{graph.equationChoices.map(c=><button key={c.id} type="button" className={mark(c.id)} onClick={()=>phase.mode==='timed'?answerTimed(c.id):answerWarm(c.id)}><Formula>{c.tex!}</Formula></button>)}</div></>
     :null}
     {phase.mode==='warmup'&&phase.message?<p className={`a2l-feedback ${phase.ok?'a2l-right':''}`} role="status">{phase.message}{phase.tex?<> <Formula>{phase.tex}</Formula></>:null}</p>:null}
-    {phase.mode==='warmup'&&phase.step==='feedback'&&<button className="ffg-primary" type="button" onClick={()=>setPhase(phase.which===1?{mode:'warmup',which:2,step:'family',graph:warmUp(2,family,Math.random),message:'',ok:false}:{mode:'ready'})}>{phase.which===1?'Warm-up 2 →':'Continue →'}</button>}
+    {phase.mode==='warmup'&&phase.step==='feedback'&&<button className="ffg-primary" type="button" onClick={()=>setPhase(phase.which===1?{mode:'warmup',which:2,step:'family',graph:warmUp(sec,2,family,Math.random),message:'',ok:false}:{mode:'ready'})}>{phase.which===1?'Warm-up 2 →':'Continue →'}</button>}
    </div>
   </div>}
  </section>

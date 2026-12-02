@@ -109,34 +109,82 @@ Download completion record	Descargar el registro de finalización
 Vertical Translations	Traslaciones verticales
 Horizontal Translations	Traslaciones horizontales
 Reflections, Stretches and Shrinks	Reflexiones, estiramientos y compresiones
+Graph a parent function, connect f(x), the model and g(x), then identify and write vertical translations (k), horizontal translations (h), and reflections, stretches and shrinks (a).	Grafica una función base, conecta f(x), el modelo y g(x), y después identifica y escribe traslaciones verticales (k), traslaciones horizontales (h) y reflexiones, estiramientos y compresiones (a).
+Three sections: k, h and a	Tres secciones: k, h y a
+Cancel	Cancelar
+with the parent rule.	con la regla de la función base.
+Section 1 needs no code. Press Begin Section 1.	La Sección 1 no necesita código. Pulsa Comenzar la Sección 1.
+Check your Transformations Guide. You should have:	Revisa tu Guía de transformaciones. Debes tener:
+Your name and your partner’s name at the top of the page	Tu nombre y el de tu pareja arriba de la página
+Box 1: Parent	Recuadro 1: Función base
+Box 2: Model	Recuadro 2: Modelo
+The parent equation written in Box 1	La ecuación de la función base escrita en el Recuadro 1
+The parent graphed in Box 1 with at least 5 points	La función base graficada en el Recuadro 1 con al menos 5 puntos
+Copy the Parent line into Box 1: Parent. Blue always means the parent f.	Copia la línea Función base en el Recuadro 1: Función base. El azul siempre indica la función base f.
+The Parent line copied into Box 1	La línea Función base copiada en el Recuadro 1
+Copy the Model line into Box 2: Model.	Copia la línea Modelo en el Recuadro 2: Modelo.
+The Model line copied into Box 2	La línea Modelo copiada en el Recuadro 2
+Questions 1 and 2	Preguntas 1 y 2
+At least 5 points: the origin and two on each side of the y-axis	Al menos 5 puntos: el origen y dos a cada lado del eje y
+Each parent point moved	Cada punto de la función base movido
+g drawn through the moved points	g dibujada por los puntos movidos
+Question 1 description written	Descripción de la Pregunta 1 escrita
+Question 2 description written	Descripción de la Pregunta 2 escrita
+Graphs and labels compared with your partner	Gráficas y etiquetas comparadas con tu pareja
+Review the conclusions	Repasar las conclusiones
+Done reviewing	Terminé de repasar
+Do the notation practice problems in the conclusions box.	Haz los problemas de práctica de notación del recuadro de conclusiones.
+The notation practice problems done	Los problemas de práctica de notación hechos
+Describe and write transformations of parent functions: g(x) = f(x) + k, g(x) = f(x − h) and g(x) = a · f(x).	Describe y escribe transformaciones de funciones base: g(x) = f(x) + k, g(x) = f(x − h) y g(x) = a · f(x).
+How independently can you describe and write transformations of parent functions: g(x) = f(x) + k, g(x) = f(x − h) and g(x) = a · f(x)?	¿Con cuánta independencia puedes describir y escribir transformaciones de funciones base: g(x) = f(x) + k, g(x) = f(x − h) y g(x) = a · f(x)?
+Parent function graphed	Función base graficada
+Question sets to pass	Conjuntos de preguntas para avanzar
+Speed round points	Puntos de la ronda rápida
+Conclusions right on the first try	Conclusiones correctas al primer intento
+Answer both reflections, then press “Press to save image” or “Download completion record.”	Responde las dos reflexiones y después pulsa “Pulsa para guardar la imagen” o “Descargar el registro de finalización”.
+All three sections complete	Las tres secciones completas
+You finished all three sections. Turn in your completion records with your Transformations Guide.	Terminaste las tres secciones. Entrega tus registros de finalización con tu Guía de transformaciones.
+Complete the Section 2 summary on your guide: what h does, and the blanks for h > 0 and h < 0.	Completa el resumen de la Sección 2 en tu guía: qué hace h y los espacios para h > 0 y h < 0.
+Complete the Section 3 summary on your guide: what a = −1 does, and the blanks for |a| > 1 and 0 < |a| < 1.	Completa el resumen de la Sección 3 en tu guía: qué hace a = −1 y los espacios para |a| > 1 y 0 < |a| < 1.
+horizontal translation of f(x) by h units (right when h > 0, left when h < 0)	traslación horizontal de f(x) de h unidades (hacia la derecha si h > 0, hacia la izquierda si h < 0)
+horizontal translation of f(x) by h units (left when h > 0, right when h < 0)	traslación horizontal de f(x) de h unidades (hacia la izquierda si h > 0, hacia la derecha si h < 0)
+vertical translation of f(x) by h units	traslación vertical de f(x) de h unidades
+reflection of f(x) in the y-axis	reflexión de f(x) respecto al eje y
+Subtracting h inside f moves every point h units sideways: right when h is positive, left when h is negative.	Restar h dentro de f mueve cada punto h unidades hacia un lado: a la derecha si h es positivo, a la izquierda si h es negativo.
+g(x) = f(x − h) is a…	g(x) = f(x − h) es una…
+g(x) = −f(x) is a…	g(x) = −f(x) es una…
+vertical shrink of f(x)	compresión vertical de f(x)
+vertical translation of f(x) 1 unit down	traslación vertical de f(x) de 1 unidad hacia abajo
+reflection in the x-axis	reflexión respecto al eje x
+Every y-value changes sign: a reflection in the x-axis	Cada valor de y cambia de signo: una reflexión respecto al eje x
+Every x-value changes sign: a reflection in the y-axis	Cada valor de x cambia de signo: una reflexión respecto al eje y
+a = −1 multiplies every output by −1. Points above the x-axis flip below it and points below flip above: a reflection in the x-axis. Points on the x-axis stay put.	a = −1 multiplica cada salida por −1. Los puntos de arriba del eje x pasan abajo y los de abajo pasan arriba: una reflexión respecto al eje x. Los puntos sobre el eje x no se mueven.
+a = −1 changes the sign of every y-value, so the graph flips over the x-axis.	a = −1 cambia el signo de cada valor de y, así que la gráfica se voltea sobre el eje x.
+a = 1/2 multiplies every y-value by 1/2. The graph is pulled toward the x-axis: a vertical shrink. When 0 < |a| < 1, the graph shrinks.	a = 1/2 multiplica cada valor de y por 1/2. La gráfica se acerca al eje x: una compresión vertical. Cuando 0 < |a| < 1, la gráfica se comprime.
+Change the sign of every parent y-value (flip each point over the x-axis) and draw g through the moved points.	Cambia el signo de cada valor de y de la función base (voltea cada punto sobre el eje x) y dibuja g por los puntos movidos.
+change the sign of every parent y-value (flip each point over the x-axis)	cambia el signo de cada valor de y de la función base (voltea cada punto sobre el eje x)
+Tap a = −1 and a = 1 and watch g flip over the x-axis.	Toca a = −1 y a = 1 y observa cómo g se voltea sobre el eje x.
+“Your values” puts the chosen a into the model.	“Tus valores” pone la a elegida en el modelo.
 `
 const direction:Record<string,string>={up:'hacia arriba',down:'hacia abajo',left:'hacia la izquierda',right:'hacia la derecha'}
 const unitsEs=(n:string)=>`${n} ${n==='1'?'unidad':'unidades'}`
 const familyEs:Record<string,string>={'absolute value':'valor absoluto',quadratic:'cuadrática',linear:'lineal',constant:'constante'}
+const colorEs:Record<string,string>={green:'verde',purple:'morado',gold:'dorado'}
+const sectionNameRe=/^(Vertical Translations|Horizontal Translations|Reflections, Stretches and Shrinks)$/
 /** Numbered sentences from the lesson. `tr` translates a fixed fragment. */
 export function a2LessonTemplate(body:string,tr:(text:string)=>string):string|undefined{
  const rules:[RegExp,(...m:string[])=>string][]=[
-  [/^(✓ Slider set|Set the slider): k = (.+)$/,(_,s,k)=>`${s.startsWith('✓')?'✓ Control listo':'Ajusta el control'}: k = ${k}`],
   [/^Card (\d+) of (\d+)$/,(_,a,b)=>`Tarjeta ${a} de ${b}`],
   [/^Step (\d+) of (\d+)$/,(_,a,b)=>`Paso ${a} de ${b}`],
   [/^Set (\d+): get both questions right on the first try\. Write each value and equation in Questions 1 and 2 of your guide\.$/,(_,n)=>`Conjunto ${n}: acierta las dos preguntas al primer intento. Escribe cada valor y ecuación en las Preguntas 1 y 2 de tu guía.`],
   [/^Your parent function: (.+)\. You will graph it first\.$/,(_,f)=>`Tu función base: ${tr(f).toLocaleLowerCase('es')}. Primero la vas a graficar.`],
-  [/^Your numbers: k = (.+) and k = (.+)\.$/,(_,a,b)=>`Tus números: k = ${a} y k = ${b}.`],
   [/^Points (\d+) · best streak (\d+) · graphs (\d+)$/,(_,p,b,g)=>`Puntos ${p} · mejor racha ${b} · gráficas ${g}`],
   [/^First try: (\d+)\/(\d+)$/,(_,a,b)=>`Al primer intento: ${a}/${b}`],
   [/^WARM-UP (\d) OF 2 · NOT TIMED$/,(_,n)=>`CALENTAMIENTO ${n} DE 2 · SIN TIEMPO`],
-  [/^Every point moves (up|down) (\d+) units?$/,(_,d,n)=>`Todos los puntos se mueven ${unitsEs(n)} ${direction[d]}`],
   [/^k = (.+) is added to every output, so every y-value changes by (.+): the graph moves (up|down) (\d+) units?\.$/,(_,k,v,d,n)=>`k = ${k} se suma a cada salida, así que cada valor de y cambia en ${v}: la gráfica se mueve ${unitsEs(n)} ${direction[d]}.`],
   [/^Not quite: that graph was (.+)\. Here is a new graph\. Name its parent function\.$/,(_,f)=>`Todavía no: esa gráfica era ${familyEs[f]??f}. Aquí tienes otra gráfica. Nombra su función base.`],
-  [/^Code accepted for Section (\d): (.+)\. That section is being built and opens soon\.$/,(_,n,name)=>`Código aceptado para la Sección ${n}: ${tr(name)}. Esa sección está en construcción y se abrirá pronto.`],
   [/^Answer both reflections, then press “Press to save image” or “Download completion record\.” Your Section (\d) access code appears after you save\.$/,(_,n)=>`Responde las dos reflexiones y después pulsa “${tr('Press to save image')}” o “Descargar el registro de finalización”. Tu código de acceso para la Sección ${n} aparece después de guardar.`],
-  [/^Your access code for Section (\d) \((.+)\):$/,(_,n,name)=>`Tu código de acceso para la Sección ${n} (${tr(name)}):`],
-  [/^Write it on your Transformations Guide\. Section (\d) opens soon\.$/,(_,n)=>`Escríbelo en tu Guía de transformaciones. La Sección ${n} se abrirá pronto.`],
-  [/^On your Transformations Guide, Section 1, Question 1 grid: lightly graph (.+) with your points\.$/,(_,f)=>`En tu Guía de transformaciones, Sección 1, cuadrícula de la Pregunta 1: grafica suavemente ${f} con tus puntos.`],
-  [/^Move every parent point (up|down) (\d+) units? and draw g through the moved points\.$/,(_,d,n)=>`Mueve cada punto de la función base ${unitsEs(n)} ${direction[d]} y dibuja g por los puntos movidos.`],
   [/^Label the graph (.+)\.$/,(_,e)=>`Rotula la gráfica ${e}.`],
-  [/^Question 2 grid: graph (.+), move every point (up|down) (\d+) units?, draw g and label it (.+)\.$/,(_,f,d,n,e)=>`Cuadrícula de la Pregunta 2: grafica ${f}, mueve cada punto ${unitsEs(n)} ${direction[d]}, dibuja g y rotúlala ${e}.`],
-  [/^Under each graph, describe how g\(x\) is transformed from f\(x\)\. Example: g\(x\) is a vertical translation (\d+) units? (up|down) of f\(x\)\.$/,(_,n,d)=>`Debajo de cada gráfica, describe cómo se transforma g(x) a partir de f(x). Ejemplo: g(x) es una traslación vertical de f(x) de ${unitsEs(n)} ${direction[d]}.`],
   // Conclusion cards
   [/^translation (up|down|left|right) (\d+) units?$/,(_,d,n)=>`traslación de ${unitsEs(n)} ${direction[d]}`],
   [/^Subtracting (\d+) outside f lowers every y-value by (\d+)\.$/,(_,a,b)=>`Restar ${a} fuera de f baja cada valor de y en ${b}.`],
@@ -153,6 +201,70 @@ export function a2LessonTemplate(body:string,tr:(text:string)=>string):string|un
   [/^f\(x\) = (.+) has no x: every output is (.+), a horizontal line\. That is the constant family\.$/,(_,v,w)=>`f(x) = ${v} no tiene x: cada salida es ${w}, una recta horizontal. Esa es la familia constante.`],
   [/^g\(x\) = f\(x\) − (\d+) is a…$/,(_,n)=>`g(x) = f(x) − ${n} es una…`],
   [/^g\(x\) = f\(x\) \+ k is a…$/,()=>`g(x) = f(x) + k es una…`],
+  [/^(✓ Slider set|Set the slider|✓ Set|Tap): ([kha]) = (.+)$/,(_,s,v,n)=>`${({'✓ Slider set':'✓ Control listo','Set the slider':'Ajusta el control','✓ Set':'✓ Listo','Tap':'Toca'} as Record<string,string>)[s]}: ${v} = ${n}`],
+  [/^Your numbers: ([kha]) = (.+) and [kha] = (.+)\.$/,(_,v,a,b)=>`Tus números: ${v} = ${a} y ${v} = ${b}.`],
+  [/^Every point moves (up|down|right|left) ([\d/]+) units?$/,(_,d,n)=>`Todos los puntos se mueven ${unitsEs(n)} ${direction[d]}`],
+  [/^Question ([12]): Move the (green|purple) ([kh]) slider to (.+)\. On your guide, write the values and equation lines for [kh] = (.+)\. How do the points of g compare with the points of f\?$/,(_,q,col,v,n)=>`Pregunta ${q}: Mueve el control ${colorEs[col]} ${v} a ${n}. En tu guía, escribe las líneas de tus valores y de la ecuación para ${v} = ${n}. ¿Cómo se comparan los puntos de g con los puntos de f?`],
+  [/^Question 1: Tap a = −1\. On your guide, write the values and equation lines for a = −1\. How do the points of g compare with the points of f\?$/,()=>'Pregunta 1: Toca a = −1. En tu guía, escribe las líneas de tus valores y de la ecuación para a = −1. ¿Cómo se comparan los puntos de g con los puntos de f?'],
+  [/^Question 2: Now use the gold a slider\. Move it to (.+)\. On your guide, write the values and equation lines for a = .+\. How do the points of g compare with the points of f\?$/,(_,n)=>`Pregunta 2: Ahora usa el control dorado a. Muévelo a ${n}. En tu guía, escribe las líneas de tus valores y de la ecuación para a = ${n}. ¿Cómo se comparan los puntos de g con los puntos de f?`],
+  [/^Section (\d): (.+)$/,(_,n,name)=>sectionNameRe.test(name)?`Sección ${n}: ${tr(name)}`:''],
+  [/^Section (\d) steps$/,(_,n)=>`Pasos de la Sección ${n}`],
+  [/^Section (\d) summary$/,(_,n)=>`Resumen de la Sección ${n}`],
+  [/^The Section (\d) summary blanks filled in$/,(_,n)=>`Los espacios del resumen de la Sección ${n} completos`],
+  [/^Begin Section (\d)$/,(_,n)=>`Comenzar la Sección ${n}`],
+  [/^Start Section (\d) →$/,(_,n)=>`Empezar la Sección ${n} →`],
+  [/^Code accepted for Section (\d): (.+)\. Press Begin Section \d\.$/,(_,n,name)=>`Código aceptado para la Sección ${n}: ${tr(name)}. Pulsa Comenzar la Sección ${n}.`],
+  [/^Answer both reflections, then press “Press to save image” or “Download completion record\.” Your Section (\d) access code is on the record and appears here after you save\.$/,(_,n)=>`Responde las dos reflexiones y después pulsa “Pulsa para guardar la imagen” o “Descargar el registro de finalización”. Tu código de acceso para la Sección ${n} está en el registro y aparece aquí después de guardar.`],
+  [/^Your access code for Section (\d) \((.+)\):$/,(_,n,name)=>`Tu código de acceso para la Sección ${n} (${tr(name)}):`],
+  [/^Write it on your Transformations Guide\. You need it to open Section (\d) later\.$/,(_,n)=>`Escríbelo en tu Guía de transformaciones. Lo necesitarás para abrir la Sección ${n} más tarde.`],
+  [/^Section (\d) access code: (.+)$/,(_,n,code)=>`Código de acceso para la Sección ${n}: ${code}`],
+  [/^Section (\d) access code$/,(_,n)=>`Código de acceso para la Sección ${n}`],
+  [/^(\d)(\.| ·) (.+)$/,(_,n,sep,name)=>sectionNameRe.test(name)?`${n}${sep} ${tr(name)}`:''],
+  [/^Turn to Section (\d) of your Transformations Guide, both of you\. Write your name and your partner's name at the top of every page\.$/,(_,n)=>`Abran su Guía de transformaciones en la Sección ${n}, los dos. Escribe tu nombre y el de tu pareja arriba de cada página.`],
+  [/^Transformations Guide open to Section (\d)$/,(_,n)=>`Guía de transformaciones abierta en la Sección ${n}`],
+  [/^In Box 1 of Section (\d), write this equation and graph it with your points:$/,(_,n)=>`En el Recuadro 1 de la Sección ${n}, escribe esta ecuación y grafícala con tus puntos:`],
+  [/^Tap a point on f or g: its matching point appears on the other graph and follows ([kha])\.$/,(_,v)=>`Toca un punto de f o de g: su punto correspondiente aparece en la otra gráfica y sigue a ${v}.`],
+  [/^“Your values” puts the slider’s ([kh]) into the model\.$/,(_,v)=>`“Tus valores” pone la ${v} del control en el modelo.`],
+  [/^The (green|purple|gold) number always matches ([kha])\.$/,(_,col,v)=>`El número ${colorEs[col]} siempre coincide con ${v}.`],
+  [/^Tap a point on f, then change ([kha]): its partner point on g moves first and the curve follows\.$/,(_,v)=>`Toca un punto de f y después cambia ${v}: su punto pareja en g se mueve primero y la curva lo sigue.`],
+  [/^is (green|purple|gold) like its (slider|control)\.$/,(_,col)=>`es ${colorEs[col]} como su control.`],
+  [/^Move the (green|purple) ([kh]) slider and watch g move\.$/,(_,col,v)=>`Mueve el control ${colorEs[col]} ${v} y observa cómo se mueve g.`],
+  [/^(f\(x\) = .+) graphed lightly on the Question 1 grid$/,(_,f)=>`${f} graficada suavemente en la cuadrícula de la Pregunta 1`],
+  [/^([kha]) = (.+), your values line and equation line written in Question ([12])$/,(_,v,n,q)=>`${v} = ${n}, la línea de tus valores y la de la ecuación escritas en la Pregunta ${q}`],
+  [/^(f\(x\) = .+) and g graphed on the Question 2 grid$/,(_,f)=>`${f} y g graficadas en la cuadrícula de la Pregunta 2`],
+  [/^Graph labeled (.+)$/,(_,e)=>`Gráfica rotulada ${e}`],
+  [/^Points \((\d+)\) and best streak \((\d+)\) written in the speed-round box$/,(_,p,b)=>`Puntos (${p}) y mejor racha (${b}) escritos en el recuadro de la ronda rápida`],
+  [/^On your Transformations Guide, Section (\d), Question 1 grid: lightly graph (.+) with your points\.$/,(_,n,f)=>`En tu Guía de transformaciones, Sección ${n}, cuadrícula de la Pregunta 1: grafica suavemente ${f} con tus puntos.`],
+  [/^[Mm]ove every parent point (up|down|right|left) (\d+) units?( and draw g through the moved points\.)?$/,(_,d,n,tail)=>`${tail?'M':'m'}ueve cada punto de la función base ${unitsEs(n)} ${direction[d]}${tail?' y dibuja g por los puntos movidos.':''}`],
+  [/^[Mm]ultiply every parent y-value by (.+?)( and draw g through the moved points\.)?$/,(_,n,tail)=>`${tail?'M':'m'}ultiplica cada valor de y de la función base por ${n}${tail?' y dibuja g por los puntos movidos.':''}`],
+  [/^Question 2 grid: graph (f\(x\) = [^,]+), (.+), draw g and label it (.+)\.$/,(_,f,move,e)=>{const m=tr(move);return m===move?'':`Cuadrícula de la Pregunta 2: grafica ${f}, ${m}, dibuja g y rotúlala ${e}.`}],
+  [/^Under each graph, describe how g\(x\) is transformed from f\(x\)\. Example: (.+)\.$/,(_,ex)=>{const t=tr(ex);return t===ex?'':`Debajo de cada gráfica, describe cómo se transforma g(x) a partir de f(x). Ejemplo: ${t}.`}],
+  [/^g\(x\) is a (vertical|horizontal) translation (\d+) units? (up|down|right|left) of f\(x\)$/,(_,v,n,d)=>`g(x) es una traslación ${v} de f(x) de ${unitsEs(n)} ${direction[d]}`],
+  [/^g\(x\) is a reflection in the x-axis of f\(x\)$/,()=>'g(x) es una reflexión de f(x) respecto al eje x'],
+  [/^g\(x\) is a vertical (stretch|shrink) of f\(x\) by a factor of (.+)$/,(_,k,n)=>`g(x) es ${k==='stretch'?'un estiramiento':'una compresión'} vertical de f(x) por un factor de ${n}`],
+  [/^g\(x\) = f\(x − (\d+)\): h = \1\. Inside you see a minus sign, but every point moves right (\d+) units?\. Inside the parentheses, the sign is the opposite of the direction\.$/,(_,n)=>`g(x) = f(x − ${n}): h = ${n}. Adentro ves un signo menos, pero cada punto se mueve ${unitsEs(n)} hacia la derecha. Dentro del paréntesis, el signo es el contrario de la dirección.`],
+  [/^g\(x\) = f\(x \+ (\d+)\) is f\(x − \((−\d+)\)\): h = −\d+\. Inside you see a plus sign, but every point moves left \d+ units?\. Inside the parentheses, the sign is the opposite of the direction\.$/,(_,n,h)=>`g(x) = f(x + ${n}) es f(x − (${h})): h = ${h}. Adentro ves un signo más, pero cada punto se mueve ${unitsEs(n)} hacia la izquierda. Dentro del paréntesis, el signo es el contrario de la dirección.`],
+  [/^Every y-value is multiplied by (.+): a vertical (stretch|shrink) by a factor of (.+)$/,(_,a,k,n)=>`Cada valor de y se multiplica por ${a}: ${k==='stretch'?'un estiramiento':'una compresión'} vertical por un factor de ${n}`],
+  [/^a = (\d+) multiplies every y-value by \d+\. The graph is pulled away from the x-axis: a vertical stretch\. When \|a\| > 1, the graph stretches\.$/,(_,n)=>`a = ${n} multiplica cada valor de y por ${n}. La gráfica se aleja del eje x: un estiramiento vertical. Cuando |a| > 1, la gráfica se estira.`],
+  [/^x \+ (\d+) = x − \(−\d+\), so h = −\d+\. A plus sign inside moves the graph left\.$/,(_,n)=>`x + ${n} = x − (−${n}), así que h = −${n}. Un signo más adentro mueve la gráfica hacia la izquierda.`],
+  [/^The (\d+) is inside the absolute value with a plus sign: h = −\d+, so the graph moves left \d+ units?\.$/,(_,n)=>`El ${n} está dentro del valor absoluto con un signo más: h = −${n}, así que la gráfica se mueve ${unitsEs(n)} hacia la izquierda.`],
+  [/^vertical stretch by a factor of (\d+)$/,(_,n)=>`estiramiento vertical por un factor de ${n}`],
+  [/^For g\(x\) = \(x − (\d+)\)², what is h, and which way does the graph move\?$/,(_,n)=>`Para g(x) = (x − ${n})², ¿cuánto vale h y hacia dónde se mueve la gráfica?`],
+  [/^h = (−?\d+): (right|left|down|up) (\d+) units?$/,(_,h,d,n)=>`h = ${h}: ${unitsEs(n)} ${direction[d]}`],
+  [/^\(x − (\d+)\) matches x − h with h = \d+\. Positive h moves the graph right\.$/,(_,n)=>`(x − ${n}) coincide con x − h con h = ${n}. Una h positiva mueve la gráfica hacia la derecha.`],
+  [/^Let f\(x\) = (.+)\. Write a function g whose graph is a translation (\d+) units? to the (left|right) of the graph of f\.$/,(_,f,n,d)=>`Sea f(x) = ${f}. Escribe una función g cuya gráfica sea una traslación de ${unitsEs(n)} ${direction[d]} de la gráfica de f.`],
+  [/^Replace x with (x [+−] \d+) everywhere in f: (.+)\.$/,(_,x,w)=>`Reemplaza x por ${x} en toda f: ${w}.`],
+  [/^g\(x\) = f\(x \+ (\d+)\) is a…$/,(_,n)=>`g(x) = f(x + ${n}) es una…`],
+  [/^The graph of g\(x\) = (.+) is a vertical…$/,(_,e)=>`La gráfica de g(x) = ${e} es una transformación vertical:`],
+  [/^(stretch|shrink) by a factor of (.+)$/,(_,k,n)=>`${k==='stretch'?'estiramiento':'compresión'} por un factor de ${n}`],
+  [/^translation ([\d/]+) units? (up|down)$/,(_,n,d)=>`traslación de ${unitsEs(n)} ${direction[d]}`],
+  [/^a = (\d+) and \|a\| > 1: every y-value is multiplied by \d+, so the graph stretches away from the x-axis\.$/,(_,n)=>`a = ${n} y |a| > 1: cada valor de y se multiplica por ${n}, así que la gráfica se estira alejándose del eje x.`],
+  [/^a = (1\/\d) and 0 < a < 1: every y-value is multiplied by 1\/\d, so the graph shrinks toward the x-axis\.$/,(_,n)=>`a = ${n} y 0 < a < 1: cada valor de y se multiplica por ${n}, así que la gráfica se comprime hacia el eje x.`],
+  [/^Let f\(x\) = (.+)\. Write a function g whose graph is a reflection in the x-axis of the graph of f\.$/,(_,f)=>`Sea f(x) = ${f}. Escribe una función g cuya gráfica sea una reflexión de la gráfica de f respecto al eje x.`],
+  [/^g\(x\) = −f\(x\) = (.+)\. Only the sign of the whole output changes; the inside stays the same\.$/,(_,e)=>`g(x) = −f(x) = ${e}. Solo cambia el signo de toda la salida; lo de adentro queda igual.`],
+  [/^Let f\(x\) = (.+)\. Write a function g whose graph is a vertical shrink of the graph of f by a factor of 1\/3\.$/,(_,f)=>`Sea f(x) = ${f}. Escribe una función g cuya gráfica sea una compresión vertical de la gráfica de f por un factor de 1/3.`],
+  [/^g\(x\) = \(1\/3\)·f\(x\) = (.+)\. Multiply every term of the output by 1\/3\.$/,(_,e)=>`g(x) = (1/3)·f(x) = ${e}. Multiplica cada término de la salida por 1/3.`],
+  [/^f\(x\) = x \+ (\d+) is the parent y = x translated up (\d+) units?: a straight line, the linear family\.$/,(_,n)=>`f(x) = x + ${n} es la función base y = x trasladada ${unitsEs(n)} hacia arriba: una recta, la familia lineal.`],
  ]
  for(const [pattern,replace] of rules){const m=body.match(pattern);if(m){const out=replace(...m);if(out)return out}}
  return undefined

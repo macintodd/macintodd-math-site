@@ -1314,9 +1314,9 @@
       "generated": true,
       "output": "algebra-2/a2-transformations-lesson/transformations-guide.pdf",
       "generator": "scripts/create-a2-transformations-guide.py",
-      "selectionReason": "Teacher-requested blank Transformations Guide (student notes/recording sheet) for the A2 Transformations Lesson: notation summary, Section 1 (k) boxes. Generated, no answers.",
-      "publishedSha256": "7cd7f3f06b179ab79dd45e391e431ac6ca03a22b478b271ede17331f64b0fb5d",
-      "publishedPages": 3
+      "selectionReason": "Teacher-requested blank Transformations Guide (student notes/recording sheet) for the A2 Transformations Lesson: summary boxes and two pages each for Sections 1 (k), 2 (h) and 3 (a). Printed in black and white; no color references. Generated, no answers.",
+      "publishedSha256": "0dd05eace4838dc69aa01a120513eed8c01e9595c3292cc773263d3d0e638cbb",
+      "publishedPages": 7
     }
   ]
 }
