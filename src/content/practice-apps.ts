@@ -1,3 +1,4 @@
+import {actTitle,actInfo} from '../lib/act-function-translations.ts'
 import {compositionTitle,compositionInfo} from '../lib/composition-practice.ts'
 import {matchTitle,matchInfo} from '../lib/function-match.ts'
 import {reviewTitle,reviewInfo} from '../lib/ap-test-review.ts'
@@ -10,7 +11,7 @@ import {rigidSkills,skillTitles,skillGoals} from '../lib/rigid-skills.ts'
 import {a2RigidInfo,a2RigidTitles} from '../lib/a2-rigid-info.ts'
 import {explorerInfo,explorerTitle} from '../lib/a2-explorer.ts'
 import {lessonInfo,lessonTitle} from '../lib/a2-lesson.ts'
-export const appCategories=['Arithmetic foundations','Equations and factoring','Functions','Precalculus','AP Precalculus','Transformations','Linear graphs and equations','Games','Puzzles'] as const
+export const appCategories=['Arithmetic foundations','Equations and factoring','Functions','Precalculus','AP Precalculus','ACT','Transformations','Linear graphs and equations','Games','Puzzles'] as const
 export type AppCategory=typeof appCategories[number]
 export type AppCourse='algebra-2'|'precalculus'
 export type LessonReference={course:AppCourse;slug:string}
@@ -20,6 +21,7 @@ const p=(slug:string):LessonReference=>({course:'precalculus',slug})
 // The A2 sequence also appears in the Transformations course disclosures; Beta/All retain their sequence heading.
 export const a2TransformationSequence='A2 Transformation Sequence'
 export const practiceApps:PracticeApp[]=[
+ {slug:'act/function-translations',title:actTitle,description:actInfo.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:actInfo,category:'ACT',courses:['algebra-2','precalculus'],lessons:[],note:'Two-question ACT-style check · six graph versions · one attempt each · ½ point per redo · no survey'},
  {slug:'precalculus-composition-1-8b',title:compositionTitle,description:compositionInfo.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:compositionInfo,category:'Precalculus',courses:['precalculus'],lessons:[],note:'1.8B handout practice · free hints and retries · interval notation · local resume codes'},
  {slug:'function-match',title:matchTitle,description:matchInfo.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:matchInfo,category:'Games',courses:['algebra-2','precalculus'],lessons:[p('parent-functions')],note:'18 equation–graph pairs · five families · shifts only · local named results'},
  {slug:'ap-precalculus-test-review',title:reviewTitle,description:reviewInfo.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:reviewInfo,category:'AP Precalculus',courses:['precalculus'],lessons:[],note:'Original AP-style questions · first score preserved · retry misses only · local results'},
