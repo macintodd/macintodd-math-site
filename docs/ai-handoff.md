@@ -1,3 +1,10 @@
+## Teacher links page `/info.html` · December 3, 2026
+
+- New static teacher page `public/info.html` (noindex, not linked from student pages): A2 lesson quick buttons (Go Word, leaderboard, hub), the A2 Transformation Sequence 1–6 + Explorer + Lessons 1–4 + Go Word, scores/records (leaderboard, slope submissions, Card Clash teacher, AP survey), teacher demos, MathBoard Catalog Admin and guides, practice app groups, practice collections, courses, GitHub/Vercel/Firebase consoles, Google Classroom/ChatGPT/Gemini. "My Apps" link waits for the teacher's exact URL.
+- Practice Apps now accepts `/apps?category=<category>` (e.g. `Transformations`, `beta`, `all`); a valid value opens and remembers that category like choosing it in the menu (same category-only cookie); invalid values are ignored.
+- Validation: typecheck, lint, directory test, production build; every internal link on the page returns 200 (AP survey 307 → survey); category links checked in the browser; no horizontal overflow at 1180 px or 390 px.
+- Deployment: pushed to `claude/a2-transformations-lesson`; not yet on main.
+
 ## A2 Transformations Lesson · split into four widgets, go word, device saving · December 3, 2026
 
 - Teacher feedback after class use (December 2): split the lesson into four widgets — `/apps/beta/a2-vertical-translations`, `a2-horizontal-translations`, `a2-reflections`, `a2-vertical-stretches` (1–4, each with two Questions). `/apps/beta/a2-transformations-lesson` is now a hub; the board stays at `/board` (hour + widget filters, fold-out Go word backup). Practice directory A2 group lists the four widgets and a Go Word entry (demonstration) after the Explorer.

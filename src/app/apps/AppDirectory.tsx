@@ -1,5 +1,5 @@
 'use client'
-import {useState,useSyncExternalStore} from 'react'
+import {useEffect,useState,useSyncExternalStore} from 'react'
 import {appCategories,type PracticeApp} from '@/content/practice-apps'
 import {filterDirectoryApps,transformationGroups,parseDirectoryCategory,defaultCategory,type DirectoryCategory} from '@/lib/practice-directory'
 import {SketchDivider} from '@/components/StudySketch'
@@ -7,8 +7,10 @@ import WidgetCard,{type WidgetLessonLink} from './WidgetCard'
 import {subscribeCategory,readCategory,rememberCategory} from './category-preference'
 export type DirectoryApp=Omit<PracticeApp,'lessons'>&{lessons:WidgetLessonLink[]}
 const courseNames={'algebra-2':'Algebra 2',precalculus:'Precalculus'}
-export default function AppDirectory({apps,initialCategory=defaultCategory}:{apps:DirectoryApp[];initialCategory?:DirectoryCategory}){
+export default function AppDirectory({apps,initialCategory=defaultCategory,linkedCategory}:{apps:DirectoryApp[];initialCategory?:DirectoryCategory;linkedCategory?:DirectoryCategory}){
  const category=useSyncExternalStore(subscribeCategory,readCategory,()=>initialCategory)
+ // A ?category= link selects (and remembers) that category, like choosing it in the menu.
+ useEffect(()=>{if(linkedCategory&&readCategory()!==linkedCategory)rememberCategory(linkedCategory)},[linkedCategory])
  const [course,setCourse]=useState(''),[query,setQuery]=useState(''),[lesson,setLesson]=useState('')
  const categoryApps=filterDirectoryApps(apps,category,course,query)
  const lessonOptions=[...new Map(categoryApps.flatMap(app=>app.lessons).map(item=>[item.key,item])).values()]
