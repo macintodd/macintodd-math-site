@@ -37,7 +37,7 @@ try{
  for(const[width,height,motion]of[[1024,700,'no-preference'],[390,844,'reduce']]){
   const{page:q,context:c}=await open({width,height,motion});for(const item of reviewDeck(42)){
    const f=fixture(item.id);await q.evaluate(f=>window.mathBoardAppletSetState(f),f);await q.locator('.apt-help-tools').getByRole('button',{name:'Solution',exact:true}).click();await q.getByRole('button',{name:'Pause',exact:true}).click()
-   for(let i=0;i<helpFor(item).steps.length;i++){if(i)await q.getByRole('button',{name:'Next step',exact:true}).click();assert.equal(await q.locator('.apt-pen-fallback').count(),0,item.id);assert(await q.locator('.apt-current-step svg').isVisible());await overflow(q)}
+   for(let i=0;i<helpFor(item).steps.length;i++){if(i)await q.getByRole('button',{name:'Next step',exact:true}).click();if(item.id==='equiv-divide'&&i===1)await q.screenshot({path:join(artifacts,`division-columns-${width}.png`),fullPage:true});assert.equal(await q.locator('.apt-pen-fallback').count(),0,item.id);assert(await q.locator('.apt-current-step svg').isVisible());await overflow(q)}
    if(['equiv-divide','end-sign'].includes(item.id)){await q.screenshot({path:join(artifacts,`${item.id}-${width}.png`),fullPage:true});const b=await q.locator('.apt-solution-player footer').boundingBox();if(width>700)assert(b.y+b.height<=height+2,'replay controls within iPad screen')}
    if(motion==='reduce')assert.equal(await q.locator('.apt-current-step').evaluate(e=>e.getAnimations({subtree:true}).length),0)
   }
