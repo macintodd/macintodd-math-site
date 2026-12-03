@@ -56,17 +56,28 @@ body:has(.apt-root)>.site-header,body:has(.apt-root)>.site-footer{display:none}
 .apt-layout-scratch .apt-help-tools{display:none}
 .apt-student-ink{display:flex;flex:1;min-height:0}.apt-student-ink[hidden]{display:none}
 .apt-scratch-help{position:absolute;top:12px;right:14px;display:flex;gap:6px}
-.apt-layout-scratch>.apt-scratch:not(.apt-showing-solution) .scratch-tools{padding-right:170px;min-height:44px}
-.apt-solution-player{display:flex;flex-direction:column;min-height:0;flex:1;gap:8px}
-.apt-solution-player header{display:flex!important;align-items:center;gap:12px;flex:none}
-.apt-solution-player header>div{display:flex;gap:16px;align-items:center}.apt-solution-player header span{color:#756b5f;font-size:14px}
-.apt-solution-player button{min-height:44px;font-size:14px;padding:7px 12px}
-.apt-solution-paper{flex:1;min-height:0;overflow:auto;border:1px solid #c8d1db;border-radius:5px;padding:12px 20px;background:repeating-linear-gradient(#fff 0 31px,#e6edf4 32px,#fff 33px)}
-.apt-solution-paper h3{font:700 23px var(--study-hand),Caveat,cursive;color:#7c512f;margin:3px 0}
-.apt-pen-equation{overflow-x:auto;max-width:100%;padding:2px 0}.apt-pen-equation svg{display:block;max-width:none}
-.apt-screenreader-math{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.apt-solution-paper .apt-solution-reason{font-size:17px;margin:8px 0}.apt-solution-player footer{display:flex;flex-wrap:wrap;gap:6px;flex:none}
+.apt-layout-scratch>.apt-scratch .scratch-tools{padding-right:170px;min-height:44px}
 .apt-teaching-dialog{width:min(760px,calc(100vw - 28px));max-height:85dvh;overflow:auto;padding:24px;background:#fffdf7;color:#0f3460;border:2px solid #968571;border-radius:14px}
 .apt-teaching-dialog::backdrop{background:#0f26386b}.apt-teaching-dialog header{display:flex!important;align-items:center}.apt-teaching-dialog h2{font-size:27px;margin:0}.apt-teaching-dialog p{line-height:1.5}.apt-teaching-dialog .apt-hint-copy{font-size:25px;line-height:1.5;color:#1a4f80}.apt-hint-number{color:#86542d;font-weight:700}
-.apt-help-actions{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.apt-teaching-dialog>.apt-primary{margin-top:14px}.apt-written-steps{padding-left:25px}.apt-written-steps li{padding:8px 0}.apt-written-steps h3{font-size:20px;margin:4px 0}.apt-written-steps .math-display{font-size:23px;overflow-x:auto}
-@media(max-width:700px){.apt-workspace-tools{flex-wrap:wrap}.apt-help-tools{flex:none}.apt-layout-scratch>.apt-workspace-tools .apt-answer-tabs{flex-direction:row}.apt-scratch-help{position:static;margin-top:8px}.apt-layout-scratch>.apt-scratch:not(.apt-showing-solution) .scratch-tools{padding-right:0}.apt-solution-paper{min-height:300px;padding:10px}.apt-solution-player header>div{display:grid;gap:3px}.apt-solution-player footer button{flex:1}.apt-teaching-dialog{padding:18px}.apt-teaching-dialog .apt-hint-copy{font-size:22px}}
+.apt-help-actions{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.apt-teaching-dialog>.apt-primary{margin-top:14px}.apt-written-steps{padding-left:25px}.apt-written-steps li{padding:8px 0}.apt-written-steps h4{font-size:20px;margin:4px 0}.apt-written-steps .math-display{font-size:23px;overflow-x:auto}
+@media(max-width:700px){.apt-workspace-tools{flex-wrap:wrap}.apt-help-tools{flex:none}.apt-layout-scratch>.apt-workspace-tools .apt-answer-tabs{flex-direction:row}.apt-scratch-help{position:static;margin-top:8px}.apt-layout-scratch>.apt-scratch .scratch-tools{padding-right:0}.apt-teaching-dialog{padding:18px}.apt-teaching-dialog .apt-hint-copy{font-size:22px}}
+
+/* A complete written solution, with the actual question alongside the work. */
+.apt-teaching-dialog{overflow:hidden;padding:0;max-height:90dvh}.apt-teaching-dialog[open]{display:flex;flex-direction:column}
+.apt-teaching-dialog>header{flex:none;padding:16px 22px;border-bottom:1px solid #c8b8a4;background:#f7f3eb}
+.apt-teaching-dialog>.apt-teaching-body{overflow:auto;min-height:0;padding:20px 24px;overscroll-behavior:contain}
+.apt-teaching-dialog>footer{flex:none;padding:12px 22px;border-top:1px solid #c8b8a4;background:#fffdf7}
+.apt-solution-dialog{width:min(1120px,calc(100vw - 28px));height:90dvh}
+.apt-solution-layout{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.3fr);gap:25px;align-items:start}
+.apt-original-problem{position:sticky;top:0;padding:16px;background:#f3eee4;border:1px solid #c8b8a4;border-radius:6px;min-width:0}
+.apt-teaching-dialog .apt-original-problem h3{font:700 21px var(--study-hand);color:#7c5332;margin:0 0 12px}
+.apt-original-problem h2{font-size:20px;line-height:1.4;margin:0 0 16px}.apt-original-problem .math-display{font-size:22px;overflow-x:auto;padding:8px 0}
+.apt-original-problem .rq-graph{width:100%;max-height:255px}.apt-original-problem .apt-table{font-size:16px;max-width:100%;margin:12px 0}.apt-original-problem .apt-table td,.apt-original-problem .apt-table th{padding:4px 8px}
+.apt-original-choices>div{display:flex;align-items:center;gap:10px}.apt-original-choices .math-display{font-size:18px;min-width:0}
+.apt-solution-work{min-width:0}.apt-solution-work>h3{font:700 27px var(--study-hand);color:#7c5332;margin:0 0 12px}
+.apt-written-steps{padding-left:28px;margin:0}.apt-written-steps li{padding:0 0 20px 8px;margin-bottom:18px;border-bottom:1px dashed #c8b8a4}
+.apt-written-steps li::marker{color:#a65324;font-weight:800;font-size:22px}.apt-written-steps h4{font-size:21px;margin:0 0 9px}.apt-written-steps p,.apt-solution-answer p{font-size:18px;line-height:1.6;margin:0 0 12px}
+.apt-written-steps .math-display{font-size:23px;overflow-x:auto;padding:8px 0;background:white;border-radius:5px}.apt-solution-answer{padding:14px;background:#eaf0ec;border:1px solid #a4b9ad;border-radius:6px}.apt-solution-answer h3{font-size:23px;margin:0 0 12px}.apt-solution-answer .math-display{font-size:23px;overflow-x:auto}
+@media(max-width:700px){.apt-solution-layout{grid-template-columns:minmax(0,1fr);gap:22px}.apt-original-problem{position:static}.apt-teaching-dialog>.apt-teaching-body{padding:16px}.apt-teaching-dialog>header,.apt-teaching-dialog>footer{padding:12px 16px}.apt-teaching-dialog h2{font-size:23px}.apt-written-steps p,.apt-solution-answer p{font-size:18px}.apt-written-steps .math-display{font-size:21px}}
+.apt-teaching-dialog .math-display{margin:10px 0;padding:4px 0}.apt-teaching-dialog .katex-display{margin:.4em 0}
+.apt-written-steps{list-style:decimal outside}.apt-original-problem .rq-graph{max-height:220px}

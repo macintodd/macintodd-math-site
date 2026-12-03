@@ -1,5 +1,6 @@
+import {solutionSpanish} from './ap-test-review-explanations.ts'
 /** Teaching help belongs to the same reversible English/Spanish boundary as the review. */
-export const apTestHelpSpanish=String.raw`Hint	Pista
+export const apTestHelpSpanish=solutionSpanish+'\n'+String.raw`Hint	Pista
 Solution	Solución
 A hint for your next step	Una pista para tu próximo paso
 Worked solution	Solución explicada
@@ -7,7 +8,7 @@ Close explanation	Cerrar explicación
 Help use is recorded. There is no scoring penalty.	Se registra el uso de ayuda. No hay penalización en la nota.
 Previous hint	Pista anterior
 Another hint	Otra pista
-Watch the solution	Ver la solución
+View the solution	Ver la solución
 Back to the replay	Volver a la reproducción
 Back to my work	Volver a mi trabajo
 Worked solution replay	Reproducción de la solución
@@ -20,6 +21,11 @@ Play	Reproducir
 Pause	Pausar
 Replay	Repetir
 Read all steps	Leer todos los pasos
+Original problem	Problema original
+Step-by-step explanation	Explicación paso a paso
+Track the factors.	Revisa los factores.
+Compare the other choices.	Compara las otras opciones.
+Divide both sides.	Divide ambos lados.
 Questions using hints	Preguntas con pistas
 Questions viewing solutions	Preguntas con soluciones vistas
 The code saves checked answers, help use and your current question. Scratch work and reflections are not saved in this code.	El código guarda las respuestas revisadas, el uso de ayuda y la pregunta actual. No guarda los apuntes ni las reflexiones.
