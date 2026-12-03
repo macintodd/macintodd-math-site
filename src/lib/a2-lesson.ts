@@ -1,48 +1,51 @@
-// A2 Transformations Lesson: guided, task-oriented sections that prepare students for the Unit 1B transformation test
-// (every skill except Q18, systems). Section 1 k (vertical translations), Section 2 h (horizontal translations),
-// Section 3 a (reflections in the x-axis, vertical stretches and shrinks). No b section: b is not on the test.
+// A2 Transformations Lesson: four separate guided widgets that prepare students for the Unit 1B transformations test
+// (every skill except Q18, systems). 1 Vertical Translations (k), 2 Horizontal Translations (h), 3 Reflections (a = −1),
+// 4 Vertical Stretches and Shrinks (a). No b widget: b is not on the test. Each widget has its own two-sided data sheet.
 import {numberLabel,parentY,type ExplorerFamily,type Vars} from './a2-explorer.ts'
 
-export const lessonSlug='beta/a2-transformations-lesson'
-export const lessonTitle='A2 Transformations Lesson'
-export const lessonGuideUrl='/materials/algebra-2/a2-transformations-lesson/transformations-guide.pdf'
+export const lessonHubPath='/apps/beta/a2-transformations-lesson'
 export const lessonBoardPath='/apps/beta/a2-transformations-lesson/board'
-export type SectionId='k'|'h'|'a'
-export const sectionOrder:SectionId[]=['k','h','a']
-export const sections:Record<SectionId,{number:number;name:string;codePrefix:string;colorName:string}>={
- k:{number:1,name:'Vertical Translations',codePrefix:'K',colorName:'green'},
- h:{number:2,name:'Horizontal Translations',codePrefix:'H',colorName:'purple'},
- a:{number:3,name:'Reflections, Stretches and Shrinks',codePrefix:'A',colorName:'gold'},
+export const goWordPath='/apps/beta/a2-go-word'
+export type SectionId='k'|'h'|'r'|'s'
+export type Variable='k'|'h'|'a'
+export const sectionOrder:SectionId[]=['k','h','r','s']
+type SectionInfo={number:number;name:string;slug:string;file:string;variable:Variable;catchphrase:string;subtitle:string;skill:string}
+export const sections:Record<SectionId,SectionInfo>={
+ k:{number:1,name:'Vertical Translations',slug:'beta/a2-vertical-translations',file:'1-vertical-translations',variable:'k',catchphrase:'Slide it up. Slide it down.',subtitle:'g(x) = f(x) + k',skill:'Describe and write vertical translations of parent functions'},
+ h:{number:2,name:'Horizontal Translations',slug:'beta/a2-horizontal-translations',file:'2-horizontal-translations',variable:'h',catchphrase:'Slide it left. Slide it right.',subtitle:'g(x) = f(x − h)',skill:'Describe and write horizontal translations of parent functions'},
+ r:{number:3,name:'Reflections',slug:'beta/a2-reflections',file:'3-reflections',variable:'a',catchphrase:'Flip it over the x-axis.',subtitle:'g(x) = −f(x)',skill:'Describe and write reflections of parent functions in the x-axis'},
+ s:{number:4,name:'Vertical Stretches and Shrinks',slug:'beta/a2-vertical-stretches',file:'4-vertical-stretches-shrinks',variable:'a',catchphrase:'Stretch it. Shrink it.',subtitle:'g(x) = a · f(x)',skill:'Describe and write vertical stretches and shrinks of parent functions'},
 }
-export const lessonInfo=[
- {label:'Skills',value:'Graph a parent function, connect f(x), the model and g(x), then identify and write vertical translations (k), horizontal translations (h), and reflections, stretches and shrinks (a).'},
- {label:'Scoring',value:'Each section: 6 points for completing the guided steps plus up to 4 points from the 60-second speed round (1 point for every 4 speed points).'},
- {label:'Special Features',value:'Partner work with the Transformations Guide, color-coded equations, tappable matching points, anonymous live leaderboard, section access codes.'},
-] as const
-
-// Access codes: the letters of the first and last name added (A = 1 … Z = 26), with the section letter. A code opens that section.
-export function nameSum(first:string,last:string){return [...`${first}${last}`.toUpperCase()].reduce((sum,c)=>c>='A'&&c<='Z'?sum+c.charCodeAt(0)-64:sum,0)}
-export function accessCode(section:SectionId,first:string,last:string){return `${sections[section].codePrefix}-${nameSum(first,last)}`}
-export function readAccessCode(code:string,first:string,last:string):SectionId|null{
- const clean=code.trim().toUpperCase().replace(/\s+/g,'').replace(/^([KHA])(\d)/,'$1-$2')
- return (Object.keys(sections) as SectionId[]).find(s=>accessCode(s,first,last)===clean)??null
+export const widgetTitle=(sec:SectionId)=>`Transformations Lesson ${sections[sec].number}: ${sections[sec].name}`
+export const headlineTitle=(sec:SectionId)=>`${sections[sec].number}. ${sections[sec].name}`
+export const sheetUrl=(sec:SectionId)=>`/materials/algebra-2/a2-transformations-lesson/${sections[sec].file}-data-sheet.pdf`
+export const nextSection:Partial<Record<SectionId,SectionId>>={k:'h',h:'r',r:'s'}
+export const sectionBySlug=(slug:string)=>sectionOrder.find(s=>sections[s].slug===slug)
+export function lessonInfo(sec:SectionId){
+ const n=sections[sec]
+ return [
+  {label:'Skills',value:`Graph a parent function, connect f(x), the model and g(x), then identify and write ${n.name.toLowerCase()} (${n.subtitle}).`},
+  {label:'Scoring',value:'6 points for completing the guided steps plus up to 4 points from the 60-second speed round (1 point for every 4 speed points).'},
+  {label:'Special Features',value:'Partner work with a two-sided data sheet, teacher go word before the speed round, anonymous live leaderboard, saved on this device until finished (up to 7 days).'},
+ ]
 }
-export const nextSection:Partial<Record<SectionId,SectionId>>={k:'h',h:'a'}
 // 6 for completing the guided steps, plus 1 for every 4 speed-round points, up to 4
 export function sectionScore(stepsDone:boolean,speedPoints:number){return (stepsDone?6:0)+Math.min(4,Math.floor(Math.max(0,speedPoints)/4))}
 
 // Colors shared by the graph, sliders and equations. The = sign and operation signs stay black.
 export const lessonColors={parent:'#245ecb',child:'#b84d13',k:'#1f8a4c',h:'#7a3fb0',a:'#c07a00'}
 /** Darker slider handles, one per variable */
-export const handleColors:Record<SectionId,string>={k:'#0f5a30',h:'#4f2479',a:'#7f5000'}
+export const handleColors:Record<Variable,string>={k:'#0f5a30',h:'#4f2479',a:'#7f5000'}
+export const variableOf=(sec:SectionId)=>sections[sec].variable
+export const colorOf=(sec:SectionId)=>lessonColors[variableOf(sec)]
 const BLACK='#111111'
 const c=(color:string,tex:string)=>`\\textcolor{${color}}{${tex}}`
 const blk=(tex:string)=>c(BLACK,tex)
 
-// Slider values. a starts at 1; its first stops either side of 1 are the reflection −1 and the half stretches.
-export const sliderValues:Record<SectionId,number[]>={k:[-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6],h:[-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6],a:[-4,-3,-2,-1,-.5,.5,1,2,3,4]}
-export const startValue:Record<SectionId,number>={k:0,h:0,a:1}
-export const lessonVars=(sec:SectionId,value:number):Vars=>({a:sec==='a'?value:1,b:1,h:sec==='h'?value:0,k:sec==='k'?value:0})
+// Control values. Reflections use a two-way toggle a = 1 / a = −1; stretches use a slider that starts at 1.
+export const sliderValues:Record<SectionId,number[]>={k:[-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6],h:[-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6],r:[1,-1],s:[-4,-3,-2,-1,-.5,.5,1,2,3,4]}
+export const startValue:Record<SectionId,number>={k:0,h:0,r:1,s:1}
+export const lessonVars=(sec:SectionId,value:number):Vars=>{const v=variableOf(sec);return {a:v==='a'?value:1,b:1,h:v==='h'?value:0,k:v==='k'?value:0}}
 
 /** TeX for a number: halves as \tfrac12, negatives with a minus. */
 export function numTex(n:number){const r=Math.round(n*2)/2;return Number.isInteger(r)?String(r):`${r<0?'-':''}\\tfrac{${Math.abs(r*2)}}{2}`}
@@ -51,19 +54,19 @@ export const numText=(n:number)=>Math.abs(n)===.5?`${n<0?'−':''}1/2`:n<0?`−$
 
 function familyTex(f:ExplorerFamily,input='x'){const simple=input==='x';return f==='constant'?'1':f==='linear'?input:f==='absolute'?`\\left|${input}\\right|`:f==='quadratic'?(simple?'x^2':`\\left(${input}\\right)^2`):f==='cubic'?(simple?'x^3':`\\left(${input}\\right)^3`):f==='squareRoot'?`\\sqrt{${input}}`:`\\frac{1}{${input}}`}
 const signed=(n:number,color:string)=>n===0?'':`${blk(n>0?'+':'-')}${c(color,numTex(Math.abs(n)))}`
-/** The parent rule in blue with h inside: |x − 3| shows x and the bars in blue, the minus black and 3 purple. */
+/** The parent rule with h inside: |x − 3| shows x and the bars in the parent color, the minus black and 3 in the h color. */
 function parentWithH(f:ExplorerFamily,h:number){
  const P=lessonColors.parent,inside=h===0?'x':`x${blk(h>0?'-':'+')}${c(lessonColors.h,String(Math.abs(h)))}`
  return h===0?c(P,familyTex(f)):c(P,familyTex(f,inside))
 }
-/** The four equation lines for a section: parent, model, your values, equation. */
+/** The four equation lines: parent, model, “f” notation equation, equation. */
 export function sectionLines(sec:SectionId,f:ExplorerFamily,value:number){
- const P=lessonColors.parent,g=c(lessonColors.child,'g(x)'),fx=c(P,'f(x)'),eq=blk('='),parent=`${fx}${eq}${c(P,familyTex(f))}`
- if(sec==='k'){
+ const P=lessonColors.parent,g=c(lessonColors.child,'g(x)'),fx=c(P,'f(x)'),eq=blk('='),parent=`${fx}${eq}${c(P,familyTex(f))}`,v=variableOf(sec)
+ if(v==='k'){
   const body=f==='constant'?(value===0?c(P,'1'):`${c(P,'1')}${signed(value,lessonColors.k)}`):`${c(P,familyTex(f))}${signed(value,lessonColors.k)}`
   return {parent,model:`${g}${eq}${fx}${blk('+')}${c(lessonColors.k,'k')}`,values:`${g}${eq}${fx}${signed(value,lessonColors.k)}`,equation:`${g}${eq}${body}`}
  }
- if(sec==='h'){
+ if(v==='h'){
   const H=lessonColors.h,model=`${g}${eq}${c(P,'f(x')}${blk('-')}${c(H,'h')}${c(P,')')}`
   // Sign emphasis: h = −2 is shown as f(x − (−2)) before it becomes f(x + 2)
   const values=value===0?`${g}${eq}${fx}`:value>0?`${g}${eq}${c(P,'f(x')}${blk('-')}${c(H,String(value))}${c(P,')')}`:`${g}${eq}${c(P,'f(x')}${blk('-')}${blk('(')}${c(H,`-${-value}`)}${blk(')')}${c(P,')')}`
@@ -74,8 +77,9 @@ export function sectionLines(sec:SectionId,f:ExplorerFamily,value:number){
  const coefficient=value===1?'':value===-1?blk('-'):c(A,numTex(value))
  return {parent,model,values,equation:`${g}${eq}${coefficient}${c(P,familyTex(f))}`}
 }
+export const lineLabels={parent:'Parent',model:'Model',values:'“f” notation equation',equation:'Equation'} as const
 export const familyNames:Record<ExplorerFamily,string>={constant:'Constant',linear:'Linear',absolute:'Absolute value',quadratic:'Quadratic',cubic:'Cubic',squareRoot:'Square root',rational:'Rational'}
-/** Plain-text g(x) for the paper steps: g(x) = x² + 3, g(x) = |x + 2|, g(x) = −x², g(x) = 1/2|x| */
+/** Plain-text g(x): g(x) = x² + 3, g(x) = |x + 2|, g(x) = −x², g(x) = (1/2)|x| */
 export function plainEquation(f:ExplorerFamily,v:Partial<Vars>){
  const a=v.a??1,h=v.h??0,k=v.k??0,inside=h===0?'x':h>0?`x − ${h}`:`x + ${-h}`
  const base=f==='constant'?'1':f==='linear'?inside:f==='absolute'?`|${inside}|`:h===0?'x²':`(${inside})²`
@@ -83,51 +87,72 @@ export function plainEquation(f:ExplorerFamily,v:Partial<Vars>){
  const coefficient=a===1?'':a===-1?'−':a===.5?'(1/2)':a===-.5?'−(1/2)':numText(a)
  return `g(x) = ${coefficient}${base}${k===0?'':k>0?` + ${k}`:` − ${-k}`}`
 }
-export const parentPlain=(f:ExplorerFamily)=>`f(x) = ${f==='quadratic'?'x²':f==='absolute'?'|x|':f==='linear'?'x':'1'}`
+export const parentRule=(f:ExplorerFamily)=>f==='quadratic'?'x²':f==='absolute'?'|x|':f==='linear'?'x':'1'
+export const parentPlain=(f:ExplorerFamily)=>`f(x) = ${parentRule(f)}`
+export const otherParent=(f:ExplorerFamily):ExplorerFamily=>f==='quadratic'?'absolute':'quadratic'
 
 export type Choice={id:string;tex?:string;text?:string}
-export type LessonQuestion={id:string;prompt:string;promptTex?:string;target?:{key:SectionId;value:number;control?:'toggle'|'slider'};choices:Choice[];answer:string;explain:string}
+export type LessonQuestion={id:string;prompt:string;promptTex?:string;family?:ExplorerFamily;target?:{key:Variable;value:number;control?:'toggle'|'slider'};choices:Choice[];answer:string;explain:string}
 const pick=<T,>(rng:()=>number,list:readonly T[])=>list[Math.floor(rng()*list.length)]
 function shuffle<T>(rng:()=>number,list:T[]){const out=[...list];for(let i=out.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[out[i],out[j]]=[out[j],out[i]]}return out}
 const units=(n:number)=>`${n} ${n===1?'unit':'units'}`
 const minus=(n:number)=>n<0?`−${-n}`:String(n)
 const textChoices=(rng:()=>number,list:string[])=>shuffle(rng,list).map(t=>({id:t,text:t}))
+const ordered=(x:number,y:number)=>`(${minus(x)}, ${minus(y)})`
 
-/** Each student's own pair. Both must be right on the first try. k and h: one positive, one negative. a: −1 with the toggle, then a stretch or shrink with the slider. */
-export function sectionPair(sec:SectionId,round:number,rng:()=>number=Math.random):LessonQuestion[]{
+/** Question 1 or 2. k and h: Question 1 positive, Question 2 negative. Reflections: Question 2 uses the other parent.
+ *  Stretches: Question 1 a stretch, Question 2 a shrink. `round` keeps ids unique when a question is replaced. */
+export function lessonQuestion(sec:SectionId,index:0|1,family:ExplorerFamily,round:number,rng:()=>number=Math.random):LessonQuestion{
+ const n=index+1,id=`${sec}${round}-q${n}`
  if(sec==='k'){
-  const up=1+Math.floor(rng()*6),down=-(1+Math.floor(rng()*6))
-  return [up,down].map((k,i)=>{
-   const n=Math.abs(k)
-   return {id:`k${round}-q${i+1}`,prompt:`Question ${i+1}: Move the green k slider to ${minus(k)}. On your guide, write the values and equation lines for k = ${minus(k)}. How do the points of g compare with the points of f?`,target:{key:'k',value:k},
-    choices:textChoices(rng,['up','down','right','left'].map(d=>`Every point moves ${d} ${units(n)}`)),answer:`Every point moves ${k>0?'up':'down'} ${units(n)}`,
-    explain:`k = ${minus(k)} is added to every output, so every y-value changes by ${minus(k)}: the graph moves ${k>0?'up':'down'} ${units(n)}.`}
-  })
+  const k=index===0?1+Math.floor(rng()*6):-(1+Math.floor(rng()*6)),m=Math.abs(k)
+  return {id,prompt:`Question ${n}: Move the k slider to ${minus(k)}. How do the points of g compare with the points of f?`,target:{key:'k',value:k},family,
+   choices:textChoices(rng,['up','down','right','left'].map(d=>`Every point moves ${d} ${units(m)}`)),answer:`Every point moves ${k>0?'up':'down'} ${units(m)}`,
+   explain:`k = ${minus(k)} is added to every output, so every y-value changes by ${minus(k)}: the graph moves ${k>0?'up':'down'} ${units(m)}.`}
  }
  if(sec==='h'){
-  const right=1+Math.floor(rng()*5),left=-(1+Math.floor(rng()*5))
-  return shuffle(rng,[right,left]).map((h,i)=>{
-   const n=Math.abs(h),inside=h>0?`x − ${n}`:`x + ${n}`
-   return {id:`h${round}-q${i+1}`,prompt:`Question ${i+1}: Move the purple h slider to ${minus(h)}. On your guide, write the values and equation lines for h = ${minus(h)}. How do the points of g compare with the points of f?`,target:{key:'h',value:h},
-    choices:textChoices(rng,['right','left','up','down'].map(d=>`Every point moves ${d} ${units(n)}`)),answer:`Every point moves ${h>0?'right':'left'} ${units(n)}`,
-    explain:h>0?`g(x) = f(${inside}): h = ${n}. Inside you see a minus sign, but every point moves right ${units(n)}. Inside the parentheses, the sign is the opposite of the direction.`
-     :`g(x) = f(${inside}) is f(x − (${minus(h)})): h = ${minus(h)}. Inside you see a plus sign, but every point moves left ${units(n)}. Inside the parentheses, the sign is the opposite of the direction.`}
-  })
+  const h=index===0?1+Math.floor(rng()*5):-(1+Math.floor(rng()*5)),m=Math.abs(h),inside=h>0?`x − ${m}`:`x + ${m}`
+  return {id,prompt:`Question ${n}: Move the h slider to ${minus(h)}. How do the points of g compare with the points of f?`,target:{key:'h',value:h},family,
+   choices:textChoices(rng,['right','left','up','down'].map(d=>`Every point moves ${d} ${units(m)}`)),answer:`Every point moves ${h>0?'right':'left'} ${units(m)}`,
+   explain:h>0?`g(x) = f(${inside}): h = ${m}. Inside you see a minus sign, but every point moves right ${units(m)}. Inside the parentheses, the sign is the opposite of the direction.`
+    :`g(x) = f(${inside}) is f(x − (${minus(h)})): h = ${minus(h)}. Inside you see a plus sign, but every point moves left ${units(m)}. Inside the parentheses, the sign is the opposite of the direction.`}
  }
- const stretch=pick(rng,[2,3,.5])
- const describe=(a:number)=>a===.5?'Every y-value is multiplied by 1/2: a vertical shrink by a factor of 1/2':`Every y-value is multiplied by ${a}: a vertical stretch by a factor of ${a}`
- const wrongScale=(a:number)=>a===.5?'Every y-value is multiplied by 1/2: a vertical stretch by a factor of 1/2':`Every y-value is multiplied by ${a}: a vertical shrink by a factor of ${a}`
- return [
-  {id:`a${round}-q1`,prompt:'Question 1: Tap a = −1. On your guide, write the values and equation lines for a = −1. How do the points of g compare with the points of f?',target:{key:'a',value:-1,control:'toggle'},
-   choices:textChoices(rng,['Every y-value changes sign: a reflection in the x-axis','Every x-value changes sign: a reflection in the y-axis','Every point moves down 1 unit','Every y-value is multiplied by 2: a vertical stretch by a factor of 2']),answer:'Every y-value changes sign: a reflection in the x-axis',
-   explain:'a = −1 multiplies every output by −1. Points above the x-axis flip below it and points below flip above: a reflection in the x-axis. Points on the x-axis stay put.'},
-  {id:`a${round}-q2`,prompt:`Question 2: Now use the gold a slider. Move it to ${numText(stretch)}. On your guide, write the values and equation lines for a = ${numText(stretch)}. How do the points of g compare with the points of f?`,target:{key:'a',value:stretch,control:'slider'},
-   choices:textChoices(rng,[describe(stretch),wrongScale(stretch),`Every point moves up ${numText(stretch)} ${stretch<=1?'unit':'units'}`,`Every point moves right ${numText(stretch)} ${stretch<=1?'unit':'units'}`]),answer:describe(stretch),
-   explain:stretch===.5?'a = 1/2 multiplies every y-value by 1/2. The graph is pulled toward the x-axis: a vertical shrink. When 0 < |a| < 1, the graph shrinks.':`a = ${stretch} multiplies every y-value by ${stretch}. The graph is pulled away from the x-axis: a vertical stretch. When |a| > 1, the graph stretches.`},
- ]
+ if(sec==='r'){
+  if(index===0)return {id,prompt:'Question 1: Tap a = −1. How do the points of g compare with the points of f?',target:{key:'a',value:-1,control:'toggle'},family,
+   choices:textChoices(rng,['Every y-value changes sign: a reflection in the x-axis','Every x-value changes sign: a reflection in the y-axis','Every point moves down 1 unit','Every point moves left 1 unit']),answer:'Every y-value changes sign: a reflection in the x-axis',
+   explain:'a = −1 multiplies every output by −1. Points above the x-axis flip below it and points below flip above: a reflection in the x-axis. Points on the x-axis stay put.'}
+  const other=otherParent(family),x=pick(rng,[-3,-2,2,3]),y=parentY(other,x)??0
+  const options=[ordered(x,-y),ordered(-x,y),ordered(-x,-y),ordered(x,y-1)]
+  return {id,prompt:`Question 2: The parent is now ${parentPlain(other)}. Tap a = −1. The point ${ordered(x,y)} is on f. Which point is on g?`,target:{key:'a',value:-1,control:'toggle'},family:other,
+   choices:textChoices(rng,options),answer:options[0],
+   explain:`g(x) = −f(x) keeps every x and changes the sign of every y: ${ordered(x,y)} moves to ${ordered(x,-y)}, straight across the x-axis.`}
+ }
+ const a=index===0?pick(rng,[2,3,4]):.5
+ const describe=a===.5?'Every y-value is multiplied by 1/2: a vertical shrink by a factor of 1/2':`Every y-value is multiplied by ${a}: a vertical stretch by a factor of ${a}`
+ const wrongScale=a===.5?'Every y-value is multiplied by 1/2: a vertical stretch by a factor of 1/2':`Every y-value is multiplied by ${a}: a vertical shrink by a factor of ${a}`
+ const word=a<=1?'unit':'units'
+ return {id,prompt:`Question ${n}: Move the a slider to ${numText(a)}. How do the points of g compare with the points of f?`,target:{key:'a',value:a,control:'slider'},family,
+  choices:textChoices(rng,[describe,wrongScale,`Every point moves up ${numText(a)} ${word}`,`Every point moves right ${numText(a)} ${word}`]),answer:describe,
+  explain:a===.5?'a = 1/2 multiplies every y-value by 1/2. The graph is pulled toward the x-axis: a vertical shrink. When 0 < |a| < 1, the graph shrinks.':`a = ${a} multiplies every y-value by ${a}. The graph is pulled away from the x-axis: a vertical stretch. When |a| > 1, the graph stretches.`}
 }
 
-// Speed round and warm-ups: parent dashed blue, g solid. Name the family, then pick the equation.
+/** What to write after a correct question, and the matching checklist. */
+export function writeTask(sec:SectionId,index:0|1,q:LessonQuestion,ownFamily:ExplorerFamily){
+ const n=index+1,v=variableOf(sec),value=q.target!.value,f=q.family??ownFamily,label=plainEquation(f,{[v]:value})
+ const kind=sec==='k'||sec==='h'?'translated':sec==='r'?'reflected':value>1||value<-1?'stretched':'shrunk'
+ const valueText=`${v} = ${numText(value)}`
+ const message=sec==='r'&&index===1
+  ?`Write a = −1 and the new parent ${parentPlain(f)} in Question 2 on your data sheet, answer the question, and graph the parent function f(x) and the reflected function g(x).`
+  :`Write your ${v} value of ${numText(value)} in Question ${n} on your data sheet, answer the question, and graph the parent function f(x) and the ${kind} function g(x).`
+ return {message,title:`Question ${n} on your data sheet`,items:[
+  sec==='r'&&index===1?`a = −1 and ${parentPlain(f)} written in Question 2`:`${valueText} written in Question ${n}`,
+  '“f” notation equation and Equation written',
+  'Question answered and the description written',
+  `f(x) and g(x) graphed, with g labeled ${label}`,
+ ]}
+}
+
+// Speed round and warm-ups: parent dashed, g solid. Name the family, then pick the equation.
 export type SpeedGraph={id:string;family:ExplorerFamily;vars:Vars;familyChoices:ExplorerFamily[];equationChoices:Choice[];answer:string}
 export const speedFamilies:ExplorerFamily[]=['constant','linear','absolute','quadratic']
 /** Plain TeX of g for any mix of a, h and k (no colors). */
@@ -153,89 +178,92 @@ export function equationChoices(f:ExplorerFamily,v:Spec,count:2|3|4,rng:()=>numb
  return shuffle(rng,[answer,...unique]).map(tex=>({id:tex,tex}))
 }
 const nonzero=(rng:()=>number,max:number)=>(rng()<.5?1:-1)*(1+Math.floor(rng()*max))
-/** One speed graph. Section h and a rounds mix in earlier variables (one graph in three) as review. */
+/** Earlier widgets mixed in as review: about one graph in three (one in two for reflections, which have a single value). */
+const reviewKinds:Record<SectionId,SectionId[]>={k:[],h:['k'],r:['k','h'],s:['k','h','r']}
+function specFor(kind:SectionId,rng:()=>number):Spec{
+ if(kind==='k')return {k:nonzero(rng,5)}
+ if(kind==='h')return {h:nonzero(rng,5)}
+ if(kind==='r')return {a:-1}
+ return {a:pick(rng,[2,3,4,.5,2,3,.5,-2])}
+}
+/** One speed graph. */
 export function speedGraph(sec:SectionId,id:string,index:number,rng:()=>number,options:{family?:ExplorerFamily;spec?:Spec;count?:2|3|4}={}):SpeedGraph{
  const count=options.count??(index<2?2:index<4?3:4)
  let family=options.family,spec=options.spec
- const review=sec!=='k'&&rng()<1/3
- const kind:SectionId=review?(sec==='a'&&rng()<.5?'h':'k'):sec
  if(!spec){
-  if(kind==='k')spec={k:nonzero(rng,5)}
-  else if(kind==='h')spec={h:nonzero(rng,5)}
-  else spec={a:pick(rng,[-1,-1,2,3,-2,.5,-.5])}
+  const earlier=reviewKinds[sec],review=earlier.length>0&&rng()<(sec==='r'?1/2:1/3)
+  spec=specFor(review?pick(rng,earlier):sec,rng)
  }
  if(!family)family=spec.h!==undefined?pick(rng,['absolute','quadratic'] as ExplorerFamily[]):spec.a!==undefined?pick(rng,['linear','absolute','quadratic'] as ExplorerFamily[]):pick(rng,speedFamilies)
  const vars={a:spec.a??1,b:1 as const,h:spec.h??0,k:spec.k??0}
  return {id,family,vars,familyChoices:[...speedFamilies],equationChoices:equationChoices(family,spec,count,rng),answer:eqTex(family,spec)}
 }
-/** Warm-up 1 uses the student's own parent; warm-up 2 uses the other one with the opposite sign. Both show four choices. */
+/** Warm-up 1 uses the student's own parent; warm-up 2 uses the other one. Both show four choices. */
 export function warmUp(sec:SectionId,which:1|2,ownFamily:ExplorerFamily,rng:()=>number):SpeedGraph{
- const other:ExplorerFamily=ownFamily==='quadratic'?'absolute':'quadratic',n=2+Math.floor(rng()*3)
- const spec:Spec=sec==='k'?{k:which===1?n:-n}:sec==='h'?{h:which===1?n:-n}:{a:which===1?2:-1}
+ const other=otherParent(ownFamily),n=2+Math.floor(rng()*3)
+ const spec:Spec=sec==='k'?{k:which===1?n:-n}:sec==='h'?{h:which===1?n:-n}:sec==='r'?{a:-1}:{a:which===1?pick(rng,[2,3]):.5}
  return speedGraph(sec,`warm${which}-${Math.floor(rng()*1e9)}`,9,rng,{family:which===1?ownFamily:other,spec,count:4})
 }
+/** A different warm-up graph after a family miss: the other parent with this widget's transformation. */
+export function warmUpRetry(sec:SectionId,family:ExplorerFamily,id:string,rng:()=>number):SpeedGraph{
+ const spec:Spec=sec==='k'?{k:3}:sec==='h'?{h:3}:sec==='r'?{a:-1}:{a:2}
+ return speedGraph(sec,id,9,rng,{family,spec,count:4})
+}
 
-/** Plain-text form of a TeX linear rule: -2x+5 → −2x + 5 */
-const spaced=(t:string)=>t.replace(/-/g,' − ').replace(/\+/g,' + ').replace(/^ − /,'−')
-const lin=(mm:number,bb:number)=>`${mm===1?'':mm===-1?'-':mm}x${bb===0?'':bb>0?`+${bb}`:`-${-bb}`}`
-/** Closing questions: the rule, numeric examples, and test-style items (writing g from a non-parent f, families). */
+// Conclusions: the same numbered questions as side 2 of the data sheet (fixed numbers, so paper and app match).
+// `sheet` is the data-sheet wording (blanks as ____); the app shows it and the student picks the answer that fills the blanks.
+type Fixed={sheet:string;choices:string[];tex?:boolean;explain:string}
+const fixed:Record<SectionId,Fixed[]>={
+ k:[
+  {sheet:'g(x) = f(x) + k is a ____________ of f(x).',choices:['vertical translation','horizontal translation','vertical stretch','reflection in the x-axis'],explain:'Adding k outside f changes every output by k, so the graph slides up or down.'},
+  {sheet:'If k > 0, the graph moves ________. If k < 0, the graph moves ________.',choices:['up … down','down … up','right … left','left … right'],explain:'A positive k raises every y-value; a negative k lowers every y-value.'},
+  {sheet:'g(x) = f(x) − 4 is a translation ____________.',choices:['4 units down','4 units up','4 units right','4 units left'],explain:'Subtracting 4 outside f lowers every y-value by 4.'},
+  {sheet:'g(x) = x − 3 is a vertical translation of y = x, ______ units ________.',choices:['3 units down','3 units up','6 units down','1 unit down'],explain:'g(x) = x − 3 is f(x) = x with 3 subtracted outside: k = −3.'},
+  {sheet:'f(x) = 1 and g(x) = −2: g is a vertical translation ______ units ________.',choices:['3 units down','2 units down','3 units up','1 unit down'],explain:'From y = 1 down to y = −2 is 3 units, so k = −3.'},
+  {sheet:'Let f(x) = −3x + 4. Write g, a translation 2 units up: g(x) = ____________',choices:['g(x)=-3x+6','g(x)=-3x+2','g(x)=-3(x-2)+4','g(x)=-3(x+2)+4'],tex:true,explain:'Add 2 to the whole function: g(x) = f(x) + 2 = −3x + 4 + 2 = −3x + 6.'},
+  {sheet:'f(x) = 6 belongs to the ____________ family.',choices:['Constant','Linear','Absolute value','Quadratic'],explain:'f(x) = 6 has no x: every output is 6, a horizontal line. That is the constant family.'},
+ ],
+ h:[
+  {sheet:'g(x) = f(x − h) is a ____________ of f(x).',choices:['horizontal translation','vertical translation','vertical stretch','reflection in the y-axis'],explain:'Subtracting h inside f moves every point h units sideways.'},
+  {sheet:'If h > 0, the graph moves ________. If h < 0, the graph moves ________.',choices:['right … left','left … right','up … down','down … up'],explain:'Positive h moves the graph right; negative h moves it left. The sign inside looks opposite.'},
+  {sheet:'g(x) = f(x + 2) is a translation ____________.',choices:['2 units left','2 units right','2 units up','2 units down'],explain:'x + 2 = x − (−2), so h = −2. A plus sign inside moves the graph left.'},
+  {sheet:'g(x) = |x + 6| is a horizontal translation of y = |x|, ______ units ________.',choices:['6 units left','6 units right','6 units up','6 units down'],explain:'The 6 is inside the absolute value with a plus sign: h = −6, so the graph moves left 6 units.'},
+  {sheet:'g(x) = (x − 5)²:  h = ______, and the graph moves ____________.',choices:['h = 5, right 5 units','h = −5, left 5 units','h = 5, left 5 units','h = −5, right 5 units'],explain:'(x − 5) matches x − h with h = 5. Positive h moves the graph right.'},
+  {sheet:'Let f(x) = 3x + 5. Write g, a translation 2 units left: g(x) = ____________',choices:['g(x)=3(x+2)+5','g(x)=3(x-2)+5','g(x)=3x+7','g(x)=3x+3'],tex:true,explain:'Replace x with x + 2 everywhere in f: g(x) = f(x + 2) = 3(x + 2) + 5.'},
+  {sheet:'Let f(x) = −4x + 1. Write g, a translation 5 units right: g(x) = ____________',choices:['g(x)=-4(x-5)+1','g(x)=-4(x+5)+1','g(x)=-4x-4','g(x)=-4x+6'],tex:true,explain:'Replace x with x − 5 everywhere in f: g(x) = f(x − 5) = −4(x − 5) + 1.'},
+ ],
+ r:[
+  {sheet:'g(x) = −f(x) is a ____________ of f(x).',choices:['reflection in the x-axis','reflection in the y-axis','vertical translation 1 unit down','vertical shrink'],explain:'a = −1 changes the sign of every y-value, so the graph flips over the x-axis.'},
+  {sheet:'When g(x) = −f(x), every point (x, y) on f moves to ____________ on g.',choices:['(x, −y)','(−x, y)','(−x, −y)','(x, y − 1)'],explain:'The x-value stays the same and the y-value changes sign.'},
+  {sheet:'The graph of f(x) = x² opens up. The graph of g(x) = −x² opens ________.',choices:['down','up','left','right'],explain:'Every positive y-value of x² becomes negative, so the U flips over and opens down.'},
+  {sheet:'Points on the ____________ do not move when a graph is reflected in the x-axis.',choices:['x-axis','y-axis','line y = 1','line y = x'],explain:'A point on the x-axis has y = 0, and −0 = 0, so it stays put.'},
+  {sheet:'Let f(x) = 3(x − 2)². Write g, a reflection in the x-axis: g(x) = ____________',choices:['g(x)=-3\\left(x-2\\right)^2','g(x)=3\\left(x+2\\right)^2','g(x)=-3\\left(x+2\\right)^2','g(x)=3\\left(x-2\\right)^2-1'],tex:true,explain:'g(x) = −f(x) = −3(x − 2)². Only the sign of the whole output changes; the inside stays the same.'},
+  {sheet:'Let f(x) = 2x − 5. Write g, a reflection in the x-axis: g(x) = ____________',choices:['g(x)=-2x+5','g(x)=-2x-5','g(x)=2x+5','g(x)=-2(x-5)'],tex:true,explain:'g(x) = −f(x) = −(2x − 5) = −2x + 5. Change the sign of every term.'},
+  {sheet:'g(x) = −|x| belongs to the ____________ family.',choices:['Absolute value','Linear','Quadratic','Constant'],explain:'A reflection does not change the family: −|x| is still an absolute value graph (a V opening down).'},
+ ],
+ s:[
+  {sheet:'If |a| > 1, the graph is a vertical ________. If 0 < |a| < 1, it is a vertical ________.',choices:['stretch … shrink','shrink … stretch','translation … reflection','reflection … translation'],explain:'Multiplying y-values by more than 1 pulls the graph away from the x-axis; by a number between 0 and 1 pulls it toward the x-axis.'},
+  {sheet:'g(x) = 3|x| is a vertical ____________ by a factor of ______.',choices:['stretch, 3','shrink, 3','stretch, 1/3','shrink, 1/3'],explain:'a = 3 and |a| > 1: every y-value is multiplied by 3, a vertical stretch by a factor of 3.'},
+  {sheet:'g(x) = (1/4)x² is a vertical ____________ by a factor of ______.',choices:['shrink, 1/4','stretch, 1/4','shrink, 4','stretch, 4'],explain:'a = 1/4 and 0 < a < 1: every y-value is multiplied by 1/4, a vertical shrink by a factor of 1/4.'},
+  {sheet:'When g(x) = 2 · f(x), every point (x, y) on f moves to ____________ on g.',choices:['(x, 2y)','(2x, y)','(x, y + 2)','(x + 2, y)'],explain:'The x-value stays the same and the y-value is multiplied by 2.'},
+  {sheet:'Let f(x) = 9x + 6. Write g, a vertical shrink by a factor of 1/3: g(x) = ____________',choices:['g(x)=3x+2','g(x)=27x+18','g(x)=9x+2','g(x)=3x+6'],tex:true,explain:'g(x) = (1/3) · f(x) = (1/3)(9x + 6) = 3x + 2. Multiply every term by 1/3.'},
+  {sheet:'Let f(x) = x − 1. Write g, a vertical stretch by a factor of 2: g(x) = ____________',choices:['g(x)=2x-2','g(x)=2x-1','g(x)=x-2','g(x)=2x+2'],tex:true,explain:'g(x) = 2 · f(x) = 2(x − 1) = 2x − 2. Multiply every term by 2.'},
+  {sheet:'f(x) = x + 5 belongs to the ____________ family.',choices:['Linear','Constant','Absolute value','Quadratic'],explain:'f(x) = x + 5 is the parent y = x translated up 5 units: a straight line, the linear family.'},
+ ],
+}
+/** Data-sheet wording for each conclusion (used by the data-sheet generator test). */
+export const conclusionSheet=(sec:SectionId)=>fixed[sec].map(q=>q.sheet)
 export function sectionClosing(sec:SectionId,rng:()=>number=Math.random):LessonQuestion[]{
- if(sec==='k'){
-  const six=2+Math.floor(rng()*6),five=2+Math.floor(rng()*6),c0=-(1+Math.floor(rng()*4)),m=pick(rng,[-3,-2,2,3]),b=pick(rng,[-4,2,5]),up=1+Math.floor(rng()*4),constant=pick(rng,[-6,4,8,9])
-  return [
-   {id:'c1',prompt:'g(x) = f(x) + k is a…',promptTex:'g(x)=f(x)+k',choices:textChoices(rng,['vertical translation of f(x) by k units (up when k > 0, down when k < 0)','horizontal translation of f(x) by k units','vertical stretch of f(x) by a factor of k','reflection of f(x) in the x-axis']),answer:'vertical translation of f(x) by k units (up when k > 0, down when k < 0)',explain:'Adding k outside f changes every output by k, so the graph slides up or down.'},
-   {id:'c2',prompt:`g(x) = f(x) − ${six} is a…`,promptTex:`g(x)=f(x)-${six}`,choices:textChoices(rng,[`translation down ${units(six)}`,`translation up ${units(six)}`,`translation right ${units(six)}`,`translation left ${units(six)}`]),answer:`translation down ${units(six)}`,explain:`Subtracting ${six} outside f lowers every y-value by ${six}.`},
-   {id:'c3',prompt:`The graph of g(x) = x − ${five} can be described as a…`,promptTex:`g(x)=x-${five}`,choices:textChoices(rng,[`vertical translation ${units(five)} down of the graph of the parent function`,`vertical translation ${units(five)} up of the graph of the parent function`,`horizontal translation ${units(five)} left of the graph of the parent function`,`horizontal stretch by a factor of ${five}`]),answer:`vertical translation ${units(five)} down of the graph of the parent function`,explain:`g(x) = x − ${five} is f(x) = x with ${five} subtracted outside: k = −${five}.`},
-   {id:'c4',prompt:`The graph of g(x) = ${minus(c0)} compared with its parent function f(x) = 1 is a…`,promptTex:`g(x)=${c0}`,choices:textChoices(rng,[`vertical translation ${units(1-c0)} down`,`vertical translation ${units(1-c0)} up`,`vertical translation ${units(-c0)} down`,`horizontal translation ${units(-c0)} left`]),answer:`vertical translation ${units(1-c0)} down`,explain:`The constant parent is y = 1. From 1 down to ${minus(c0)} is ${1-c0} units, so k = ${minus(c0-1)}.`},
-   {id:'c5',prompt:`Let f(x) = ${spaced(lin(m,b))}. Which function g is a translation ${units(up)} up from the graph of f?`,promptTex:`f(x)=${lin(m,b)}`,choices:shuffle(rng,[`g(x)=${lin(m,b+up)}`,`g(x)=${lin(m,b-up)}`,`g(x)=${m}(x-${up})${b>0?`+${b}`:`-${-b}`}`,`g(x)=${m}(x+${up})${b>0?`+${b}`:`-${-b}`}`]).map(t=>({id:t,tex:t})),answer:`g(x)=${lin(m,b+up)}`,explain:`Add ${up} to the whole function: g(x) = f(x) + ${up} = ${spaced(lin(m,b))} + ${up} = ${spaced(lin(m,b+up))}.`},
-   {id:'c6',prompt:`Identify the function family to which f(x) = ${minus(constant)} belongs.`,promptTex:`f(x)=${constant}`,choices:['Constant','Linear','Absolute value','Quadratic'].map(t=>({id:t,text:t})),answer:'Constant',explain:`f(x) = ${minus(constant)} has no x: every output is ${minus(constant)}, a horizontal line. That is the constant family.`},
-  ]
- }
- if(sec==='h'){
-  const four=2+Math.floor(rng()*5),seven=2+Math.floor(rng()*6),three=1+Math.floor(rng()*5),m1=pick(rng,[2,3,4]),b1=pick(rng,[5,7,9]),left=2+Math.floor(rng()*4),m2=pick(rng,[-2,-3]),b2=pick(rng,[-7,-5,1]),right=2+Math.floor(rng()*5)
-  const bTex=(b:number)=>b>0?`+${b}`:`-${-b}`
-  return [
-   {id:'c1',prompt:'g(x) = f(x − h) is a…',promptTex:'g(x)=f(x-h)',choices:textChoices(rng,['horizontal translation of f(x) by h units (right when h > 0, left when h < 0)','vertical translation of f(x) by h units','horizontal translation of f(x) by h units (left when h > 0, right when h < 0)','reflection of f(x) in the y-axis']),answer:'horizontal translation of f(x) by h units (right when h > 0, left when h < 0)',explain:'Subtracting h inside f moves every point h units sideways: right when h is positive, left when h is negative.'},
-   {id:'c2',prompt:`g(x) = f(x + ${four}) is a…`,promptTex:`g(x)=f(x+${four})`,choices:textChoices(rng,[`translation left ${units(four)}`,`translation right ${units(four)}`,`translation up ${units(four)}`,`translation down ${units(four)}`]),answer:`translation left ${units(four)}`,explain:`x + ${four} = x − (−${four}), so h = −${four}. A plus sign inside moves the graph left.`},
-   {id:'c3',prompt:`The graph of g(x) = |x + ${seven}| can be described as a…`,promptTex:`g(x)=\\left|x+${seven}\\right|`,choices:textChoices(rng,[`horizontal translation ${units(seven)} left of the graph of the parent function`,`horizontal translation ${units(seven)} right of the graph of the parent function`,`vertical translation ${units(seven)} up of the graph of the parent function`,`vertical stretch by a factor of ${seven}`]),answer:`horizontal translation ${units(seven)} left of the graph of the parent function`,explain:`The ${seven} is inside the absolute value with a plus sign: h = −${seven}, so the graph moves left ${units(seven)}.`},
-   {id:'c4',prompt:`For g(x) = (x − ${three})², what is h, and which way does the graph move?`,promptTex:`g(x)=\\left(x-${three}\\right)^2`,choices:textChoices(rng,[`h = ${three}: right ${units(three)}`,`h = −${three}: left ${units(three)}`,`h = ${three}: left ${units(three)}`,`h = −${three}: down ${units(three)}`]),answer:`h = ${three}: right ${units(three)}`,explain:`(x − ${three}) matches x − h with h = ${three}. Positive h moves the graph right.`},
-   {id:'c5',prompt:`Let f(x) = ${spaced(lin(m1,b1))}. Write a function g whose graph is a translation ${units(left)} to the left of the graph of f.`,promptTex:`f(x)=${lin(m1,b1)}`,choices:shuffle(rng,[`g(x)=${m1}(x+${left})${bTex(b1)}`,`g(x)=${m1}(x-${left})${bTex(b1)}`,`g(x)=${lin(m1,b1+left)}`,`g(x)=${lin(m1,b1-left)}`]).map(t=>({id:t,tex:t})),answer:`g(x)=${m1}(x+${left})${bTex(b1)}`,explain:`Replace x with x + ${left} everywhere in f: g(x) = f(x + ${left}) = ${m1}(x + ${left}) ${b1>0?'+':'−'} ${Math.abs(b1)}.`},
-   {id:'c6',prompt:`Let f(x) = ${spaced(lin(m2,b2))}. Write a function g whose graph is a translation ${units(right)} to the right of the graph of f.`,promptTex:`f(x)=${lin(m2,b2)}`,choices:shuffle(rng,[`g(x)=${m2}(x-${right})${bTex(b2)}`,`g(x)=${m2}(x+${right})${bTex(b2)}`,`g(x)=${lin(m2,b2-right)}`,`g(x)=${lin(m2,b2+right)}`]).map(t=>({id:t,tex:t})),answer:`g(x)=${m2}(x-${right})${bTex(b2)}`,explain:`Replace x with x − ${right} everywhere in f: g(x) = f(x − ${right}) = ${m2}(x − ${right}) ${b2>0?'+':'−'} ${Math.abs(b2)}.`},
-  ]
- }
- const five=pick(rng,[3,4,5]),half=pick(rng,[.5,.25]),halfText=half===.5?'1/2':'1/4',halfTex=half===.5?'\\tfrac{1}{2}':'\\tfrac{1}{4}',p=pick(rng,[2,3]),q=pick(rng,[1,2,3]),m=pick(rng,[6,9]),bb=pick(rng,[3,6]),plus=pick(rng,[2,3,4])
- return [
-  {id:'c1',prompt:'g(x) = −f(x) is a…',promptTex:'g(x)=-f(x)',choices:textChoices(rng,['reflection of f(x) in the x-axis','reflection of f(x) in the y-axis','vertical translation of f(x) 1 unit down','vertical shrink of f(x)']),answer:'reflection of f(x) in the x-axis',explain:'a = −1 changes the sign of every y-value, so the graph flips over the x-axis.'},
-  {id:'c2',prompt:`The graph of g(x) = ${five}|x| is a vertical…`,promptTex:`g(x)=${five}\\left|x\\right|`,choices:textChoices(rng,[`stretch by a factor of ${five}`,`shrink by a factor of ${five}`,`translation ${units(five)} up`,`reflection in the x-axis`]),answer:`stretch by a factor of ${five}`,explain:`a = ${five} and |a| > 1: every y-value is multiplied by ${five}, so the graph stretches away from the x-axis.`},
-  {id:'c3',prompt:`The graph of g(x) = (${halfText})x² is a vertical…`,promptTex:`g(x)=${halfTex}x^2`,choices:textChoices(rng,[`shrink by a factor of ${halfText}`,`stretch by a factor of ${halfText}`,`translation ${halfText} unit down`,`reflection in the x-axis`]),answer:`shrink by a factor of ${halfText}`,explain:`a = ${halfText} and 0 < a < 1: every y-value is multiplied by ${halfText}, so the graph shrinks toward the x-axis.`},
-  {id:'c4',prompt:`Let f(x) = ${p}(x − ${q})². Write a function g whose graph is a reflection in the x-axis of the graph of f.`,promptTex:`f(x)=${p}\\left(x-${q}\\right)^2`,choices:shuffle(rng,[`g(x)=-${p}\\left(x-${q}\\right)^2`,`g(x)=${p}\\left(x+${q}\\right)^2`,`g(x)=-${p}\\left(x+${q}\\right)^2`,`g(x)=${p}\\left(x-${q}\\right)^2-1`]).map(t=>({id:t,tex:t})),answer:`g(x)=-${p}\\left(x-${q}\\right)^2`,explain:`g(x) = −f(x) = −${p}(x − ${q})². Only the sign of the whole output changes; the inside stays the same.`},
-  {id:'c5',prompt:`Let f(x) = ${m}x + ${bb}. Write a function g whose graph is a vertical shrink of the graph of f by a factor of 1/3.`,promptTex:`f(x)=${m}x+${bb}`,choices:shuffle(rng,[`g(x)=${m/3}x+${bb/3}`,`g(x)=${m*3}x+${bb*3}`,`g(x)=${m}x+${bb/3}`,`g(x)=${m/3}x+${bb}`]).map(t=>({id:t,tex:t})),answer:`g(x)=${m/3}x+${bb/3}`,explain:`g(x) = (1/3)·f(x) = (1/3)(${m}x + ${bb}) = ${m/3}x + ${bb/3}. Multiply every term of the output by 1/3.`},
-  {id:'c6',prompt:`Identify the function family to which f(x) = x + ${plus} belongs.`,promptTex:`f(x)=x+${plus}`,choices:['Constant','Linear','Absolute value','Quadratic'].map(t=>({id:t,text:t})),answer:'Linear',explain:`f(x) = x + ${plus} is the parent y = x translated up ${units(plus)}: a straight line, the linear family.`},
- ]
+ return fixed[sec].map((q,i)=>({id:`c${i+1}`,prompt:q.sheet,choices:shuffle(rng,q.choices).map(t=>q.tex?{id:t,tex:t}:{id:t,text:t}),answer:q.choices[0],explain:q.explain}))
 }
 
-// Paper steps, one at a time, each with a checklist of what should be on the guide at that point
-export type PaperStep={text:string;check:string[]}
-const unitWord=(n:number)=>units(Math.abs(n))
-export function paperSteps(sec:SectionId,f:ExplorerFamily,passed:number[]):PaperStep[]{
- if(passed.length<2)return []
- const n=sections[sec].number,parent=parentPlain(f),[v1,v2]=passed,spec=(v:number):Partial<Vars>=>({[sec]:v})
- const move=(v:number)=>sec==='k'?`move every parent point ${v>0?'up':'down'} ${unitWord(v)}`:sec==='h'?`move every parent point ${v>0?'right':'left'} ${unitWord(v)}`:v===-1?'change the sign of every parent y-value (flip each point over the x-axis)':`multiply every parent y-value by ${numText(v)}`
- const describe=(v:number)=>sec==='k'?`g(x) is a vertical translation ${unitWord(v)} ${v>0?'up':'down'} of f(x)`:sec==='h'?`g(x) is a horizontal translation ${unitWord(v)} ${v>0?'right':'left'} of f(x)`:v===-1?'g(x) is a reflection in the x-axis of f(x)':Math.abs(v)>1?`g(x) is a vertical stretch of f(x) by a factor of ${numText(v)}`:`g(x) is a vertical shrink of f(x) by a factor of ${numText(v)}`
- const cap=(s:string)=>s[0].toUpperCase()+s.slice(1)
- return [
-  {text:`On your Transformations Guide, Section ${n}, Question 1 grid: lightly graph ${parent} with your points.`,check:[`${parent} graphed lightly on the Question 1 grid`,'At least 5 points: the origin and two on each side of the y-axis']},
-  {text:`${cap(move(v1))} and draw g through the moved points.`,check:['Each parent point moved','g drawn through the moved points']},
-  {text:`Label the graph ${plainEquation(f,spec(v1))}.`,check:[`${sec} = ${numText(v1)}, your values line and equation line written in Question 1`,`Graph labeled ${plainEquation(f,spec(v1))}`]},
-  {text:`Question 2 grid: graph ${parent}, ${move(v2)}, draw g and label it ${plainEquation(f,spec(v2))}.`,check:[`${sec} = ${numText(v2)}, your values line and equation line written in Question 2`,`${parent} and g graphed on the Question 2 grid`,`Graph labeled ${plainEquation(f,spec(v2))}`]},
-  {text:`Under each graph, describe how g(x) is transformed from f(x). Example: ${describe(v1)}.`,check:['Question 1 description written','Question 2 description written']},
-  {text:'Compare your graphs and labels with your partner before you go on.',check:['Graphs and labels compared with your partner']},
- ]
-}
-export const summaryPrompts:Record<SectionId,string[]>={
- k:['Complete the Section 1 summary on your guide: what k does, and the blanks for k > 0 and k < 0.','Do the notation practice problems in the conclusions box.'],
- h:['Complete the Section 2 summary on your guide: what h does, and the blanks for h > 0 and h < 0.','Do the notation practice problems in the conclusions box.'],
- a:['Complete the Section 3 summary on your guide: what a = −1 does, and the blanks for |a| > 1 and 0 < |a| < 1.','Do the notation practice problems in the conclusions box.'],
+/** Optional checklists for each side of the data sheet (the student may tick them on the last step). */
+export function sheetChecklists(sec:SectionId){
+ const v=variableOf(sec),q=(n:number)=>[`Question ${n}: ${sec==='r'&&n===2?'a = −1 and the new parent f(x)':`the ${v} value`}`,`Question ${n}: “f” notation equation and Equation`,`Question ${n}: the question answered`,`Question ${n}: f(x) and g(x) graphed, g labeled, and the description written`]
+ return {
+  side1:['Your name, your partner’s name, class hour and badge at the top','Box 1: the parent f(x) written and graphed with at least 5 points','Box 2: the model',...q(1)],
+  side2:[...q(2),'Speed round: your points and best streak',`Conclusions 1–${fixed[sec].length} answered`],
+ }
 }
 // Helpers used by tests
 export const parentValue=(f:ExplorerFamily,x:number)=>parentY(f,x)

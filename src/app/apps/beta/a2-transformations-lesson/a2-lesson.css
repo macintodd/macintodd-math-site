@@ -99,3 +99,49 @@
 .a2l-checklist input{width:24px;height:24px;flex:none;margin-top:1px;accent-color:#187351}
 .a2l-unlock button{margin-left:auto}
 @media(prefers-reduced-motion:reduce){.a2l-thumb{transition:none}}
+/* December 2026 revision: larger directions, big success statements, badge greeting, go-word gate, saved-progress banner */
+.a2l-direction{margin:0;font:700 21px/1.35 var(--study-ui)!important;color:#0f3460}
+.a2l-pulse{padding:6px 10px;border-radius:6px 10px 5px 8px;background:#fff3d6;border:2px solid #c07a00;text-align:center;animation:a2l-pulse 1.4s ease-in-out infinite}
+@keyframes a2l-pulse{50%{box-shadow:0 0 0 6px #f3d79a88}}
+.a2l-success{margin:0;font:800 30px/1.2 var(--study-ui)!important;color:#145c3e}
+.a2l-explain{font-size:17px!important;color:#145c3e;font-weight:600}
+.a2l-prompt-big{font-size:21px!important;line-height:1.4!important;color:#0f3460}
+.a2l-sheet-prompt{font-size:20px!important;color:#0f3460}
+.a2x-target.a2l-direction{font-size:22px!important}
+.a2l-badge-scene{max-width:720px;margin:24px auto;padding:28px 32px;display:grid;gap:14px;justify-items:start}
+.a2l-welcome-name{margin:0;font:700 40px var(--study-head,inherit);color:#0f3460}
+.a2l-badge-scene .a2l-badge{font-size:28px;padding:8px 22px}
+.a2l-badge-scene .a2l-badge span{font-size:34px}
+.a2l-badge-scene .ffg-primary{font-size:22px;min-height:48px;padding:8px 22px}
+.ffg-identity .a2l-badge{font-size:13px;padding:2px 10px;margin-top:2px}
+.ffg-identity .a2l-badge span{font-size:15px}
+.a2l-gate h2{font-size:26px}
+.a2l-gate-form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.a2l-gate-form label{display:grid;gap:4px;font-weight:700;font-size:16px;flex:1;min-width:220px}
+.a2l-gate-form input{font:800 30px var(--study-ui);letter-spacing:.08em;text-transform:uppercase;min-height:56px;padding:6px 12px;border:2px solid #0f3460;border-radius:6px 10px 5px 8px;background:#fffdf8}
+.a2l-gate-form .ffg-primary{min-height:56px;font-size:24px!important;padding:6px 28px}
+.a2l-resume{display:grid;gap:8px;margin:0 0 12px;padding:12px 14px;border-radius:6px 12px 7px 10px;background:#eef7f1;border:2px solid #187351}
+.a2l-resume p{margin:0}
+.a2l-next-widget{margin-left:auto;font-weight:800;font-size:18px}
+.a2l-sheet-buttons{justify-content:flex-start}
+/* Hub, go word and board extras */
+.a2l-hub-list{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.a2l-hub-list li{padding:18px 20px;display:grid;gap:6px}
+.a2l-hub-list h2{margin:0;font-size:24px}
+.a2l-hub-list p{margin:0}
+.a2l-hub-open{display:inline-block;padding:6px 14px;margin-right:10px;text-decoration:none}
+.a2l-hub-teacher{margin-top:18px;padding:16px 20px}
+.a2l-go{display:grid;gap:16px}
+.a2l-go-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.a2l-go-controls label{display:grid;gap:4px;font-weight:700}
+.a2l-go-controls select{font:inherit;font-size:18px;min-height:46px;padding:4px 8px}
+.a2l-go-controls button{min-height:46px;font-size:20px;padding:6px 18px}
+.a2l-go-word{display:grid;place-items:center;gap:6px;min-height:240px;padding:20px;background:#fff;border:3px solid #0f3460;border-radius:8px 16px 9px 13px;text-align:center}
+.a2l-go-word strong{font:900 clamp(64px,14vw,180px)/1 var(--study-ui);letter-spacing:.06em;color:#0f3460}
+.a2l-go-label{font:700 20px var(--study-ui);color:#5a6878}
+.a2l-go-wait{font-size:22px;color:#5a6878}
+.a2l-go-compact .a2l-go-word{min-height:120px}
+.a2l-go-compact .a2l-go-word strong{font-size:clamp(44px,8vw,96px)}
+.a2l-board-go{margin:12px 0}
+.a2l-board-go summary{cursor:pointer;font-weight:800;font-size:18px;color:#0f3460}
+@media(prefers-reduced-motion:reduce){.a2l-pulse{animation:none}}

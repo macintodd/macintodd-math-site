@@ -1,50 +1,53 @@
-# A2 Transformations Lesson (`/apps/beta/a2-transformations-lesson`)
+# A2 Transformations Lesson (four widgets)
 
-Guided partner lesson that prepares students for the Algebra 2 Unit 1B transformations test (every skill except Q18, systems). It is listed in the A2 Transformation Sequence group after the A2 Transformation Explorer, which is unchanged.
+Guided partner lessons that prepare students for the Algebra 2 Unit 1B transformations test (every skill except Q18, systems). After classroom use on December 2, 2026, the teacher split the one three-section lesson into four widgets, added a teacher go word before the speed round, and asked for saved progress on the student's device.
 
-Code: `src/lib/a2-lesson.ts` (all math, questions, paper steps), `src/app/apps/beta/a2-transformations-lesson/` (`Lesson.tsx`, `SpeedRound.tsx`, `PlotGraph.tsx`, `board/`), `src/lib/a2-lesson-board.ts` (leaderboard), `src/lib/a2-lesson-spanish.ts` (Spanish). Test: `node --experimental-strip-types scripts/test-a2-lesson.mjs`.
+| # | Widget | Route | Variable | Control | Questions |
+|---|---|---|---|---|---|
+| 1 | Vertical Translations | `/apps/beta/a2-vertical-translations` | k | slider −6…6 | Q1 k > 0, Q2 k < 0 |
+| 2 | Horizontal Translations | `/apps/beta/a2-horizontal-translations` | h | slider −6…6 | Q1 h > 0, Q2 h < 0 (sign emphasis f(x − (−2))) |
+| 3 | Reflections | `/apps/beta/a2-reflections` | a | toggle a = 1 / a = −1 | Q1 own parent; Q2 the other parent, point (x, y) → (x, −y) |
+| 4 | Vertical Stretches and Shrinks | `/apps/beta/a2-vertical-stretches` | a | slider −4…4 with ±1/2 | Q1 stretch 2, 3 or 4; Q2 shrink 1/2 |
 
-## Sections and access codes
-| Section | Variable | Model | Control |
-|---|---|---|---|
-| 1. Vertical Translations | k (green) | g(x) = f(x) + k | slider −6…6 |
-| 2. Horizontal Translations | h (purple) | g(x) = f(x − h) | slider −6…6 |
-| 3. Reflections, Stretches and Shrinks | a (gold) | g(x) = a · f(x) | a = 1 / a = −1 toggle, then slider −4, −3, −2, −1, −1/2, 1/2, 1, 2, 3, 4 |
+`/apps/beta/a2-transformations-lesson` is now a hub (widgets, data sheets, teacher tools). The leaderboard stays at `/apps/beta/a2-transformations-lesson/board`. The teacher go word is `/apps/beta/a2-go-word`.
 
-- No b section (not on the test). Section 3 covers only reflection in the x-axis and vertical stretch/shrink.
-- Access code = section letter + letter sum of first and last name (A = 1 … Z = 26), e.g. Ava Lee → `H-46`, `A-46`. Computed locally, never stored or sent. A different name spelling gives a different code; the name on the paper record explains a mismatch.
-- Checkpoint = shared CompletionFlow. The record image shows a large green headline `N. Section name` and `Section N+1 access code: X-##` under the skill (opt-in `headline` prop), plus the code in the stats. After the student saves or downloads the record, the screen shows the code and a **Start Section N+1** button. Section 3 has no next code.
+Code: `src/lib/a2-lesson.ts` (sections, math, questions, conclusions, checklists), `src/app/apps/beta/a2-transformations-lesson/` (`Lesson.tsx` takes `sec`, `SpeedRound.tsx`, `PlotGraph.tsx`, `GoWordPanel.tsx`, `board/`), `src/lib/a2-go-word.ts`, `src/lib/local-progress.ts`, `src/lib/a2-lesson-board.ts`, `src/lib/a2-lesson-spanish.ts`. Test: `node --experimental-strip-types scripts/test-a2-lesson.mjs`.
 
-## Flow of every section
-1. Get ready (guide open to the section; names at the top).
-2. Graph the parent (absolute value or quadratic, random each section) by tapping at least 5 lattice points.
-3. Record it in Box 1 (equation on its own line so it never wraps).
-4. The equations: reveal Parent, Model, Your values + Equation. Colors: f and the parent rule blue, g brown-red, the variable in its color, = and operation signs black. The h section shows sign emphasis: h = −2 appears as f(x − (−2)), then (x + 2).
-5. Your questions: a pair, both right on the first try or a splash screen and a fresh set. k/h: one positive, one negative. a: Question 1 is a = −1 with the toggle; Question 2 is 2, 3 or 1/2 with the slider.
-6. Draw g: six paper steps, one at a time. The graph shows Question 1's value for steps 1–3 and Question 2's for 4–6.
-7. Speed round: two untimed warm-ups (family, then equation), then 60 seconds. Choices grow 2 → 3 → 4. Sections 2 and 3 mix in earlier variables (about one graph in three) as review. 1 point per correct answer; best streak tracked; Play again replaces the score.
-8. Conclusions: six cards with Back/Next, test-style but with different numbers from the test. After finishing they can only be reviewed (no new set).
-9. Summary, then the checkpoint.
+## Flow of every widget (teacher feedback, December 3, 2026)
+1. Welcome: names, class hour, partner. If this device has a saved session for this widget: “Welcome back … Continue / Start over”.
+2. Badge greeting: “Welcome, Ava!” with the random leaderboard badge (e.g. Blue Lightning) and “Record your badge at the top of side 1 of your data sheet.”
+3. Get ready (no checklist).
+4. Graph f by tapping at least 5 lattice points. A correct graph shows a large “✓ Correct! You graphed f(x) = x².”
+5. Record it: Box 1 parent and Box 2 model (both lines appear above). The button is **Next** without an arrow because it opens a checklist.
+6. Explore: the control appears with a large pulsing direction (“Move the k slider.”) and the message “Watch the “f” notation equation and the Equation above change as you move the k slider, and watch what it does to g(x).” Questions unlock after the control moves.
+7. Question 1, then Question 2. A correct first try shows a large ✓ Correct!, the explanation, and the teacher's paper instruction (“Write your k value of 6 in Question 1 on your data sheet, answer the question, and graph the parent function f(x) and the translated function g(x).”). **Next** opens a checklist; every box must be ticked, then Next goes straight to the next slide. A miss can be retried for learning, but then the student gets a new Question N (only that question is replaced; “New questions needed” is on the record).
+8. Speed round: two untimed warm-ups, then the go-word gate, then 60 seconds. The correct go word starts the round immediately; Play again skips warm-ups and the gate.
+9. Conclusions: the same 7 numbered questions as side 2 of the data sheet, word for word (fixed numbers; choices shuffle). The last card has Done →, so the last explanation is seen.
+10. Check your sheet: one direction plus optional Side 1 / Side 2 checklists, then Finish → (the long summary of steps was removed).
+11. Completion record (shared CompletionFlow) with the headline “1. Vertical Translations”, badge and stats. Saving the image clears the saved progress and offers a link to the next widget. No access codes.
 
-Every **Next** that follows a paper task opens a centered checklist of what should be on the guide at that point (Next / Cancel; ticking is optional). Paper tasks are shown in a bold "On your guide" banner.
+Labels: Parent, Model, **“f” notation equation** (formerly Your values), Equation. The f (blue) and g (brown-red) legend on the graph is unchanged. Student directions never mention colors.
 
-Score per section: 6 points for the guided steps + up to 4 from the speed round (1 per 4 speed points), out of 10.
+Score per widget: 6 points for the guided steps + up to 4 from the speed round (1 per 4 speed points), out of 10.
 
-## Graph and slider behavior
-- `ExplorerGraph` has an opt-in `lag` prop (used only here): tapped points move first and the drawn curve eases to the new values about 0.14 s later. The Explorer widget does not pass `lag`, so it is unchanged.
-- The sliders are a custom pointer-captured control (`LessonSlider`), not `<input type=range>`: drag anywhere on the track, arrow keys/Home/End step, `touch-action: none`. This replaced the native range input, which stopped dragging on an iPad at the first question (teacher report). Label `k = 2` is centered at the top of the control, with the letter and number in the variable's color and = in black. Handles are darker and larger.
+## Go word
+`goWord(date, hour, widget)` picks one of 60 words from the local date, class hour and widget number, so the teacher page and each student widget agree with no server. A student's word only works for the class hour they entered and only today. The teacher page (`GoWordPanel`) has Class hour, Widget and **Reveal go word** / Hide. It uses the shared MathBoard lesson bridge (`a2-go-word` is in `lessonBridgeBootstrap`): teacher choices are published only after a teacher tap, never on load; a `mathboardDisplay=1` view is read-only and applies the teacher's state. The leaderboard page has a fold-out Go word panel as a backup. Absent or at-home students need the word from the teacher.
+
+## Saved progress (all four widgets)
+`local-progress.ts` stores one localStorage entry per widget (`macintodd.progress.<slug>`): names, hour, partner, badge, step, points, questions, answers, speed result and conclusions. Nothing is sent anywhere; cookies are never used. The save expires 7 days after it starts and is deleted when the completion record is saved or the student chooses Start over. A reload during the 60-second round returns to the speed-round step (the go word is remembered). Private browsing or blocked storage shows a warning and the lesson continues.
 
 ## Anonymous leaderboard (SOPPA)
-- Card Clash Firebase Realtime Database (`card-clash-ccb27`), path `a2LessonBoard/{id}`, anonymous sign-in. Each entry: random badge color and icon, class hour, section (k/h/a), points, best streak, live/done status and times. No names, answers or reflections.
-- Board page `/apps/beta/a2-transformations-lesson/board` (linked from the welcome card, opens a new window): live rows green, finished rows red for 20 minutes, all-time points and streak lists, hour filter. Rows show the section.
-- Rules live in `docs/apcalc-survey.rules.json`, the combined file deployed to that database. The teacher published them and confirmed scores reach the board (December 2, 2026).
+Card Clash Firebase Realtime Database (`card-clash-ccb27`), path `a2LessonBoard/{id}`, anonymous sign-in. Each entry: random badge color and icon, class hour, widget (`section` k, h, r or s), points, best streak, live/done status and times. No names, answers or reflections.
 
-## Transformations Guide
-`scripts/create-a2-transformations-guide.py` → `public/materials/algebra-2/a2-transformations-lesson/transformations-guide.pdf` (7 pages: cover with summary boxes and code lines, then two pages per section). It is printed in black and white: letters may be colored, but the guide never refers to color. Notation-practice numbers deliberately differ from the test's. Allowlisted in content-sources.json (update `publishedSha256`/`publishedPages` after regenerating; keep `ensure_ascii` escaping when editing the JSON with Python).
+**Teacher action needed:** republish `docs/apcalc-survey.rules.json` so `section` accepts `r` and `s`. Until then, Reflections and Stretches entries are retried with the old combined label `a` (the board shows them under both widget filters as “3–4 · a”). The board has hour and widget filters. The badge icon “Bolt” is now “Lightning” (old entries still show the ϟ glyph).
+
+## Data sheets
+`scripts/create-a2-transformations-data-sheets.py` → `public/materials/algebra-2/a2-transformations-lesson/{1-vertical-translations,2-horizontal-translations,3-reflections,4-vertical-stretches-shrinks}-data-sheet.pdf`, two pages each (side 1: names, badge, Box 1, Box 2, Question 1; side 2: Question 2, speed round, Conclusions 1–7, checkpoint). Printed in black and white; no color references. The test checks that every conclusion in the app appears in the generator verbatim (with − written as -). Update `content-sources.json` hashes after regenerating (keep `ensure_ascii` escaping). The old seven-page Transformations Guide and its generator were removed.
 
 ## Language
-`BilingualWidget spanishFirst`. Strings and numbered patterns: `src/lib/a2-lesson-spanish.ts`. A browser crawl of all three sections found no untranslated text (only names and the bilingual bar). Pop-ups put `role="dialog" aria-modal` on the card, not the overlay, so the shared language buttons render inside the card. The board page is English only (projector display).
+`BilingualWidget spanishFirst`. Strings and numbered patterns: `src/lib/a2-lesson-spanish.ts`. Rows must not collide with other dictionaries (the lesson rows load late and would override them). The hub, go-word and board pages are English only (teacher and projector screens).
 
 ## Not done / ideas
-- No MathBoard native bridge or snapshot.
-- Not tested on a physical iPad (cloud session); drag was tested with emulated mouse and touch events.
+- No MathBoard native bridge or snapshot for the four student widgets (the Go Word page has the bridge).
+- Saved progress is not yet in other widgets; roll out in reviewed batches (AGENTS.md browser-saving rule).
+- Not tested on a physical iPad (cloud session).

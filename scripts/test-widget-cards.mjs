@@ -20,5 +20,5 @@ for(const app of practiceApps){
  for(const match of html.matchAll(/<\/?a(?:\s[^>]*|)>/g)){depth+=match[0].startsWith('</')?-1:1;assert(depth>=0&&depth<=1,'No nested anchors')}
  assert.equal(depth,0)
 }
-assert.deepEqual(practiceApps.filter(app=>app.activityType==='demonstration').map(app=>app.slug).sort(),['beta/plant-growth','tank-flow','transformations'])
+assert.deepEqual(practiceApps.filter(app=>app.activityType==='demonstration').map(app=>app.slug).sort(),['beta/a2-go-word','beta/plant-growth','tank-flow','transformations'])
 console.log(`Passed all ${practiceApps.length} shared widget cards: correct preview/launch links, explicit practice/demo styles, matching lesson links, detail labels and no nested anchors.`)

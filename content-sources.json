@@ -1312,11 +1312,35 @@
     },
     {
       "generated": true,
-      "output": "algebra-2/a2-transformations-lesson/transformations-guide.pdf",
-      "generator": "scripts/create-a2-transformations-guide.py",
-      "selectionReason": "Teacher-requested blank Transformations Guide (student notes/recording sheet) for the A2 Transformations Lesson: summary boxes and two pages each for Sections 1 (k), 2 (h) and 3 (a). Printed in black and white; no color references. Generated, no answers.",
-      "publishedSha256": "0dd05eace4838dc69aa01a120513eed8c01e9595c3292cc773263d3d0e638cbb",
-      "publishedPages": 7
+      "output": "algebra-2/a2-transformations-lesson/1-vertical-translations-data-sheet.pdf",
+      "generator": "scripts/create-a2-transformations-data-sheets.py",
+      "selectionReason": "Teacher-requested blank two-sided data sheet for A2 Transformations Lesson 1: Vertical Translations (k): parent, model, two questions, speed round and the same numbered Conclusions as the app. Printed in black and white; no color references. Generated, no answers.",
+      "publishedSha256": "c64d63a5350c75649484baa1599224e193dd6f11ee844145ff18de655a4b4fc6",
+      "publishedPages": 2
+    },
+    {
+      "generated": true,
+      "output": "algebra-2/a2-transformations-lesson/2-horizontal-translations-data-sheet.pdf",
+      "generator": "scripts/create-a2-transformations-data-sheets.py",
+      "selectionReason": "Teacher-requested blank two-sided data sheet for A2 Transformations Lesson 2: Horizontal Translations (h): parent, model, two questions, speed round and the same numbered Conclusions as the app. Printed in black and white; no color references. Generated, no answers.",
+      "publishedSha256": "cfaf5eeb291ee4a879ff095c1e6de1a9948f1c13fe13900a0596612251d13654",
+      "publishedPages": 2
+    },
+    {
+      "generated": true,
+      "output": "algebra-2/a2-transformations-lesson/3-reflections-data-sheet.pdf",
+      "generator": "scripts/create-a2-transformations-data-sheets.py",
+      "selectionReason": "Teacher-requested blank two-sided data sheet for A2 Transformations Lesson 3: Reflections (a = -1): parent, model, two questions, speed round and the same numbered Conclusions as the app. Printed in black and white; no color references. Generated, no answers.",
+      "publishedSha256": "9db82bb912ba287178856cdce13283df049ac15a46a0def4378c28a442e8e42c",
+      "publishedPages": 2
+    },
+    {
+      "generated": true,
+      "output": "algebra-2/a2-transformations-lesson/4-vertical-stretches-shrinks-data-sheet.pdf",
+      "generator": "scripts/create-a2-transformations-data-sheets.py",
+      "selectionReason": "Teacher-requested blank two-sided data sheet for A2 Transformations Lesson 4: Vertical Stretches and Shrinks (a): parent, model, two questions, speed round and the same numbered Conclusions as the app. Printed in black and white; no color references. Generated, no answers.",
+      "publishedSha256": "b4536274cc10674541dec3353f44a4758850f7e0f91c69a2025a1dd220e94c17",
+      "publishedPages": 2
     }
   ]
 }

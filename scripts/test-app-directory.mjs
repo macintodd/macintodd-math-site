@@ -26,7 +26,7 @@ for(const category of ['Functions','Transformations','beta','all']){
  const html=renderToStaticMarkup(jsx.jsx(testModule.exports.default,{apps,initialCategory:category}))
  assert.equal((html.match(/<article>/g)??[]).length,filterDirectoryApps(content.practiceApps,category).length)
  assert(html.includes('Beta apps')&&html.includes('All categories'))
- if(category==='Transformations'){assert(html.indexOf('PC Transformations')<html.indexOf('A2 Transformations'));assert.equal((html.match(/class="transformation-course-group"/g)??[]).length,2);assert(!html.includes('class="transformation-course-group" open=""'));assert.equal(directory.transformationGroups(filterDirectoryApps(content.practiceApps,'Transformations'))[1].apps.length,8);assert.deepEqual(directory.transformationGroups(filterDirectoryApps(content.practiceApps,'Transformations'))[1].apps.slice(0,6).map(a=>parseInt(a.title)),[1,2,3,4,5,6])}
+ if(category==='Transformations'){assert(html.indexOf('PC Transformations')<html.indexOf('A2 Transformations'));assert.equal((html.match(/class="transformation-course-group"/g)??[]).length,2);assert(!html.includes('class="transformation-course-group" open=""'));assert.equal(directory.transformationGroups(filterDirectoryApps(content.practiceApps,'Transformations'))[1].apps.length,12);assert.deepEqual(directory.transformationGroups(filterDirectoryApps(content.practiceApps,'Transformations'))[1].apps.slice(0,6).map(a=>parseInt(a.title)),[1,2,3,4,5,6])}
  if(category==='Functions')assert(!html.includes('href="/apps/beta/'))
 }
 let cookie='';const listeners=new Set(),window={addEventListener:(name,fn)=>listeners.add(fn),removeEventListener:(name,fn)=>listeners.delete(fn),dispatchEvent:()=>listeners.forEach(fn=>fn())}

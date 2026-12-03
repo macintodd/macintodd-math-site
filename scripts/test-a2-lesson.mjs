@@ -1,16 +1,21 @@
-// A2 Transformations Lesson: access codes, scores, equation lines, question generators and Spanish.
+// A2 Transformations Lesson (four widgets): scores, equation lines, question generators, conclusions that match the
+// data sheets, the teacher go word, saved progress on the device, and Spanish.
 // Run: node --experimental-strip-types scripts/test-a2-lesson.mjs
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import katex from 'katex'
 import * as L from '../src/lib/a2-lesson.ts'
+import * as G from '../src/lib/a2-go-word.ts'
+import * as P from '../src/lib/local-progress.ts'
+import {lessonBridgeBootstrap} from '../src/lib/mathboard/lesson-bridge.ts'
 import {spanishText} from '../src/lib/beta-spanish.ts'
 
-// Access codes: section letter + letter sum of first and last name (A = 1 … Z = 26)
-assert.equal(L.nameSum('Ava','Lee'),46)
-assert.equal(L.accessCode('h','Ava','Lee'),'H-46')
-assert.equal(L.readAccessCode(' h 46 ','Ava','Lee'),'h')
-assert.equal(L.readAccessCode('A46','Ava','Lee'),'a')
-assert.equal(L.readAccessCode('H-47','Ava','Lee'),null)
+// Four widgets, each with its own route and data sheet
+assert.deepEqual(L.sectionOrder.map(s=>L.sections[s].slug),['beta/a2-vertical-translations','beta/a2-horizontal-translations','beta/a2-reflections','beta/a2-vertical-stretches'])
+assert.equal(L.widgetTitle('r'),'Transformations Lesson 3: Reflections');assert.equal(L.headlineTitle('s'),'4. Vertical Stretches and Shrinks')
+assert.equal(L.sheetUrl('k'),'/materials/algebra-2/a2-transformations-lesson/1-vertical-translations-data-sheet.pdf')
+for(const s of L.sectionOrder)assert.ok(readFileSync(new URL(`../public${L.sheetUrl(s)}`,import.meta.url)).length>1000,s)
+assert.equal(L.sectionBySlug('beta/a2-reflections'),'r')
 // Score: 6 for the guided steps + 1 per 4 speed points, up to 4
 assert.equal(L.sectionScore(true,0),6);assert.equal(L.sectionScore(true,7),7);assert.equal(L.sectionScore(true,40),10)
 
@@ -21,28 +26,60 @@ assert.ok(L.sectionLines('k','quadratic',3).equation.includes('\\textcolor{#1111
 assert.equal(plain(L.sectionLines('k','quadratic',-3).equation),'g(x)=x^2-3')
 assert.equal(plain(L.sectionLines('h','quadratic',-2).values),'g(x)=f(x-(-2))')
 assert.equal(plain(L.sectionLines('h','quadratic',-2).equation),'g(x)=\\left(x+2\\right)^2')
-assert.equal(plain(L.sectionLines('h','absolute',3).equation),'g(x)=\\left|x-3\\right|')
-assert.equal(plain(L.sectionLines('a','absolute',-1).equation),'g(x)=-\\left|x\\right|')
-assert.equal(plain(L.sectionLines('a','quadratic',.5).equation),'g(x)=\\tfrac12x^2')
+assert.equal(plain(L.sectionLines('r','absolute',-1).equation),'g(x)=-\\left|x\\right|')
+assert.equal(plain(L.sectionLines('s','quadratic',.5).equation),'g(x)=\\tfrac12x^2')
+assert.equal(L.lineLabels.values,'“f” notation equation')
 for(const sec of L.sectionOrder)for(const f of ['absolute','quadratic'])for(const v of L.sliderValues[sec])Object.values(L.sectionLines(sec,f,v)).forEach(tex)
-assert.equal(L.plainEquation('quadratic',{h:-2}),'g(x) = (x + 2)²')
-assert.equal(L.plainEquation('absolute',{a:.5}),'g(x) = (1/2)|x|')
+assert.deepEqual(L.lessonVars('r',-1),{a:-1,b:1,h:0,k:0});assert.deepEqual(L.lessonVars('h',3),{a:1,b:1,h:3,k:0})
 
-// Generators: the answer is always a choice, choices are distinct, TeX renders, speed choices grow 2 → 3 → 4,
-// and each speed equation is built from the same values as the graph that is drawn
+// Generators: the answer is always a choice, choices are distinct, and the target is on the control
 let seed=7;const rng=()=>{seed=seed*16807%2147483647;return seed/2147483647}
 for(let i=0;i<2000;i++)for(const sec of L.sectionOrder){
- for(const q of [...L.sectionPair(sec,i,rng),...L.sectionClosing(sec,rng)]){const ids=q.choices.map(c=>c.id);assert.ok(ids.includes(q.answer),q.id);assert.equal(new Set(ids).size,ids.length,q.id);q.choices.forEach(c=>c.tex&&tex(c.tex));if(q.promptTex)tex(q.promptTex)}
- const g=L.speedGraph(sec,'t',i%6,rng),ids=g.equationChoices.map(c=>c.id)
- assert.ok(ids.includes(g.answer));assert.equal(new Set(ids).size,ids.length);assert.equal(ids.length,i%6<2?2:i%6<4?3:4);ids.forEach(tex)
+ const family=i%2?'quadratic':'absolute'
+ for(const index of [0,1]){
+  const q=L.lessonQuestion(sec,index,family,i,rng),ids=q.choices.map(c=>c.id)
+  assert.ok(ids.includes(q.answer),q.id);assert.equal(new Set(ids).size,ids.length,q.id);assert.ok(L.sliderValues[sec].includes(q.target.value),q.id)
+  assert.ok(!/green|purple|gold|blue/i.test(q.prompt),'no color words: '+q.prompt)
+  if(sec==='k'||sec==='h')assert.ok(index===0?q.target.value>0:q.target.value<0)
+  if(sec==='r'){assert.equal(q.target.value,-1);assert.equal(q.target.control,'toggle');assert.equal(q.family,index?L.otherParent(family):family)}
+  if(sec==='s')assert.ok(index===0?q.target.value>1:q.target.value===.5)
+  const task=L.writeTask(sec,index,q,family);assert.equal(task.items.length,4);assert.ok(task.message.includes(`Question ${index+1}`))
+ }
+ const g=L.speedGraph(sec,'t',i%6,rng),gids=g.equationChoices.map(c=>c.id)
+ assert.ok(gids.includes(g.answer));assert.equal(new Set(gids).size,gids.length);assert.equal(gids.length,i%6<2?2:i%6<4?3:4);gids.forEach(tex)
  assert.equal(g.answer,L.eqTex(g.family,{a:g.vars.a,h:g.vars.h,k:g.vars.k}))
- assert.equal(L.paperSteps(sec,'quadratic',sec==='a'?[-1,2]:[3,-2]).length,6)
+ for(const which of [1,2]){const w=L.warmUp(sec,which,family,rng);assert.equal(w.equationChoices.length,4);assert.ok(w.equationChoices.some(c=>c.id===w.answer))}
 }
-// Each section's pair uses its own variable; a starts with the ±1 toggle, then the slider
-const aPair=L.sectionPair('a',1,rng);assert.equal(aPair[0].target.control,'toggle');assert.equal(aPair[0].target.value,-1);assert.equal(aPair[1].target.control,'slider')
-assert.ok(L.sectionPair('h',1,rng).every(q=>q.target.key==='h'))
+assert.equal(L.writeTask('k',0,{...L.lessonQuestion('k',0,'quadratic',1,rng),target:{key:'k',value:6}},'quadratic').message,'Write your k value of 6 in Question 1 on your data sheet, answer the question, and graph the parent function f(x) and the translated function g(x).')
+
+// Conclusions: fixed, numbered, and worded exactly like side 2 of each data sheet
+const sheetScript=readFileSync(new URL('./create-a2-transformations-data-sheets.py',import.meta.url),'utf8').replace(/\\u00b2/g,'²').replace(/\\u00b7/g,'·')
+for(const sec of L.sectionOrder){
+ const qs=L.sectionClosing(sec,rng);assert.equal(qs.length,7)
+ for(const q of qs){const ids=q.choices.map(c=>c.id);assert.ok(ids.includes(q.answer));assert.equal(new Set(ids).size,4);q.choices.forEach(c=>c.tex&&tex(c.tex))}
+ assert.deepEqual(qs.map(q=>q.prompt),L.conclusionSheet(sec))
+ for(const line of L.conclusionSheet(sec))assert.ok(sheetScript.includes(`'${line.replace(/−/g,'-')}'`),`data sheet is missing: ${line}`)
+ const lists=L.sheetChecklists(sec);assert.ok(lists.side1.length>=5&&lists.side2.length>=5)
+}
+
+// Go word: same word for the same date, hour and widget; checked without case or spaces
+const day=new Date(2026,11,3,9,30)
+assert.equal(G.localDateKey(day),'2026-12-03')
+const word=G.goWord('2026-12-03','3',1);assert.ok(G.goWords.includes(word))
+assert.ok(G.checkGoWord(` ${word.toLowerCase()} `,'3',1,day));assert.ok(!G.checkGoWord(word,'3',1,new Date(2026,11,4,9)))
+const hours=new Set(Array.from({length:8},(_,h)=>G.goWord('2026-12-03',String(h+1),1)));assert.ok(hours.size>=6,'hours mostly get different words')
+assert.ok(lessonBridgeBootstrap.includes('a2-go-word'))
+
+// Saved progress: on this device only, until finished or 7 days
+const store=new Map();globalThis.localStorage={getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k),key:i=>[...store.keys()][i]??null,get length(){return store.size}}
+const t0=Date.UTC(2026,11,3)
+assert.ok(P.saveProgress('beta/a2-reflections',{step:'q1'},t0))
+assert.deepEqual(P.loadProgress('beta/a2-reflections',t0+3*864e5).data,{step:'q1'})
+P.saveProgress('beta/a2-reflections',{step:'q2'},t0+6*864e5) // a later save does not extend the 7 days
+assert.equal(P.loadProgress('beta/a2-reflections',t0+7*864e5+1),null);assert.equal(store.size,0)
+P.saveProgress('beta/a2-reflections',{step:'q1'},t0);P.clearProgress('beta/a2-reflections');assert.equal(P.loadProgress('beta/a2-reflections',t0),null)
 
 // Spanish: fixed and numbered strings
-for(const [en,es] of [['Begin Section 2','Comenzar la Sección 2'],['Section 3 access code: A-46','Código de acceso para la Sección 3: A-46'],['1. Vertical Translations','1. Traslaciones verticales'],['Every point moves left 3 units','Todos los puntos se mueven 3 unidades hacia la izquierda'],['Set the slider: h = −2','Ajusta el control: h = −2'],['Cancel','Cancelar']])assert.equal(spanishText(en),es)
-assert.notEqual(spanishText('Question 1: Move the purple h slider to −3. On your guide, write the values and equation lines for h = −3. How do the points of g compare with the points of f?').slice(0,12),'Question 1: ')
+for(const [en,es] of [['1. Vertical Translations','1. Traslaciones verticales'],['Every point moves left 3 units','Todos los puntos se mueven 3 unidades hacia la izquierda'],['Set the slider: h = −2','Ajusta el control: h = −2'],['Cancel','Cancelar'],['Welcome, Ava!','¡Te damos la bienvenida, Ava!'],['Your badge is','Tu insignia es'],['Go word','Palabra de inicio']])assert.equal(spanishText(en),es)
+for(const sec of L.sectionOrder){for(const q of L.sectionClosing(sec,rng)){assert.notEqual(spanishText(q.prompt),q.prompt,q.prompt);assert.notEqual(spanishText(q.explain),q.explain,q.explain)}}
 console.log('a2 lesson checks passed')
