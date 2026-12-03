@@ -3,7 +3,7 @@
 - New static teacher page `public/info.html` (noindex, not linked from student pages): A2 lesson quick buttons (Go Word, leaderboard, hub), the A2 Transformation Sequence 1–6 + Explorer + Lessons 1–4 + Go Word, scores/records (leaderboard, slope submissions, Card Clash teacher, AP survey), teacher demos, MathBoard Catalog Admin and guides, practice app groups, practice collections, courses, GitHub/Vercel/Firebase consoles, Google Classroom, ClassLink My Apps (teacher chose ClassLink), ChatGPT, Gemini.
 - Practice Apps now accepts `/apps?category=<category>` (e.g. `Transformations`, `beta`, `all`); a valid value opens and remembers that category like choosing it in the menu (same category-only cookie); invalid values are ignored.
 - Validation: typecheck, lint, directory test, production build; every internal link on the page returns 200 (AP survey 307 → survey); category links checked in the browser; no horizontal overflow at 1180 px or 390 px.
-- Deployment: pushed to `claude/a2-transformations-lesson`; not yet on main.
+- Deployment: teacher approved; published `06be79c` to main. Both [production macintodd-math-site-nhx6](https://vercel.com/shawns-projects-8713e706/macintodd-math-site-nhx6/FRiA2hxtzqtQYxSMEoqLQrF8VpiP) and [duplicate macintodd-math-site](https://vercel.com/shawns-projects-8713e706/macintodd-math-site/CXjfvK3wZL7RFDPBcckdLi44UR9v) Vercel deployments reported success. The live site was not loaded from the cloud session.
 
 ## A2 Transformations Lesson · split into four widgets, go word, device saving · December 3, 2026
 
