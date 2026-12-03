@@ -1,12 +1,11 @@
 'use client'
-import {forwardRef,useImperativeHandle,useCallback,useEffect,useLayoutEffect,useRef,type ReactNode,type KeyboardEvent} from 'react'
+import {useCallback,useEffect,useLayoutEffect,useRef,type ReactNode,type KeyboardEvent} from 'react'
 import {useWidgetLanguage} from '@/components/practice/BilingualWidget'
 import {SketchFrame} from '@/components/StudySketch'
 
 type Boxes={question:DOMRect;tabs:DOMRect;panel:DOMRect}
 /** One question/ink tree in both layouts. Only local user toggles animate, never restores. */
-export type WorkspaceHandle={showScratch:()=>void}
-export default forwardRef<WorkspaceHandle,{question:ReactNode;answers:ReactNode;scratch:ReactNode;scratchOpen:boolean;onScratchChange:(open:boolean)=>void;readOnly:boolean;resetKey:string;onHint:()=>void;onSolution:()=>void;solution?:ReactNode}>(function ReviewWorkspace({question,answers,scratch,scratchOpen,onScratchChange,readOnly,resetKey,onHint,onSolution,solution},handle){
+export default function ReviewWorkspace({question,answers,scratch,scratchOpen,onScratchChange,readOnly,resetKey,onHint,onSolution}:{question:ReactNode;answers:ReactNode;scratch:ReactNode;scratchOpen:boolean;onScratchChange:(open:boolean)=>void;readOnly:boolean;resetKey:string;onHint:()=>void;onSolution:()=>void}){
  const stage=useRef<HTMLDivElement>(null),questionRef=useRef<HTMLElement>(null),tabs=useRef<HTMLDivElement>(null),answerRef=useRef<HTMLElement>(null),scratchRef=useRef<HTMLElement>(null)
  const pending=useRef<Boxes|null>(null),running=useRef<Animation[]>([]),previousKey=useRef(resetKey)
  const {translate:t,displayText}=useWidgetLanguage(),show=displayText??t
@@ -17,7 +16,6 @@ export default forwardRef<WorkspaceHandle,{question:ReactNode;answers:ReactNode;
   pending.current=q&&tools&&panel?{question:q.getBoundingClientRect(),tabs:tools.getBoundingClientRect(),panel:panel.getBoundingClientRect()}:null
   stop();onScratchChange(open)
  }
- useImperativeHandle(handle,()=>({showScratch:()=>choose(true)}))
  function keys(event:KeyboardEvent<HTMLDivElement>){
   if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)||readOnly)return
   event.preventDefault();const open=event.key==='End'?true:event.key==='Home'?false:!scratchOpen
@@ -59,6 +57,6 @@ export default forwardRef<WorkspaceHandle,{question:ReactNode;answers:ReactNode;
    <button type="button" role="tab" id="apt-scratch-tab" aria-controls="apt-scratch-panel" aria-selected={scratchOpen} tabIndex={scratchOpen?0:-1} onClick={()=>choose(true)}>{show('Scratch paper')}</button>
   </div><div className="apt-help-tools"><button type="button" onClick={onHint} disabled={readOnly}>{show('Hint')}</button><button type="button" onClick={onSolution} disabled={readOnly}>{show('Solution')}</button></div></div>
   <section ref={answerRef} className="apt-sheet apt-answer" role="tabpanel" id="apt-answer-panel" aria-labelledby="apt-answer-tab" hidden={scratchOpen}><SketchFrame/>{answers}</section>
-  <section ref={scratchRef} className={`apt-sheet apt-scratch ${solution?'apt-showing-solution':''}`} role="tabpanel" id="apt-scratch-panel" aria-labelledby="apt-scratch-tab" hidden={!scratchOpen}><SketchFrame/><div className="apt-student-ink" hidden={!!solution}>{scratch}</div>{!solution&&<div className="apt-scratch-help"><button type="button" onClick={onHint} disabled={readOnly}>{show('Hint')}</button><button type="button" onClick={onSolution} disabled={readOnly}>{show('Solution')}</button></div>}{solution}</section>
+  <section ref={scratchRef} className="apt-sheet apt-scratch" role="tabpanel" id="apt-scratch-panel" aria-labelledby="apt-scratch-tab" hidden={!scratchOpen}><SketchFrame/><div className="apt-student-ink">{scratch}</div><div className="apt-scratch-help"><button type="button" onClick={onHint} disabled={readOnly}>{show('Hint')}</button><button type="button" onClick={onSolution} disabled={readOnly}>{show('Solution')}</button></div></section>
  </div>
-})
+}

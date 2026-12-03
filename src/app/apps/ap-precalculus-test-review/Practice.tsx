@@ -10,13 +10,12 @@ import {SketchFrame} from '@/components/StudySketch'
 import {installLessonBridge,type LessonMathBoardWindow} from '@/lib/mathboard/lesson-bridge'
 import type {CompletionDisplayState,ResumeDisplayState} from '@/lib/mathboard/display-mirror'
 import {reviewTimestamp,freshReview,reviewDeck,reviewTotals,recordReviewAnswer,saveReview,loadReview,validReview,reviewSlug,reviewTitle,reviewSkill,reviewInfo,type ReviewProgress,type ReviewQuestion} from '@/lib/ap-test-review'
-import ReviewWorkspace,{type WorkspaceHandle} from './ReviewWorkspace'
-import SolutionPlayer from './SolutionPlayer'
+import ReviewWorkspace from './ReviewWorkspace'
 import TeachingDialog from './TeachingDialog'
-import {freshHelpView,readHelpView,helpFor,helpCounts,recordHelp,helpElapsed,SOLUTION_STEP_MS,type HelpView} from '@/lib/ap-test-review-help'
+import {freshHelpView,readHelpView,helpCounts,recordHelp,type HelpView} from '@/lib/ap-test-review-help'
 import {reviewMathTex} from '@/lib/ap-test-review-presentation'
 import ScratchPad,{type ScratchStroke} from '../graph-linear/ScratchPad'
-import RationalGraph from '../ap-rational-practice/RationalGraph'
+import {Question,QuestionContent} from './Question'
 type State={helpView:HelpView;first:string;last:string;hour:string;p:ReviewProgress|null;selected:number;message:string;resume:string;saved:boolean;info:boolean;scratch:boolean;strokes:ScratchStroke[];erase:boolean;completion:CompletionDisplayState|null;resumeMirror:ResumeDisplayState|null}
 const initial:State={helpView:freshHelpView(),first:'',last:'',hour:'',p:null,selected:-1,message:'',resume:'',saved:false,info:false,scratch:false,strokes:[],erase:false,completion:null,resumeMirror:null}
 const subscribe=()=>()=>{},display=()=>new URLSearchParams(window.location.search).get('mathboardDisplay')==='1'
@@ -24,7 +23,6 @@ export default function Practice(){
  const [s,set]=useState<State>(initial),[revision,setRevision]=useState(0),[scrollY,setScrollY]=useState(0)
  const {language,setLanguage,translate:t,displayText}=useWidgetLanguage(),show=displayText??t
  const readOnly=useSyncExternalStore(subscribe,display,()=>false),dialog=useRef<HTMLDialogElement>(null),infoButton=useRef<HTMLButtonElement>(null),applied=useRef(0)
- const workspace=useRef<WorkspaceHandle>(null),[armed,setArmed]=useState(false),[playRun,setPlayRun]=useState(0)
  const patch=useCallback((value:Partial<State>)=>set(old=>({...old,...value})),[])
  const completionChange=useCallback((completion:CompletionDisplayState)=>set(old=>({...old,completion})),[]),resumeChange=useCallback((resumeMirror:ResumeDisplayState)=>set(old=>({...old,resumeMirror})),[])
  useEffect(()=>{
@@ -33,7 +31,7 @@ export default function Practice(){
    const snapshot=incoming as {customState?:{widget:string;version:number;state:State;language:'en'|'es';scrollY:number}},c=snapshot?.customState,v=c?.state
    if(c?.widget!==reviewSlug||c.version!==1||!v||v.p!==null&&!validReview(v.p)||!['first','last','hour','message','resume'].every(k=>typeof v[k as keyof State]==='string')||!Array.isArray(v.strokes)||!['en','es'].includes(c.language)||!Number.isFinite(c.scrollY))return false
    const helpView=readHelpView(v.helpView);if(!helpView)return false
-   setArmed(false);set({...initial,...v,helpView});setLanguage(c.language);setScrollY(c.scrollY);setRevision(n=>n+1);return true
+   set({...initial,...v,helpView});setLanguage(c.language);setScrollY(c.scrollY);setRevision(n=>n+1);return true
   })
  },[setLanguage])
  useEffect(()=>{let timer:ReturnType<typeof setTimeout>;const track=()=>{clearTimeout(timer);timer=setTimeout(()=>setScrollY(Math.round(window.scrollY)),120)};window.addEventListener('scroll',track,{passive:true});return()=>{window.removeEventListener('scroll',track);clearTimeout(timer)}},[])
@@ -41,20 +39,10 @@ export default function Practice(){
  useEffect(()=>{const host=window as LessonMathBoardWindow;if(!host.MathBoardApplet?.publishState||!host.mathBoardLessonBridge?.canPublish())return;const total=s.p?reviewTotals(s.p):null;host.MathBoardApplet.publishState({score:total?.firstCorrect??0,maxScore:24,isComplete:!!s.completion?.record,totalItems:24,answeredItems:total?.firstAnswered??0,correctFirstTry:total?.firstCorrect??0,correctAfterRetry:total?.recovered??0,extraData:{secondPassCorrect:total?.recovered??0,secondPassTotal:total?.missed.length??0,combinedCorrect:total?.combined??0,questionsUsingHints:s.p?helpCounts(s.p).hints:0,questionsViewingSolutions:s.p?helpCounts(s.p).solutions:0},customState:{widget:reviewSlug,version:1,state:s,language,scrollY}})},[s,language,scrollY])
  useEffect(()=>{const el=dialog.current;if(s.info&&!el?.open)el?.showModal();if(!s.info&&el?.open){el.close();infoButton.current?.focus()}},[s.info])
  const p=s.p,deck=p?reviewDeck(p.seed,p.version??1):[],totals=p?reviewTotals(p):null,q=p?deck[p.index]:undefined,name=`${s.first.trim()} ${s.last.trim()}`.trim(),second=p?.phase==='second',inPractice=p?.phase==='first'||second,answer=p?(second?p.second:p.first)[p.index]:-1,checked=answer!==-1,right=q&&answer===q.answer
- const view=s.helpView,playing=view.mode==='solution'&&view.playing&&armed&&!readOnly
- useEffect(()=>{
-  if(!playing||!q)return
-  const timer=setTimeout(()=>{
-   if(view.step+1<helpFor(q).steps.length)patch({helpView:{...view,step:view.step+1,elapsed:0,startedAt:Date.now()}})
-   else {setArmed(false);patch({helpView:{...view,playing:false,elapsed:SOLUTION_STEP_MS,startedAt:0}})}
-  },Math.max(0,SOLUTION_STEP_MS-helpElapsed(view)))
-  return()=>clearTimeout(timer)
- },[playing,q,view,patch,revision,playRun])
- function resetHelp(){setArmed(false);return freshHelpView()}
- function openHint(){if(!p||readOnly)return;setArmed(false);patch({p:recordHelp(p,'hint'),helpView:{...view,mode:'hint',hint:0,playing:false,elapsed:Math.round(helpElapsed(view)),startedAt:0}})}
- function openSolution(){if(!p||readOnly)return;workspace.current?.showScratch();setArmed(true);setPlayRun(n=>n+1);patch({p:recordHelp(p,'solution'),scratch:true,helpView:{...freshHelpView(),mode:'solution',playing:true,startedAt:Date.now()}})}
- function pauseView(mode:HelpView['mode']){setArmed(false);patch({helpView:{...view,mode,playing:false,elapsed:Math.round(helpElapsed(view)),startedAt:0}})}
- function playPause(){if(readOnly)return;if(playing){pauseView('solution');return}setArmed(true);setPlayRun(n=>n+1);patch({helpView:{...view,elapsed:view.elapsed>=SOLUTION_STEP_MS?0:view.elapsed,playing:true,startedAt:Date.now()}})}
+ const view=s.helpView
+ function resetHelp(){return freshHelpView()}
+ function openHint(){if(!p||readOnly)return;patch({p:recordHelp(p,'hint'),helpView:{mode:'hint',hint:0,scrollTop:0}})}
+ function openSolution(){if(!p||readOnly)return;patch({p:recordHelp(p,'solution'),helpView:{mode:'solution',hint:0,scrollTop:0}})}
  const math=(tex:string)=>reviewMathTex(tex,t)
  function start(restore=false){try{if(!s.first.trim()||!s.last.trim()||!(/^[1-8]$/).test(s.hour))throw Error('Enter your first name, last name, and class hour.');const next=restore?loadReview(s.resume,s):freshReview(crypto.getRandomValues(new Uint32Array(1))[0]);patch({helpView:resetHelp(),p:next,selected:-1,message:'',resume:'',completion:null,strokes:[],erase:false,saved:false,resumeMirror:null,scratch:false});window.scrollTo({top:0,behavior:'instant'})}catch(e){patch({message:e instanceof Error?e.message:'Check the complete practice code.'})}}
  function check(){if(readOnly||!p)return;set(old=>{if(!old.p)return old;return {...old,p:recordReviewAnswer(old.p,old.selected)}})}
@@ -71,15 +59,12 @@ export default function Practice(){
  {p.phase==='first-summary'?<section className="apt-sheet apt-summary"><SketchFrame/><h2>{show('First pass complete')}</h2><p className="apt-big" data-no-translate>{totals!.firstCorrect}/24 · {Math.round(totals!.firstCorrect/24*100)}%</p><p>{show(totals!.missed.length?'Your first score is locked. Now take a fresh look at the questions you missed.':'Every answer was correct. No second pass is needed.')}</p>{totals!.missed.length>0&&<p>{show('Only missed questions return. You get one new attempt on each, with a separate score.')}</p>}<button className="apt-primary" onClick={()=>beginRetry(reviewTimestamp())}>{show(totals!.missed.length?'Begin second pass':'All correct — view results')}</button></section>:p.phase==='summary'?<section className="apt-sheet"><SketchFrame/><h2>{show('Two passes. One learning record.')}</h2><p className="apt-big">{show('First-pass score')}: {totals!.firstCorrect}/24</p><p className="apt-big">{show('Second-pass score')}: {totals!.missed.length?`${totals!.recovered}/${totals!.missed.length}`:show('Not needed — all correct on first pass')}</p><p>{show('Combined corrected')}: {totals!.combined}/24</p><div className="apt-nav">{deck.map((item,i)=><button key={item.id} aria-label={`${t('Review question')} ${i+1}`} aria-current={p.index===i?'true':undefined} className={p.first[i]===item.answer?'right':p.second[i]===item.answer?'recovered':'wrong'} onClick={()=>patch({p:{...p,index:i}})}>{i+1}</button>)}</div>{q&&<><Question q={q} math={math} show={show}/><h3>{show('Correct answer')}</h3><Formula display>{math(q.choices[q.answer])}</Formula><p>{show(q.reason)}</p>{q.work.map((line,i)=><Formula display key={i}>{math(line)}</Formula>)}</>}<button className="apt-primary" onClick={()=>patch({p:{...p,phase:'report'},completion:null})}>{show('Finish & reflect')}</button></section>:inPractice&&q&&<>
  <nav className="apt-nav" aria-label={t('Question navigation')}>{(second?totals!.missed:deck.map((_,i)=>i)).map(i=><button key={i} aria-label={`${t('Question')} ${i+1}`} aria-current={p.index===i?'true':undefined} className={(second?p.second:p.first)[i]>=0?'answered':''} onClick={()=>go(i)}>{i+1}</button>)}</nav>
  <div className="apt-pass"><b>{show(second?'Second pass · missed questions only':'First pass · one attempt per question')}</b><span>{show(q.topic)} · {show(q.calc?'Calculator allowed':'No calculator')}</span></div>
- <ReviewWorkspace ref={workspace} onHint={openHint} onSolution={openSolution}
- solution={view.mode==='solution'||view.mode==='steps'?<SolutionPlayer q={q} view={view} playing={playing||readOnly&&view.playing} run={playRun} onStep={step=>{setArmed(false);patch({helpView:{...view,step,playing:false,elapsed:1800,startedAt:0}})}} onPlay={playPause} onReplay={openSolution} onRead={()=>pauseView('steps')} onClose={()=>pauseView('none')} math={math} readOnly={readOnly}/>:undefined}
- scratchOpen={s.scratch} onScratchChange={scratch=>{patch({scratch});if(!scratch)pauseView('none')}} readOnly={readOnly} resetKey={`${revision}-${p.phase}-${p.index}`}
+ <ReviewWorkspace onHint={openHint} onSolution={openSolution}
+ scratchOpen={s.scratch} onScratchChange={scratch=>patch({scratch})} readOnly={readOnly} resetKey={`${revision}-${p.phase}-${p.index}`}
  question={<><h2>{show(q.stem)}</h2><QuestionContent q={q} math={math} show={show}/></>}
  scratch={<ScratchPad key={`${revision}-${p.phase}-${p.index}`} height={340} initialStrokes={s.strokes} onStrokesCommit={strokes=>patch({strokes})} initialErase={s.erase} onToolChange={erase=>patch({erase})} readOnly={readOnly}/>}
  answers={<>
-<div className="apt-choices">{q.choices.map((choice,i)=><button key={i} disabled={checked} aria-pressed={(checked?answer:s.selected)===i} className={checked?(i===answer?right?'right':'wrong':''):s.selected===i?'selected':''} onClick={()=>patch({selected:i})}><b>{'ABCD'[i]}</b><Formula>{math(choice)}</Formula></button>)}</div><div className={`apt-feedback ${checked?(right?'right':'wrong'):''}`} role="status">{checked?<><h2>{show(right?'★ Correct! Your reasoning paid off.':second?'A useful next step: review the reasoning below.':'Not yet. This question will return in your second pass.')}</h2>{second&&<><p>{show(q.reason)}</p><Formula display>{math(q.choices[q.answer])}</Formula>{q.work.map((line,i)=><Formula display key={i}>{math(line)}</Formula>)}</>}<button className="apt-primary" onClick={()=>next(reviewTimestamp())}>{show('Continue')}</button></>:<><p>{show('Choose the best answer. Checking locks this attempt.')}</p><button className="apt-primary" disabled={s.selected<0} onClick={check}>{show('Check answer')}</button></>}</div></>}/><TeachingDialog q={q} view={view} onHint={hint=>patch({helpView:{...view,hint}})} onSolution={openSolution} onClose={()=>pauseView(view.mode==='steps'?'solution':'none')} math={math} readOnly={readOnly}/></>}
+<div className="apt-choices">{q.choices.map((choice,i)=><button key={i} disabled={checked} aria-pressed={(checked?answer:s.selected)===i} className={checked?(i===answer?right?'right':'wrong':''):s.selected===i?'selected':''} onClick={()=>patch({selected:i})}><b>{'ABCD'[i]}</b><Formula>{math(choice)}</Formula></button>)}</div><div className={`apt-feedback ${checked?(right?'right':'wrong'):''}`} role="status">{checked?<><h2>{show(right?'★ Correct! Your reasoning paid off.':second?'A useful next step: review the reasoning below.':'Not yet. This question will return in your second pass.')}</h2>{second&&<><p>{show(q.reason)}</p><Formula display>{math(q.choices[q.answer])}</Formula>{q.work.map((line,i)=><Formula display key={i}>{math(line)}</Formula>)}</>}<button className="apt-primary" onClick={()=>next(reviewTimestamp())}>{show('Continue')}</button></>:<><p>{show('Choose the best answer. Checking locks this attempt.')}</p><button className="apt-primary" disabled={s.selected<0} onClick={check}>{show('Check answer')}</button></>}</div></>}/><TeachingDialog q={q} view={view} onHint={hint=>patch({helpView:{...view,hint,scrollTop:0}})} onSolution={openSolution} onClose={()=>patch({helpView:freshHelpView()})} onScroll={scrollTop=>patch({helpView:{...view,scrollTop}})} resetKey={`${revision}-${p.phase}-${p.index}-${view.mode}`}  math={math} readOnly={readOnly}/></>}
  </>}
  <dialog ref={dialog} className="apt-info" aria-labelledby="apt-info-heading" onCancel={e=>{e.preventDefault();patch({info:false})}}><h2 id="apt-info-heading">{show('About this widget')}</h2><ul>{reviewInfo.map(item=><li key={item.label}><b>{show(item.label)}:</b> {show(item.value)}</li>)}</ul><button onClick={()=>patch({info:false})}>{show('Close information')}</button></dialog>{saveDialog}</main>
 }
-function QuestionContent({q,math,show}:{q:ReviewQuestion;math:(s:string)=>string;show:(s:string)=>string}){return <>{q.given&&<Formula display>{math(q.given)}</Formula>}{q.graph&&<RationalGraph model={q.graph}/ >}{q.table&&<table className="apt-table"><thead><tr><th><Formula>{q.id==='model-regression'?'t':'x'}</Formula></th><th><Formula>{q.id==='model-regression'?'M(t)':'f(x)'}</Formula></th></tr></thead><tbody>{q.table.map((row,i)=><tr key={i}>{row.map((cell,j)=><td key={j}>{show(cell)}</td>)}</tr>)}</tbody></table>}</>}
-function Question(props:{q:ReviewQuestion;math:(s:string)=>string;show:(s:string)=>string}){return <><h2>{props.show(props.q.stem)}</h2><QuestionContent {...props}/></>}
