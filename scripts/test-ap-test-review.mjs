@@ -55,3 +55,15 @@ console.log('Updated no-calculator rational-only coverage, sign intervals, zeros
 
 near(4/(-1-3)-2,-3);assert(-1-2/0.001<-1000)
 for(const q of reviewBank.filter(q=>q.graph)){assert(q.graph.a>=-6&&q.graph.a<=6);assert(q.graph.k>=-6&&q.graph.k<=6);if(q.graph.hole!==undefined){const y=q.graph.k+q.graph.c/(q.graph.hole-q.graph.a);assert(Math.abs(y)<6);if(q.id==='graph-hole-limit')near(y,-3);if(q.id==='graph-expression')near(y,2)}}
+
+// Presentation: approach conditions stack underneath lim in inline choices as well as displays.
+const {reviewMathTex}=await import('../src/lib/ap-test-review-presentation.ts')
+let displayedLimits=0
+for(const bank of [legacyReviewBank,reviewBank])for(const q of bank)for(const tex of [q.given,...q.options,...q.work].filter(Boolean)){
+ const formatted=reviewMathTex(tex),html=katex.renderToString(formatted,{throwOnError:true,displayMode:false})
+ if(/\\lim(?![A-Za-z])/.test(tex)){assert(formatted.startsWith('\\displaystyle '));assert(html.includes('op-limits'));assert((formatted.match(/\\lim\\limits/g)||[]).length===(tex.match(/\\lim(?![A-Za-z])/g)||[]).length);displayedLimits++}
+ else assert.equal(formatted,tex)
+}
+assert(displayedLimits>20)
+assert.equal(reviewMathTex(String.raw`f(2)\text{ undefined}`,s=>s===' undefined'?' no definida':s),String.raw`f(2)\text{ no definida}`)
+console.log(`Presentation: ${displayedLimits} current/legacy limit expressions render with stacked LaTeX approach notation; other authored expressions stay unchanged.`)

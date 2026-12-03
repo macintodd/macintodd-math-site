@@ -21,7 +21,13 @@ Question and choice order are deterministically shuffled by a session seed; each
 
 ## Answer workspace
 
-Every first- and second-pass question has Answer choices / Scratch board tabs in the right panel. The question remains visible on the left. Flipping preserves local ink and the unchecked answer; checking still locks the attempt. The board supports pen, eraser, undo and clear. Moving to another question starts fresh scratch work, as before.
+Every first- and second-pass question has Answer choices / Scratch paper tabs. Answer mode keeps the original two-column question/choices arrangement. Scratch mode uses the whole workspace width: a smaller question strip (including its formula and a compact graph/table when present) sits above the drawing surface, with Answer choices on its left edge. The stage anchors below the sticky language/progress bars and uses the remaining tablet viewport for paper; phones use natural scrolling. Returning to Answer choices restores the two columns.
+
+One question, tab bar and ScratchPad stay mounted across switches. Ink, eraser state, unchecked choice, locked attempts and scores remain intact. The board supports pen, eraser, undo and clear. Moving to another question starts fresh scratch work, as before.
+
+Local user toggles use a 240ms Web Animations move/resize (FLIP transforms and a light incoming-panel fade). Rapid reversals cancel old animations and begin from current visual bounds. No React animation-frame state or MathBoard frame publications. Reduced-motion mode switches instantly. Incoming native restores and question/phase changes cancel transient motion and show the saved stable layout without replay.
+
+Limit expressions now use explicit display-style `\lim\limits` in the widget's presentation helper, including inline choice containers. Approach conditions sit below lim with one-sided signs and infinity preserved; fractions in those expressions use readable display style. Both current and legacy question sets use this renderer. Authored question banks, answer order, grade calculations and resume-code versions are unchanged.
 
 ## Native MathBoard
 
@@ -36,3 +42,9 @@ The new **AP Precalculus** skill category includes this review and both existing
 - `node --experimental-strip-types scripts/test-ap-test-review.mjs`: seeded choice/question permutations, unique choices, KaTeX, Spanish stems/reasoning, independent numerical identities, tables/regression, immutable first score, duplicate-check guards, all-right/all-wrong paths, code checksum/identity and valid state.
 - `scripts/test-app-directory.mjs`: existing directory regression.
 - Browser checks: full 24-item first pass, four misses, second score 2/4 while first stays 20/24; resume restores locked attempt; both reflections required; local image; queued native restore without load/echo publication; read-only scratch mirror; Spanish; 1024×768 and 390px no page overflow; AP category contains three cards.
+
+## December 2 workspace validation
+
+`scripts/test-ap-test-review-browser.mjs` uses an external Playwright installation (optional `PLAYWRIGHT_MODULE` and `CHROME_EXECUTABLE`; optional preview origin as argv[2]). It checks all 24 question/choice layouts, stacked MathML limit conditions, the full-width paper/question/return-tab geometry, same DOM/ink/selection across toggles, pen/eraser preservation, 240ms animation bounds and rapid reversals, a native restore interrupting motion without echo, passive/read-only restoration, reduced motion/keyboard tabs, graph/long-expression and legacy table questions, Spanish, phone and iPad sizes, answer locking and no student-data POSTs. Screenshots are temporary test artifacts. Physical iPad/WKWebView/projector confirmation remains with the teacher.
+
+The math regression also renders all 43 current/legacy limit expressions using the new presentation helper, checks unchanged non-limit expressions and label translation, and retains the existing independent math, grading and resume tests.
