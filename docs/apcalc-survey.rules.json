@@ -72,7 +72,7 @@
           ".validate": "newData.isString() && newData.val().length <= 2"
         },
         "section": {
-          ".validate": "newData.val() === 'k' || newData.val() === 'h' || newData.val() === 'a' || newData.val() === 'r' || newData.val() === 's'"
+          ".validate": "newData.val() === 'k' || newData.val() === 'h' || newData.val() === 'a' || newData.val() === 'r' || newData.val() === 's' || newData.val() === 'c'"
         },
         "points": {
           ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 300"

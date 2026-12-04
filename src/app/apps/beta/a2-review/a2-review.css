@@ -1,0 +1,57 @@
+/* A2 Transformation Sequence: Stretches practice, Review, Sprint and Quiz. Widget-local notebook styles on top of family-graphs.css and a2-rigid.css. */
+.a2v-app .a2v-formula{display:grid;gap:4px;font-size:34px;padding:22px 10px}
+.a2v-app .a2v-formula .math-display{margin:0}
+.a2v-stretch-graph svg{display:block;width:100%;height:auto;max-height:max(380px,calc(100dvh - 360px));margin:auto}
+.a2v-graph-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+.a2v-app .a2v-graph-choices button{flex-direction:column;align-items:center;padding:8px}
+.a2v-mini{width:100%;max-width:150px;height:auto;border:1px solid #d6dee6;border-radius:4px}
+.a2v-app .a2r-choices .a2v-picked{background:#eef3fb;border-color:#0f3460;color:#0f3460;box-shadow:inset 0 0 0 2px #0f346055;font-weight:700;opacity:1}
+.a2v-saved{border:1.5px dashed #a65324;border-radius:6px 10px 5px 8px;padding:10px 12px;margin:0 0 14px;background:#fffaf2;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.a2v-saved p{margin:0;flex:1 1 100%;font-size:15px}
+.a2v-saved button{min-height:44px;padding:6px 16px}
+.a2v-menu>h2{margin:8px 0 12px}
+.a2v-sections{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.a2v-app .a2v-section{position:relative;isolation:isolate;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:12px;text-align:left;background:#fff;border:0;padding:14px 16px;min-height:96px;font-weight:400}
+.a2v-section-num{grid-row:1/span 3;font:700 34px/1 var(--study-hand);color:#a65324;min-width:26px}
+.a2v-section strong{font:600 19px/1.2 var(--study-serif);color:#0f3460}
+.a2v-section small{color:#6b5a45;font-size:13px}
+.a2v-section em{font-style:normal;font:700 18px var(--study-hand);color:#24563f}
+.a2v-app .a2v-mixed{grid-column:1/-1;background:#f6faf7}
+.a2v-mixed strong{font-size:23px}
+.a2v-welcome-list{display:grid;gap:6px;font-size:16px}
+.a2v-welcome-list p{margin:0;display:flex;gap:10px;align-items:baseline}
+.a2v-welcome-list span{font:700 22px var(--study-hand);color:#a65324;min-width:16px}
+.a2v-card{max-width:780px;margin:12px auto}
+.a2v-card h2{font-size:28px}
+.a2v-big{font-size:21px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.a2v-score{font:700 84px/1 var(--study-hand);color:#0f3460;margin:4px 0}
+.a2v-rules{font-size:16px;line-height:1.45;padding-left:20px;margin:8px 0 14px}
+.a2v-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.a2v-actions button{min-height:46px;padding:8px 18px}
+.a2v-sprint-visual{display:grid;gap:10px;font-size:22px;text-align:center}
+.a2v-sprint-visual span{font:600 21px/1.25 var(--study-hand);color:#a65324}
+.a2v-timed .a2l-speed-bar{margin:4px 0 10px;background:#fff;border:1px solid #d7e2eb;border-radius:10px;padding:6px 14px}
+.a2v-sprint .a2r-choices button{min-height:56px;font-size:17px}
+.a2v-locked-link{font-weight:700;color:#8d382d}
+.a2v-quiz-bar{justify-content:flex-start}
+.a2v-quiz-bar>button{margin-left:auto}
+.a2v-flagged strong{color:#bd4d40}
+.a2v-warning{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px;padding:8px 12px;border-left:4px solid #bd4d40;background:#fff3f0;color:#8d382d;font-weight:600}
+.a2v-warning button{min-height:36px;padding:2px 14px}
+.a2v-fs-note{margin:0 0 8px}
+.a2v-dots{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.a2v-app .a2v-dots button{min-width:40px;min-height:40px;padding:0;border-radius:50%;font-weight:700;font-size:15px}
+.a2v-app .a2v-dots .a2v-done{background:#e0e9e5;border-color:#2f6b4f;color:#24563f}
+.a2v-app .a2v-dots [aria-current]{outline:3px solid #d7a743;outline-offset:1px}
+.a2v-confirm{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:#1d2f4f55;padding:16px}
+.a2v-confirm>div{max-width:480px}
+.a2v-skill-results{list-style:none;padding:0;margin:10px 0;display:grid;gap:4px}
+.a2v-skill-results li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed #d9ccb2;padding:4px 0}
+.a2v-skill-results b{font:700 22px var(--study-hand);color:#0f3460}
+.a2v-flag-line{color:#8d382d;font-weight:600}
+.a2v-results>h2{margin:18px 0 8px}
+.a2v-review-list{list-style:none;padding:0;display:grid;gap:10px}
+.a2v-review-list li{background:#fff;border-left:4px solid #2f6b4f;border-radius:3px 8px 4px 6px;padding:8px 12px}
+.a2v-review-list li.a2v-miss{border-color:#bd4d40}
+.a2v-review-list p{margin:3px 0}
+@media(max-width:760px){.a2v-app .a2v-formula{font-size:26px}.a2v-score{font-size:64px}.a2v-quiz-bar{flex-wrap:wrap}}

@@ -12,6 +12,6 @@ export function filterDirectoryApps<T extends Pick<PracticeApp,'slug'|'category'
 
 /** Course groups in the Transformations category, with the numbered A2 sequence in teaching order. */
 export function transformationGroups<T extends Pick<PracticeApp,'group'|'title'>>(apps:T[]){
- const a2=apps.filter(app=>app.group===a2TransformationSequence).sort((a,b)=>(Number.parseInt(a.title,10)||Infinity)-(Number.parseInt(b.title,10)||Infinity))
+ const a2=apps.filter(app=>app.group===a2TransformationSequence).sort((a,b)=>(Number.parseInt(a.title,10)||1000)-(Number.parseInt(b.title,10)||1000))
  return [{title:'PC Transformations',apps:apps.filter(app=>app.group!==a2TransformationSequence)},{title:'A2 Transformations',apps:a2}].filter(group=>group.apps.length)
 }

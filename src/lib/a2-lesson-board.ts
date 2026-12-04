@@ -21,7 +21,7 @@ export const ordinalHour=(hour:string)=>{const n=Number(hour);return Number.isFi
 export function schoolYearStart(now:number){const d=new Date(now),y=d.getMonth()>=7?d.getFullYear():d.getFullYear()-1;return new Date(y,7,1).getTime()}
 export function schoolYearLabel(now:number){const y=new Date(schoolYearStart(now)).getFullYear();return `${y}–${String(y+1).slice(2)}`}
 /** Board labels: 1–4 are the four lesson widgets; a is the earlier combined Section 3 (and the fallback before the r/s rules are published). */
-export const sectionLabels:Record<string,string>={k:'1 · Vertical',h:'2 · Horizontal',r:'3 · Reflections',s:'4 · Stretches',a:'3–4 · a'}
+export const sectionLabels:Record<string,string>={k:'1 · Vertical',h:'2 · Horizontal',r:'3 · Reflections',s:'4 · Stretches',c:'Sprint',a:'3–4 · a'}
 /** Rules published before December 2026 accept only k, h and a. */
 export const legacySection=(section:string)=>section==='r'||section==='s'?'a':section
 export const LIVE_STALE_MS=2*60*1000,DONE_SHOWN_MS=20*60*1000

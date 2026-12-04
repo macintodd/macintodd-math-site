@@ -1,0 +1,63 @@
+# A2 Transformation Sequence: Stretches practice, Review, Sprint and Quiz (beta)
+
+Teacher request, December 4, 2026: practice on identifying vertical stretches, shrinks and x-axis reflections; a review widget with
+sections for every skill plus a mixed section; a 60-second competition on reading equations; and a quiz that tracks leaving the tab.
+All four follow docs/webwidget-Design-Guidelines.md (SkillWelcome entry, information **i**, star trail, Number correct, Star Launch,
+CompletionFlow with both reflections) and the shared English / Español-with-tap-to-English boundary.
+
+| Widget | Route | Content | Scoring |
+|---|---|---|---|
+| Practice: Stretches, Shrinks and Reflections | `/apps/beta/a2-stretch-reflect` | g(x) = a·f(x) from graphs (parent dashed, g solid, tappable points) and equations (explicit or f-notation); linear, absolute value, quadratic, cubic | 10 correct + best streak 5 = 10/10 (same formula as widgets 4–5); fixed unscored example first, then the goal reminder |
+| A2 Transformations Review | `/apps/beta/a2-transformations-review` | Seven sections (family from graph, family from equation, parent graphs and values, transformations from graphs, f(x) notation, stretches/shrinks/reflections, transformations from equations) plus Mixed review | Best streak in any section, out of 10; the report lists every section |
+| A2 Transformation Sprint (60 seconds) | `/apps/beta/a2-transformation-sprint` | Read g(x), choose the description: questions 1–10 one move, 11–16 two moves, then 1–3 moves | 1 point per correct answer; misses pause 1.1 s, no penalty |
+| A2 Transformations Quiz | `/apps/beta/a2-transformations-quiz` | 20 questions in teaching order (3 per section, 2 equation descriptions) | Number correct / 20, shown only after submitting |
+
+## Question bank
+
+`src/lib/a2-review.ts` generates every question as plain JSON (`ReviewQuestion`): it reuses the existing generators of widgets 1
+(`familyQuestion`), 2 (`equationFamilyQuestion`), 4–5 (`a2SingleQuestion`, `a2DoubleQuestion`) and 6 (`makeQuestion` levels 2–3), and
+adds three new ones:
+
+- **Stretches:** a ∈ {2, 3} for stretches (teacher rule: no 3/2 or 5/2 in problems), {1/2, 1/4, 3/4} for shrinks, −1, and their negatives.
+  Labels: “Vertically stretched by a factor of 2”, “Reflected over the x-axis; then vertically shrunk by a factor of 1/2”. Distractors
+  are the sign flip and reciprocal first. No constant parent (a constant line cannot show a stretch).
+- **Parent functions:** “Which graph shows f(x) = …?” with four small equal-unit graphs (labels never name the family), or “Evaluate f(−2)”
+  with worked answer f(−2) = (−2)³ = −8 and common-mistake distractors.
+- **Equations (Lessons 1–4 and the Sprint):** absolute value, quadratic and cubic parents with an x-axis reflection, a stretch by 2 or 3
+  or shrink by 1/2, a horizontal and a vertical translation. Labels read reflection, then stretch/shrink, then translations, joined by
+  “; then ”. Distractors start with the inside-goes-opposite mistake, a sign slip, a missed reflection and stretch↔shrink.
+  No reflection over the y-axis and no b (not yet in equation form in Algebra 2; series rule b ≠ 1 ⇒ h = 0 is untouched).
+
+## Sprint competition
+
+- Badge: the same one-per-class-period reservation as the Transformations Lesson (`a2LessonBadges`), random fallback after 8 s.
+- **Go word:** ranked rounds wait for the teacher's go word, widget **5. Transformation Sprint** on `/apps/beta/a2-go-word`. After the
+  word is entered, every further round that period is a leaderboard round. A practice round (not posted) is always available.
+- Leaderboard: anonymous entries in `a2LessonBoard` with section `c`; the board's Widget filter has **5. Transformation Sprint**.
+  **The teacher must republish docs/apcalc-survey.rules.json** (now accepts section `c`). Until then Sprint posts fail quietly and the
+  widget says the leaderboard is offline; the score still counts locally.
+- Completion record: best round, rounds played, best streak, answers in the best round, badge name.
+
+## Quiz tracking
+
+A web page cannot lock the browser. The quiz requests full screen on Start and records, with times:
+
+- leaving: the tab is hidden or the window loses focus (switching apps or tabs); one event per absence with seconds away;
+- exiting full screen;
+- reopening the quiz after a reload or return (the quiz is saved with `local-progress`, so a reload does not erase it).
+
+A red warning appears on return; the header shows **Left the quiz** with the running count. The results screen and the local completion
+image list the counts, the total time away and the first 12 events. Answers can be changed until Submit; unanswered questions count
+wrong. Results then show each question with the correct answer.
+
+## Saving and privacy
+
+Stretches practice, Review and Quiz save on the device with `src/lib/local-progress.ts` (key per widget, 7 days, cleared when the
+completion image is saved; Continue / Start over on return). The Sprint saves nothing; names never reach the leaderboard. No MathBoard
+bridge yet for these four widgets.
+
+## Files
+
+`src/lib/a2-review.ts`, `src/lib/a2-review-info.ts` (cards and **i**), `src/lib/a2-review-spanish.ts`,
+`src/app/apps/beta/a2-review/` (ReviewParts, ReviewPractice, Sprint, Quiz, a2-review.css) and the four route folders.
+Tests: `scripts/test-a2-review.mjs`.

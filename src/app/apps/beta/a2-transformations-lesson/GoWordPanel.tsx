@@ -3,6 +3,8 @@ import {useEffect,useRef,useState} from 'react'
 import {installLessonBridge,type LessonMathBoardWindow} from '@/lib/mathboard/lesson-bridge'
 import {goWord,localDateKey} from '@/lib/a2-go-word'
 import {headlineTitle,sectionOrder,sections} from '@/lib/a2-lesson'
+/** Widget 5 on this page is the A2 Transformation Sprint (60-second competition). */
+export const sprintGoTitle='5. Transformation Sprint'
 
 /** Teacher control: choose the class hour and widget, then Reveal shows the go word in large letters.
  *  The word comes from today's date, the hour and the widget, so students' widgets check it with no server. */
@@ -12,7 +14,7 @@ export function readGoWordSnapshot(incoming:unknown):GoWordState|null{
  const c=(incoming as {customState?:Partial<GoWordState>}|null)?.customState
  if(!c||typeof c!=='object')return null
  const widget=Number(c.widget)
- return {hour:/^[1-8]$/.test(String(c.hour??''))?String(c.hour):'',widget:widget>=1&&widget<=4?widget:1,revealed:!!c.revealed,date:/^\d{4}-\d{2}-\d{2}$/.test(String(c.date??''))?String(c.date):''}
+ return {hour:/^[1-8]$/.test(String(c.hour??''))?String(c.hour):'',widget:widget>=1&&widget<=5?widget:1,revealed:!!c.revealed,date:/^\d{4}-\d{2}-\d{2}$/.test(String(c.date??''))?String(c.date):''}
 }
 
 export default function GoWordPanel({compact=false,bridge=false}:{compact?:boolean;bridge?:boolean}){
@@ -31,10 +33,10 @@ export default function GoWordPanel({compact=false,bridge=false}:{compact?:boole
  return <section className={`a2l-go ${compact?'a2l-go-compact':''}`} aria-label="Go word" inert={readOnly?true:undefined}>
   <div className="a2l-go-controls">
    <label>Class hour<select value={state.hour} onChange={e=>change({...state,hour:e.target.value,revealed:false})}><option value="">Choose</option>{Array.from({length:8},(_,i)=><option key={i+1} value={String(i+1)}>{i+1}</option>)}</select></label>
-   <label>Widget<select value={state.widget} onChange={e=>change({...state,widget:Number(e.target.value),revealed:false})}>{sectionOrder.map(sec=><option key={sec} value={sections[sec].number}>{headlineTitle(sec)}</option>)}</select></label>
+   <label>Widget<select value={state.widget} onChange={e=>change({...state,widget:Number(e.target.value),revealed:false})}>{sectionOrder.map(sec=><option key={sec} value={sections[sec].number}>{headlineTitle(sec)}</option>)}<option value={5}>{sprintGoTitle}</option></select></label>
    {state.revealed?<button type="button" onClick={()=>change({...state,revealed:false})}>Hide</button>
     :<button className="ffg-primary" type="button" disabled={!state.hour} onClick={()=>change({...state,revealed:true,date:localDateKey()})}>Reveal go word</button>}
   </div>
-  <div className="a2l-go-word" aria-live="polite">{word?<><span className="a2l-go-label">Go word</span><strong data-no-translate>{word}</strong><span className="a2l-go-label">{`Hour ${state.hour} · ${headlineTitle(sectionOrder[state.widget-1])}`}</span></>:<span className="a2l-go-wait">{state.hour?'Ready. Press Reveal when everyone is at the go-word screen.':'Choose the class hour.'}</span>}</div>
+  <div className="a2l-go-word" aria-live="polite">{word?<><span className="a2l-go-label">Go word</span><strong data-no-translate>{word}</strong><span className="a2l-go-label">{`Hour ${state.hour} · ${state.widget===5?sprintGoTitle:headlineTitle(sectionOrder[state.widget-1])}`}</span></>:<span className="a2l-go-wait">{state.hour?'Ready. Press Reveal when everyone is at the go-word screen.':'Choose the class hour.'}</span>}</div>
  </section>
 }
