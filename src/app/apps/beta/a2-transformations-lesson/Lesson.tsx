@@ -8,7 +8,8 @@ import {SketchFrame} from '@/components/StudySketch'
 import {parentGraphCheck,parentGraphExamples} from '@/lib/graph-parent-functions'
 import {type ExplorerFamily} from '@/lib/a2-explorer'
 import {colorOf,familyNames,handleColors,headlineTitle,lessonBoardPath,lessonColors,lessonHubPath,lessonInfo,lessonQuestion,lessonVars,lineLabels,nextSection,numTex,numText,parentPlain,sectionClosing,sectionLines,sectionScore,sections,sheetChecklists,sheetUrl,sliderValues,startValue,variableOf,writeTask,type LessonQuestion,type SectionId} from '@/lib/a2-lesson'
-import {randomBadge,type Badge} from '@/lib/a2-lesson-board'
+import {connectBoard,randomBadge,type Badge} from '@/lib/a2-lesson-board'
+import {localDateKey} from '@/lib/a2-go-word'
 import {clearProgress,loadProgress,saveProgress} from '@/lib/local-progress'
 import ExplorerGraph from '../a2-transformation-explorer/ExplorerGraph'
 import PlotGraph,{type Point} from './PlotGraph'
@@ -92,6 +93,7 @@ function QuestionCards({questions,answers,onAnswer,index,setIndex,onFinish,revie
 export default function Lesson({sec}:{sec:SectionId}){
  const info=sections[sec],slug=info.slug,v=variableOf(sec),next=nextSection[sec]
  const [s,setS]=useState<LessonState>(()=>emptyState(sec))
+ const [badgeBusy,setBadgeBusy]=useState(false),badgeTicket=useRef(0)
  const [resume,setResume]=useState<LessonState|null>(null),[entryError,setEntryError]=useState(''),[infoOpen,setInfoOpen]=useState(false),[checklist,setChecklist]=useState<Checklist|null>(null)
  const [plotHint,setPlotHint]=useState<{correct:boolean;hint:string;bad:Point[]}|null>(null),[pinned,setPinned]=useState<number[]>([]),[closingReview,setClosingReview]=useState(false),[speedKey,setSpeedKey]=useState(0),[storageNote,setStorageNote]=useState('')
  const up=(patch:Partial<LessonState>)=>setS(old=>({...old,...patch}))
@@ -114,6 +116,11 @@ export default function Lesson({sec}:{sec:SectionId}){
   if(!validIdentity())return
   const family:ExplorerFamily=Math.random()<.5?'quadratic':'absolute'
   clearProgress(slug);setResume(null);setPlotHint(null);setPinned([]);setClosingReview(false);setSpeedKey(k=>k+1)
+  // A provisional badge shows at once; the leaderboard then reserves one nobody in this class period has (kept if offline)
+  const hour=s.identity.hour,ticket=++badgeTicket.current;setBadgeBusy(true)
+  const settle=(badge?:Badge)=>{if(ticket!==badgeTicket.current)return;badgeTicket.current++;if(badge)setS(old=>old.scene==='badge'?{...old,badge}:old);setBadgeBusy(false)}
+  setTimeout(()=>settle(),8000)
+  connectBoard().then(b=>b.reserveBadge?b.reserveBadge(localDateKey(new Date()),hour):Promise.reject()).then(badge=>settle(badge),()=>settle())
   setS(old=>({...emptyState(sec),identity:old.identity,partner:old.partner,scene:'badge',badge:randomBadge(),family,questions:[lessonQuestion(sec,0,family,1),lessonQuestion(sec,1,family,1)],closing:sectionClosing(sec)}))
  }
  function togglePoint(p:Point){setPlotHint(null);setS(old=>({...old,points:old.points.some(q=>q.x===p.x&&q.y===p.y)?old.points.filter(q=>q.x!==p.x||q.y!==p.y):[...old.points,p]}))}
@@ -141,7 +148,7 @@ export default function Lesson({sec}:{sec:SectionId}){
  const task=q?writeTask(sec,qIndex,q,s.family):null
  return <main className={`ffg-app a2x-app a2l-app ${s.scene!=='welcome'?'a2x-exploring':''}`}>
   <header className={`ffg-header ${s.scene!=='welcome'?'a2r-compact-header':''}`}><div><Link href={lessonHubPath}>← A2 Transformations Lesson</Link><p className="ffg-eyebrow">ALGEBRA 2 · A2 TRANSFORMATIONS LESSON</p><div className="ffg-title-row"><h1>{headlineTitle(sec)}</h1><Information sec={sec} open={infoOpen} onOpenChange={setInfoOpen}/></div></div>
-   {s.scene!=='welcome'?<div className="ffg-identity"><strong data-no-translate>{name}</strong><span>Class hour <b data-no-translate>{s.identity.hour}</b>{partnerName?<> · <span>Partner</span> <b data-no-translate>{partnerName}</b></>:null}</span><BadgeChip badge={s.badge}/></div>:null}</header>
+   {s.scene!=='welcome'?<div className="ffg-identity"><strong data-no-translate>{name}</strong><span>Class hour <b data-no-translate>{s.identity.hour}</b>{partnerName?<> · <span>Partner</span> <b data-no-translate>{partnerName}</b></>:null}</span>{badgeBusy?null:<BadgeChip badge={s.badge}/>}</div>:null}</header>
   {storageNote?<p className="a2l-note" role="status">{storageNote}</p>:null}
   {s.scene==='welcome'?<SkillWelcome catchphrase={info.catchphrase} subtitle={info.subtitle} skill={info.skill}
    visual={<div className="a2l-welcome-eq"><Formula display>{welcome.model}</Formula><Formula display>{welcome.equation}</Formula></div>}
@@ -156,10 +163,10 @@ export default function Lesson({sec}:{sec:SectionId}){
   </SkillWelcome>
   :s.scene==='badge'?<section className="a2x-paper a2l-badge-scene"><SketchFrame/>
    <h2 className="a2l-welcome-name">{`Welcome, ${s.identity.first.trim()}!`}</h2>
-   <p className="a2l-direction">Your badge is</p><BadgeChip badge={s.badge}/>
+   <p className="a2l-direction">Your badge is</p>{badgeBusy?<p className="a2l-badge-busy" role="status">Choosing a badge nobody in your class has…</p>:<BadgeChip badge={s.badge}/>}
    <Guide><p>{`Record your badge at the top of side 1 of your ${info.name} data sheet.`}</p></Guide>
    <p>The leaderboard shows only your badge, never your name.</p>
-   <button className="ffg-primary" type="button" onClick={()=>up({scene:'lesson',step:'ready'})}>Next →</button>
+   <button className="ffg-primary" type="button" disabled={badgeBusy} onClick={()=>up({scene:'lesson',step:'ready'})}>Next →</button>
   </section>
   :<>
    <nav className="a2l-steps" aria-label="Steps">{stepOrder.map((step,i)=><span key={step} className={step===s.step?'a2l-now':stepIndex>i?'a2l-done':''}>{stepNames[step]}</span>)}</nav>

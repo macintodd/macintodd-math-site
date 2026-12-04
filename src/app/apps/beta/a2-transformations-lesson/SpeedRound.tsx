@@ -3,7 +3,8 @@ import {useEffect,useRef,useState} from 'react'
 import {Math as Formula} from '@/components/Math'
 import {type ExplorerFamily} from '@/lib/a2-explorer'
 import {familyNames,lessonBoardPath,otherParent,sections,speedGraph,warmUp,warmUpRetry,type SectionId,type SpeedGraph} from '@/lib/a2-lesson'
-import {badgeGlyph,badgeHex,connectBoard,legacySection,type Badge,type BoardBackend,type BoardEntry} from '@/lib/a2-lesson-board'
+import BadgeMark from './BadgeMark'
+import {connectBoard,legacySection,type Badge,type BoardBackend,type BoardEntry} from '@/lib/a2-lesson-board'
 import {checkGoWord} from '@/lib/a2-go-word'
 import ExplorerGraph from '../a2-transformation-explorer/ExplorerGraph'
 
@@ -11,7 +12,7 @@ export type SpeedResult={points:number;best:number;graphs:number}
 const ROUND_MS=60_000
 type Phase={mode:'warmup';which:1|2;step:'family'|'equation'|'feedback';graph:SpeedGraph;message:string;ok:boolean;tex?:string}|{mode:'ready'}|{mode:'timed';graph:SpeedGraph;step:'family'|'equation';flash:string|null}|{mode:'done'}
 
-export function BadgeChip({badge}:{badge:Badge}){return <span className="a2l-badge" style={{background:badgeHex(badge.color)}} data-no-translate><span aria-hidden="true">{badgeGlyph(badge.icon)}</span> {badge.color} {badge.icon}</span>}
+export function BadgeChip({badge}:{badge:Badge}){return <BadgeMark badge={badge}/>}
 
 /** Wait for the teacher's go word, then the 60-second round starts at once (the whole class starts together). */
 function GoGate({sec,hour,onOpen}:{sec:SectionId;hour:string;onOpen:()=>void}){

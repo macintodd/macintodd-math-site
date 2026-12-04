@@ -1,3 +1,11 @@
+## A2 lesson badges: hand-drawn, unique per class period, school-year records · December 4, 2026
+
+- New `BadgeMark.tsx`: hand-drawn badge chips (pale color wash, wobbly double edge, inked + retraced SVG icon) on the badge greeting, header, speed round and leaderboard. Icons now 28 (flowers, animals, space, ocean, weather, gems, trees, Note, Lightning); card suits removed from new badges but still drawn for old entries.
+- Unique badges per class period: `a2LessonBadges/{date}/{hour}/{Color-Icon}` create-only Firebase path (rules added to docs/apcalc-survey.rules.json); the widget shows "Choosing a badge nobody in your class has…" then the reserved badge; falls back to random after 8 s or if rules are not published. **Teacher must republish the rules file.**
+- Leaderboard records: This school year (from August 1) / All time toggle; each record shows the ordinal hour (Sky Tulip 2nd).
+- Validation: typecheck, lint, test-a2-lesson (new badge, school-year and rules checks), production build, Reflections walkthrough with a mocked reservation (badge Sky Owl used, completion reached), leaderboard screenshots in both modes.
+- Deployment: pushed to `claude/a2-transformations-lesson`; not yet on main (awaiting approval).
+
 ## Teacher links page `/info.html` · December 3, 2026
 
 - New static teacher page `public/info.html` (noindex, not linked from student pages): A2 lesson quick buttons (Go Word, leaderboard, hub), the A2 Transformation Sequence 1–6 + Explorer + Lessons 1–4 + Go Word, scores/records (leaderboard, slope submissions, Card Clash teacher, AP survey), teacher demos, MathBoard Catalog Admin and guides, practice app groups, practice collections, courses, GitHub/Vercel/Firebase consoles, Google Classroom, ClassLink My Apps (teacher chose ClassLink), ChatGPT, Gemini.

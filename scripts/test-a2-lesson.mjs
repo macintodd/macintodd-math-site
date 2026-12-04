@@ -82,4 +82,17 @@ P.saveProgress('beta/a2-reflections',{step:'q1'},t0);P.clearProgress('beta/a2-re
 // Spanish: fixed and numbered strings
 for(const [en,es] of [['1. Vertical Translations','1. Traslaciones verticales'],['Every point moves left 3 units','Todos los puntos se mueven 3 unidades hacia la izquierda'],['Set the slider: h = −2','Ajusta el control: h = −2'],['Cancel','Cancelar'],['Welcome, Ava!','¡Te damos la bienvenida, Ava!'],['Your badge is','Tu insignia es'],['Go word','Palabra de inicio']])assert.equal(spanishText(en),es)
 for(const sec of L.sectionOrder){for(const q of L.sectionClosing(sec,rng)){assert.notEqual(spanishText(q.prompt),q.prompt,q.prompt);assert.notEqual(spanishText(q.explain),q.explain,q.explain)}}
+
+// Badges: 12 colors × 28 icons, no card suits; a class period never repeats a badge until all are used
+{const B=await import('../src/lib/a2-lesson-board.ts')
+ assert.equal(B.allBadges.length,12*28);for(const suit of ['Heart','Diamond','Club','Spade'])assert.ok(!B.badgeIcons.includes(suit))
+ const taken=new Set();for(let i=0;i<40;i++){const b=B.pickFreeBadge(taken,rng);assert.ok(!taken.has(B.badgeKey(b)));taken.add(B.badgeKey(b))}
+ const all=new Set(B.allBadges.map(B.badgeKey));const last=B.allBadges[7];const almost=new Set([...all].filter(k=>k!==B.badgeKey(last)));assert.deepEqual(B.pickFreeBadge(almost,rng),last)
+ assert.deepEqual(B.parseBadgeKey('Sky-Tulip'),{color:'Sky',icon:'Tulip'});assert.equal(B.parseBadgeKey('Sky-Spade'),null)
+ assert.deepEqual(['1','2','3','4','8'].map(B.ordinalHour),['1st','2nd','3rd','4th','8th'])
+ assert.equal(B.schoolYearStart(new Date(2026,11,4).getTime()),new Date(2026,7,1).getTime());assert.equal(B.schoolYearStart(new Date(2027,4,20).getTime()),new Date(2026,7,1).getTime());assert.equal(B.schoolYearLabel(new Date(2026,11,4).getTime()),'2026–27')
+ const entries={old:{points:30,best:9,startedAt:new Date(2025,10,1).getTime(),updatedAt:1},now:{points:12,best:4,startedAt:new Date(2026,9,1).getTime(),updatedAt:2}}
+ assert.deepEqual(B.allTimeRecords(entries,'points').map(r=>r.id),['old','now']);assert.deepEqual(B.allTimeRecords(entries,'points',5,B.schoolYearStart(new Date(2026,11,4).getTime())).map(r=>r.id),['now'])
+ const rules=JSON.parse((await import('node:fs')).readFileSync(new URL('../docs/apcalc-survey.rules.json',import.meta.url),'utf8')).rules.a2LessonBadges.$day.$hour.$badge
+ assert.match(rules['.write'],/!data\.exists\(\)/)}
 console.log('a2 lesson checks passed')
