@@ -28,7 +28,7 @@ html[data-embedded-widget]{--widget-page-nav-height:0px}html[data-embedded-widge
 @media print{.site-navigation{display:none}}
 .activity-page-shell>:is(.space-y-8,.max-w-2xl,.max-w-xl){width:min(100% - 40px,1000px);margin:45px auto 70px}
 html:not([data-embedded-widget]) .activity-page-shell>:is(.space-y-8,.max-w-2xl,.max-w-xl){margin-top:12px;margin-bottom:20px}
-html:not([data-embedded-widget]) .activity-page-shell :where(main,div)>h1{font-size:clamp(20px,2.2vw,26px);line-height:1.2;margin-top:4px;margin-bottom:10px}
+html:not([data-embedded-widget]) .activity-page-shell :is(.mb-entry,.act-admin)>h1{font-size:clamp(20px,2.2vw,26px);line-height:1.2;margin-top:4px;margin-bottom:10px}
 .activity-page-shell>.function-family-app{height:calc(100dvh - var(--widget-page-nav-height))}
 
 /* Two older page entries use h2 for their outer title; their problem headings stay unchanged. */
