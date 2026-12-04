@@ -4,7 +4,7 @@
 - Unique badges per class period: `a2LessonBadges/{date}/{hour}/{Color-Icon}` create-only Firebase path (rules added to docs/apcalc-survey.rules.json); the widget shows "Choosing a badge nobody in your class has…" then the reserved badge; falls back to random after 8 s or if rules are not published. **Teacher must republish the rules file.**
 - Leaderboard records: This school year (from August 1) / All time toggle; each record shows the ordinal hour (Sky Tulip 2nd).
 - Validation: typecheck, lint, test-a2-lesson (new badge, school-year and rules checks), production build, Reflections walkthrough with a mocked reservation (badge Sky Owl used, completion reached), leaderboard screenshots in both modes.
-- Deployment: pushed to `claude/a2-transformations-lesson`; not yet on main (awaiting approval).
+- Deployment: teacher approved; published `40f1795` to main. Both [production macintodd-math-site-nhx6](https://vercel.com/shawns-projects-8713e706/macintodd-math-site-nhx6/VkEe4ACf1FkDi8gmHC8cnnLLHKuF) and [duplicate macintodd-math-site](https://vercel.com/shawns-projects-8713e706/macintodd-math-site/3HrBAPwYBXngiLzz6nPt4aEtiYfn) Vercel deployments reported success. Firebase rules republish by the teacher still pending; live reservations not verified from the cloud session.
 
 ## Teacher links page `/info.html` · December 3, 2026
 
