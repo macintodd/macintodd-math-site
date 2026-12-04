@@ -1,14 +1,21 @@
+## Practice Apps doodles redrawn as pencil sketches · December 4, 2026
+
+- Teacher review of the other Mac's header/navigation work (`0395415`…`daba3c2`): navigation and widget headers approved as is (A2 lesson widgets checked at iPad and phone sizes; their back link/title/badge row still fits under the compact nav). Teacher liked the pencil idea and the parabola but said the pencil looked like clip art, the stars looked machine-made, and the parabola sat in the wrong place; doodles should sit in open spots where someone would doodle and never compete with text.
+- `src/components/NotebookDoodles.tsx` now draws every doodle with a seeded wobble helper: each line is traced twice (second pass lighter and offset) with slight overshoot, so marks look hand-sketched but render identically every time. Pencil: outline-only body with colored-pencil hatching, scalloped wood cone, ferrule bands, eraser, and the loopy line it just drew. Parabola sketch on hand-drawn axes with a check mark moved into the open header space left of the pencil (hidden below 1100 px). The two margin stars were removed; one small sketched star (`NotebookStar`) sits just after “Get it.”. Still aria-hidden, no pointer events, no layout changes to filters or cards.
+- Validation: typecheck, lint, check:content, test-app-directory, test-a2-lesson, production build, and the other Mac's `scripts/test-site-chrome-browser.mjs` (home/directory/courses, 12 widget pages × desktop/iPad/phone, native/read-only chrome) passed locally; screenshots at 1440, 1024 and 390 px show no overlap with the heading text.
+- Deployment: committed to `claude/a2-transformations-lesson`; not yet on main (awaiting teacher approval).
+
 ## A2 lesson graph: Points on/off and y-zoom · December 4, 2026
 
 - Teacher feedback: at a = 3 students saw only two symmetric points and rarely tapped points. ExplorerGraph gained optional `yExtent` (y-only zoom; x fixed −10…10; curves drawn with non-scaling strokes) and `showPoints` (labels x = 0…4 on f and images on g with side placement, leader lines, axis-number avoidance). Lesson toolbar: Points on/off (default on for Stretches) and −/+ zoom (y ±10/20/30/50). Explorer and speed round unchanged (defaults). Spanish rows added.
 - Validation: typecheck, lint, a2-explorer, a2-lesson, directory, cards; production build; screenshots at a = 3 (y ±10, ±30), a = 1/4 and a = −2; walkthroughs of widgets 4 and 2 and a Spanish walkthrough of widget 4 (no untranslated text).
-- Deployment: pushed to `claude/a2-transformations-lesson` with the stretch-slider commit; not yet on main.
+- Deployment: teacher approved; published `126aaaf` to main with the stretch-slider commit. Both [production macintodd-math-site-nhx6](https://vercel.com/shawns-projects-8713e706/macintodd-math-site-nhx6/CUYDNb3wcB5D3EvUkQgQCKCQUD1A) and [duplicate macintodd-math-site](https://vercel.com/shawns-projects-8713e706/macintodd-math-site/91cqwqGcSmyxsfLLo4vWgQC5b1W7) Vercel deployments reported success.
 
 ## A2 Lesson 4 stretch slider: to-scale −3…3 with quarters, 0 and free drag · December 4, 2026
 
 - Teacher request: `sliderValues.s` is now −3…3 to scale (halves outside ±1, quarters inside, 0 in the middle) with integer labels and a shaded shrink zone. Dragging moves in tenths with the graph following (new `onDrag` turns ExplorerGraph lag off during a drag; the hook now remembers drawn values when lag is off); release snaps to the nearest tick; arrows step ticks. Live caption explains shrink/stretch by magnitude, reflection when negative, and why a ≠ 0 (g(x) = 0). Questions: Q1 stretch 2, 3, 3/2 or 5/2; Q2 shrink 1/4, 1/2 or 3/4. `numTex`/`numText` print quarters and halves as fractions; `plainEquation` parenthesizes fractional coefficients. Spanish rows/patterns added. Speed-round values unchanged. Data sheet unchanged (no values printed).
 - Validation: typecheck, lint, test-a2-lesson (new slider/fraction/caption checks), a2-explorer, directory, cards; production build; Playwright drag test (0.4 mid-drag with the curve updated → snaps to 1/2; tap 0 → caption; tap near 1.4 → 3/2; arrow keys 1 → 3/4 → 1/2 → 1/4) and full walkthroughs of widgets 4 and 1.
-- Deployment: pushed to `claude/a2-transformations-lesson`; not yet on main.
+- Deployment: published to main in `126aaaf` (see the graph-tools entry above).
 
 ## A2 lesson badges: hand-drawn, unique per class period, school-year records · December 4, 2026
 
