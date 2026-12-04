@@ -57,3 +57,5 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+- Standing resume UX (December 4): local-device Stop & resume later first asks Are you sure? and warns that resuming requires the same iPad/browser. Yes must successfully save before returning to the start screen with Resume visible; No/Escape keeps working. Any user-chosen resume fills the saved first/last name and hour and asks the student to confirm it is them before restoring; No leaves the save untouched. Preserve original start time, scores, current problem and expiry; handle unavailable/expired storage honestly. Apply this default to new or revised resume controls. Portable resume-code activities must accurately describe their own device portability. Do not add report-authenticity work; teacher deferred it.

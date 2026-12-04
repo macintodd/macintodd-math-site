@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import {useEffect,useRef,useState} from 'react'
 import CompletionFlow from '@/components/practice/CompletionFlow'
+import LocalResumeConfirm from '@/components/practice/LocalResumeConfirm'
 import SkillGoal from '@/components/practice/SkillGoal'
 import SkillWelcome,{SkillIdentityFields} from '@/components/practice/SkillWelcome'
 import {Math as Formula} from '@/components/Math'
@@ -40,7 +41,7 @@ export default function ReviewPractice({mode}:{mode:Mode}){
  const [goal,setGoal]=useState(false),[popup,setPopup]=useState(''),[finishedAt,setFinishedAt]=useState(0),[entryError,setEntryError]=useState(''),[infoOpen,setInfoOpen]=useState(false),[saved,setSaved]=useState<{data:Saved;savedAt:number}|null>(null),[storageOff,setStorageOff]=useState(false)
  const [startedAt,setStartedAt]=useState<number|null>(null)
  const [points,setPoints]=useState<number[]>([])
- const [hint,setHint]=useState<HintState>(emptyHint),[deductions,setDeductions]=useState(0),[hintTotal,setHintTotal]=useState(0),[paused,setPaused]=useState(false)
+ const [hint,setHint]=useState<HintState>(emptyHint),[deductions,setDeductions]=useState(0),[hintTotal,setHintTotal]=useState(0),[paused,setPaused]=useState(false),[confirmResume,setConfirmResume]=useState(false)
  const reached=useRef(false),{first,last,hour}=identity,name=`${first.trim()} ${last.trim()}`
  useEffect(()=>{const s=loadProgress<Saved>(slug);if(s)queueMicrotask(()=>setSaved(s))},[slug])
  const stat=stats[section]??fresh(),all=Object.values(stats) as Stat[]
@@ -48,8 +49,14 @@ export default function ReviewPractice({mode}:{mode:Mode}){
  const score=mode==='stretch'?Math.max(0,stretchScore(stats.stretch??fresh())-deductions):Math.min(10,bestAny)
  const stars:FamilyStarState={...freshGraphFamilyState(),seed,scene:scene==='practice'&&!demo?'practice':'ready',practice:{index:counters[section]??0,selected:null,attempts:stat.attempts,correct:stat.correct,streak:stat.streak,best:stat.best},starTrail:{completed:stat.runs,earlierCorrect:Math.max(0,stat.correct-stat.streak-stat.runs.reduce((a,b)=>a+b,0))}}
  function persist(next:{stats:Partial<Record<Section,Stat>>;counters:Partial<Record<Section,number>>;section:Section;demoDone:boolean;seed?:number}){if(!saveProgress<Saved>(slug,{identity,startedAt,seed:next.seed??seed,...next}))setStorageOff(true)}
- useEffect(()=>{if(mode!=='stretch'||scene!=='practice'||!q)return;if(!saveProgress<Saved>(slug,{identity,startedAt,seed,stats,counters,section,demoDone:!demo,runtime:{q,demo,selected,right,flip,hint,deductions,hintTotal,points}}))queueMicrotask(()=>setStorageOff(true))},[mode,scene,q,slug,identity,seed,stats,counters,section,demo,selected,right,flip,hint,deductions,hintTotal,points,startedAt])
- useEffect(()=>{if(mode==='review'&&(scene==='menu'||scene==='practice')){if(!saveProgress<Saved>(slug,{identity,startedAt,seed,stats,counters,section,demoDone:true}))queueMicrotask(()=>setStorageOff(true))}},[mode,scene,slug,identity,startedAt,seed,stats,counters,section])
+ useEffect(()=>{if(scene!=='practice'&&scene!=='menu')return;const data:Saved={identity,startedAt,seed,stats,counters,section,demoDone:!demo,runtime:scene==='practice'?{q,demo,selected,right,flip,hint,deductions,hintTotal,points}:undefined};if(!saveProgress<Saved>(slug,data))queueMicrotask(()=>setStorageOff(true))},[scene,slug,identity,seed,stats,counters,section,demo,q,selected,right,flip,hint,deductions,hintTotal,points,startedAt])
+ function stop(){
+  const data:Saved={identity,startedAt,seed,stats,counters,section,demoDone:!demo,runtime:scene==='practice'?{q,demo,selected,right,flip,hint,deductions,hintTotal,points}:undefined}
+  setPaused(false)
+  if(!saveProgress(slug,data)){setStorageOff(true);return}
+  setSaved(loadProgress<Saved>(slug));setScene('welcome');setIdentity({first:'',last:'',hour:''});setGoal(false);setPopup('')
+ }
+ function requestResume(){const latest=loadProgress<Saved>(slug);if(!latest){setSaved(null);setEntryError('The saved session has expired or is no longer available.');return}setSaved(latest);setIdentity(latest.data.identity);setEntryError('');setConfirmResume(true)}
  function question(sec:Section,index:number,s=seed):ReviewQuestion{return reviewQuestion(sec==='mixed'?mixedSkill(s,index):sec,s+(sec==='mixed'?0:reviewSkills.indexOf(sec as ReviewSkill)*7919),index)}
  function show(next:ReviewQuestion){setQ(next);setSelected('');setRight(null);setFlip(false);setHint(emptyHint());setPoints([])}
  function begin(){
@@ -58,9 +65,10 @@ export default function ReviewPractice({mode}:{mode:Mode}){
   if(mode==='stretch'){setDemo(true);setSection('stretch');show(stretchQuestion('demo',seededRng(1),true));setScene('practice')}else{setDemo(false);setScene('menu')}
  }
  function resume(){
-  if(!saved)return;const d=saved.data
+  const latest=loadProgress<Saved>(slug);setConfirmResume(false);if(!latest){setSaved(null);setEntryError('The saved session has expired or is no longer available.');return}const d=latest.data
   setIdentity(d.identity);setStartedAt(d.startedAt??null);setSeed(d.seed);setStats(d.stats);setCounters(d.counters);setSection(d.section);setDemo(false);reached.current=mode==='stretch'&&stretchDone(d.stats.stretch??fresh())
-  if(mode==='stretch'){setScene('practice');const r=d.runtime;if(r){setQ(r.q);setDemo(r.demo);setSelected(r.selected);setRight(r.right);setFlip(r.flip);setHint(r.hint??emptyHint());setDeductions(r.deductions??0);setHintTotal(r.hintTotal??0);setPoints(r.points??[])}else show(question('stretch',d.counters.stretch??0,d.seed))}else setScene('menu')
+  const r=d.runtime
+  if(r?.q){setScene('practice');setQ(r.q);setDemo(r.demo);setSelected(r.selected);setRight(r.right);setFlip(r.flip);setHint(r.hint??emptyHint());setDeductions(r.deductions??0);setHintTotal(r.hintTotal??0);setPoints(r.points??[])}else if(mode==='stretch'){setScene('practice');show(question('stretch',d.counters.stretch??0,d.seed))}else setScene('menu')
  }
  function open(sec:Section){setSection(sec);show(question(sec,counters[sec]??0));setScene('practice')}
  function choose(id:string){
@@ -100,19 +108,19 @@ export default function ReviewPractice({mode}:{mode:Mode}){
    goal={mode==='stretch'?<><p>Correct answers <strong>10</strong></p><p>Best streak <strong>5</strong></p></>:<><p>Ten in a row <strong>10</strong></p><p>in any section</p></>}
    scoreNote={mode==='stretch'?'Score = correct answers up to 10, minus one point for each streak step below 5, then hint deductions (0.25 each; maximum 0.50 per problem).':'Score = your best streak in any section, out of 10.'}>
    <form onSubmit={e=>{e.preventDefault();begin()}}>
-    {saved&&<div className="a2v-saved" role="status"><p><strong>Saved work on this device:</strong> <span data-no-translate>{`${saved.data.identity.first} ${saved.data.identity.last}`}</span>{` · hour ${saved.data.identity.hour} · ${new Date(saved.savedAt).toLocaleString()}`}</p><button type="button" className="ffg-primary" onClick={resume}>Continue</button><button type="button" onClick={()=>{clearProgress(slug);setSaved(null)}}>Start over</button></div>}
+    {saved&&<div className="a2v-saved" role="status"><p><strong>Saved work on this device:</strong> <span data-no-translate>{`${saved.data.identity.first} ${saved.data.identity.last}`}</span>{` · hour ${saved.data.identity.hour} · ${new Date(saved.savedAt).toLocaleString()}`}</p><button type="button" className="ffg-primary" onClick={requestResume}>Resume</button><button type="button" onClick={()=>{clearProgress(slug);setSaved(null)}}>Start over</button></div>}
     <SkillIdentityFields value={identity} onChange={(field,value)=>setIdentity(v=>({...v,[field]:value}))}/><button className="skill-welcome-start" type="submit">Start Skill Practice<span aria-hidden="true">→</span></button>
     {entryError&&<p role="alert" className="a2r-error">{entryError}</p>}<p className="a2r-privacy">Your name and work are saved only on this device, until you finish or for 7 days. Nothing is uploaded.</p></form>
   </SkillWelcome>
   :scene==='menu'?<section className="a2v-menu">
    <div className="ffg-progress"><SketchFrame/><div className="ffg-total-correct"><span>Number correct</span><strong data-no-translate>{totalCorrect}</strong></div><div className="ffg-practice-score"><span>Review score</span><strong data-no-translate>{score}<small>/10</small></strong></div><button type="button" disabled={!all.length} onClick={report}>Get grade report</button></div>
-   <h2>Choose what to review</h2>
+   <button type="button" onClick={()=>setPaused(true)}>Stop & resume later</button><h2>Choose what to review</h2>
    <div className="a2v-sections">{(['mixed',...reviewSkills] as Section[]).map((s,i)=>{const st=stats[s];return <button key={s} type="button" className={`a2v-section ${s==='mixed'?'a2v-mixed':''}`} onClick={()=>open(s)}><SketchFrame/><span className="a2v-section-num" aria-hidden="true">{s==='mixed'?'★':i}</span><strong>{sectionTitle(s)}</strong><small>{s==='mixed'?'All seven skills, shuffled':reviewSkillInfo[s].from}</small>{st&&<em data-no-translate>{`${st.correct} ✓ · best ${st.best}`}</em>}</button>})}</div>
    {storageOff&&<p className="a2r-privacy">This browser is not saving work (private mode or storage blocked). Your review still works.</p>}
   </section>
   :q&&<>
    <div className="ffg-progress"><SketchFrame/><StreakStars state={stars}/><div className="ffg-total-correct"><span>Number correct</span><strong data-no-translate>{mode==='stretch'?stat.correct:totalCorrect}</strong></div><div className="ffg-practice-score"><span>{mode==='stretch'?'Practice score':'Review score'}</span><strong data-no-translate>{score}<small>/10</small></strong></div><button type="button" disabled={demo} onClick={report}>Get grade report</button></div>
-   {mode==='stretch'&&<div className="a2v-actions"><button type="button" onClick={()=>setPaused(true)}>Stop & resume later</button>{storageOff&&<p role="alert">Saving is unavailable. Keep this tab open; do not close it.</p>}</div>}<div className="a2r-status">{demo?<span className="ffg-chip">CLASSROOM EXAMPLE · UNSCORED</span>:<span className="ffg-chip">{mode==='stretch'?'GOAL: 10 CORRECT · BEST STREAK 5':sectionTitle(section).toUpperCase()}</span>}{mode==='review'&&<button type="button" onClick={()=>setScene('menu')}>Change section</button>}</div>
+   {<div className="a2v-actions"><button type="button" onClick={()=>setPaused(true)}>Stop & resume later</button>{storageOff&&<p role="alert">Saving is unavailable. Keep this tab open; do not close it.</p>}</div>}<div className="a2r-status">{demo?<span className="ffg-chip">CLASSROOM EXAMPLE · UNSCORED</span>:<span className="ffg-chip">{mode==='stretch'?'GOAL: 10 CORRECT · BEST STREAK 5':sectionTitle(section).toUpperCase()}</span>}{mode==='review'&&<button type="button" onClick={()=>setScene('menu')}>Change section</button>}</div>
    <section className="a2r-workspace">
     <section className="a2r-paper a2r-problem"><SketchFrame/><QuestionStage q={q} answered={answered} right={right} points={points} onPoints={setPoints}/></section>
     <section className="a2r-paper a2r-answers"><SketchFrame/>
@@ -130,7 +138,8 @@ export default function ReviewPractice({mode}:{mode:Mode}){
     </section>
    </section>
   </>}
-  {paused&&<SkillGoal headingText={storageOff?'Keep this tab open':'Progress saved on this iPad'} buttonLabel="Return to problem" onContinue={()=>setPaused(false)}><p>{storageOff?'This browser cannot save. Closing this tab may lose your work.':'You can close this tab. Return to this same address in the same browser on this iPad and press Continue. Your problem, hints and score are saved for 7 days from the first save. Nothing is uploaded.'}</p></SkillGoal>}
+  {paused&&<LocalResumeConfirm kind="stop" onYes={stop} onNo={()=>setPaused(false)}/>}
+  {confirmResume&&saved&&<LocalResumeConfirm kind="resume" identity={saved.data.identity} onYes={resume} onNo={()=>{setConfirmResume(false);setIdentity({first:'',last:'',hour:''})}}/>}
   {goal&&<SkillGoal onContinue={()=>setGoal(false)}><p><strong>Skill:</strong> Identify vertical stretches, shrinks and reflections over the x-axis from graphs and equations.</p><p className="skill-goal-method">In g(x) = a · f(x), a negative a reflects over the x-axis. |a| greater than 1 stretches; |a| between 0 and 1 shrinks. Your goal is 10 correct answers and a best streak of 5. The Transformation rules tab is there whenever you need it.</p></SkillGoal>}
   {popup&&<SkillGoal eyebrow="SKILL GOAL REACHED" headingText="You did it!" buttonLabel="Get my grade report →" onContinue={report}><p className="a2r-praise-name" data-no-translate>{name}</p><p>{popup}</p></SkillGoal>}
  </main>

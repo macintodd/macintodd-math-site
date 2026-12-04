@@ -206,6 +206,19 @@ Not recorded in this older session	No registrado en esta sesión anterior
 
 Wednesday early release	Miércoles de salida temprana
 
+Are you sure?	¿Estás seguro?
+Is this you?	¿Eres tú?
+You may only resume on this iPad, using the same browser. Your work will be saved for 7 days from the first save.	Solo puedes continuar en este iPad, usando el mismo navegador. Tu trabajo se guardará por 7 días desde el primer guardado.
+Check the saved first name, last name and class hour before resuming.	Revisa el nombre, apellido y la hora de clase guardados antes de continuar.
+No, keep working	No, seguir trabajando
+No, this is not me	No, no soy yo
+Yes, stop & save	Sí, parar y guardar
+Yes, resume my work	Sí, continuar mi trabajo
+Resume	Continuar
+The saved session has expired or is no longer available.	La sesión guardada ha caducado o ya no está disponible.
+
+Resume quiz	Continuar la prueba
+
 `
 const dir:Record<string,string>={up:'hacia arriba',down:'hacia abajo',left:'hacia la izquierda',right:'hacia la derecha'}
 export function a2ReviewTemplate(body:string,tr:(text:string)=>string):string|undefined{
