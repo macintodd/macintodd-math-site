@@ -25,7 +25,7 @@ export type Display=
  |{kind:'tex';lines:string[]}
  |{kind:'rigidGraph';q:A2RigidQuestion}
  |{kind:'stretchGraph';family:FunctionFamily;a:number}
-export type ReviewQuestion={id:string;skill:ReviewSkill;prompt:string;display:Display;choices:Choice[];answer:string;explain:string;answerTex?:string}
+export type ReviewQuestion={id:string;skill:ReviewSkill;prompt:string;display:Display;choices:Choice[];answer:string;explain:string;answerTex?:string;stretch?:{family:FunctionFamily;a:number}}
 
 export function seededRng(seed:number){let n=seed>>>0;return ()=>{n=(n+0x6D2B79F5)>>>0;let t=Math.imul(n^(n>>>15),1|n);t^=t+Math.imul(t^(t>>>7),61|t);return ((t^(t>>>14))>>>0)/4294967296}}
 const pick=<T,>(rng:()=>number,items:readonly T[])=>items[Math.floor(rng()*items.length)]
@@ -57,7 +57,7 @@ export function stretchQuestion(id:string,rng:()=>number,demo=false):ReviewQuest
  for(const v of [...near,...shuffled(allowed,rng)]){const l=scaleLabel(v);if(Math.abs(v-a)>1e-9&&!labels.includes(l))labels.push(l);if(labels.length===4)break}
  const display:Display=asGraph?{kind:'stretchGraph',family,a}:{kind:'tex',lines:notation?[parentEquations[family],`g(x)=${coefficientTex(a)}f(x)`]:[`g(x)=${coefficientTex(a)}${bodyTex(family)}`]}
  const m=Math.abs(a),why=[a<0?'The negative sign reflects the graph over the x-axis.':'',m>1?`|a| = ${numText(m)} is greater than 1, so the graph stretches away from the x-axis.`:m<1?`|a| = ${numText(m)} is between 0 and 1, so the graph shrinks toward the x-axis.`:''].filter(Boolean).join(' ')
- return {id,skill:'stretch',prompt:asGraph?'Compare the parent f and transformed g. Describe the change.':'Describe the transformation from f to g.',display,choices:shuffled(labels,rng).map(text=>({id:text,text})),answer,
+ return {id,skill:'stretch',stretch:{family,a},prompt:asGraph?'Compare the parent f and transformed g. Describe the change.':'Describe the transformation from f to g.',display,choices:shuffled(labels,rng).map(text=>({id:text,text})),answer,
   explain:`a = ${numText(a)}: every y-value is multiplied by ${numText(a)}. ${why}`,answerTex:`g(x)=${coefficientTex(a)}${bodyTex(family)}`}
 }
 

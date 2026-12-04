@@ -188,7 +188,42 @@ export function a2ReviewTemplate(body:string,tr:(text:string)=>string):string|un
   [/^Your answer: (.+)$/,(_,a)=>{const t=tr(a);return t===a?'':`Tu respuesta: ${t}`}],
   [/^Correct answer: ([^.]+\.?)$/,(_,a)=>{const t=tr(a.replace(/\.$/,''));return t===a.replace(/\.$/,'')?'':`Respuesta correcta: ${t}${a.endsWith('.')?'.':''}`}],
   [/^Ten in a row, (.+)! That is a 10\/10 review score\. Keep practicing any section, or get your grade report\.$/,(_,n)=>`¡Diez seguidas, ${n}! Es una puntuación de repaso de 10/10. Sigue practicando cualquier sección o pide tu informe de calificación.`],
-  [/^Welcome, (.+)!$/,(_,n)=>`¡Te damos la bienvenida, ${n}!`],
+  [/^Welcome, (.+)!$/,(_,n)=>`¡Te damos la bienvenida, ${n}!
+Stop & resume later	Parar y continuar después
+Return to problem	Volver al problema
+Progress saved on this iPad	Progreso guardado en este iPad
+Keep this tab open	Mantén esta pestaña abierta
+Help me think ·	Ayúdame a pensar ·
+free example	ejemplo gratis
+Is g reflected over the x-axis (flipped upside down)?	¿Está g reflejada respecto al eje x (volteada)?
+Is g farther from or closer to the x-axis than f at the same x?	¿Está g más lejos o más cerca del eje x que f para la misma x?
+Have you found a matching point on each graph?	¿Encontraste un par de puntos correspondientes en las gráficas?
+Have you divided the new y-value by the old y-value?	¿Dividiste el nuevo valor de y entre el valor original de y?
+Use your ratio to choose the answer.	Usa tu cociente para elegir la respuesta.
+For a parabola or absolute value: wider = vertically shrunk; narrower = vertically stretched.	Para parábolas y valor absoluto: más ancha = compresión vertical; más estrecha = estiramiento vertical.
+Closer · vertically shrunk	Más cerca · compresión vertical
+Farther · vertically stretched	Más lejos · estiramiento vertical
+Same distance · no scaling	Misma distancia · sin cambio de escala
+Yes—keep only choices that match that reflection.	Bien: conserva solo las opciones que coincidan con esa reflexión.
+Look again: compare the signs of the y-values at the same nonzero x. Opposite signs mean reflection over the x-axis.	Compara los signos de y para la misma x distinta de cero. Signos opuestos indican reflexión respecto al eje x.
+Keep the descriptions that match. Now compare y-values to find the factor.	Conserva las descripciones que coincidan. Compara los valores de y para hallar el factor.
+Compare distances from the x-axis at the same x: farther means vertical stretch; closer means vertical shrink.	Compara las distancias al eje x para la misma x: más lejos indica estiramiento vertical y más cerca indica compresión vertical.
+Have you divided the y-value on g by the y-value on f at the SAME x? New divided by old gives a.	¿Dividiste el valor de y en g entre el de f para la MISMA x? Nuevo entre original da a.
+Tap a point on the graph to label its matching points on f and g. Use the same x and choose a parent y-value that is not zero. For an equation, try x = 1.	Toca un punto para mostrar los puntos correspondientes en f y g. Usa la misma x con y original distinta de cero. Para una ecuación, prueba x = 1.
+Use the sign of your ratio for reflection and its absolute value for the stretch or shrink factor. Which remaining choice matches?	Usa el signo del cociente para la reflexión y su valor absoluto para el factor. ¿Qué opción coincide?
+Calculate a = (new y on g) ÷ (old y on f), at the same x. Do not divide by zero. The sign tells reflection; the absolute value tells the factor.	Calcula a = (y nueva en g) ÷ (y original en f), para la misma x. No dividas entre cero. El signo indica reflexión y el valor absoluto indica el factor.
+Example hints are free.	Las pistas del ejemplo son gratis.
+You can close this tab. Return to this same address in the same browser on this iPad and press Continue. Your problem, hints and score are saved for 7 days from the first save. Nothing is uploaded.	Puedes cerrar esta pestaña. Regresa a esta dirección en el mismo navegador de este iPad y pulsa Continuar. El problema, las pistas y la puntuación se guardan por 7 días desde el primer guardado. No se sube nada.
+This browser cannot save. Closing this tab may lose your work.	Este navegador no puede guardar. Cerrar esta pestaña puede perder tu trabajo.
+Saving is unavailable. Keep this tab open; do not close it.	No se puede guardar. Mantén esta pestaña abierta.
+Hints used	Pistas usadas
+Hint deductions	Deducciones por pistas
+
+Second hint: 0.25 point. All later guidance is free.	Segunda pista: 0.25 puntos. Toda la ayuda posterior es gratis.
+
+This problem:	Este problema:
+point deducted (maximum 0.50).	puntos descontados (máximo 0.50).
+`],
  ]
  for(const [pattern,replace] of rules){const m=body.match(pattern);if(m){const out=replace(...m);if(out)return out}}
  return undefined

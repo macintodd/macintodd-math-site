@@ -55,3 +55,6 @@
 .a2v-review-list li.a2v-miss{border-color:#bd4d40}
 .a2v-review-list p{margin:3px 0}
 @media(max-width:760px){.a2v-app .a2v-formula{font-size:26px}.a2v-score{font-size:64px}.a2v-quiz-bar{flex-wrap:wrap}}
+.a2v-app .a2r-choices button.a2v-eliminated{text-decoration:line-through;opacity:.45;background:#eee;box-shadow:none}
+.a2v-hints{margin-top:12px;padding:12px;border:2px solid #a65324;border-radius:8px;background:#fffaf2;font-size:18px;line-height:1.4}
+.a2v-hints p{margin:6px 0}.a2v-hints button{min-height:44px;margin:4px;padding:8px 12px}.a2v-hints [role=status]{font-weight:600;color:#0f3460}

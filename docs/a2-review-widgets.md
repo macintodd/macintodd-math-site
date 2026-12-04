@@ -61,3 +61,9 @@ bridge yet for these four widgets.
 `src/lib/a2-review.ts`, `src/lib/a2-review-info.ts` (cards and **i**), `src/lib/a2-review-spanish.ts`,
 `src/app/apps/beta/a2-review/` (ReviewParts, ReviewPractice, Sprint, Quiz, a2-review.css) and the four route folders.
 Tests: `scripts/test-a2-review.mjs`.
+
+## December 4: guided stretch/reflection practice
+
+Only `/apps/beta/a2-stretch-reflect` adds Socratic reflection, distance/stretch/shrink, matching-point and new-y/old-y hints. Correct feature responses strike through incompatible choices; wrong feature responses coach without eliminating the correct answer. Wider/narrower language is limited to absolute value/parabolas; distance from the x-axis works across all four families. First two hints cost 0.25 each; further guidance is free (0.50 maximum per problem). Demo hints are free. Deductions accumulate separately from the unchanged total/streak base grade and appear in the final record. Rules tab remains free.
+
+Seven-day local saves now include the exact current problem, demo/answer/feedback, matching graph points, hint stage and messages, deductions and totals. Stop & resume later explains returning in the same browser/device and reports unavailable storage. Retention is seven days from first save, not extended by each action. Older totals-only saves remain supported. No student uploads or new backend. Other review, quiz and sprint scoring is unchanged.

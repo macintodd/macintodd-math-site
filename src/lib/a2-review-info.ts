@@ -5,8 +5,8 @@ export const a2ReviewTitles:Record<A2ReviewWidget,string>={stretch:'Practice: St
 export const a2ReviewInfo:Record<A2ReviewWidget,readonly {label:string;value:string}[]>={
  stretch:[
   {label:'Skills',value:'Identify a vertical stretch (2 or 3), a vertical shrink (1/2, 1/4 or 3/4) and a reflection over the x-axis, from graphs and from equations.'},
-  {label:'Scoring',value:'10 correct answers and a best streak of 5 earn 10/10; each missing streak step costs a point.'},
-  {label:'Special Features',value:'Unscored example, parent and transformed graphs with tappable points, Transformation Rules flip side, Star Launch, saved on this device and reflections.'},
+  {label:'Scoring',value:'10 correct answers and a best streak of 5 earn 10/10 before hints; hints cost 0.25 each, capped at 0.50 per problem.'},
+  {label:'Special Features',value:'Unscored example, tappable matching points, guided elimination hints, Transformation Rules, Star Launch, seven-day stop/resume on this device and reflections.'},
  ],
  review:[
   {label:'Skills',value:'Every A2 Transformation Sequence skill: families from graphs and equations, parent graphs and values, transformations from graphs, f(x) notation and equations, stretches, shrinks and reflections.'},

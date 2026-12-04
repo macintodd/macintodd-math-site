@@ -24,29 +24,29 @@ export function MiniParentGraph({family,label}:{family:FunctionFamily;label:stri
  </svg>
 }
 
-function StretchGraph({family,a}:{family:FunctionFamily;a:number}){
+function StretchGraph({family,a,points,onPoints}:{family:FunctionFamily;a:number;points?:number[];onPoints?:(p:number[])=>void}){
  const [pinned,setPinned]=useState<number[]>([])
  return <div className="a2v-stretch-graph"><div className="a2r-legend" aria-hidden="true"><span className="a2r-parent">┄ Parent f</span><span className="a2r-child">━ Transformed g</span></div>
-  <ExplorerGraph family={family} values={{a,b:1,h:0,k:0}} pinned={pinned} onToggle={t=>setPinned(p=>p.includes(t)?p.filter(v=>v!==t):[...p,t])}/>
+  <ExplorerGraph family={family} values={{a,b:1,h:0,k:0}} pinned={points??pinned} onToggle={t=>{const p=points??pinned,next=p.includes(t)?p.filter(v=>v!==t):[...p,t];if(onPoints)onPoints(next);else setPinned(next)}}/>
   <p className="a2r-graph-note">Tap a point on f to see where it lands on g.</p></div>
 }
 
 /** The question side: a graph, an equation or both, depending on the skill. */
-export function QuestionStage({q,answered,right}:{q:ReviewQuestion;answered:boolean;right:boolean|null}){
+export function QuestionStage({q,answered,right,points,onPoints}:{q:ReviewQuestion;answered:boolean;right:boolean|null;points?:number[];onPoints?:(p:number[])=>void}){
  const d=q.display
  return <>
   <h2>{q.prompt}</h2>
   {d.kind==='familyGraph'?<FamilyGraph question={d.q} reveal={answered} mistake={answered&&!right}/>
   :d.kind==='rigidGraph'?<><p className="a2r-parent-label"><span>{`${d.q.family==='constant'?'Constant':transformationNames[d.q.family as keyof typeof transformationNames]} parent:`}</span> <Formula>{`f(x)=${parentTexOf(d.q.family,'x')}`}</Formula></p><A2RigidGraph key={d.q.id} question={d.q}/></>
-  :d.kind==='stretchGraph'?<><p className="a2r-parent-label"><span>{`${familyNames[d.family]} parent:`}</span> <Formula>{parentEquations[d.family]}</Formula></p><StretchGraph key={q.id} family={d.family} a={d.a}/></>
+  :d.kind==='stretchGraph'?<><p className="a2r-parent-label"><span>{`${familyNames[d.family]} parent:`}</span> <Formula>{parentEquations[d.family]}</Formula></p><StretchGraph key={q.id} family={d.family} a={d.a} points={points} onPoints={onPoints}/></>
   :<div className="a2r-formula a2v-formula">{d.lines.map(line=><Formula key={line} display>{line}</Formula>)}</div>}
  </>
 }
 
-export function ChoiceButtons({q,selected,answered,onChoose,revealAnswer=true,letters=true}:{q:ReviewQuestion;selected:string;answered:boolean;onChoose:(id:string)=>void;revealAnswer?:boolean;letters?:boolean}){
+export function ChoiceButtons({q,selected,answered,onChoose,revealAnswer=true,letters=true,eliminated=[]}:{q:ReviewQuestion;selected:string;answered:boolean;onChoose:(id:string)=>void;revealAnswer?:boolean;letters?:boolean;eliminated?:string[]}){
  const graphs=q.choices.some(c=>c.graph)
  const mark=(c:Choice)=>!answered?(c.id===selected?'a2v-picked':''):revealAnswer?(c.id===q.answer?'a2r-correct':c.id===selected?'a2r-wrong':''):c.id===selected?'a2v-picked':''
- return <div className={`a2r-choices ${graphs?'a2v-graph-choices':''}`}>{q.choices.map((c,i)=><button key={c.id} type="button" disabled={answered&&revealAnswer} aria-pressed={!revealAnswer?c.id===selected:undefined} className={mark(c)} onClick={()=>onChoose(c.id)}>{letters&&<span>{String.fromCharCode(65+i)}</span>}{c.graph?<MiniParentGraph family={c.graph} label={`Graph ${String.fromCharCode(65+i)}`}/>:c.tex?<Formula>{c.tex}</Formula>:c.text}</button>)}</div>
+ return <div className={`a2r-choices ${graphs?'a2v-graph-choices':''}`}>{q.choices.map((c,i)=><button key={c.id} type="button" disabled={(answered&&revealAnswer)||eliminated.includes(c.id)} aria-pressed={!revealAnswer?c.id===selected:undefined} className={`${mark(c)} ${eliminated.includes(c.id)?'a2v-eliminated':''}`} onClick={()=>onChoose(c.id)}>{letters&&<span>{String.fromCharCode(65+i)}</span>}{c.graph?<MiniParentGraph family={c.graph} label={`Graph ${String.fromCharCode(65+i)}`}/>:c.tex?<Formula>{c.tex}</Formula>:c.text}</button>)}</div>
 }
 
 /** The small sketched i next to the title, with the same bullets as the card. */
