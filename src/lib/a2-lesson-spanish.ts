@@ -233,6 +233,18 @@ Let f(x) = x − 1. Write g, a vertical stretch by a factor of 2: g(x) = _______
 g(x) = 2 · f(x) = 2(x − 1) = 2x − 2. Multiply every term by 2.	g(x) = 2 · f(x) = 2(x − 1) = 2x − 2. Multiplica cada término por 2.
 f(x) = x + 5 belongs to the ____________ family.	f(x) = x + 5 pertenece a la familia ____________.
 f(x) = x + 5 is the parent y = x translated up 5 units: a straight line, the linear family.	f(x) = x + 5 es la función base y = x trasladada 5 unidades hacia arriba: una recta, la familia lineal.
+Jump to 60-second practice	Ir a la práctica de 60 segundos
+60-second practice only	Solo práctica de 60 segundos
+60-second practice only. Your guided lesson work is kept separately.	Solo práctica de 60 segundos. Tu trabajo de la lección guiada se conserva por separado.
+Return to lesson / start	Volver a la lección / inicio
+Get speed-round report	Obtener informe de la ronda rápida
+This is a timed-practice record, not a completed guided lesson. No guided-step points were awarded.	Este es un registro de práctica cronometrada, no de una lección guiada completada. No se otorgaron puntos por pasos guiados.
+Ready for the 60-second round. Wait for your teacher’s go word.	Listo para la ronda de 60 segundos. Espera la palabra de inicio de tu profesor.
+
+Continue to speed round	Continuar a la ronda rápida
+
+Your lesson work is kept.	Se conserva tu trabajo de la lección.
+
 `
 const direction:Record<string,string>={up:'hacia arriba',down:'hacia abajo',left:'hacia la izquierda',right:'hacia la derecha'}
 const unitsEs=(n:string)=>`${n} ${n==='1'||n==='1/2'?'unidad':'unidades'}`

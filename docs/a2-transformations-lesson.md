@@ -60,3 +60,9 @@ Card Clash Firebase Realtime Database (`card-clash-ccb27`), path `a2LessonBoard/
 - No MathBoard native bridge or snapshot for the four student widgets (the Go Word page has the bridge).
 - Saved progress is not yet in other widgets; roll out in reviewed batches (AGENTS.md browser-saving rule).
 - Not tested on a physical iPad (cloud session).
+
+## December 4: direct speed-race access
+
+All four lesson widgets offer **Jump to 60-second practice** after entering the name/hour, on the badge screen and during guided work. A direct entry reserves the usual anonymous badge, skips the guided lesson and speed warm-ups, and waits for the existing daily/hour/widget teacher go word. It does not start the timer automatically. The normal lesson path still includes its warm-ups. Timed-only results offer replay, a separate points-based reflected record and return to the lesson/start. No guided-step points are awarded and Conclusions/lesson-completion are not unlocked by a shortcut.
+
+While in timed-only mode, existing seven-day guided work is not overwritten or deleted (including when exporting the timed-only record). Returning restores the exact pre-race lesson state, or the welcome screen for fresh speed-only entry. The touched lesson Resume control now uses the standing saved-name/hour confirmation and rechecks expiry. Existing ordinary lesson scores/finish behavior and anonymous leaderboard payloads stay unchanged. No native bridge is added to the four student widgets.

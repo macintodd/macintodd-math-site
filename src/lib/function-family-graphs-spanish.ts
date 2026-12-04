@@ -112,4 +112,9 @@ All graphs with this shape are linear functions.	Todas las gráficas con esta fo
 All graphs with this shape are absolute value functions.	Todas las gráficas con esta forma son funciones de valor absoluto.
 All graphs with this shape are quadratic (square) functions.	Todas las gráficas con esta forma son funciones cuadráticas (al cuadrado).
 All graphs with this shape are cubic functions.	Todas las gráficas con esta forma son funciones cúbicas.
+Jump to 60-second practice	Ir a la práctica de 60 segundos
+60-SECOND PRACTICE	PRÁCTICA DE 60 SEGUNDOS
+
+60-second speed round after name entry or during practice.	Ronda de 60 segundos después de ingresar el nombre o durante la práctica.
+
 `

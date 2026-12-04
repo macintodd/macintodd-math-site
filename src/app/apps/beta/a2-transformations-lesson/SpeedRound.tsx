@@ -17,7 +17,7 @@ export function BadgeChip({badge}:{badge:Badge}){return <BadgeMark badge={badge}
 /** Wait for the teacher's go word, then the 60-second round starts at once (the whole class starts together). */
 function GoGate({sec,hour,onOpen}:{sec:SectionId;hour:string;onOpen:()=>void}){
  const [word,setWord]=useState(''),[wrong,setWrong]=useState(false)
- return <div className="a2l-card a2l-gate"><h2>Warm-ups done! Wait for your teacher’s go word.</h2>
+ return <div className="a2l-card a2l-gate"><h2>Ready for the 60-second round. Wait for your teacher’s go word.</h2>
   <p className="a2l-direction">When your teacher shows the go word, type it here. The 60-second round starts right away.</p>
   <form className="a2l-gate-form" onSubmit={e=>{e.preventDefault();if(checkGoWord(word,hour,sections[sec].number))onOpen();else setWrong(true)}}>
    <label>Go word<input autoComplete="off" autoCapitalize="characters" spellCheck={false} value={word} onChange={e=>{setWord(e.target.value);setWrong(false)}}/></label>

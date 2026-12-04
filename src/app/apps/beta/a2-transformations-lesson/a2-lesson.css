@@ -174,3 +174,5 @@
 .a2l-graph-buttons .a2l-points-toggle{font-size:16px}
 .a2l-graph-buttons .a2l-points-toggle[aria-pressed=true]{background:#0f3460;color:#fff}
 .a2l-zoom-value{min-width:3.2em;text-align:center;font-weight:700;color:#37536d}
+
+.a2l-speed-mode{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:6px 0;font-size:16px}.a2l-speed-mode strong{color:#174d8c}.a2l-speed-mode button{margin-left:auto;min-height:44px}

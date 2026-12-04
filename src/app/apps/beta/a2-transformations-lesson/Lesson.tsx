@@ -1,6 +1,7 @@
 'use client'
 import Link from 'next/link'
 import {useEffect,useId,useRef,useState,type KeyboardEvent,type PointerEvent,type ReactNode} from 'react'
+import LocalResumeConfirm from '@/components/practice/LocalResumeConfirm'
 import CompletionFlow from '@/components/practice/CompletionFlow'
 import SkillWelcome,{SkillIdentityFields} from '@/components/practice/SkillWelcome'
 import {Math as Formula} from '@/components/Math'
@@ -21,7 +22,7 @@ const stepOrder:Step[]=['ready','plot','record','explore','q1','q2','speed','clo
 const stepNames:Record<Step,string>={ready:'Get ready',plot:'Graph f',record:'Record it',explore:'Explore',q1:'Question 1',q2:'Question 2',speed:'Speed round',closing:'Conclusions',check:'Check your sheet'}
 type Scene='welcome'|'badge'|'lesson'|'checkpoint'
 /** Everything needed to continue after a reload. Saved on this device only (local-progress), until finished or 7 days. */
-type LessonState={v:1;sec:SectionId;scene:Scene;identity:{first:string;last:string;hour:string};partner:{first:string;last:string};badge:Badge;step:Step;family:ExplorerFamily
+type LessonState={speedOnly?:boolean;v:1;sec:SectionId;scene:Scene;identity:{first:string;last:string;hour:string};partner:{first:string;last:string};badge:Badge;step:Step;family:ExplorerFamily
  points:Point[];plotOk:boolean;value:number;moved:boolean;questions:LessonQuestion[];answers:Record<string,Answer>;round:number;replaced:number
  speed:SpeedResult|null;speedRuns:number;go:boolean;closing:LessonQuestion[];closingAnswers:Record<string,Answer>;closingIndex:number;closingFinished:boolean;finishedAt:number;saved:boolean}
 type Checklist={title:string;intro?:string;items:string[];next?:()=>void}
@@ -107,6 +108,7 @@ function QuestionCards({questions,answers,onAnswer,index,setIndex,onFinish,revie
 export default function Lesson({sec}:{sec:SectionId}){
  const info=sections[sec],slug=info.slug,v=variableOf(sec),next=nextSection[sec]
  const [s,setS]=useState<LessonState>(()=>emptyState(sec))
+ const returnLesson=useRef<LessonState|null>(null),[confirmResume,setConfirmResume]=useState(false)
  const [badgeBusy,setBadgeBusy]=useState(false),badgeTicket=useRef(0),[dragging,setDragging]=useState(false)
  // Graph tools: zoom window and labeled integer points (on by default for stretches, where the y-values matter most)
  const [zoom,setZoom]=useState(0),[showPoints,setShowPoints]=useState(sec==='s'),extent=zoomLevels[zoom]
@@ -116,7 +118,7 @@ export default function Lesson({sec}:{sec:SectionId}){
  // A saved session on this device (less than 7 days old) is offered on the welcome screen
  useEffect(()=>{let live=true;(async()=>{await Promise.resolve();const saved=loadProgress<LessonState>(slug);if(live&&saved?.data?.v===1&&saved.data.sec===sec&&saved.data.scene!=='welcome'&&!saved.data.saved)setResume(saved.data)})();return()=>{live=false}},[slug,sec])
  // Save after every change once the student has started; a saved completion record ends the save
- useEffect(()=>{if(s.scene==='welcome')return;if(s.saved){clearProgress(slug);return}if(!saveProgress(slug,s))queueMicrotask(()=>setStorageNote('This browser could not save progress. Keep this page open until you finish.'))},[s,slug])
+ useEffect(()=>{if(s.scene==='welcome'||s.speedOnly)return;if(s.saved){clearProgress(slug);return}if(!saveProgress(slug,s))queueMicrotask(()=>setStorageNote('This browser could not save progress. Keep this page open until you finish.'))},[s,slug])
 
  const name=`${s.identity.first.trim()} ${s.identity.last.trim()}`,partnerName=`${s.partner.first.trim()} ${s.partner.last.trim()}`.trim(),color=colorOf(sec)
  const stepIndex=stepOrder.indexOf(s.step),qIndex:0|1=s.step==='q2'?1:0
@@ -128,17 +130,21 @@ export default function Lesson({sec}:{sec:SectionId}){
  const ask=(list:Checklist)=>setChecklist(list)
 
  function validIdentity(){const id=s.identity;if(!id.first.trim()||!id.last.trim()||!/^[1-8]$/.test(id.hour)){setEntryError('Enter your first name, last name, and class hour.');return false}setEntryError('');return true}
- function begin(){
+ function begin(speedOnly=false){
   if(!validIdentity())return
   const family:ExplorerFamily=Math.random()<.5?'quadratic':'absolute'
-  clearProgress(slug);setResume(null);setPlotHint(null);setPinned([]);setClosingReview(false);setSpeedKey(k=>k+1)
+  if(!speedOnly){clearProgress(slug);setResume(null)}returnLesson.current=null;setPlotHint(null);setPinned([]);setClosingReview(false);setSpeedKey(k=>k+1)
   // A provisional badge shows at once; the leaderboard then reserves one nobody in this class period has (kept if offline)
   const hour=s.identity.hour,ticket=++badgeTicket.current;setBadgeBusy(true)
   const settle=(badge?:Badge)=>{if(ticket!==badgeTicket.current)return;badgeTicket.current++;if(badge)setS(old=>old.scene==='badge'?{...old,badge}:old);setBadgeBusy(false)}
   setTimeout(()=>settle(),8000)
   connectBoard().then(b=>b.reserveBadge?b.reserveBadge(localDateKey(new Date()),hour):Promise.reject()).then(badge=>settle(badge),()=>settle())
-  setS(old=>({...emptyState(sec),identity:old.identity,partner:old.partner,scene:'badge',badge:randomBadge(),family,questions:[lessonQuestion(sec,0,family,1),lessonQuestion(sec,1,family,1)],closing:sectionClosing(sec)}))
+  setS(old=>({...emptyState(sec),identity:old.identity,partner:old.partner,speedOnly,step:speedOnly?'speed':'ready',scene:'badge',badge:randomBadge(),family,questions:[lessonQuestion(sec,0,family,1),lessonQuestion(sec,1,family,1)],closing:sectionClosing(sec)}))
  }
+ function jumpSpeed(){returnLesson.current=s;setSpeedKey(k=>k+1);up({speedOnly:true,scene:'lesson',step:'speed',speed:null,speedRuns:0,go:false,saved:false})}
+ function backFromSpeed(){setSpeedKey(k=>k+1);if(returnLesson.current){setS(returnLesson.current);returnLesson.current=null}else{setS({...emptyState(sec),identity:s.identity,partner:s.partner});const old=loadProgress<LessonState>(slug);setResume(old?.data??null)}}
+ function requestResume(){const old=loadProgress<LessonState>(slug);if(!old){setResume(null);setEntryError('The saved session has expired or is no longer available.');return}setResume(old.data);up({identity:old.data.identity,partner:old.data.partner});setConfirmResume(true)}
+ function confirmSaved(){setConfirmResume(false);const old=loadProgress<LessonState>(slug);if(!old){setResume(null);setEntryError('The saved session has expired or is no longer available.');return}setS(old.data);setResume(null)}
  function togglePoint(p:Point){setPlotHint(null);setS(old=>({...old,points:old.points.some(q=>q.x===p.x&&q.y===p.y)?old.points.filter(q=>q.x!==p.x||q.y!==p.y):[...old.points,p]}))}
  function checkPlot(){const r=parentGraphCheck({family:s.family as 'quadratic'|'absolute',constant:1},s.points);setPlotHint({correct:r.correct,hint:r.hint,bad:r.bad});if(r.correct)up({plotOk:true})}
  function setValue(value:number){setS(old=>({...old,value,moved:old.moved||value!==startValue[sec]}))}
@@ -146,6 +152,7 @@ export default function Lesson({sec}:{sec:SectionId}){
  function replaceQuestion(i:0|1){setS(old=>{const questions=[...old.questions];questions[i]=lessonQuestion(sec,i,old.family,old.round+1);return {...old,questions,round:old.round+1,replaced:old.replaced+1,value:sec==='r'?1:old.value}})}
  function answerClosing(q:LessonQuestion,choice:string){setS(old=>{const prev=old.closingAnswers[q.id];if(prev?.correct)return old;return {...old,closingAnswers:{...old.closingAnswers,[q.id]:{choice,correct:choice===q.answer,firstTry:!prev}}}})}
 
+ if(s.scene==='checkpoint'&&s.speedOnly)return <CompletionFlow key={s.finishedAt} slug={slug} name={name} hour={s.identity.hour} completedAt={s.finishedAt} score={`${s.speed?.points??0} points`} stats={[{label:'Speed round points',value:s.speed?.points??0},{label:'Best streak',value:s.speed?.best??0},{label:'Speed rounds played',value:s.speedRuns}]} headline={['60-second practice only']} details={['This is a timed-practice record, not a completed guided lesson. No guided-step points were awarded.']} onReturn={()=>up({scene:'lesson',step:'speed'})}/>
  if(s.scene==='checkpoint')return <div className="a2l-checkpoint">
   <div className={`a2l-unlock ${s.saved?'a2l-unlocked':''}`}>{s.saved?<><strong>✓ Completion record saved.</strong> <span>Turn it in with your data sheet.</span>{next?<Link className="a2l-next-widget" href={`/apps/${sections[next].slug}`}>{`Next widget: ${headlineTitle(next)} →`}</Link>:<span>You finished all four transformation widgets.</span>}</>
    :<><strong>Last step:</strong> <span>Answer both reflections, then press “Press to save image” or “Download completion record.”</span></>}</div>
@@ -170,24 +177,26 @@ export default function Lesson({sec}:{sec:SectionId}){
    visual={<div className="a2l-welcome-eq"><Formula display>{welcome.model}</Formula><Formula display>{welcome.equation}</Formula></div>}
    goal={<><p>Graph f, then two questions</p><p>60-second speed round</p></>} scoreNote="6 points for the guided steps + up to 4 from the 60-second speed round.">
    {resume?<div className="a2l-resume" role="status"><p className="a2l-direction">{`Welcome back, ${resume.identity.first} ${resume.identity.last}! Your work is saved on this device.`}</p><p>{resume.scene==='checkpoint'?'You were on the completion record.':`You were on: ${stepNames[resume.step]}.`}</p>
-    <div className="a2l-nav"><button className="ffg-primary" type="button" onClick={()=>{setS(resume);setResume(null)}}>Continue →</button><button type="button" onClick={()=>{clearProgress(slug);setResume(null)}}>Start over</button></div></div>:null}
+    <div className="a2l-nav"><button className="ffg-primary" type="button" onClick={requestResume}>Resume</button><button type="button" onClick={()=>{clearProgress(slug);setResume(null)}}>Start over</button></div></div>:null}
    <form onSubmit={e=>{e.preventDefault();begin()}}><SkillIdentityFields value={s.identity} onChange={(field,value)=>setS(old=>({...old,identity:{...old.identity,[field]:value}}))}/>
     <div className="a2l-partner"><label>Partner first name<input maxLength={40} autoComplete="off" value={s.partner.first} onChange={e=>{const value=e.target.value;setS(old=>({...old,partner:{...old.partner,first:value}}))}}/></label><label>Partner last name<input maxLength={40} autoComplete="off" value={s.partner.last} onChange={e=>{const value=e.target.value;setS(old=>({...old,partner:{...old.partner,last:value}}))}}/></label></div>
     <button className="skill-welcome-start" type="submit">{resume?'Start over with these names':'Start'}<span aria-hidden="true">→</span></button>
+    <button type="button" onClick={()=>begin(true)}>Jump to 60-second practice</button>
     {entryError?<p role="alert" className="a2r-error">{entryError}</p>:null}
     <p className="a2r-privacy">Your names and work are saved only on this device, until you finish or for 7 days. The leaderboard shows only a random color and icon. <a href={sheetUrl(sec)} target="_blank" rel="noreferrer">Data sheet (PDF)</a> · <a href={lessonBoardPath} target="_blank" rel="noreferrer">Leaderboard ↗</a></p></form>
   </SkillWelcome>
   :s.scene==='badge'?<section className="a2x-paper a2l-badge-scene"><SketchFrame/>
    <h2 className="a2l-welcome-name">{`Welcome, ${s.identity.first.trim()}!`}</h2>
    <p className="a2l-direction">Your badge is</p>{badgeBusy?<p className="a2l-badge-busy" role="status">Choosing a badge nobody in your class has…</p>:<BadgeChip badge={s.badge}/>}
-   <Guide><p>{`Record your badge at the top of side 1 of your ${info.name} data sheet.`}</p></Guide>
+   {!s.speedOnly&&<Guide><p>{`Record your badge at the top of side 1 of your ${info.name} data sheet.`}</p></Guide>}
    <p>The leaderboard shows only your badge, never your name.</p>
-   <button className="ffg-primary" type="button" disabled={badgeBusy} onClick={()=>up({scene:'lesson',step:'ready'})}>Next →</button>
+   {!s.speedOnly&&<button type="button" disabled={badgeBusy} onClick={jumpSpeed}>Jump to 60-second practice</button>}<button className="ffg-primary" type="button" disabled={badgeBusy} onClick={()=>up({scene:'lesson',step:s.speedOnly?'speed':'ready'})}>{s.speedOnly?'Continue to speed round':'Next →'}</button>
   </section>
   :<>
-   <nav className="a2l-steps" aria-label="Steps">{stepOrder.map((step,i)=><span key={step} className={step===s.step?'a2l-now':stepIndex>i?'a2l-done':''}>{stepNames[step]}</span>)}</nav>
-   {s.step==='speed'?<div className="a2x-paper"><SketchFrame/>{s.speed?<div className="a2l-card"><h2>Speed round complete</h2><p className="a2l-success">{`Points ${s.speed.points} · best streak ${s.speed.best}`}</p><Guide><p>Write your points and best streak in the Speed round box on side 2 of your data sheet.</p></Guide><div className="a2l-nav"><button type="button" onClick={()=>{up({speed:null});setSpeedKey(k=>k+1)}}>Play again</button><button className="ffg-primary" type="button" onClick={()=>goStep('closing')}>Conclusions →</button></div><p className="a2l-note">Playing again replaces this score with your new one.</p></div>
-    :<SpeedRound key={speedKey} sec={sec} family={s.family} badge={s.badge} hour={s.identity.hour} goOpen={s.go} again={s.speedRuns>0} onGo={()=>up({go:true})} onDone={result=>setS(old=>({...old,speed:result,speedRuns:old.speedRuns+1}))}/>}</div>
+   {!s.speedOnly&&<button type="button" onClick={jumpSpeed}>Jump to 60-second practice</button>}
+   {s.speedOnly?<div className="a2l-speed-mode"><strong>60-second practice only</strong><span>Your lesson work is kept.</span><button type="button" onClick={backFromSpeed}>Return to lesson / start</button></div>:<nav className="a2l-steps" aria-label="Steps">{stepOrder.map((step,i)=><span key={step} className={step===s.step?'a2l-now':stepIndex>i?'a2l-done':''}>{stepNames[step]}</span>)}</nav>}
+   {s.step==='speed'?<div className="a2x-paper"><SketchFrame/>{s.speed?<div className="a2l-card"><h2>Speed round complete</h2><p className="a2l-success">{`Points ${s.speed.points} · best streak ${s.speed.best}`}</p>{!s.speedOnly&&<Guide><p>Write your points and best streak in the Speed round box on side 2 of your data sheet.</p></Guide>}<div className="a2l-nav"><button type="button" onClick={()=>{up({speed:null});setSpeedKey(k=>k+1)}}>Play again</button>{s.speedOnly?<><button className="ffg-primary" type="button" onClick={()=>up({scene:'checkpoint',finishedAt:Date.now()})}>Get speed-round report</button></>:<button className="ffg-primary" type="button" onClick={()=>goStep('closing')}>Conclusions →</button>}</div><p className="a2l-note">Playing again replaces this score with your new one.</p></div>
+    :<SpeedRound key={speedKey} sec={sec} family={s.family} badge={s.badge} hour={s.identity.hour} goOpen={s.go} again={s.speedOnly||s.speedRuns>0} onGo={()=>up({go:true})} onDone={result=>setS(old=>({...old,speed:result,speedRuns:old.speedRuns+1}))}/>}</div>
    :<section className="a2x-workspace">
     <section className="a2x-paper a2x-graph-panel"><SketchFrame/>{s.step==='plot'||s.step==='ready'?<><div className="a2r-legend" aria-hidden="true"><span className="a2r-parent">Your graph of f</span></div><PlotGraph family={s.family} points={s.points} wrong={plotHint?.bad??[]} showCurve={s.plotOk} locked={s.step!=='plot'||s.plotOk} onToggle={togglePoint}/></>
      :<><div className="a2l-graph-tools"><div className="a2r-legend" aria-hidden="true"><span className="a2r-parent">┄ Parent f</span><span className="a2r-child">━ g</span></div>
@@ -232,5 +241,6 @@ export default function Lesson({sec}:{sec:SectionId}){
    </section>}
    {checklist?<ChecklistDialog key={checklist.title+s.step+qIndex} list={checklist} onClose={()=>setChecklist(null)}/>:null}
   </>}
+  {confirmResume&&resume&&<LocalResumeConfirm kind="resume" identity={resume.identity} onYes={confirmSaved} onNo={()=>{setConfirmResume(false);up({identity:{first:'',last:'',hour:''}})}}/>}
  </main>
 }

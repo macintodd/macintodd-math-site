@@ -106,6 +106,7 @@ export function familyGraphPath(q: FamilyQuestion) {
 }
 
 export type GraphFamilyState = {
+  speedAccess?:boolean
   scene: 'welcome' | 'practice' | 'ready' | 'speed' | 'speed-result' | 'report'
   first: string; last: string; hour: string; seed: number
   practice: {index: number; selected: FunctionFamily | null; attempts: number; correct: number; streak: number; best: number}
@@ -127,6 +128,7 @@ export function activeFamilyQuestion(s: GraphFamilyState) {
 export type GraphFamilyAction =
   | {type: 'identity'; field: 'first' | 'last' | 'hour'; value: string}
   | {type: 'start'; seed: number}
+  | {type: 'speed-access'; seed?: number}
   | {type: 'answer'; family: FunctionFamily; now: number}
   | {type: 'next'} | {type: 'ready'} | {type: 'practice'}
   | {type: 'start-speed'; now: number} | {type: 'tick'; now: number}
@@ -140,6 +142,7 @@ export function graphFamilyReducer(s: GraphFamilyState, action: GraphFamilyActio
   switch (action.type) {
     case 'identity': return s.scene === 'welcome' ? {...s, [action.field]: action.value.slice(0, 40)} : s
     case 'start': return s.scene !== 'welcome' || !s.first.trim() || !s.last.trim() || !s.hour.trim() ? s : {...s, scene: 'practice', seed: action.seed >>> 0}
+    case 'speed-access': return !s.first.trim()||!s.last.trim()||! /^[1-8]$/.test(s.hour)||!['welcome','practice','ready','speed-result'].includes(s.scene)?s:{...s,scene:'ready',speedAccess:true,...(s.scene==='welcome'?{seed:(action.seed??0)>>>0}:{})}
     case 'answer': {
       if (!familyIds.includes(action.family)) return s
       if (s.scene === 'practice') {
@@ -160,7 +163,7 @@ export function graphFamilyReducer(s: GraphFamilyState, action: GraphFamilyActio
     case 'next': return s.scene === 'practice' && s.practice.selected ? {...s, practice: {...s.practice, index: s.practice.index + 1, selected: null}} : s
     case 'ready': return s.practice.best >= 10 ? {...s, scene: 'ready'} : s
     case 'practice': return {...s, scene: 'practice'}
-    case 'start-speed': return s.practice.best < 10 || s.scene !== 'ready' && s.scene !== 'speed-result' ? s : {...s, scene: 'speed', speed: {...s.speed,
+    case 'start-speed': return !s.speedAccess&&s.practice.best < 10 || s.scene !== 'ready' && s.scene !== 'speed-result' ? s : {...s, scene: 'speed', speed: {...s.speed,
       round: s.speed.round + 1, index: 0, selected: null, count: 0, attempts: 0, deadline: action.now + speedDuration, remainingMs: speedDuration, nextAt: 0, reason: null}}
     case 'tick': {
       if (s.scene !== 'speed') return s
@@ -207,6 +210,7 @@ export function readGraphFamilySnapshot(value: unknown): GraphFamilySnapshot | n
   if (!object(s) || !['en', 'es'].includes(String(language)) || !count(scrollY, 10_000_000)) return null
   if (!['welcome', 'practice', 'ready', 'speed', 'speed-result', 'report'].includes(String(s.scene)) || !['practice', 'ready', 'speed-result'].includes(String(s.reportReturn))) return null
   if (![s.first, s.last, s.hour].every(v => typeof v === 'string' && v.length <= 40) || !count(s.seed, 0xFFFFFFFF) || !count(s.completedAt, Number.MAX_SAFE_INTEGER)) return null
+  if(s.speedAccess!==undefined&&typeof s.speedAccess!=='boolean')return null
   const p = s.practice, r = s.speed
   if (!object(p) || !object(r) || ![p.index, p.attempts, p.correct, p.streak].every(v => count(v)) || !count(p.best) || !choice(p.selected)) return null
   if ((p.correct as number) > (p.attempts as number) || (p.streak as number) > (p.correct as number)) return null

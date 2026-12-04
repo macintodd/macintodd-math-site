@@ -110,9 +110,10 @@ export default function FamilyGraphs() {
       <form onSubmit={event => {event.preventDefault(); dispatch({type: 'start', seed: Math.floor(Math.random() * 2 ** 32)})}}>
         <SkillIdentityFields value={state} onChange={(field, value) => dispatch({type: 'identity', field, value})}/>
         <button className="skill-welcome-start" type="submit">{show('Start Skill Practice')}<span aria-hidden="true">→</span></button>
+        <button type="button" onClick={event=>{if(event.currentTarget.form?.reportValidity())dispatch({type:'speed-access',seed:Math.floor(Math.random()*2**32)})}}>{show('Jump to 60-second practice')}</button>
       </form>
     </SkillWelcome> : state.scene === 'ready' ? <section className="ffg-speed-ready"><SketchFrame/>
-      <span className="ffg-chip">{show('10 IN A ROW · READY FOR MORE')}</span><h2>{show('One minute. One perfect run.')}</h2><p>{show('Identify as many graphs as you can in a row. The first miss or the end of the minute ends the round.')}</p>
+      <span className="ffg-chip">{show(practiceScore>=10?'10 IN A ROW · READY FOR MORE':'60-SECOND PRACTICE')}</span><h2>{show('One minute. One perfect run.')}</h2><p>{show('Identify as many graphs as you can in a row. The first miss or the end of the minute ends the round.')}</p>
       <div className="ffg-speed-rules"><span><b data-no-translate>60</b><span>{show('seconds')}</span></span><span><b data-no-translate>1</b><span>{show('miss ends the round')}</span></span><span><b aria-hidden="true">↻</b><span>{show('unlimited retries')}</span></span></div>
       <p>{show('After each correct answer, the equation appears briefly, then the next graph arrives. The timer keeps running.')}</p><p>{show('Your speed-round score is the number correct in a row. It does not change your practice grade.')}</p>
       <div className="ffg-actions"><button className="ffg-primary" type="button" onClick={() => dispatch({type: 'start-speed', now: Date.now()})}>{show('Start 60-second round →')}</button><button type="button" onClick={report}>{show('Get grade report')}</button></div>
@@ -122,7 +123,7 @@ export default function FamilyGraphs() {
         {isSpeed ? <><div className="ffg-timer" role="timer" aria-label={t('Seconds remaining')}><strong data-no-translate>{Math.ceil(state.speed.remainingMs / 1000)}</strong><span>{show('seconds left')}</span></div><div className="ffg-speed-count"><span>{show('Speed-round score')}</span><strong data-no-translate>{state.speed.count}</strong></div><div><span>{show('Best speed round')}</span><strong data-no-translate>{Math.max(state.speed.best, state.speed.count)}</strong></div></> : <>
           <StreakStars state={state}/><div className="ffg-total-correct"><span>{show('Number correct')}</span><strong data-no-translate>{state.practice.correct}</strong></div><div className="ffg-practice-score"><span>{show('Practice score')}</span><strong data-no-translate>{practiceScore}<small>/10</small></strong></div>
         </>}
-        <button type="button" onClick={report}>{show('Get grade report')}</button>
+        {!isSpeed&&<button type="button" onClick={()=>dispatch({type:'speed-access'})}>{show('Jump to 60-second practice')}</button>}<button type="button" onClick={report}>{show('Get grade report')}</button>
       </div>
       <section className="ffg-workspace" aria-label={t('Graph and family choices')}>
         <div className="ffg-graph-card"><SketchFrame/><div className="ffg-graph-heading"><span>{show(isSpeed ? 'SPEED ROUND' : 'GRAPH PRACTICE')}</span><span><span>{show('Graph')}</span> <b data-no-translate>{(isSpeed ? state.speed.index : state.practice.index) + 1}</b></span></div><FamilyGraph question={question} reveal={right !== null} mistake={right === false}/></div>
