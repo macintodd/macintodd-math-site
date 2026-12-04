@@ -7,7 +7,7 @@ import {Math as Formula} from '@/components/Math'
 import {SketchFrame} from '@/components/StudySketch'
 import {parentGraphCheck,parentGraphExamples} from '@/lib/graph-parent-functions'
 import {type ExplorerFamily} from '@/lib/a2-explorer'
-import {colorOf,familyNames,handleColors,headlineTitle,lessonBoardPath,lessonColors,lessonHubPath,lessonInfo,lessonQuestion,lessonVars,lineLabels,nextSection,numTex,numText,parentPlain,sectionClosing,sectionLines,sectionScore,sections,sheetChecklists,sheetUrl,sliderValues,startValue,variableOf,writeTask,type LessonQuestion,type SectionId} from '@/lib/a2-lesson'
+import {colorOf,familyNames,sliderDragStep,sliderLabels,stretchCaption,handleColors,headlineTitle,lessonBoardPath,lessonColors,lessonHubPath,lessonInfo,lessonQuestion,lessonVars,lineLabels,nextSection,numTex,numText,parentPlain,sectionClosing,sectionLines,sectionScore,sections,sheetChecklists,sheetUrl,sliderValues,startValue,variableOf,writeTask,type LessonQuestion,type SectionId} from '@/lib/a2-lesson'
 import {connectBoard,randomBadge,type Badge} from '@/lib/a2-lesson-board'
 import {localDateKey} from '@/lib/a2-go-word'
 import {clearProgress,loadProgress,saveProgress} from '@/lib/local-progress'
@@ -57,19 +57,30 @@ function ChecklistDialog({list,onClose}:{list:Checklist;onClose:()=>void}){
  </div></div>
 }
 
-/** Custom slider: drag anywhere on the track (pointer capture keeps it working while the page or panel could scroll), arrow keys step. */
-function LessonSlider({sec,value,onChange}:{sec:SectionId;value:number;onChange:(v:number)=>void}){
- const values=sliderValues[sec],index=Math.max(0,values.indexOf(value)),color=colorOf(sec),v=variableOf(sec),pct=index/(values.length-1)*100
- function fromPointer(e:PointerEvent<HTMLDivElement>){const box=e.currentTarget.getBoundingClientRect(),p=Math.min(1,Math.max(0,(e.clientX-box.left-18)/(box.width-36))),next=values[Math.round(p*(values.length-1))];if(next!==value)onChange(next)}
- function key(e:KeyboardEvent<HTMLDivElement>){const step=e.key==='ArrowRight'||e.key==='ArrowUp'?1:e.key==='ArrowLeft'||e.key==='ArrowDown'?-1:0;const to=e.key==='Home'?0:e.key==='End'?values.length-1:step?Math.min(values.length-1,Math.max(0,index+step)):-1;if(to<0)return;e.preventDefault();onChange(values[to])}
- return <div className="a2l-slider">
+/** Custom slider: drag anywhere on the track (pointer capture keeps it working while the page or panel could scroll), arrow keys step.
+ *  Ticks are placed to scale. With a drag step (stretches) the value moves in tenths while dragging and snaps to the nearest tick on release. */
+function LessonSlider({sec,value,onChange,onDrag}:{sec:SectionId;value:number;onChange:(v:number)=>void;onDrag?:(dragging:boolean)=>void}){
+ const values=sliderValues[sec],min=values[0],max=values.at(-1)!,step=sliderDragStep[sec],labels=sliderLabels[sec],color=colorOf(sec),v=variableOf(sec)
+ const at=(n:number)=>(n-min)/(max-min),left=(n:number)=>`calc(18px + (100% - 36px) * ${at(n)})`
+ const nearest=(n:number)=>values.reduce((best,t)=>Math.abs(t-n)<Math.abs(best-n)?t:best,values[0])
+ const index=values.indexOf(nearest(value))
+ function raw(e:PointerEvent<HTMLDivElement>){const box=e.currentTarget.getBoundingClientRect(),p=Math.min(1,Math.max(0,(e.clientX-box.left-18)/(box.width-36)));return min+p*(max-min)}
+ function drag(e:PointerEvent<HTMLDivElement>){const x=raw(e),next=step?Number((Math.round(x/step)*step).toFixed(2)):nearest(x);if(next!==value)onChange(next)}
+ function release(e:PointerEvent<HTMLDivElement>){if(!e.currentTarget.hasPointerCapture(e.pointerId))return;e.currentTarget.releasePointerCapture(e.pointerId);onDrag?.(false);const snap=nearest(step?raw(e):value);if(snap!==value)onChange(snap)}
+ function key(e:KeyboardEvent<HTMLDivElement>){const delta=e.key==='ArrowRight'||e.key==='ArrowUp'?1:e.key==='ArrowLeft'||e.key==='ArrowDown'?-1:0;const to=e.key==='Home'?0:e.key==='End'?values.length-1:delta?Math.min(values.length-1,Math.max(0,index+delta)):-1;if(to<0)return;e.preventDefault();onChange(values[to])}
+ const caption=sec==='s'?stretchCaption(value):null
+ return <div className={`a2l-slider ${labels?'a2l-slider-scaled':''}`}>
   <div className="a2l-slider-label" data-no-translate><Formula>{`\\textcolor{${color}}{${v}}=\\textcolor{${color}}{${numTex(value)}}`}</Formula></div>
-  <div className="a2l-track" role="slider" tabIndex={0} aria-label={`Parameter ${v}`} aria-valuemin={values[0]} aria-valuemax={values.at(-1)} aria-valuenow={value} aria-valuetext={`${v} = ${numText(value)}`} style={{'--slider':color,'--handle':handleColors[v]} as React.CSSProperties}
-   onPointerDown={e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);e.currentTarget.focus();fromPointer(e)}} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))fromPointer(e)}} onKeyDown={key}>
-   <span className="a2l-rail"/>{values.map((n,i)=><span key={n} className={`a2l-tick ${n===startValue[sec]?'a2l-tick-zero':''}`} style={{left:`calc(18px + (100% - 36px) * ${i/(values.length-1)})`}}/>)}
-   <span className="a2l-thumb" style={{left:`calc(18px + (100% - 36px) * ${pct/100})`}}/>
+  <div className="a2l-track" role="slider" tabIndex={0} aria-label={`Parameter ${v}`} aria-valuemin={min} aria-valuemax={max} aria-valuenow={value} aria-valuetext={`${v} = ${numText(value)}`} style={{'--slider':color,'--handle':handleColors[v]} as React.CSSProperties}
+   onPointerDown={e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);e.currentTarget.focus();if(step)onDrag?.(true);drag(e)}} onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId))drag(e)}} onPointerUp={release} onPointerCancel={release} onKeyDown={key}>
+   <span className="a2l-rail"/>
+   {sec==='s'?<span className="a2l-shrink-zone" style={{left:left(-1),width:`calc((100% - 36px) * ${at(1)-at(-1)})`}}/>:null}
+   {values.map(n=><span key={n} className={`a2l-tick ${n===startValue[sec]||labels?.includes(n)?'a2l-tick-zero':''} ${n===0&&sec==='s'?'a2l-tick-none':''}`} style={{left:left(n)}}/>)}
+   <span className={`a2l-thumb ${step?'a2l-thumb-free':''}`} style={{left:left(Math.min(max,Math.max(min,value)))}}/>
   </div>
-  <div className="a2l-slider-ends" aria-hidden="true" data-no-translate><span>{numText(values[0])}</span><span>{numText(values.at(-1)!)}</span></div>
+  {labels?<div className="a2l-slider-scale" aria-hidden="true" data-no-translate>{labels.map(n=><span key={n} style={{left:left(n)}}>{numText(n)}</span>)}</div>
+   :<div className="a2l-slider-ends" aria-hidden="true" data-no-translate><span>{numText(min)}</span><span>{numText(max)}</span></div>}
+  {caption?<p className={`a2l-slider-caption ${caption.zero?'a2l-slider-zero':''}`} role="status">{caption.text}</p>:null}
  </div>
 }
 /** Reflections use a two-way a toggle: 1 or −1. */
@@ -93,7 +104,7 @@ function QuestionCards({questions,answers,onAnswer,index,setIndex,onFinish,revie
 export default function Lesson({sec}:{sec:SectionId}){
  const info=sections[sec],slug=info.slug,v=variableOf(sec),next=nextSection[sec]
  const [s,setS]=useState<LessonState>(()=>emptyState(sec))
- const [badgeBusy,setBadgeBusy]=useState(false),badgeTicket=useRef(0)
+ const [badgeBusy,setBadgeBusy]=useState(false),badgeTicket=useRef(0),[dragging,setDragging]=useState(false)
  const [resume,setResume]=useState<LessonState|null>(null),[entryError,setEntryError]=useState(''),[infoOpen,setInfoOpen]=useState(false),[checklist,setChecklist]=useState<Checklist|null>(null)
  const [plotHint,setPlotHint]=useState<{correct:boolean;hint:string;bad:Point[]}|null>(null),[pinned,setPinned]=useState<number[]>([]),[closingReview,setClosingReview]=useState(false),[speedKey,setSpeedKey]=useState(0),[storageNote,setStorageNote]=useState('')
  const up=(patch:Partial<LessonState>)=>setS(old=>({...old,...patch}))
@@ -142,7 +153,7 @@ export default function Lesson({sec}:{sec:SectionId}){
  const showControl=stepIndex>=stepOrder.indexOf('explore')&&s.step!=='speed'
  const controlBox=showControl?<section className="a2x-paper a2x-sliders"><SketchFrame/>
   {s.step==='explore'&&!s.moved?<p className="a2l-direction a2l-pulse">{sec==='r'?'Tap a = −1, then a = 1.':`Move the ${v} slider.`}</p>:null}
-  {sec==='r'?<AToggle value={s.value} onChange={setValue}/>:<LessonSlider sec={sec} value={s.value} onChange={setValue}/>}</section>:null
+  {sec==='r'?<AToggle value={s.value} onChange={setValue}/>:<LessonSlider sec={sec} value={s.value} onChange={setValue} onDrag={setDragging}/>}</section>:null
  const welcome=sectionLines(sec,'quadratic',sec==='k'?3:sec==='h'?2:sec==='r'?-1:2)
  const q=s.step==='q1'||s.step==='q2'?s.questions[qIndex]:null,qDone=q?s.answers[q.id]:undefined,qReady=!!q?.target&&s.value===q.target.value
  const task=q?writeTask(sec,qIndex,q,s.family):null
@@ -174,7 +185,7 @@ export default function Lesson({sec}:{sec:SectionId}){
     :<SpeedRound key={speedKey} sec={sec} family={s.family} badge={s.badge} hour={s.identity.hour} goOpen={s.go} again={s.speedRuns>0} onGo={()=>up({go:true})} onDone={result=>setS(old=>({...old,speed:result,speedRuns:old.speedRuns+1}))}/>}</div>
    :<section className="a2x-workspace">
     <section className="a2x-paper a2x-graph-panel"><SketchFrame/>{s.step==='plot'||s.step==='ready'?<><div className="a2r-legend" aria-hidden="true"><span className="a2r-parent">Your graph of f</span></div><PlotGraph family={s.family} points={s.points} wrong={plotHint?.bad??[]} showCurve={s.plotOk} locked={s.step!=='plot'||s.plotOk} onToggle={togglePoint}/></>
-     :<><div className="a2r-legend" aria-hidden="true"><span className="a2r-parent">┄ Parent f</span><span className="a2r-child">━ g</span></div><ExplorerGraph family={graphFamily} values={lessonVars(sec,s.step==='record'?startValue[sec]:s.value)} pinned={pinned} lag onToggle={t=>setPinned(p=>p.includes(t)?p.filter(x=>x!==t):[...p,t])}/><p className="a2r-graph-note">Tap a point on f or g: its matching point appears on the other graph.</p></>}</section>
+     :<><div className="a2r-legend" aria-hidden="true"><span className="a2r-parent">┄ Parent f</span><span className="a2r-child">━ g</span></div><ExplorerGraph family={graphFamily} values={lessonVars(sec,s.step==='record'?startValue[sec]:s.value)} pinned={pinned} lag={!dragging} onToggle={t=>setPinned(p=>p.includes(t)?p.filter(x=>x!==t):[...p,t])}/><p className="a2r-graph-note">Tap a point on f or g: its matching point appears on the other graph.</p></>}</section>
     <section className="a2x-side">
      {stepIndex>=stepOrder.indexOf('record')?<section className="a2x-paper a2x-equations a2l-equations" aria-label="Equations"><SketchFrame/>
       <div><span className="a2x-eq-label">{lineLabels.parent}</span><Formula>{graphFamily===s.family?parentTex:lines.parent}</Formula></div>

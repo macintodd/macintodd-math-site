@@ -42,7 +42,7 @@ for(let i=0;i<2000;i++)for(const sec of L.sectionOrder){
   assert.ok(!/green|purple|gold|blue/i.test(q.prompt),'no color words: '+q.prompt)
   if(sec==='k'||sec==='h')assert.ok(index===0?q.target.value>0:q.target.value<0)
   if(sec==='r'){assert.equal(q.target.value,-1);assert.equal(q.target.control,'toggle');assert.equal(q.family,index?L.otherParent(family):family)}
-  if(sec==='s')assert.ok(index===0?q.target.value>1:q.target.value===.5)
+  if(sec==='s')assert.ok(index===0?q.target.value>1:q.target.value>0&&q.target.value<1)
   const task=L.writeTask(sec,index,q,family);assert.equal(task.items.length,4);assert.ok(task.message.includes(`Question ${index+1}`))
  }
  const g=L.speedGraph(sec,'t',i%6,rng),gids=g.equationChoices.map(c=>c.id)
@@ -95,4 +95,12 @@ for(const sec of L.sectionOrder){for(const q of L.sectionClosing(sec,rng)){asser
  assert.deepEqual(B.allTimeRecords(entries,'points').map(r=>r.id),['old','now']);assert.deepEqual(B.allTimeRecords(entries,'points',5,B.schoolYearStart(new Date(2026,11,4).getTime())).map(r=>r.id),['now'])
  const rules=JSON.parse((await import('node:fs')).readFileSync(new URL('../docs/apcalc-survey.rules.json',import.meta.url),'utf8')).rules.a2LessonBadges.$day.$hour.$badge
  assert.match(rules['.write'],/!data\.exists\(\)/)}
+
+// Stretch slider: to-scale ticks −3…3 with 0, quarters inside (−1, 1), halves outside; fractions print as fractions
+{assert.deepEqual(L.sliderValues.s,[-3,-2.5,-2,-1.5,-1,-.75,-.5,-.25,0,.25,.5,.75,1,1.5,2,2.5,3])
+ assert.deepEqual([.25,-.75,1.5,-2.5,.3,2].map(L.numText),['1/4','−3/4','3/2','−5/2','0.3','2'])
+ assert.equal(L.numTex(.75),'\\tfrac{3}{4}');assert.equal(L.numTex(-1.5),'-\\tfrac{3}{2}')
+ assert.ok(L.stretchCaption(0).zero);assert.match(L.stretchCaption(.5).text,/shrink/);assert.match(L.stretchCaption(1.5).text,/stretch/);assert.match(L.stretchCaption(-.25).text,/shrink and a reflection/)
+ assert.equal(L.plainEquation('quadratic',{a:.75}),'g(x) = (3/4)x²');assert.equal(L.plainEquation('absolute',{a:-1.5}),'g(x) = −(3/2)|x|')
+ for(const v of [0,.3,-1.7])Object.values(L.sectionLines('s','quadratic',v)).forEach(t=>katex.renderToString(t,{strict:'error'}))}
 console.log('a2 lesson checks passed')

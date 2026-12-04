@@ -43,14 +43,20 @@ const c=(color:string,tex:string)=>`\\textcolor{${color}}{${tex}}`
 const blk=(tex:string)=>c(BLACK,tex)
 
 // Control values. Reflections use a two-way toggle a = 1 / a = −1; stretches use a slider that starts at 1.
-export const sliderValues:Record<SectionId,number[]>={k:[-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6],h:[-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6],r:[1,-1],s:[-4,-3,-2,-1,-.5,.5,1,2,3,4]}
+export const sliderValues:Record<SectionId,number[]>={k:[-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6],h:[-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6],r:[1,-1],s:[-3,-2.5,-2,-1.5,-1,-.75,-.5,-.25,0,.25,.5,.75,1,1.5,2,2.5,3]}
+/** Stretches: the a slider moves smoothly in tenths while dragging (the graph follows), then snaps to the nearest tick. Positions are to scale. */
+export const sliderDragStep:Partial<Record<SectionId,number>>={s:.1}
+/** Integer labels shown under the stretch ticks. */
+export const sliderLabels:Partial<Record<SectionId,number[]>>={s:[-3,-2,-1,0,1,2,3]}
 export const startValue:Record<SectionId,number>={k:0,h:0,r:1,s:1}
 export const lessonVars=(sec:SectionId,value:number):Vars=>{const v=variableOf(sec);return {a:v==='a'?value:1,b:1,h:v==='h'?value:0,k:v==='k'?value:0}}
 
 /** TeX for a number: halves as \tfrac12, negatives with a minus. */
-export function numTex(n:number){const r=Math.round(n*2)/2;return Number.isInteger(r)?String(r):`${r<0?'-':''}\\tfrac{${Math.abs(r*2)}}{2}`}
+/** Quarters and halves as fractions (3/2, 1/4); anything else (a slider mid-drag) as a decimal. */
+function fractionParts(n:number):[number,number]|null{const q=Math.round(n*4);if(Math.abs(n*4-q)>1e-9)return null;return q%4===0?[q/4,1]:q%2===0?[q/2,2]:[q,4]}
+export function numTex(n:number){const f=fractionParts(n);if(!f)return String(Number(n.toFixed(2)));const [top,bottom]=f;return bottom===1?String(top):`${top<0?'-':''}\\tfrac{${Math.abs(top)}}{${bottom}}`}
 /** Plain text: −3, 1/2, −1/2 */
-export const numText=(n:number)=>Math.abs(n)===.5?`${n<0?'−':''}1/2`:n<0?`−${-n}`:String(n)
+export function numText(n:number){const f=fractionParts(n),sign=n<0?'−':'';if(!f)return `${sign}${Number(Math.abs(n).toFixed(2))}`;const [top,bottom]=f;return bottom===1?`${sign}${Math.abs(top)}`:`${sign}${Math.abs(top)}/${bottom}`}
 
 function familyTex(f:ExplorerFamily,input='x'){const simple=input==='x';return f==='constant'?'1':f==='linear'?input:f==='absolute'?`\\left|${input}\\right|`:f==='quadratic'?(simple?'x^2':`\\left(${input}\\right)^2`):f==='cubic'?(simple?'x^3':`\\left(${input}\\right)^3`):f==='squareRoot'?`\\sqrt{${input}}`:`\\frac{1}{${input}}`}
 const signed=(n:number,color:string)=>n===0?'':`${blk(n>0?'+':'-')}${c(color,numTex(Math.abs(n)))}`
@@ -58,6 +64,13 @@ const signed=(n:number,color:string)=>n===0?'':`${blk(n>0?'+':'-')}${c(color,num
 function parentWithH(f:ExplorerFamily,h:number){
  const P=lessonColors.parent,inside=h===0?'x':`x${blk(h>0?'-':'+')}${c(lessonColors.h,String(Math.abs(h)))}`
  return h===0?c(P,familyTex(f)):c(P,familyTex(f,inside))
+}
+/** What the current a does (stretch slider): magnitude decides stretch or shrink; a = 0 is not allowed. */
+export function stretchCaption(a:number):{text:string;zero?:boolean}{
+ if(a===0)return {text:'a = 0 makes every y-value 0: g(x) = 0 is a flat line on the x-axis, not a stretch or shrink of f. That is why a cannot be 0.',zero:true}
+ const m=Math.abs(a),flip=a<0?' and a reflection in the x-axis':''
+ if(m===1)return {text:a<0?'|a| = 1: same size as f, reflected in the x-axis.':'|a| = 1: g is the same size as f.'}
+ return {text:m<1?`|a| is between 0 and 1: a vertical shrink${flip}.`:`|a| is greater than 1: a vertical stretch${flip}.`}
 }
 /** The four equation lines: parent, model, “f” notation equation, equation. */
 export function sectionLines(sec:SectionId,f:ExplorerFamily,value:number){
@@ -75,7 +88,7 @@ export function sectionLines(sec:SectionId,f:ExplorerFamily,value:number){
  const A=lessonColors.a,model=`${g}${eq}${c(A,'a')}${blk('\\cdot')}${fx}`
  const values=`${g}${eq}${c(A,numTex(value))}${blk('\\cdot')}${fx}`
  const coefficient=value===1?'':value===-1?blk('-'):c(A,numTex(value))
- return {parent,model,values,equation:`${g}${eq}${coefficient}${c(P,familyTex(f))}`}
+ return {parent,model,values,equation:value===0?`${g}${eq}${c(A,'0')}`:`${g}${eq}${coefficient}${c(P,familyTex(f))}`}
 }
 export const lineLabels={parent:'Parent',model:'Model',values:'“f” notation equation',equation:'Equation'} as const
 export const familyNames:Record<ExplorerFamily,string>={constant:'Constant',linear:'Linear',absolute:'Absolute value',quadratic:'Quadratic',cubic:'Cubic',squareRoot:'Square root',rational:'Rational'}
@@ -84,7 +97,7 @@ export function plainEquation(f:ExplorerFamily,v:Partial<Vars>){
  const a=v.a??1,h=v.h??0,k=v.k??0,inside=h===0?'x':h>0?`x − ${h}`:`x + ${-h}`
  const base=f==='constant'?'1':f==='linear'?inside:f==='absolute'?`|${inside}|`:h===0?'x²':`(${inside})²`
  if(f==='constant')return `g(x) = ${numberLabel(a+k)}`
- const coefficient=a===1?'':a===-1?'−':a===.5?'(1/2)':a===-.5?'−(1/2)':numText(a)
+ const coefficient=a===1?'':a===-1?'−':Number.isInteger(a)?numText(a):`${a<0?'−':''}(${numText(Math.abs(a))})`
  return `g(x) = ${coefficient}${base}${k===0?'':k>0?` + ${k}`:` − ${-k}`}`
 }
 export const parentRule=(f:ExplorerFamily)=>f==='quadratic'?'x²':f==='absolute'?'|x|':f==='linear'?'x':'1'
@@ -127,13 +140,14 @@ export function lessonQuestion(sec:SectionId,index:0|1,family:ExplorerFamily,rou
    choices:textChoices(rng,options),answer:options[0],
    explain:`g(x) = −f(x) keeps every x and changes the sign of every y: ${ordered(x,y)} moves to ${ordered(x,-y)}, straight across the x-axis.`}
  }
- const a=index===0?pick(rng,[2,3,4]):.5
- const describe=a===.5?'Every y-value is multiplied by 1/2: a vertical shrink by a factor of 1/2':`Every y-value is multiplied by ${a}: a vertical stretch by a factor of ${a}`
- const wrongScale=a===.5?'Every y-value is multiplied by 1/2: a vertical stretch by a factor of 1/2':`Every y-value is multiplied by ${a}: a vertical shrink by a factor of ${a}`
+ // Question 1 a stretch (whole or fraction: magnitude decides), Question 2 a shrink (a quarter or a half)
+ const a=index===0?pick(rng,[2,3,1.5,2.5]):pick(rng,[.5,.25,.75]),A=numText(a),shrink=a<1
+ const describe=`Every y-value is multiplied by ${A}: a vertical ${shrink?'shrink':'stretch'} by a factor of ${A}`
+ const wrongScale=`Every y-value is multiplied by ${A}: a vertical ${shrink?'stretch':'shrink'} by a factor of ${A}`
  const word=a<=1?'unit':'units'
- return {id,prompt:`Question ${n}: Move the a slider to ${numText(a)}. How do the points of g compare with the points of f?`,target:{key:'a',value:a,control:'slider'},family,
-  choices:textChoices(rng,[describe,wrongScale,`Every point moves up ${numText(a)} ${word}`,`Every point moves right ${numText(a)} ${word}`]),answer:describe,
-  explain:a===.5?'a = 1/2 multiplies every y-value by 1/2. The graph is pulled toward the x-axis: a vertical shrink. When 0 < |a| < 1, the graph shrinks.':`a = ${a} multiplies every y-value by ${a}. The graph is pulled away from the x-axis: a vertical stretch. When |a| > 1, the graph stretches.`}
+ return {id,prompt:`Question ${n}: Move the a slider to ${A}. How do the points of g compare with the points of f?`,target:{key:'a',value:a,control:'slider'},family,
+  choices:textChoices(rng,[describe,wrongScale,`Every point moves up ${A} ${word}`,`Every point moves right ${A} ${word}`]),answer:describe,
+  explain:shrink?`a = ${A} multiplies every y-value by ${A}. The graph is pulled toward the x-axis: a vertical shrink. When 0 < |a| < 1, the graph shrinks.`:`a = ${A} multiplies every y-value by ${A}. The graph is pulled away from the x-axis: a vertical stretch. When |a| > 1, the graph stretches${Number.isInteger(a)?'':', even when a is a fraction'}.`}
 }
 
 /** What to write after a correct question, and the matching checklist. */

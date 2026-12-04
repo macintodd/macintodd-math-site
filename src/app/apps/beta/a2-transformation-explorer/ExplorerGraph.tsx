@@ -8,7 +8,8 @@ const whole=(n:number)=>Math.abs(n-Math.round(n))<1e-9
 function useLaggedCurve(values:Vars,on:boolean):Vars{
  const [shown,setShown]=useState(values),from=useRef(values)
  useEffect(()=>{
-  if(!on)return
+  // Lag off (e.g. while a slider is dragged): draw the values directly and remember them, so turning lag back on eases from here
+  if(!on){from.current=values;return}
   const reduce=typeof window!=='undefined'&&window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   const start=performance.now()+(reduce?0:140),duration=reduce?0:320,a=from.current,target=values
   let frame=0

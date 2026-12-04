@@ -7,7 +7,7 @@ Guided partner lessons that prepare students for the Algebra 2 Unit 1B transform
 | 1 | Vertical Translations | `/apps/beta/a2-vertical-translations` | k | slider −6…6 | Q1 k > 0, Q2 k < 0 |
 | 2 | Horizontal Translations | `/apps/beta/a2-horizontal-translations` | h | slider −6…6 | Q1 h > 0, Q2 h < 0 (sign emphasis f(x − (−2))) |
 | 3 | Reflections | `/apps/beta/a2-reflections` | a | toggle a = 1 / a = −1 | Q1 own parent; Q2 the other parent, point (x, y) → (x, −y) |
-| 4 | Vertical Stretches and Shrinks | `/apps/beta/a2-vertical-stretches` | a | slider −4…4 with ±1/2 | Q1 stretch 2, 3 or 4; Q2 shrink 1/2 |
+| 4 | Vertical Stretches and Shrinks | `/apps/beta/a2-vertical-stretches` | a | to-scale slider −3…3: ticks at halves outside ±1, quarters inside (shaded shrink zone), and 0 | Q1 stretch 2, 3, 3/2 or 5/2; Q2 shrink 1/4, 1/2 or 3/4 |
 
 `/apps/beta/a2-transformations-lesson` is now a hub (widgets, data sheets, teacher tools). The leaderboard stays at `/apps/beta/a2-transformations-lesson/board`. The teacher go word is `/apps/beta/a2-go-word`.
 
@@ -35,6 +35,9 @@ Score per widget: 6 points for the guided steps + up to 4 from the speed round (
 
 ## Saved progress (all four widgets)
 `local-progress.ts` stores one localStorage entry per widget (`macintodd.progress.<slug>`): names, hour, partner, badge, step, points, questions, answers, speed result and conclusions. Nothing is sent anywhere; cookies are never used. The save expires 7 days after it starts and is deleted when the completion record is saved or the student chooses Start over. A reload during the 60-second round returns to the speed-round step (the go word is remembered). Private browsing or blocked storage shows a warning and the lesson continues.
+
+## Stretch slider (December 4, 2026)
+Ticks are placed to scale: −3, −5/2, −2, −3/2, −1, −3/4, −1/2, −1/4, 0, 1/4, 1/2, 3/4, 1, 3/2, 2, 5/2, 3, with integer labels and a shaded zone between −1 and 1. While dragging, a moves in tenths and the graph follows directly (the curve's ease-in lag is turned off during a drag); on release it snaps to the nearest tick. Arrow keys step tick to tick. A caption names the effect (|a| between 0 and 1: shrink; greater than 1: stretch; negative adds a reflection). a = 0 shows g(x) = 0 on the x-axis with a red note explaining why a cannot be 0. Fractions print as 1/4, 3/4, 3/2, 5/2; mid-drag values as decimals.
 
 ## Badges (December 4, 2026)
 12 colors × 28 hand-drawn icons (flowers, animals, space, ocean, weather, gems, trees, music; card suits retired but still drawn for old entries; Bolt shows as Lightning). Artwork and chip: `BadgeMark.tsx` (pale wash, wobbly double-drawn edge, inked icon retraced). After login the widget reserves a badge nobody in that class period has: create-only path `a2LessonBadges/{local date}/{hour}/{Color-Icon}` = {uid, at}. The rules refuse a key that already exists, so two students can never hold the same badge in one period; a student who already holds one today (same browser tab session) keeps it. If the reservation cannot be made within 8 seconds (offline, or rules not yet published) the random badge is used. Records lists show the badge with the ordinal hour (Sky Tulip 2nd) and switch between This school year (from August 1) and All time.

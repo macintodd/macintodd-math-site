@@ -1,3 +1,9 @@
+## A2 Lesson 4 stretch slider: to-scale −3…3 with quarters, 0 and free drag · December 4, 2026
+
+- Teacher request: `sliderValues.s` is now −3…3 to scale (halves outside ±1, quarters inside, 0 in the middle) with integer labels and a shaded shrink zone. Dragging moves in tenths with the graph following (new `onDrag` turns ExplorerGraph lag off during a drag; the hook now remembers drawn values when lag is off); release snaps to the nearest tick; arrows step ticks. Live caption explains shrink/stretch by magnitude, reflection when negative, and why a ≠ 0 (g(x) = 0). Questions: Q1 stretch 2, 3, 3/2 or 5/2; Q2 shrink 1/4, 1/2 or 3/4. `numTex`/`numText` print quarters and halves as fractions; `plainEquation` parenthesizes fractional coefficients. Spanish rows/patterns added. Speed-round values unchanged. Data sheet unchanged (no values printed).
+- Validation: typecheck, lint, test-a2-lesson (new slider/fraction/caption checks), a2-explorer, directory, cards; production build; Playwright drag test (0.4 mid-drag with the curve updated → snaps to 1/2; tap 0 → caption; tap near 1.4 → 3/2; arrow keys 1 → 3/4 → 1/2 → 1/4) and full walkthroughs of widgets 4 and 1.
+- Deployment: pushed to `claude/a2-transformations-lesson`; not yet on main.
+
 ## A2 lesson badges: hand-drawn, unique per class period, school-year records · December 4, 2026
 
 - New `BadgeMark.tsx`: hand-drawn badge chips (pale color wash, wobbly double edge, inked + retraced SVG icon) on the badge greeting, header, speed round and leaderboard. Icons now 28 (flowers, animals, space, ocean, weather, gems, trees, Note, Lightning); card suits removed from new badges but still drawn for old entries.

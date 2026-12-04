@@ -101,6 +101,13 @@
 .a2l-tick{position:absolute;top:50%;width:2px;height:16px;margin:-8px 0 0 -1px;background:#8a7a64;pointer-events:none}
 .a2l-tick-zero{height:24px;margin-top:-12px;width:3px;background:#37536d}
 .a2l-thumb{position:absolute;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:var(--handle);border:3px solid #fff;box-shadow:0 2px 6px #0006;pointer-events:none;transition:left .08s linear}
+.a2l-shrink-zone{position:absolute;top:50%;height:22px;margin-top:-11px;border-radius:4px 7px 5px 6px;background:repeating-linear-gradient(-45deg,#fff6 0 4px,transparent 4px 8px),color-mix(in srgb,var(--slider) 28%,#fff);border:1.5px dashed color-mix(in srgb,var(--slider) 70%,#000);pointer-events:none}
+.a2l-tick-none{background:#b3261e;width:3px}
+.a2l-thumb-free{transition:none}
+.a2l-slider-scale{position:relative;height:22px;font-size:16px;font-weight:700;color:#37536d}
+.a2l-slider-scale span{position:absolute;top:0;transform:translateX(-50%)}
+.a2l-slider-caption{margin:6px 0 0;font-size:19px;font-weight:700;color:#0f3460;text-align:center;min-height:2.6em}
+.a2l-slider-zero{color:#8a1c14}
 .a2l-slider-ends{display:flex;justify-content:space-between;padding:0 8px;font-size:14px;color:#5a6878}
 .a2l-toggle{display:flex;gap:10px;justify-content:center}
 .a2l-toggle button{min-height:48px;min-width:110px;font-size:20px;font-weight:700;border:2px solid #c07a00;border-radius:8px;background:#fffdf8;color:#7f5000}
