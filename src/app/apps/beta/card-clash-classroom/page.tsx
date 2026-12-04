@@ -1,2 +1,3 @@
-import {redirect} from 'next/navigation'
-export default function CardClashClassroom(){redirect('/cardclash/classroom/teacher.html')}
+import StandaloneActivityPage from '../../StandaloneActivityPage'
+export const metadata={title:'Card Clash · Classroom Game'}
+export default function CardClashClassroom(){return <StandaloneActivityPage src="/cardclash/classroom/teacher.html" title="Card Clash Classroom"/>}

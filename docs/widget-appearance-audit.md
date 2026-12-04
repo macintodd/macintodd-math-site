@@ -1,0 +1,25 @@
+# Widget appearance follow-up — December 3, 2026
+
+This is a backlog, not a widget redesign. The current change touches the surrounding website navigation, outer title/breadcrumb spacing, directory decoration and page frames only. No problem generation, scoring, keypad, scratch board, rewards, completion flow or MathBoard snapshot code was changed. The compact page navigation is suppressed in MathBoard/framed/read-only views; the existing embedded activity styling stays in use.
+
+## Appearance that still needs a separate widget-specific pass
+
+| Priority | Widgets / routes | What remains different from the notebook system |
+|---|---|---|
+| High | `/apps/function-evaluation`, `/apps/multiplication` | Blue/teal application surfaces, smooth rounded cards and controls, dense setup text. The entry screens predate the shared SkillWelcome/sketched-paper layout. Multiplication has intentional selectable game themes; preserve their distinctions in any later redesign. |
+| High | `/apps/factoring`, `/apps/one-step-solver` | Early utility-style layouts, bright blue/green/yellow controls, conventional progress text and plain instructional cards. Their outer page title is compact now, but their actual problem panels were left alone. |
+| High | `/apps/slope`, `/apps/graph-linear`, `/apps/graph-standard`, `/apps/graph-standard-slope`, `/apps/graph-mixed` | Earlier blue/gray borders, rounded entry cards and conventional setup screens. Align their paper/ink/button accents in a later task; preserve graph precision, touch targets and every scoring rule. |
+| Medium | `/apps/line-equations`, `/apps/point-slope`, `/apps/intro-point-slope`, `/apps/slope-two-points`, `/apps/horizontal-vertical`, `/apps/write-linear-equation` and Levels 1–5 | Existing teaching/keypad/scratch arrangements remain useful, but their blue controls and card surfaces differ from the newer sketched-paper activities. Treat this as a coordinated visual-only family update later, without moving mathematical controls or changing sequencing. |
+| Medium | `/apps/transformations`, `/apps/transformation-notation`, `/apps/transformation-scales`, `/apps/parent-transformations`, `/apps/rigid-transformations` and Skills 1–6 | Older transformation UI palettes and smooth panels differ from the newer A2 notebook series. Keep slider colors, parent/child graph distinctions, translations, lessons and mastery rules intact. |
+| Medium | `/apps/graph-parent-functions`, `/apps/precalculus-quiz-review`, `/apps/unit-1b-day-1-review`, `/apps/unit-1b-day-2-review`, `/apps/unit-1b-lesson-4-practice`, `/apps/ap-precalculus-1-7-1-11b`, `/apps/ap-rational-practice` | Earlier identity/setup, panel and button treatments. Review their local styles individually before changing them; do not use a broad global CSS recoloring or change their content/family lists. |
+| Medium | `/apps/tank-flow`, `/apps/mathboard/session-1` | Clean blue infographic/lab surfaces rather than sketched notebook paper. A later pass can align surrounding panels/typography while retaining meaningful water, graph and model colors. Full-viewport internals may need their own fit review; this task only reduces page chrome. |
+| Medium | `/apps/function-families` (Parent Function Challenge) | Standalone iframe has its own blue game header, internal back link, identity dialog and controls. The outer page now has the shared navigation, but the internal header/back link was intentionally not edited. Any further reduction or aesthetic update belongs to the standalone widget itself. |
+| Separate game decision | `/apps/2048`, `/apps/beta/card-clash`, `/apps/beta/card-clash-classroom` | Distinct game-specific skins. Their outer page frames/navigation are aligned; the actual games retain their own titles, controls, card/team/tile colors and internal navigation. Do not automatically force notebook styling into game boards. Card Clash keeps its original standalone destination inside MathBoard. |
+
+## References already closer to the intended style
+
+The A2 function-family graph/equation activities, Graphing and Evaluating Parent Functions, the newer A2 lessons, Plant Growth Lab, Function Flip, AP Test Review and Precalculus Composition already use substantial parchment, handwritten accents and/or sketched-paper framing. Their teaching interfaces were not restyled in this task. Use the existing shared SkillWelcome, notebook fonts, palette and programmatic sketched frames as the starting point for later requested updates.
+
+## Review method and limits
+
+Reviewed the 66-card catalog and its route/style families, plus browser screenshots of representative setup screens at 1180×820, 1024×768 and 390×844. The page-shell browser check visits every catalog route in its optional full-catalog pass; the detailed responsive screenshot sample includes the AP review, graph-family drill, graph-linear, slope, evaluation, factoring, multiplication, tank flow and standalone game frames. This is an appearance assessment, not an audit of every teaching state or a recommendation to change grades/content. Physical iPad/WKWebView/projector checks remain teacher confirmation.
