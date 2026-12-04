@@ -2,7 +2,7 @@
 
 - Teacher: the Review should practice what the Quiz asks (the Quiz felt harder), and the Quiz's live timer adds stress. Both use the same generators; the Review now has a Quiz-level practice group: Quiz practice (the quiz's 20-question order, no rules tab), Two moves on a graph, Two- and three-move equations, Combined moves in f(x) notation (`quizLevelSections`, `quizLevelQuestion`). Spanish rows added. The Quiz's live Time used chip and its one-second timer were removed; start/submit times and Time used remain on the results/completion record.
 - Validation: typecheck, lint, check:content, test-a2-review (new quiz-level checks), test-beta-spanish, test-a2-explorer, test-a2-lesson, test-app-directory, test-widget-cards, production build; Playwright: every new section (rules tab hidden only in Quiz practice), Spanish menu, quiz bar without a clock, phone width (no horizontal overflow).
-- Deployment: published to main (see the follow-up line for Vercel).
+- Deployment: published to main at 2f1a849; both Vercel deployments reported success.
 
 ## Rational Functions Test Review (beta) · December 4, 2026
 
