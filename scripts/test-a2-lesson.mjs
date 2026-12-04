@@ -100,6 +100,7 @@ for(const sec of L.sectionOrder){for(const q of L.sectionClosing(sec,rng)){asser
 {assert.deepEqual(L.sliderValues.s,[-3,-2.5,-2,-1.5,-1,-.75,-.5,-.25,0,.25,.5,.75,1,1.5,2,2.5,3])
  assert.deepEqual([.25,-.75,1.5,-2.5,.3,2].map(L.numText),['1/4','−3/4','3/2','−5/2','0.3','2'])
  assert.equal(L.numTex(.75),'\\tfrac{3}{4}');assert.equal(L.numTex(-1.5),'-\\tfrac{3}{2}')
+ for(let i=0;i<400;i++){const q=L.lessonQuestion('s',0,'quadratic',i);assert.ok([2,3].includes(q.target.value),'Q1 stretch uses only 2 or 3')}
  assert.ok(L.stretchCaption(0).zero);assert.match(L.stretchCaption(.5).text,/shrink/);assert.match(L.stretchCaption(1.5).text,/stretch/);assert.match(L.stretchCaption(-.25).text,/shrink and a reflection/)
  assert.equal(L.plainEquation('quadratic',{a:.75}),'g(x) = (3/4)x²');assert.equal(L.plainEquation('absolute',{a:-1.5}),'g(x) = −(3/2)|x|')
  for(const v of [0,.3,-1.7])Object.values(L.sectionLines('s','quadratic',v)).forEach(t=>katex.renderToString(t,{strict:'error'}))}

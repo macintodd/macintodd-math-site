@@ -1,3 +1,9 @@
+## A2 Lesson 4: Question 1 stretches use only 2 or 3 · December 4, 2026
+
+- Teacher request: no improper fractions in any stretch problem (fraction arithmetic distracts from the stretch concept). Question 1 now picks a = 2 or 3 only; 3/2 and 5/2 remain ticks on the slider. Question 2 shrinks (1/4, 1/2, 3/4) and the speed round (2, 3, 1/2) are unchanged. Explanation text no longer mentions fractions. A save resumed from before this change keeps its original value.
+- Validation: typecheck, lint, test-a2-lesson (new check: 400 generated Question 1s are all 2 or 3), production build.
+- Deployment: committed to `claude/a2-transformations-lesson` with the doodle commit; not yet on main.
+
 ## Practice Apps doodles redrawn as pencil sketches · December 4, 2026
 
 - Teacher review of the other Mac's header/navigation work (`0395415`…`daba3c2`): navigation and widget headers approved as is (A2 lesson widgets checked at iPad and phone sizes; their back link/title/badge row still fits under the compact nav). Teacher liked the pencil idea and the parabola but said the pencil looked like clip art, the stars looked machine-made, and the parabola sat in the wrong place; doodles should sit in open spots where someone would doodle and never compete with text.

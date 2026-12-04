@@ -140,14 +140,14 @@ export function lessonQuestion(sec:SectionId,index:0|1,family:ExplorerFamily,rou
    choices:textChoices(rng,options),answer:options[0],
    explain:`g(x) = −f(x) keeps every x and changes the sign of every y: ${ordered(x,y)} moves to ${ordered(x,-y)}, straight across the x-axis.`}
  }
- // Question 1 a stretch (whole or fraction: magnitude decides), Question 2 a shrink (a quarter or a half)
- const a=index===0?pick(rng,[2,3,1.5,2.5]):pick(rng,[.5,.25,.75]),A=numText(a),shrink=a<1
+ // Question 1 a stretch by 2 or 3 only (teacher: no improper fractions in problems; 3/2 and 5/2 stay on the slider), Question 2 a shrink (a quarter or a half)
+ const a=index===0?pick(rng,[2,3]):pick(rng,[.5,.25,.75]),A=numText(a),shrink=a<1
  const describe=`Every y-value is multiplied by ${A}: a vertical ${shrink?'shrink':'stretch'} by a factor of ${A}`
  const wrongScale=`Every y-value is multiplied by ${A}: a vertical ${shrink?'stretch':'shrink'} by a factor of ${A}`
  const word=a<=1?'unit':'units'
  return {id,prompt:`Question ${n}: Move the a slider to ${A}. How do the points of g compare with the points of f?`,target:{key:'a',value:a,control:'slider'},family,
   choices:textChoices(rng,[describe,wrongScale,`Every point moves up ${A} ${word}`,`Every point moves right ${A} ${word}`]),answer:describe,
-  explain:shrink?`a = ${A} multiplies every y-value by ${A}. The graph is pulled toward the x-axis: a vertical shrink. When 0 < |a| < 1, the graph shrinks.`:`a = ${A} multiplies every y-value by ${A}. The graph is pulled away from the x-axis: a vertical stretch. When |a| > 1, the graph stretches${Number.isInteger(a)?'':', even when a is a fraction'}.`}
+  explain:shrink?`a = ${A} multiplies every y-value by ${A}. The graph is pulled toward the x-axis: a vertical shrink. When 0 < |a| < 1, the graph shrinks.`:`a = ${A} multiplies every y-value by ${A}. The graph is pulled away from the x-axis: a vertical stretch. When |a| > 1, the graph stretches.`}
 }
 
 /** What to write after a correct question, and the matching checklist. */

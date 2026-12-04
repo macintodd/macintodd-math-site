@@ -7,7 +7,7 @@ Guided partner lessons that prepare students for the Algebra 2 Unit 1B transform
 | 1 | Vertical Translations | `/apps/beta/a2-vertical-translations` | k | slider −6…6 | Q1 k > 0, Q2 k < 0 |
 | 2 | Horizontal Translations | `/apps/beta/a2-horizontal-translations` | h | slider −6…6 | Q1 h > 0, Q2 h < 0 (sign emphasis f(x − (−2))) |
 | 3 | Reflections | `/apps/beta/a2-reflections` | a | toggle a = 1 / a = −1 | Q1 own parent; Q2 the other parent, point (x, y) → (x, −y) |
-| 4 | Vertical Stretches and Shrinks | `/apps/beta/a2-vertical-stretches` | a | to-scale slider −3…3: ticks at halves outside ±1, quarters inside (shaded shrink zone), and 0 | Q1 stretch 2, 3, 3/2 or 5/2; Q2 shrink 1/4, 1/2 or 3/4 |
+| 4 | Vertical Stretches and Shrinks | `/apps/beta/a2-vertical-stretches` | a | to-scale slider −3…3: ticks at halves outside ±1, quarters inside (shaded shrink zone), and 0 | Q1 stretch 2 or 3 (whole numbers only, teacher request; 3/2 and 5/2 appear only on the slider); Q2 shrink 1/4, 1/2 or 3/4 |
 
 `/apps/beta/a2-transformations-lesson` is now a hub (widgets, data sheets, teacher tools). The leaderboard stays at `/apps/beta/a2-transformations-lesson/board`. The teacher go word is `/apps/beta/a2-go-word`.
 
