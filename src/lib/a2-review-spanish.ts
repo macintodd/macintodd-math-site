@@ -223,6 +223,15 @@ Second hint: 0.25 point. All later guidance is free.	Segunda pista: 0.25 puntos.
 
 This problem:	Este problema:
 point deducted (maximum 0.50).	puntos descontados (máximo 0.50).
+
+Have you evaluated f and g at the same x? Try x = 1.	¿Evaluaste f y g para la misma x? Prueba x = 1.
+
+Help me think · 0.25 point	Ayúdame a pensar · 0.25 puntos
+Help me think · free example	Ayúdame a pensar · ejemplo gratis
+10 correct answers and a best streak of 5 earn 10/10 before hints; hints cost 0.25 each, capped at 0.50 per problem.	10 respuestas correctas y una mejor racha de 5 dan 10/10 antes de las pistas; cada pista cuesta 0.25, con un máximo de 0.50 por problema.
+Unscored example, tappable matching points, guided elimination hints, Transformation Rules, Star Launch, seven-day stop/resume on this device and reflections.	Ejemplo sin puntuación, puntos correspondientes interactivos, pistas para eliminar opciones, reglas de transformación, Star Launch, guardado por siete días en este dispositivo y reflexiones.
+Score = correct answers up to 10, minus one point for each streak step below 5, then hint deductions (0.25 each; maximum 0.50 per problem).	Puntuación = respuestas correctas hasta 10, menos un punto por cada paso de racha inferior a 5, menos las pistas (0.25 cada una; máximo 0.50 por problema).
+Goal: 10 correct answers and a best streak of 5. Hints cost 0.25 each, capped at 0.50 per problem.	Meta: 10 respuestas correctas y una mejor racha de 5. Cada pista cuesta 0.25, con un máximo de 0.50 por problema.
 `],
  ]
  for(const [pattern,replace] of rules){const m=body.match(pattern);if(m){const out=replace(...m);if(out)return out}}
