@@ -57,6 +57,9 @@ function ChecklistDialog({list,onClose}:{list:Checklist;onClose:()=>void}){
  </div></div>
 }
 
+/** Graph y-windows: −10…10 (start), −20…20, −30…30, −50…50 (x stays −10…10). */
+const zoomLevels=[10,20,30,50]
+
 /** Custom slider: drag anywhere on the track (pointer capture keeps it working while the page or panel could scroll), arrow keys step.
  *  Ticks are placed to scale. With a drag step (stretches) the value moves in tenths while dragging and snaps to the nearest tick on release. */
 function LessonSlider({sec,value,onChange,onDrag}:{sec:SectionId;value:number;onChange:(v:number)=>void;onDrag?:(dragging:boolean)=>void}){
@@ -105,6 +108,8 @@ export default function Lesson({sec}:{sec:SectionId}){
  const info=sections[sec],slug=info.slug,v=variableOf(sec),next=nextSection[sec]
  const [s,setS]=useState<LessonState>(()=>emptyState(sec))
  const [badgeBusy,setBadgeBusy]=useState(false),badgeTicket=useRef(0),[dragging,setDragging]=useState(false)
+ // Graph tools: zoom window and labeled integer points (on by default for stretches, where the y-values matter most)
+ const [zoom,setZoom]=useState(0),[showPoints,setShowPoints]=useState(sec==='s'),extent=zoomLevels[zoom]
  const [resume,setResume]=useState<LessonState|null>(null),[entryError,setEntryError]=useState(''),[infoOpen,setInfoOpen]=useState(false),[checklist,setChecklist]=useState<Checklist|null>(null)
  const [plotHint,setPlotHint]=useState<{correct:boolean;hint:string;bad:Point[]}|null>(null),[pinned,setPinned]=useState<number[]>([]),[closingReview,setClosingReview]=useState(false),[speedKey,setSpeedKey]=useState(0),[storageNote,setStorageNote]=useState('')
  const up=(patch:Partial<LessonState>)=>setS(old=>({...old,...patch}))
@@ -185,7 +190,10 @@ export default function Lesson({sec}:{sec:SectionId}){
     :<SpeedRound key={speedKey} sec={sec} family={s.family} badge={s.badge} hour={s.identity.hour} goOpen={s.go} again={s.speedRuns>0} onGo={()=>up({go:true})} onDone={result=>setS(old=>({...old,speed:result,speedRuns:old.speedRuns+1}))}/>}</div>
    :<section className="a2x-workspace">
     <section className="a2x-paper a2x-graph-panel"><SketchFrame/>{s.step==='plot'||s.step==='ready'?<><div className="a2r-legend" aria-hidden="true"><span className="a2r-parent">Your graph of f</span></div><PlotGraph family={s.family} points={s.points} wrong={plotHint?.bad??[]} showCurve={s.plotOk} locked={s.step!=='plot'||s.plotOk} onToggle={togglePoint}/></>
-     :<><div className="a2r-legend" aria-hidden="true"><span className="a2r-parent">┄ Parent f</span><span className="a2r-child">━ g</span></div><ExplorerGraph family={graphFamily} values={lessonVars(sec,s.step==='record'?startValue[sec]:s.value)} pinned={pinned} lag={!dragging} onToggle={t=>setPinned(p=>p.includes(t)?p.filter(x=>x!==t):[...p,t])}/><p className="a2r-graph-note">Tap a point on f or g: its matching point appears on the other graph.</p></>}</section>
+     :<><div className="a2l-graph-tools"><div className="a2r-legend" aria-hidden="true"><span className="a2r-parent">┄ Parent f</span><span className="a2r-child">━ g</span></div>
+      <div className="a2l-graph-buttons"><button type="button" className="a2l-points-toggle" aria-pressed={showPoints} onClick={()=>setShowPoints(v=>!v)}>{showPoints?'Points on':'Points off'}</button>
+       <button type="button" aria-label="Zoom out" disabled={zoom===zoomLevels.length-1} onClick={()=>setZoom(z=>Math.min(zoomLevels.length-1,z+1))}>−</button><span className="a2l-zoom-value" data-no-translate>{`y ±${extent}`}</span><button type="button" aria-label="Zoom in" disabled={zoom===0} onClick={()=>setZoom(z=>Math.max(0,z-1))}>+</button></div></div>
+      <ExplorerGraph family={graphFamily} values={lessonVars(sec,s.step==='record'?startValue[sec]:s.value)} pinned={pinned} lag={!dragging} yExtent={extent} showPoints={showPoints} onToggle={t=>setPinned(p=>p.includes(t)?p.filter(x=>x!==t):[...p,t])}/><p className="a2r-graph-note">{showPoints?'Points on f from x = 0 to 4 are labeled with their matching points on g (tap any other point to label it). Zoom out to see taller points.':'Tap a point on f or g: its matching point appears on the other graph.'}</p></>}</section>
     <section className="a2x-side">
      {stepIndex>=stepOrder.indexOf('record')?<section className="a2x-paper a2x-equations a2l-equations" aria-label="Equations"><SketchFrame/>
       <div><span className="a2x-eq-label">{lineLabels.parent}</span><Formula>{graphFamily===s.family?parentTex:lines.parent}</Formula></div>

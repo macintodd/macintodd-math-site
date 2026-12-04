@@ -1,3 +1,9 @@
+## A2 lesson graph: Points on/off and y-zoom · December 4, 2026
+
+- Teacher feedback: at a = 3 students saw only two symmetric points and rarely tapped points. ExplorerGraph gained optional `yExtent` (y-only zoom; x fixed −10…10; curves drawn with non-scaling strokes) and `showPoints` (labels x = 0…4 on f and images on g with side placement, leader lines, axis-number avoidance). Lesson toolbar: Points on/off (default on for Stretches) and −/+ zoom (y ±10/20/30/50). Explorer and speed round unchanged (defaults). Spanish rows added.
+- Validation: typecheck, lint, a2-explorer, a2-lesson, directory, cards; production build; screenshots at a = 3 (y ±10, ±30), a = 1/4 and a = −2; walkthroughs of widgets 4 and 2 and a Spanish walkthrough of widget 4 (no untranslated text).
+- Deployment: pushed to `claude/a2-transformations-lesson` with the stretch-slider commit; not yet on main.
+
 ## A2 Lesson 4 stretch slider: to-scale −3…3 with quarters, 0 and free drag · December 4, 2026
 
 - Teacher request: `sliderValues.s` is now −3…3 to scale (halves outside ±1, quarters inside, 0 in the middle) with integer labels and a shaded shrink zone. Dragging moves in tenths with the graph following (new `onDrag` turns ExplorerGraph lag off during a drag; the hook now remembers drawn values when lag is off); release snaps to the nearest tick; arrows step ticks. Live caption explains shrink/stretch by magnitude, reflection when negative, and why a ≠ 0 (g(x) = 0). Questions: Q1 stretch 2, 3, 3/2 or 5/2; Q2 shrink 1/4, 1/2 or 3/4. `numTex`/`numText` print quarters and halves as fractions; `plainEquation` parenthesizes fractional coefficients. Spanish rows/patterns added. Speed-round values unchanged. Data sheet unchanged (no values printed).

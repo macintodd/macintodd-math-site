@@ -76,6 +76,11 @@ Question 1: Tap a = −1. How do the points of g compare with the points of f?	P
 Every y-value changes sign: a reflection in the x-axis	Cada valor de y cambia de signo: una reflexión respecto al eje x
 Every x-value changes sign: a reflection in the y-axis	Cada valor de x cambia de signo: una reflexión respecto al eje y
 a = −1 multiplies every output by −1. Points above the x-axis flip below it and points below flip above: a reflection in the x-axis. Points on the x-axis stay put.	a = −1 multiplica cada salida por −1. Los puntos arriba del eje x pasan abajo y los de abajo pasan arriba: una reflexión respecto al eje x. Los puntos sobre el eje x no se mueven.
+Points on	Puntos: sí
+Points off	Puntos: no
+Zoom out	Alejar
+Zoom in	Acercar
+Points on f from x = 0 to 4 are labeled with their matching points on g (tap any other point to label it). Zoom out to see taller points.	Los puntos de f de x = 0 a 4 tienen la etiqueta de su punto correspondiente en g (toca cualquier otro punto para etiquetarlo). Aleja la vista para ver los puntos más altos.
 a = 0 makes every y-value 0: g(x) = 0 is a flat line on the x-axis, not a stretch or shrink of f. That is why a cannot be 0.	a = 0 convierte cada valor de y en 0: g(x) = 0 es una recta plana sobre el eje x, no un estiramiento ni una compresión de f. Por eso a no puede ser 0.
 |a| is between 0 and 1: a vertical shrink.	|a| está entre 0 y 1: una compresión vertical.
 |a| is between 0 and 1: a vertical shrink and a reflection in the x-axis.	|a| está entre 0 y 1: una compresión vertical y una reflexión sobre el eje x.

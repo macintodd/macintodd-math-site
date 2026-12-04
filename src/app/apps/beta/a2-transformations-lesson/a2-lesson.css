@@ -164,3 +164,13 @@
 .a2l-board-go{margin:12px 0}
 .a2l-board-go summary{cursor:pointer;font-weight:800;font-size:18px;color:#0f3460}
 @media(prefers-reduced-motion:reduce){.a2l-pulse{animation:none}}
+
+/* Graph tools above the lesson graph: points toggle and zoom */
+.a2l-graph-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 4px}
+.a2l-graph-tools .a2r-legend{margin:0}
+.a2l-graph-buttons{display:flex;align-items:center;gap:6px}
+.a2l-graph-buttons button{min-width:44px;min-height:40px;font:800 20px var(--study-ui,inherit);color:#0f3460;background:#fffdf7;border:2px solid #0f3460;border-radius:9px 6px 10px 7px;cursor:pointer;padding:2px 10px}
+.a2l-graph-buttons button:disabled{opacity:.35;cursor:default}
+.a2l-graph-buttons .a2l-points-toggle{font-size:16px}
+.a2l-graph-buttons .a2l-points-toggle[aria-pressed=true]{background:#0f3460;color:#fff}
+.a2l-zoom-value{min-width:3.2em;text-align:center;font-weight:700;color:#37536d}
