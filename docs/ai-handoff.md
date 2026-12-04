@@ -4,6 +4,7 @@
 - Files: `src/lib/rational-test-review.ts`, `src/lib/rational-test-review-info.ts`, `src/app/apps/beta/rational-test-review/`, card in `src/content/practice-apps.ts`, skill text in `src/lib/scorecard.ts`, `scripts/test-rational-test-review.mjs`.
 - Validation: typecheck, lint, check:content, test-rational-test-review (4,080 questions), test-app-directory, test-widget-cards, production build; Playwright walkthrough at 1024×768 (star, safe, hints, wrong answer, graph questions, scratch paper, reload/Continue, report) and 390 px phone (no horizontal overflow). test-completion-flow also fails on unmodified main (hooks outside a browser), unrelated.
 - Not done: Spanish, MathBoard bridge. The test PDF itself was not added to the repository.
+- Deployment: published to main at 2061c70; both Vercel deployments reported success.
 
 ## A2 review widgets: Stretches practice, Review, Sprint, Quiz · December 4, 2026
 
