@@ -5,6 +5,7 @@ const skills:Record<string,string>={
  'precalculus-composition-1-8b':'Evaluate, compose and decompose functions, interpret compositions, and determine domains in interval notation.',
  'function-match':'Match constant, linear, absolute value, quadratic, and cubic equations to their graphs, including horizontal and vertical shifts.',
  'ap-precalculus-test-review':'Analyze rational-function graphs, limits, signs, zeros, holes, asymptotes, and equivalent forms.',
+ 'beta/rational-test-review':'Analyze rational functions (Topics 1.7–1.11): asymptotes, holes, zeros, limits from graphs and algebra, rate of change and sign-chart inequalities.',
  'beta/unit-1b-day-2-test-practice':'Write linear equations from slopes, graphs and points, and use a linear cost model.',
  'beta/a2-vertical-translations':'Describe and write vertical translations of parent functions: g(x) = f(x) + k.',
  'beta/a2-horizontal-translations':'Describe and write horizontal translations of parent functions: g(x) = f(x − h).',

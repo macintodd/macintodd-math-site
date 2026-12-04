@@ -1,0 +1,43 @@
+/* Rational Functions Test Review — widget-local styles (shared notebook look comes from family-graphs/a2-rigid/a2-review). */
+.rtr-app .rtr-graph{display:block;width:100%;max-width:420px;margin:6px auto 0}
+.rtr-graph text{font:12px var(--study-sans,'Plus Jakarta Sans',sans-serif);fill:#4c6580}
+.rtr-graph .rtr-axis{font-style:italic;font-size:14px}
+.rtr-app .skill-welcome-visual .rtr-graph{max-width:260px}
+
+.rtr-nav{display:grid;grid-template-columns:repeat(17,minmax(0,1fr));gap:5px;margin:0 0 10px}
+.rtr-app .rtr-nav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;min-height:58px;min-width:0;padding:5px 2px 4px;background:#fff;border:1.5px solid #c9bda9;border-radius:6px 9px 7px 8px;color:var(--ink-navy,#0f3460);font-size:16px;line-height:1}
+.rtr-app .rtr-nav button b{font:600 19px/1.1 var(--study-serif,'Newsreader',serif)}
+.rtr-app .rtr-nav button[aria-current=step]{background:#e9f0f8;border-color:var(--ink-navy,#0f3460);box-shadow:inset 0 -3px 0 #0f346033}
+.rtr-nav .ffg-pencil-star{width:22px;height:22px}
+.rtr-nav .rtr-empty{display:block;width:16px;height:16px;margin:3px;border:1.5px dashed #c9bda9;border-radius:50%}
+.rtr-nav em{font:700 15px/1 var(--study-hand,'Caveat',cursive);color:#24563f;font-style:normal}
+.rtr-app .rtr-nav .rtr-safe{border-color:#2f6b4f;background:#f1f7f3}
+
+.rtr-safe-meter{font:700 20px var(--study-hand,'Caveat',cursive);color:#24563f}
+.rtr-problem .rtr-number{position:absolute;left:14px;top:8px;margin:0;font:700 26px var(--study-hand,'Caveat',cursive);color:#a65324}
+.rtr-app .rtr-problem h2{padding-left:30px;font-size:22px;line-height:1.35}
+.rtr-given{overflow-x:auto;overflow-y:hidden;font-size:19px;padding:2px 0}
+.rtr-given .katex-display{margin:.45em 0}
+.rtr-after{font-size:20px;margin:10px 0 0;padding-left:30px}
+.rtr-choices{display:grid;gap:8px}
+.rtr-app .rtr-choices button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:48px;padding:8px 14px;font-size:17px;font-weight:500;line-height:1.35}
+.rtr-choices .rtr-letter{flex:none;min-width:18px;font:700 22px/1 var(--study-hand,'Caveat',cursive);color:#a65324}
+.rtr-choices .rtr-choice-text{flex:1;min-width:0;overflow-wrap:anywhere}
+.rtr-choices .rtr-choice-text .katex{font-size:1.08em}
+.rtr-app .rtr-choices .rtr-picked{background:#eef3fb;border-color:#0f3460;color:#0f3460;box-shadow:inset 0 0 0 2px #0f346055;font-weight:700}
+.rtr-app .rtr-choices .rtr-correct{background:#f0f9f3;border-color:#28815c;color:#145c3e;box-shadow:0 0 12px #28815c44;opacity:1}
+.rtr-app .rtr-choices .rtr-wrong{background:#fff3f0;border-color:#bd4d40;color:#8d382d;opacity:1}
+.rtr-choices button:disabled:not(.rtr-correct):not(.rtr-wrong){opacity:.6;cursor:default}
+.rtr-check{margin-top:12px}
+.rtr-hints{margin-top:14px}
+.rtr-hints p{line-height:1.45}
+.rtr-help-note{font-size:14px;color:#5c574f}
+.rtr-celebrate{font:700 22px var(--study-hand,'Caveat',cursive);color:#187351}
+.rtr-solution{margin-top:8px;padding-top:6px;border-top:1px dashed #c9bda9}
+.rtr-solution p{margin:5px 0;line-height:1.45}
+.rtr-next{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.rtr-next button{min-height:46px}
+.rtr-next p{flex-basis:100%;margin:2px 0 0;font-size:15px;color:#5c574f}
+
+@media (max-width:1000px){.rtr-nav{grid-template-columns:repeat(9,minmax(0,1fr))}}
+@media (max-width:560px){.rtr-nav{grid-template-columns:repeat(6,minmax(0,1fr))}.rtr-app .rtr-problem h2{font-size:19px}.rtr-given{font-size:16px}}

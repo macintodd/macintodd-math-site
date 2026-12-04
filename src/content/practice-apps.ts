@@ -3,6 +3,7 @@ import {compositionTitle,compositionInfo} from '../lib/composition-practice.ts'
 import {matchTitle,matchInfo} from '../lib/function-match.ts'
 import {reviewTitle,reviewInfo} from '../lib/ap-test-review.ts'
 import {plantInfo,plantTitle} from '../lib/plant-growth.ts'
+import {testReviewInfo} from '../lib/rational-test-review-info.ts'
 import {testInfo} from '../lib/day2-test-practice.ts'
 import {parentLessonInfo} from '../lib/parent-function-lesson.ts'
 import {equationFamilyInfo} from '../lib/function-family-equation-info.ts'
@@ -25,6 +26,7 @@ export const practiceApps:PracticeApp[]=[
  {slug:'act/function-translations',title:actTitle,description:actInfo.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:actInfo,category:'ACT',courses:['algebra-2','precalculus'],lessons:[],note:'Two-question ACT-style check · six graph versions · one attempt each · ½ point per redo · no survey'},
  {slug:'precalculus-composition-1-8b',title:compositionTitle,description:compositionInfo.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:compositionInfo,category:'Precalculus',courses:['precalculus'],lessons:[],note:'1.8B handout practice · free hints and retries · interval notation · local resume codes'},
  {slug:'function-match',title:matchTitle,description:matchInfo.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:matchInfo,category:'Games',courses:['algebra-2','precalculus'],lessons:[p('parent-functions')],note:'18 equation–graph pairs · five families · shifts only · local named results'},
+ {slug:'beta/rational-test-review',title:'Rational Functions Test Review',description:testReviewInfo.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:testReviewInfo,category:'AP Precalculus',courses:['precalculus'],lessons:[],note:'Beta · practice types for test questions 1–17 · free help · star per question · 3 in a row = safe'},
  {slug:'ap-precalculus-test-review',title:reviewTitle,description:reviewInfo.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:reviewInfo,category:'AP Precalculus',courses:['precalculus'],lessons:[],note:'Original AP-style questions · first score preserved · retry misses only · local results'},
  {slug:'beta/plant-growth',title:plantTitle,description:plantInfo.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:plantInfo,activityType:'demonstration',category:'Functions',courses:['algebra-2','precalculus'],lessons:[],note:'Beta · 3 cm at Day 0 · tappable ruler · day-height table · MathBoard mirroring'},
  {slug:'beta/unit-1b-day-2-test-practice',title:'Unit 1B Day 2 · Test Practice',description:'Seven new linear equation problems and a matching blank handout.',descriptionBullets:testInfo,category:'Linear graphs and equations',courses:['algebra-2'],lessons:[],note:'Beta · fixed Form P1 · matching handout · teaching hints · MathBoard'},
