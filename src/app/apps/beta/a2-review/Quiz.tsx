@@ -56,7 +56,7 @@ export default function Quiz(){
  const q=questions[current],answeredCount=questions.filter(x=>answers[x.id]).length,correct=questions.filter(x=>answers[x.id]===x.answer).length,sum=awaySummary(events)
  const bySkill=reviewSkills.map(skill=>{const items=questions.filter(x=>x.skill===skill);return {skill,total:items.length,right:items.filter(x=>answers[x.id]===x.answer).length}}).filter(r=>r.total)
  const awayLine=`Left the quiz ${sum.left} ${sum.left===1?'time':'times'} (${sum.seconds} s away) · full-screen exits ${sum.fullscreen} · reopened ${sum.reopened}`
- if(scene==='report')return <div className="a2r-report"><CompletionFlow key={finishedAt} slug={slug} name={name} hour={hour} completedAt={finishedAt} score={`${correct}/${quizLength}`}
+ if(scene==='report')return <div className="a2r-report"><CompletionFlow key={finishedAt} timing={{startedAt:startedAt||null,endedAt:submittedAt}} slug={slug} name={name} hour={hour} completedAt={submittedAt} score={`${correct}/${quizLength}`}
   stats={[{label:'Correct',value:`${correct}/${quizLength}`},...bySkill.map(r=>({label:reviewSkillInfo[r.skill].title,value:`${r.right}/${r.total}`})),{label:'Time used',value:clock(submittedAt-startedAt)},{label:'Times left the quiz',value:sum.left},{label:'Time away',value:`${sum.seconds} s`},{label:'Full-screen exits',value:sum.fullscreen},{label:'Reopened',value:sum.reopened}]}
   details={[`Quiz record: ${awayLine}.`,...events.slice(0,12).map(eventText),...(events.length>12?[`…and ${events.length-12} more`]:[])]} onReturn={()=>setScene('results')} onImageSaved={()=>{recorded.current=true;clearProgress(slug)}}/></div>
  return <main className={`ffg-app a2r-app a2v-app a2v-quiz ${scene==='welcome'?'':'a2r-practicing'}`}>

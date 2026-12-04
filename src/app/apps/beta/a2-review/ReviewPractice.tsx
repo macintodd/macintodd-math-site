@@ -26,7 +26,7 @@ type Stat={correct:number;attempts:number;streak:number;best:number;runs:number[
 const fresh=():Stat=>({correct:0,attempts:0,streak:0,best:0,runs:[]})
 type HintState={step:number;used:number;reflection:boolean;scale:boolean;message:string}
 const emptyHint=():HintState=>({step:0,used:0,reflection:false,scale:false,message:''})
-type Saved={runtime?:{q:ReviewQuestion|null;demo:boolean;selected:string;right:boolean|null;flip:boolean;hint:HintState;deductions:number;hintTotal:number;points?:number[]};identity:{first:string;last:string;hour:string};seed:number;stats:Partial<Record<Section,Stat>>;counters:Partial<Record<Section,number>>;section:Section;demoDone:boolean}
+type Saved={startedAt?:number|null;runtime?:{q:ReviewQuestion|null;demo:boolean;selected:string;right:boolean|null;flip:boolean;hint:HintState;deductions:number;hintTotal:number;points?:number[]};identity:{first:string;last:string;hour:string};seed:number;stats:Partial<Record<Section,Stat>>;counters:Partial<Record<Section,number>>;section:Section;demoDone:boolean}
 const sectionTitle=(s:Section)=>s==='mixed'?'Mixed review: every skill':reviewSkillInfo[s].title
 const transformationSkill=(s:ReviewSkill)=>s==='graphMoves'||s==='notation'||s==='stretch'||s==='equationMoves'
 export function stretchScore(s:Stat){return Math.max(0,Math.min(10,s.correct)-Math.max(0,5-s.best))}
@@ -38,6 +38,7 @@ export default function ReviewPractice({mode}:{mode:Mode}){
  const [seed,setSeed]=useState(0),[section,setSection]=useState<Section>(mode==='stretch'?'stretch':'mixed'),[stats,setStats]=useState<Partial<Record<Section,Stat>>>({}),[counters,setCounters]=useState<Partial<Record<Section,number>>>({})
  const [demo,setDemo]=useState(mode==='stretch'),[q,setQ]=useState<ReviewQuestion|null>(null),[selected,setSelected]=useState(''),[right,setRight]=useState<boolean|null>(null),[flip,setFlip]=useState(false)
  const [goal,setGoal]=useState(false),[popup,setPopup]=useState(''),[finishedAt,setFinishedAt]=useState(0),[entryError,setEntryError]=useState(''),[infoOpen,setInfoOpen]=useState(false),[saved,setSaved]=useState<{data:Saved;savedAt:number}|null>(null),[storageOff,setStorageOff]=useState(false)
+ const [startedAt,setStartedAt]=useState<number|null>(null)
  const [points,setPoints]=useState<number[]>([])
  const [hint,setHint]=useState<HintState>(emptyHint),[deductions,setDeductions]=useState(0),[hintTotal,setHintTotal]=useState(0),[paused,setPaused]=useState(false)
  const reached=useRef(false),{first,last,hour}=identity,name=`${first.trim()} ${last.trim()}`
@@ -46,18 +47,19 @@ export default function ReviewPractice({mode}:{mode:Mode}){
  const totalCorrect=all.reduce((n,s)=>n+s.correct,0),bestAny=all.reduce((n,s)=>Math.max(n,s.best),0)
  const score=mode==='stretch'?Math.max(0,stretchScore(stats.stretch??fresh())-deductions):Math.min(10,bestAny)
  const stars:FamilyStarState={...freshGraphFamilyState(),seed,scene:scene==='practice'&&!demo?'practice':'ready',practice:{index:counters[section]??0,selected:null,attempts:stat.attempts,correct:stat.correct,streak:stat.streak,best:stat.best},starTrail:{completed:stat.runs,earlierCorrect:Math.max(0,stat.correct-stat.streak-stat.runs.reduce((a,b)=>a+b,0))}}
- function persist(next:{stats:Partial<Record<Section,Stat>>;counters:Partial<Record<Section,number>>;section:Section;demoDone:boolean;seed?:number}){if(!saveProgress<Saved>(slug,{identity,seed:next.seed??seed,...next}))setStorageOff(true)}
- useEffect(()=>{if(mode!=='stretch'||scene!=='practice'||!q)return;if(!saveProgress<Saved>(slug,{identity,seed,stats,counters,section,demoDone:!demo,runtime:{q,demo,selected,right,flip,hint,deductions,hintTotal,points}}))queueMicrotask(()=>setStorageOff(true))},[mode,scene,q,slug,identity,seed,stats,counters,section,demo,selected,right,flip,hint,deductions,hintTotal,points])
+ function persist(next:{stats:Partial<Record<Section,Stat>>;counters:Partial<Record<Section,number>>;section:Section;demoDone:boolean;seed?:number}){if(!saveProgress<Saved>(slug,{identity,startedAt,seed:next.seed??seed,...next}))setStorageOff(true)}
+ useEffect(()=>{if(mode!=='stretch'||scene!=='practice'||!q)return;if(!saveProgress<Saved>(slug,{identity,startedAt,seed,stats,counters,section,demoDone:!demo,runtime:{q,demo,selected,right,flip,hint,deductions,hintTotal,points}}))queueMicrotask(()=>setStorageOff(true))},[mode,scene,q,slug,identity,seed,stats,counters,section,demo,selected,right,flip,hint,deductions,hintTotal,points,startedAt])
+ useEffect(()=>{if(mode==='review'&&(scene==='menu'||scene==='practice')){if(!saveProgress<Saved>(slug,{identity,startedAt,seed,stats,counters,section,demoDone:true}))queueMicrotask(()=>setStorageOff(true))}},[mode,scene,slug,identity,startedAt,seed,stats,counters,section])
  function question(sec:Section,index:number,s=seed):ReviewQuestion{return reviewQuestion(sec==='mixed'?mixedSkill(s,index):sec,s+(sec==='mixed'?0:reviewSkills.indexOf(sec as ReviewSkill)*7919),index)}
  function show(next:ReviewQuestion){setQ(next);setSelected('');setRight(null);setFlip(false);setHint(emptyHint());setPoints([])}
  function begin(){
   if(!first.trim()||!last.trim()||!/^[1-8]$/.test(hour)){setEntryError('Enter your first name, last name, and class hour.');return}
-  const s=Math.floor(Math.random()*2**31);setSeed(s);setStats({});setCounters({});setEntryError('');reached.current=false;clearProgress(slug);setSaved(null);setDeductions(0);setHintTotal(0);setPaused(false)
+  const s=Math.floor(Math.random()*2**31);setStartedAt(Date.now());setSeed(s);setStats({});setCounters({});setEntryError('');reached.current=false;clearProgress(slug);setSaved(null);setDeductions(0);setHintTotal(0);setPaused(false)
   if(mode==='stretch'){setDemo(true);setSection('stretch');show(stretchQuestion('demo',seededRng(1),true));setScene('practice')}else{setDemo(false);setScene('menu')}
  }
  function resume(){
   if(!saved)return;const d=saved.data
-  setIdentity(d.identity);setSeed(d.seed);setStats(d.stats);setCounters(d.counters);setSection(d.section);setDemo(false);reached.current=mode==='stretch'&&stretchDone(d.stats.stretch??fresh())
+  setIdentity(d.identity);setStartedAt(d.startedAt??null);setSeed(d.seed);setStats(d.stats);setCounters(d.counters);setSection(d.section);setDemo(false);reached.current=mode==='stretch'&&stretchDone(d.stats.stretch??fresh())
   if(mode==='stretch'){setScene('practice');const r=d.runtime;if(r){setQ(r.q);setDemo(r.demo);setSelected(r.selected);setRight(r.right);setFlip(r.flip);setHint(r.hint??emptyHint());setDeductions(r.deductions??0);setHintTotal(r.hintTotal??0);setPoints(r.points??[])}else show(question('stretch',d.counters.stretch??0,d.seed))}else setScene('menu')
  }
  function open(sec:Section){setSection(sec);show(question(sec,counters[sec]??0));setScene('practice')}
@@ -89,7 +91,7 @@ export default function ReviewPractice({mode}:{mode:Mode}){
  const answered=!!selected
  const reportStats=mode==='stretch'?[{label:'Correct answers',value:stat.correct},{label:'Scored checks',value:stat.attempts},{label:'Best streak',value:stat.best},{label:'Hints used',value:hintTotal},{label:'Hint deductions',value:deductions.toFixed(2)}]
   :[{label:'Number correct (all sections)',value:totalCorrect},...(['mixed',...reviewSkills] as Section[]).filter(s=>stats[s]).map(s=>({label:sectionTitle(s),value:`${stats[s]!.correct}/${stats[s]!.attempts} correct · best streak ${stats[s]!.best}`}))]
- if(scene==='report')return <div className="a2r-report"><CompletionFlow key={finishedAt} slug={slug} name={name} hour={hour} completedAt={finishedAt} score={`${score}/10`} stats={reportStats} details={[mode==='stretch'?'Goal: 10 correct answers and a best streak of 5. Hints cost 0.25 each, capped at 0.50 per problem.':'Review score: best streak in any section, out of 10.']} onReturn={()=>setScene(mode==='review'?'menu':'practice')} onImageSaved={()=>clearProgress(slug)}/></div>
+ if(scene==='report')return <div className="a2r-report"><CompletionFlow key={finishedAt} timing={mode==='review'?{startedAt,endedAt:finishedAt}:undefined} slug={slug} name={name} hour={hour} completedAt={finishedAt} score={`${score}/10`} stats={reportStats} details={[mode==='stretch'?'Goal: 10 correct answers and a best streak of 5. Hints cost 0.25 each, capped at 0.50 per problem.':'Review score: best streak in any section, out of 10.']} onReturn={()=>setScene(mode==='review'?'menu':'practice')} onImageSaved={()=>clearProgress(slug)}/></div>
  return <main className={`ffg-app a2r-app a2v-app ${scene==='welcome'?'':'a2r-practicing'}`}>
   <StarRewards state={stars} restoreRevision={0}/>
   <header className={`ffg-header ${scene!=='welcome'?'a2r-compact-header':''}`}><div><Link href={backHref}>← A2 Transformations</Link><p className="ffg-eyebrow">ALGEBRA 2 · A2 TRANSFORMATION SEQUENCE</p><div className="ffg-title-row"><h1>{title}</h1><Information widget={widget} open={infoOpen} onOpenChange={setInfoOpen}/></div></div>{scene!=='welcome'&&<div className="ffg-identity"><strong data-no-translate>{name}</strong><span>Class hour <b data-no-translate>{hour}</b></span></div>}</header>

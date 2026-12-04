@@ -146,49 +146,6 @@ Review the A2 Transformation Sequence: function families, parent functions and t
 Read a function’s equation and describe its transformations: translations, reflections over the x-axis, and vertical stretches and shrinks.	Leer la ecuación de una función y describir sus transformaciones: traslaciones, reflexiones respecto al eje x y estiramientos y compresiones verticales.
 Identify function families, graph and evaluate parent functions, and describe transformations from graphs, notation and equations.	Identificar familias de funciones, graficar y evaluar funciones base y describir transformaciones a partir de gráficas, notación y ecuaciones.
 Goal: 10 correct answers and a best streak of 5.	Meta: 10 respuestas correctas y una mejor racha de 5.
-`
-const dir:Record<string,string>={up:'hacia arriba',down:'hacia abajo',left:'hacia la izquierda',right:'hacia la derecha'}
-export function a2ReviewTemplate(body:string,tr:(text:string)=>string):string|undefined{
- const rules:[RegExp,(...m:string[])=>string][]=[
-  [/^vertically stretched by a factor of (\S+)$/i,(_,n)=>`Estiramiento vertical por un factor de ${n}`],
-  [/^vertically shrunk by a factor of (\S+)$/i,(_,n)=>`Compresión vertical por un factor de ${n}`],
-  [/^a = (\S+): every y-value is multiplied by (\S+)\.(?: (.+))?$/,(_,a,b,rest)=>`a = ${a}: cada valor de y se multiplica por ${b}.${rest?' '+rest.split(/(?<=\.)\s+/).map(tr).join(' '):''}`],
-  [/^\|a\| = (\S+) is greater than 1, so the graph stretches away from the x-axis\.$/,(_,n)=>`|a| = ${n} es mayor que 1, así que la gráfica se estira alejándose del eje x.`],
-  [/^\|a\| = (\S+) is between 0 and 1, so the graph shrinks toward the x-axis\.$/,(_,n)=>`|a| = ${n} está entre 0 y 1, así que la gráfica se comprime hacia el eje x.`],
-  [/^The factor (\S+) (stretches|shrinks) the graph vertically\.(?: (.+))?$/,(_,n,v,rest)=>`El factor ${n} ${v==='stretches'?'estira':'comprime'} la gráfica verticalmente.${rest?' '+rest.split(/(?<=\.)\s+(?=[A-Z])/).map(tr).join(' '):''}`],
-  [/^Inside goes the opposite way: x ([−+]) (\d+) moves (left|right)\.(?: (.+))?$/,(_,s,n,d,rest)=>`Adentro va al revés: x ${s} ${n} se mueve ${dir[d]}.${rest?' '+tr(rest):''}`],
-  [/^Outside does what it says: ([−+]) (\d+) moves (up|down)\.$/,(_,s,n,d)=>`Afuera hace lo que dice: ${s} ${n} se mueve ${dir[d]}.`],
-  [/^A minus sign in front reflects over the x-axis\. (.+)$/,(_,rest)=>`Un signo menos delante refleja respecto al eje x. ${rest.split(/(?<=\.)\s+(?=[A-Z])/).map(tr).join(' ')}`],
-  [/^Evaluate f\((.+)\)\.$/,(_,x)=>`Evalúa f(${x}).`],
-  [/^It is built from the (.+) parent function\.$/,(_,name)=>{const t=tr(name.charAt(0).toUpperCase()+name.slice(1));return t===name?'':`Está construida a partir de la función base ${t.toLocaleLowerCase('es')}.`}],
-  [/^QUESTION (\d+) OF (\d+)$/i,(_,a,b)=>`PREGUNTA ${a} DE ${b}`],
-  [/^Question (\d+)$/,(_,n)=>`Pregunta ${n}`],
-  [/^Question (\d+) \(answered\)$/,(_,n)=>`Pregunta ${n} (respondida)`],
-  [/^Graph ([A-D])$/,(_,l)=>`Gráfica ${l}`],
-  [/^PRACTICE · (.+)$/i,(_,s)=>`PRÁCTICA · ${tr(s)}`],
-  [/^(\d+) points?$/,(_,n)=>`${n} ${n==='1'?'punto':'puntos'}`],
-  [/^(\d+) points? \((practice|leaderboard)\)$/,(_,n,k)=>`${n} ${n==='1'?'punto':'puntos'} (${k==='practice'?'práctica':'tabla de posiciones'})`],
-  [/^(\d+)\/(\d+) correct$/,(_,a,b)=>`${a}/${b} correctas`],
-  [/^(\d+)\/(\d+) correct · best streak (\d+)$/,(_,a,b,c)=>`${a}/${b} correctas · mejor racha ${c}`],
-  [/^points · (\d+) answered · best streak (\d+)$/,(_,a,b)=>`puntos · ${a} respondidas · mejor racha ${b}`],
-  [/^Best leaderboard round: (\d+) · best of all rounds: (\d+)$/,(_,a,b)=>`Mejor ronda en la tabla de posiciones: ${a} · mejor de todas las rondas: ${b}`],
-  [/^Badge on the leaderboard: (\S+) (\S+)$/,(_,c,i)=>`Insignia en la tabla de posiciones: ${c} ${i}`],
-  [/^· hour (\d)(?: · (.+))?$/,(_,h,d)=>`· hora ${h}${d?` · ${d}`:''}`],
-  [/^Left the quiz (\d+) times? \((\d+) s away\) · full-screen exits (\d+) · reopened (\d+)$/,(_,a,s,f,r)=>`Salió de la prueba ${a} ${a==='1'?'vez':'veces'} (${s} s fuera) · salidas de pantalla completa ${f} · reaperturas ${r}`],
-  [/^Quiz record: (.+)\.$/,(_,rest)=>{const t=tr(rest);return t===rest?'':`Registro de la prueba: ${t}.`}],
-  [/^You left the quiz for (\d+) seconds?\. This is recorded on your quiz record\.$/,(_,n)=>`Saliste de la prueba durante ${n} ${n==='1'?'segundo':'segundos'}. Esto queda anotado en el registro de tu prueba.`],
-  [/^(.+) · Left the quiz for (\d+) s$/,(_,t,n)=>`${t} · Salió de la prueba durante ${n} s`],
-  [/^(.+) · Exited full screen$/,(_,t)=>`${t} · Salió de la pantalla completa`],
-  [/^(.+) · Reopened the quiz \(page reload or return\)$/,(_,t)=>`${t} · Volvió a abrir la prueba (recarga o regreso)`],
-  [/^…and (\d+) more$/,(_,n)=>`…y ${n} más`],
-  [/^You have (\d+) unanswered questions?\. Unanswered questions are marked wrong\.$/,(_,n)=>`Tienes ${n} ${n==='1'?'pregunta':'preguntas'} sin responder. Las preguntas sin responder cuentan como incorrectas.`],
-  [/^(\d+)\. ([✓✗]) (.+)$/,(_,n,m,p)=>{const t=tr(p);return t===p?'':`${n}. ${m} ${t}`}],
-  [/^Your answer: ([−-]?\d+)$/,(_,a)=>`Tu respuesta: ${a}`],
-  [/^Correct answer: ([−-]?\d+)(\.?)$/,(_,a,dot)=>`Respuesta correcta: ${a}${dot}`],
-  [/^Your answer: (.+)$/,(_,a)=>{const t=tr(a);return t===a?'':`Tu respuesta: ${t}`}],
-  [/^Correct answer: ([^.]+\.?)$/,(_,a)=>{const t=tr(a.replace(/\.$/,''));return t===a.replace(/\.$/,'')?'':`Respuesta correcta: ${t}${a.endsWith('.')?'.':''}`}],
-  [/^Ten in a row, (.+)! That is a 10\/10 review score\. Keep practicing any section, or get your grade report\.$/,(_,n)=>`¡Diez seguidas, ${n}! Es una puntuación de repaso de 10/10. Sigue practicando cualquier sección o pide tu informe de calificación.`],
-  [/^Welcome, (.+)!$/,(_,n)=>`¡Te damos la bienvenida, ${n}!
 Stop & resume later	Parar y continuar después
 Return to problem	Volver al problema
 Progress saved on this iPad	Progreso guardado en este iPad
@@ -232,7 +189,66 @@ Help me think · free example	Ayúdame a pensar · ejemplo gratis
 Unscored example, tappable matching points, guided elimination hints, Transformation Rules, Star Launch, seven-day stop/resume on this device and reflections.	Ejemplo sin puntuación, puntos correspondientes interactivos, pistas para eliminar opciones, reglas de transformación, Star Launch, guardado por siete días en este dispositivo y reflexiones.
 Score = correct answers up to 10, minus one point for each streak step below 5, then hint deductions (0.25 each; maximum 0.50 per problem).	Puntuación = respuestas correctas hasta 10, menos un punto por cada paso de racha inferior a 5, menos las pistas (0.25 cada una; máximo 0.50 por problema).
 Goal: 10 correct answers and a best streak of 5. Hints cost 0.25 each, capped at 0.50 per problem.	Meta: 10 respuestas correctas y una mejor racha de 5. Cada pista cuesta 0.25, con un máximo de 0.50 por problema.
-`],
+
+Started	Inicio
+Ended	Fin
+Class-period timeline	Cronología de períodos de clase
+Entered class hour	Hora de clase indicada
+Start	Inicio
+End	Fin
+Regular day	Día regular
+Within entered class hour	Dentro de la hora de clase indicada
+Outside entered class hour — may be work completed outside class	Fuera de la hora de clase indicada; puede ser trabajo fuera de clase
+Wednesday schedule not confirmed	Horario del miércoles sin confirmar
+Lunch-period schedule not confirmed	Horario del período de almuerzo sin confirmar
+Outside regular school days	Fuera de los días escolares regulares
+Not recorded in this older session	No registrado en esta sesión anterior
+
+Wednesday early release	Miércoles de salida temprana
+
+`
+const dir:Record<string,string>={up:'hacia arriba',down:'hacia abajo',left:'hacia la izquierda',right:'hacia la derecha'}
+export function a2ReviewTemplate(body:string,tr:(text:string)=>string):string|undefined{
+ const rules:[RegExp,(...m:string[])=>string][]=[
+  [/^vertically stretched by a factor of (\S+)$/i,(_,n)=>`Estiramiento vertical por un factor de ${n}`],
+  [/^vertically shrunk by a factor of (\S+)$/i,(_,n)=>`Compresión vertical por un factor de ${n}`],
+  [/^a = (\S+): every y-value is multiplied by (\S+)\.(?: (.+))?$/,(_,a,b,rest)=>`a = ${a}: cada valor de y se multiplica por ${b}.${rest?' '+rest.split(/(?<=\.)\s+/).map(tr).join(' '):''}`],
+  [/^\|a\| = (\S+) is greater than 1, so the graph stretches away from the x-axis\.$/,(_,n)=>`|a| = ${n} es mayor que 1, así que la gráfica se estira alejándose del eje x.`],
+  [/^\|a\| = (\S+) is between 0 and 1, so the graph shrinks toward the x-axis\.$/,(_,n)=>`|a| = ${n} está entre 0 y 1, así que la gráfica se comprime hacia el eje x.`],
+  [/^The factor (\S+) (stretches|shrinks) the graph vertically\.(?: (.+))?$/,(_,n,v,rest)=>`El factor ${n} ${v==='stretches'?'estira':'comprime'} la gráfica verticalmente.${rest?' '+rest.split(/(?<=\.)\s+(?=[A-Z])/).map(tr).join(' '):''}`],
+  [/^Inside goes the opposite way: x ([−+]) (\d+) moves (left|right)\.(?: (.+))?$/,(_,s,n,d,rest)=>`Adentro va al revés: x ${s} ${n} se mueve ${dir[d]}.${rest?' '+tr(rest):''}`],
+  [/^Outside does what it says: ([−+]) (\d+) moves (up|down)\.$/,(_,s,n,d)=>`Afuera hace lo que dice: ${s} ${n} se mueve ${dir[d]}.`],
+  [/^A minus sign in front reflects over the x-axis\. (.+)$/,(_,rest)=>`Un signo menos delante refleja respecto al eje x. ${rest.split(/(?<=\.)\s+(?=[A-Z])/).map(tr).join(' ')}`],
+  [/^Evaluate f\((.+)\)\.$/,(_,x)=>`Evalúa f(${x}).`],
+  [/^It is built from the (.+) parent function\.$/,(_,name)=>{const t=tr(name.charAt(0).toUpperCase()+name.slice(1));return t===name?'':`Está construida a partir de la función base ${t.toLocaleLowerCase('es')}.`}],
+  [/^QUESTION (\d+) OF (\d+)$/i,(_,a,b)=>`PREGUNTA ${a} DE ${b}`],
+  [/^Question (\d+)$/,(_,n)=>`Pregunta ${n}`],
+  [/^Question (\d+) \(answered\)$/,(_,n)=>`Pregunta ${n} (respondida)`],
+  [/^Graph ([A-D])$/,(_,l)=>`Gráfica ${l}`],
+  [/^PRACTICE · (.+)$/i,(_,s)=>`PRÁCTICA · ${tr(s)}`],
+  [/^(\d+) points?$/,(_,n)=>`${n} ${n==='1'?'punto':'puntos'}`],
+  [/^(\d+) points? \((practice|leaderboard)\)$/,(_,n,k)=>`${n} ${n==='1'?'punto':'puntos'} (${k==='practice'?'práctica':'tabla de posiciones'})`],
+  [/^(\d+)\/(\d+) correct$/,(_,a,b)=>`${a}/${b} correctas`],
+  [/^(\d+)\/(\d+) correct · best streak (\d+)$/,(_,a,b,c)=>`${a}/${b} correctas · mejor racha ${c}`],
+  [/^points · (\d+) answered · best streak (\d+)$/,(_,a,b)=>`puntos · ${a} respondidas · mejor racha ${b}`],
+  [/^Best leaderboard round: (\d+) · best of all rounds: (\d+)$/,(_,a,b)=>`Mejor ronda en la tabla de posiciones: ${a} · mejor de todas las rondas: ${b}`],
+  [/^Badge on the leaderboard: (\S+) (\S+)$/,(_,c,i)=>`Insignia en la tabla de posiciones: ${c} ${i}`],
+  [/^· hour (\d)(?: · (.+))?$/,(_,h,d)=>`· hora ${h}${d?` · ${d}`:''}`],
+  [/^Left the quiz (\d+) times? \((\d+) s away\) · full-screen exits (\d+) · reopened (\d+)$/,(_,a,s,f,r)=>`Salió de la prueba ${a} ${a==='1'?'vez':'veces'} (${s} s fuera) · salidas de pantalla completa ${f} · reaperturas ${r}`],
+  [/^Quiz record: (.+)\.$/,(_,rest)=>{const t=tr(rest);return t===rest?'':`Registro de la prueba: ${t}.`}],
+  [/^You left the quiz for (\d+) seconds?\. This is recorded on your quiz record\.$/,(_,n)=>`Saliste de la prueba durante ${n} ${n==='1'?'segundo':'segundos'}. Esto queda anotado en el registro de tu prueba.`],
+  [/^(.+) · Left the quiz for (\d+) s$/,(_,t,n)=>`${t} · Salió de la prueba durante ${n} s`],
+  [/^(.+) · Exited full screen$/,(_,t)=>`${t} · Salió de la pantalla completa`],
+  [/^(.+) · Reopened the quiz \(page reload or return\)$/,(_,t)=>`${t} · Volvió a abrir la prueba (recarga o regreso)`],
+  [/^…and (\d+) more$/,(_,n)=>`…y ${n} más`],
+  [/^You have (\d+) unanswered questions?\. Unanswered questions are marked wrong\.$/,(_,n)=>`Tienes ${n} ${n==='1'?'pregunta':'preguntas'} sin responder. Las preguntas sin responder cuentan como incorrectas.`],
+  [/^(\d+)\. ([✓✗]) (.+)$/,(_,n,m,p)=>{const t=tr(p);return t===p?'':`${n}. ${m} ${t}`}],
+  [/^Your answer: ([−-]?\d+)$/,(_,a)=>`Tu respuesta: ${a}`],
+  [/^Correct answer: ([−-]?\d+)(\.?)$/,(_,a,dot)=>`Respuesta correcta: ${a}${dot}`],
+  [/^Your answer: (.+)$/,(_,a)=>{const t=tr(a);return t===a?'':`Tu respuesta: ${t}`}],
+  [/^Correct answer: ([^.]+\.?)$/,(_,a)=>{const t=tr(a.replace(/\.$/,''));return t===a.replace(/\.$/,'')?'':`Respuesta correcta: ${t}${a.endsWith('.')?'.':''}`}],
+  [/^Ten in a row, (.+)! That is a 10\/10 review score\. Keep practicing any section, or get your grade report\.$/,(_,n)=>`¡Diez seguidas, ${n}! Es una puntuación de repaso de 10/10. Sigue practicando cualquier sección o pide tu informe de calificación.`],
+  [/^Welcome, (.+)!$/,(_,n)=>`¡Te damos la bienvenida, ${n}!`],
  ]
  for(const [pattern,replace] of rules){const m=body.match(pattern);if(m){const out=replace(...m);if(out)return out}}
  return undefined

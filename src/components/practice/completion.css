@@ -4,3 +4,5 @@
 .completion-header,.completion-record{clear:both}
 
 .completion-headline{font-size:29px;font-weight:700;color:#087366;margin:28px 0 0}.completion-headline-small{font-size:24px;margin-top:6px}
+
+.completion-timing{border-bottom:1px solid #dce4ed;padding:18px 0}.completion-timing p{margin:4px 0;font-size:19px}.completion-timing svg{width:100%;height:auto;display:block}

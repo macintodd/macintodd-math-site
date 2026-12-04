@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict'
+import {schoolParts,schoolStamp,timingStatus,classTimeSvg,regularPeriods} from '../src/lib/class-time-report.ts'
+const at=s=>Date.parse(s)
+assert.equal(schoolParts(at('2026-12-04T09:35:00-06:00')).minute,575)
+assert.equal(timingStatus(at('2026-12-04T09:35:00-06:00'),'3'),'Within entered class hour')
+assert.match(timingStatus(at('2026-12-04T10:20:00-06:00'),'3'),/^Outside/)
+assert.match(timingStatus(at('2026-12-05T09:35:00-06:00'),'3'),/Outside regular school/)
+assert.equal(timingStatus(at('2026-12-09T09:35:00-06:00'),'3'),'Within entered class hour');assert.match(timingStatus(at('2026-12-09T09:40:00-06:00'),'3'),/^Outside/)
+assert.equal(timingStatus(at('2026-12-04T12:35:00-06:00'),'6'),'Within entered class hour');assert.match(timingStatus(at('2026-12-04T12:15:00-06:00'),'6'),/^Outside/)
+assert.equal(schoolParts(at('2026-07-06T09:35:00-05:00')).minute,575)
+assert.match(schoolStamp(null),/Not recorded/)
+assert.equal(regularPeriods.find(p=>p.hour==='8').end,895)
+const a=classTimeSvg({startedAt:at('2026-12-04T09:40:00-06:00'),endedAt:at('2026-12-04T10:05:00-06:00')},'3')
+assert.equal(a.height,400);assert.match(a.svg,/Start/);assert.match(a.svg,/End/)
+const b=classTimeSvg({startedAt:at('2026-12-03T09:40:00-06:00'),endedAt:at('2026-12-04T10:05:00-06:00')},'3');assert.equal(b.height,670)
+assert.match(classTimeSvg({startedAt:null,endedAt:at('2026-12-04T18:00:00-06:00')},'3').svg,/Not recorded/)
+assert(!classTimeSvg({startedAt:null,endedAt:at('2026-12-04T18:00:00-06:00')},'<script>').svg.includes('<script>'))
+console.log('Passed school timezone/DST, exact class boundaries, missing/unknown schedules, multi-day and escaping tests.')
+
+const {a2ReviewSpanish,a2ReviewTemplate}=await import('../src/lib/a2-review-spanish.ts');assert(a2ReviewSpanish.includes('Stop & resume later\t'));assert.equal(a2ReviewTemplate('Welcome, Mike!',s=>s),'¡Te damos la bienvenida, Mike!')
