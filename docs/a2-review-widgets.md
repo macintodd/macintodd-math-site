@@ -77,3 +77,19 @@ Only these two widgets opt into CompletionFlow's optional timing section: exact 
 ## December 4: explicit local stop/resume confirmations
 
 Stretch practice, A2 Review and A2 Quiz now share LocalResumeConfirm. Stop asks “Are you sure?” with same-iPad/browser warning and Yes/No. Successful Yes saves before returning to the welcome screen with Resume; failed storage keeps the student working with an error. Resume first fills saved first/last/hour and asks “Is this you?”; only Yes restores. No/Escape never deletes the save. Expiry is checked again when requesting and confirming resume. Review now preserves its exact question/feedback state as well as its stats; quiz answers and original start time remain unchanged. English/Spanish included. This is identity acknowledgement, not authentication. Older portable-code widgets are not migrated; the standing default is recorded in AGENTS.md for future revisions. Report verification remains deferred.
+
+## Quiz-level review sections and quiz timer (teacher request, December 4, 2026)
+
+The teacher found the Quiz harder than the Review. Both draw from the same generators (`reviewQuestion`); the difference is quiz conditions
+(no feedback, hints or Transformation Rules tab) and the mix. The Review now has a **Quiz-level practice** group below its seven skill sections
+(`quizLevelSections` / `quizLevelQuestion` in `src/lib/a2-review.ts`):
+
+- **Quiz practice: the same mix as the quiz** — the quiz's 20-question skill order (3, 3, 3, 3, 3, 3, 2), repeated; the rules tab is hidden as on the quiz.
+- **Two moves on a graph** — `a2DoubleQuestion` only.
+- **Two- and three-move equations** — `movesQuestion` with 2 or 3 moves.
+- **Combined moves in f(x) notation** — notation level 3, always two moves.
+
+All four give feedback after every answer and count toward the Review score (best streak in any section, out of 10) and its report.
+
+The Quiz no longer shows a live clock (it added stress). It still records the Start and Submit times; **Time used** stays on the results and
+completion record.

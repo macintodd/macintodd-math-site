@@ -46,3 +46,18 @@ const rules=JSON.parse(readFileSync(new URL('../docs/apcalc-survey.rules.json',i
 // Directory cards
 for(const slug of ['beta/a2-stretch-reflect','beta/a2-transformations-review','beta/a2-transformation-sprint','beta/a2-transformations-quiz'])assert.ok(practiceApps.some(a=>a.slug===slug&&a.category==='Transformations'),slug)
 console.log(`Passed: ${checked} generated review questions across 7 skills (choices, KaTeX, Spanish), stretch values, Sprint stages, 20-question quiz, mixed review, go word 5, leaderboard rule, cards.`)
+
+// Quiz-level review sections (December 4): same question types as the quiz, harder sections always multi-move
+{
+ assert.deepEqual(R.quizLevelSections,['quizStyle','graphTwo','equationMulti','notationCombined'])
+ for(let seed=1;seed<=40;seed++){
+  const quiz=R.quizQuestions(seed*31)
+  for(let i=0;i<40;i++){
+   const qs=R.quizLevelQuestion('quizStyle',seed*31,i);assert.equal(qs.skill,quiz[i%20].skill,'quiz practice follows the quiz order')
+   for(const section of R.quizLevelSections){const q=R.quizLevelQuestion(section,seed,i);assert.ok(q.choices.some(c=>c.id===q.answer),`${section} answer present`);assert.equal(new Set(q.choices.map(c=>c.id)).size,q.choices.length,`${section} distinct choices`)
+    if(section!=='quizStyle')assert.ok(q.answer.includes('; then'),`${section} must have two or more moves: ${q.answer}`)
+    if(q.display.kind==='tex')q.display.lines.forEach(t=>tex(t))}
+  }
+ }
+ console.log('Quiz-level review sections: quiz order, multi-move challenges, distinct choices.')
+}

@@ -25,7 +25,7 @@ export default function Quiz(){
  const title=a2ReviewTitles.quiz
  const [identity,setIdentity]=useState({first:'',last:'',hour:''}),[scene,setScene]=useState<'welcome'|'quiz'|'results'|'report'>('welcome'),[entryError,setEntryError]=useState(''),[infoOpen,setInfoOpen]=useState(false)
  const [seed,setSeed]=useState(0),[questions,setQuestions]=useState<ReviewQuestion[]>([]),[answers,setAnswers]=useState<Record<string,string>>({}),[current,setCurrent]=useState(0),[events,setEvents]=useState<AwayEvent[]>([]),[startedAt,setStartedAt]=useState(0),[submittedAt,setSubmittedAt]=useState(0)
- const [warning,setWarning]=useState(''),[confirm,setConfirm]=useState(false),[fullscreen,setFullscreen]=useState(false),[saved,setSaved]=useState<{data:Saved;savedAt:number}|null>(null),[finishedAt,setFinishedAt]=useState(0),[now,setNow]=useState(0)
+ const [warning,setWarning]=useState(''),[confirm,setConfirm]=useState(false),[fullscreen,setFullscreen]=useState(false),[saved,setSaved]=useState<{data:Saved;savedAt:number}|null>(null),[finishedAt,setFinishedAt]=useState(0)
  const [paused,setPaused]=useState(false),[confirmResume,setConfirmResume]=useState(false)
  const away=useRef<number|null>(null),recorded=useRef(false),{first,last,hour}=identity,name=`${first.trim()} ${last.trim()}`
  useEffect(()=>{const s=loadProgress<Saved>(slug);if(s)queueMicrotask(()=>setSaved(s))},[])
@@ -39,20 +39,19 @@ export default function Quiz(){
   const visibility=()=>document.visibilityState==='hidden'?leave():back()
   const fs=()=>{const on=!!document.fullscreenElement;setFullscreen(on);if(!on){setEvents(e=>[...e,{kind:'fullscreen',at:Date.now(),seconds:0}]);setWarning('You exited full screen. This is recorded on your quiz record.')}}
   document.addEventListener('visibilitychange',visibility);window.addEventListener('blur',leave);window.addEventListener('focus',back);document.addEventListener('fullscreenchange',fs)
-  const timer=setInterval(()=>setNow(Date.now()),1000)
-  return()=>{document.removeEventListener('visibilitychange',visibility);window.removeEventListener('blur',leave);window.removeEventListener('focus',back);document.removeEventListener('fullscreenchange',fs);clearInterval(timer)}
+  return()=>{document.removeEventListener('visibilitychange',visibility);window.removeEventListener('blur',leave);window.removeEventListener('focus',back);document.removeEventListener('fullscreenchange',fs)}
  },[scene])
  function goFullscreen(){const el=document.documentElement;try{const p=el.requestFullscreen?.();if(p)p.then(()=>setFullscreen(true)).catch(()=>{})}catch{}}
  function begin(){
   if(!first.trim()||!last.trim()||!/^[1-8]$/.test(hour)){setEntryError('Enter your first name, last name, and class hour.');return}
   const s=Math.floor(Math.random()*2**31),t=Date.now();recorded.current=false;clearProgress(slug);setSaved(null)
-  setSeed(s);setQuestions(quizQuestions(s));setAnswers({});setCurrent(0);setEvents([]);setStartedAt(t);setNow(t);setSubmittedAt(0);setWarning('');setEntryError('');setScene('quiz');goFullscreen()
+  setSeed(s);setQuestions(quizQuestions(s));setAnswers({});setCurrent(0);setEvents([]);setStartedAt(t);setSubmittedAt(0);setWarning('');setEntryError('');setScene('quiz');goFullscreen()
  }
  function requestResume(){const latest=loadProgress<Saved>(slug);if(!latest){setSaved(null);setEntryError('The saved session has expired or is no longer available.');return}setSaved(latest);setIdentity(latest.data.identity);setEntryError('');setConfirmResume(true)}
  function stop(){setPaused(false);if(!saveProgress<Saved>(slug,{identity,seed,answers,current,events,startedAt,submittedAt:submittedAt||null})){setWarning('This browser could not save progress. Keep this page open until you finish.');return}away.current=null;setSaved(loadProgress<Saved>(slug));setIdentity({first:'',last:'',hour:''});setScene('welcome')}
  function resume(){
   const latest=loadProgress<Saved>(slug);setConfirmResume(false);if(!latest){setSaved(null);setEntryError('The saved session has expired or is no longer available.');return}const d=latest.data,t=Date.now()
-  setIdentity(d.identity);setSeed(d.seed);setQuestions(quizQuestions(d.seed));setAnswers(d.answers);setCurrent(d.current);setStartedAt(d.startedAt);setNow(t)
+  setIdentity(d.identity);setSeed(d.seed);setQuestions(quizQuestions(d.seed));setAnswers(d.answers);setCurrent(d.current);setStartedAt(d.startedAt)
   if(d.submittedAt){setEvents(d.events);setSubmittedAt(d.submittedAt);setScene('results');return}
   setEvents([...d.events,{kind:'reopened',at:t,seconds:0}]);setWarning('You reopened the quiz. This is recorded on your quiz record.');setScene('quiz');goFullscreen()
  }
@@ -76,7 +75,7 @@ export default function Quiz(){
     {entryError&&<p role="alert" className="a2r-error">{entryError}</p>}<p className="a2r-privacy">Your name, answers and quiz record are saved only on this device. Nothing is uploaded.</p></form>
   </SkillWelcome>
   :scene==='quiz'&&q?<>
-   <div className="ffg-progress a2v-quiz-bar"><SketchFrame/><div className="ffg-total-correct"><span>Answered</span><strong data-no-translate>{`${answeredCount}/${quizLength}`}</strong></div><div className="ffg-total-correct"><span>Time used</span><strong data-no-translate>{clock(now-startedAt)}</strong></div><div className={`ffg-total-correct ${sum.left+sum.fullscreen+sum.reopened?'a2v-flagged':''}`}><span>Left the quiz</span><strong data-no-translate>{sum.left+sum.fullscreen+sum.reopened}</strong></div><button type="button" onClick={()=>setPaused(true)}>Stop & resume later</button><button type="button" className="ffg-primary" onClick={()=>setConfirm(true)}>Submit quiz</button></div>
+   <div className="ffg-progress a2v-quiz-bar"><SketchFrame/><div className="ffg-total-correct"><span>Answered</span><strong data-no-translate>{`${answeredCount}/${quizLength}`}</strong></div><div className={`ffg-total-correct ${sum.left+sum.fullscreen+sum.reopened?'a2v-flagged':''}`}><span>Left the quiz</span><strong data-no-translate>{sum.left+sum.fullscreen+sum.reopened}</strong></div><button type="button" onClick={()=>setPaused(true)}>Stop & resume later</button><button type="button" className="ffg-primary" onClick={()=>setConfirm(true)}>Submit quiz</button></div>
    {warning&&<p className="a2v-warning" role="alert">{warning} <button type="button" onClick={()=>setWarning('')}>OK</button></p>}
    {!fullscreen&&<p className="a2v-fs-note"><button type="button" onClick={goFullscreen}>Return to full screen</button></p>}
    <nav className="a2v-dots" aria-label="Questions">{questions.map((x,i)=><button key={x.id} type="button" aria-current={i===current?'step':undefined} className={answers[x.id]?'a2v-done':''} onClick={()=>setCurrent(i)} aria-label={`Question ${i+1}${answers[x.id]?' (answered)':''}`}>{i+1}</button>)}</nav>

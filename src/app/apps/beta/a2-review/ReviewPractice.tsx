@@ -9,7 +9,7 @@ import {Math as Formula} from '@/components/Math'
 import {SketchFrame} from '@/components/StudySketch'
 import {freshGraphFamilyState} from '@/lib/function-family-graphs'
 import type {FamilyStarState} from '@/lib/function-family-stars'
-import {mixedSkill,reviewQuestion,reviewSkillInfo,reviewSkills,seededRng,stretchQuestion,type ReviewQuestion,type ReviewSkill} from '@/lib/a2-review'
+import {mixedSkill,quizLevelInfo,quizLevelQuestion,quizLevelSections,reviewQuestion,reviewSkillInfo,reviewSkills,seededRng,stretchQuestion,type QuizLevelSection,type ReviewQuestion,type ReviewSkill} from '@/lib/a2-review'
 import {a2ReviewSlugs,a2ReviewTitles} from '@/lib/a2-review-info'
 import {clearProgress,loadProgress,saveProgress} from '@/lib/local-progress'
 import StreakStars from '../function-family-graphs/StreakStars'
@@ -22,13 +22,14 @@ import {ChoiceButtons,Information,QuestionStage,backHref} from './ReviewParts'
  *  review  — A2 Transformations Review (choose a skill or Mixed review; score = best streak in any section, out of 10).
  *  Names and work stay on this device (local-progress, 7 days). */
 type Mode='stretch'|'review'
-type Section=ReviewSkill|'mixed'
+type Section=ReviewSkill|'mixed'|QuizLevelSection
+const isQuizLevel=(s:Section):s is QuizLevelSection=>(quizLevelSections as Section[]).includes(s)
 type Stat={correct:number;attempts:number;streak:number;best:number;runs:number[]}
 const fresh=():Stat=>({correct:0,attempts:0,streak:0,best:0,runs:[]})
 type HintState={step:number;used:number;reflection:boolean;scale:boolean;message:string}
 const emptyHint=():HintState=>({step:0,used:0,reflection:false,scale:false,message:''})
 type Saved={startedAt?:number|null;runtime?:{q:ReviewQuestion|null;demo:boolean;selected:string;right:boolean|null;flip:boolean;hint:HintState;deductions:number;hintTotal:number;points?:number[]};identity:{first:string;last:string;hour:string};seed:number;stats:Partial<Record<Section,Stat>>;counters:Partial<Record<Section,number>>;section:Section;demoDone:boolean}
-const sectionTitle=(s:Section)=>s==='mixed'?'Mixed review: every skill':reviewSkillInfo[s].title
+const sectionTitle=(s:Section)=>s==='mixed'?'Mixed review: every skill':isQuizLevel(s)?quizLevelInfo[s].title:reviewSkillInfo[s].title
 const transformationSkill=(s:ReviewSkill)=>s==='graphMoves'||s==='notation'||s==='stretch'||s==='equationMoves'
 export function stretchScore(s:Stat){return Math.max(0,Math.min(10,s.correct)-Math.max(0,5-s.best))}
 export const stretchDone=(s:Stat)=>s.correct>=10&&s.best>=5
@@ -57,7 +58,7 @@ export default function ReviewPractice({mode}:{mode:Mode}){
   setSaved(loadProgress<Saved>(slug));setScene('welcome');setIdentity({first:'',last:'',hour:''});setGoal(false);setPopup('')
  }
  function requestResume(){const latest=loadProgress<Saved>(slug);if(!latest){setSaved(null);setEntryError('The saved session has expired or is no longer available.');return}setSaved(latest);setIdentity(latest.data.identity);setEntryError('');setConfirmResume(true)}
- function question(sec:Section,index:number,s=seed):ReviewQuestion{return reviewQuestion(sec==='mixed'?mixedSkill(s,index):sec,s+(sec==='mixed'?0:reviewSkills.indexOf(sec as ReviewSkill)*7919),index)}
+ function question(sec:Section,index:number,s=seed):ReviewQuestion{if(isQuizLevel(sec))return quizLevelQuestion(sec,s,index);return reviewQuestion(sec==='mixed'?mixedSkill(s,index):sec,s+(sec==='mixed'?0:reviewSkills.indexOf(sec as ReviewSkill)*7919),index)}
  function show(next:ReviewQuestion){setQ(next);setSelected('');setRight(null);setFlip(false);setHint(emptyHint());setPoints([])}
  function begin(){
   if(!first.trim()||!last.trim()||!/^[1-8]$/.test(hour)){setEntryError('Enter your first name, last name, and class hour.');return}
@@ -98,7 +99,7 @@ export default function ReviewPractice({mode}:{mode:Mode}){
  function report(){setPopup('');setFinishedAt(Date.now());setScene('report')}
  const answered=!!selected
  const reportStats=mode==='stretch'?[{label:'Correct answers',value:stat.correct},{label:'Scored checks',value:stat.attempts},{label:'Best streak',value:stat.best},{label:'Hints used',value:hintTotal},{label:'Hint deductions',value:deductions.toFixed(2)}]
-  :[{label:'Number correct (all sections)',value:totalCorrect},...(['mixed',...reviewSkills] as Section[]).filter(s=>stats[s]).map(s=>({label:sectionTitle(s),value:`${stats[s]!.correct}/${stats[s]!.attempts} correct · best streak ${stats[s]!.best}`}))]
+  :[{label:'Number correct (all sections)',value:totalCorrect},...(['mixed',...reviewSkills,...quizLevelSections] as Section[]).filter(s=>stats[s]).map(s=>({label:sectionTitle(s),value:`${stats[s]!.correct}/${stats[s]!.attempts} correct · best streak ${stats[s]!.best}`}))]
  if(scene==='report')return <div className="a2r-report"><CompletionFlow key={finishedAt} timing={mode==='review'?{startedAt,endedAt:finishedAt}:undefined} slug={slug} name={name} hour={hour} completedAt={finishedAt} score={`${score}/10`} stats={reportStats} details={[mode==='stretch'?'Goal: 10 correct answers and a best streak of 5. Hints cost 0.25 each, capped at 0.50 per problem.':'Review score: best streak in any section, out of 10.']} onReturn={()=>setScene(mode==='review'?'menu':'practice')} onImageSaved={()=>clearProgress(slug)}/></div>
  return <main className={`ffg-app a2r-app a2v-app ${scene==='welcome'?'':'a2r-practicing'}`}>
   <StarRewards state={stars} restoreRevision={0}/>
@@ -115,7 +116,9 @@ export default function ReviewPractice({mode}:{mode:Mode}){
   :scene==='menu'?<section className="a2v-menu">
    <div className="ffg-progress"><SketchFrame/><div className="ffg-total-correct"><span>Number correct</span><strong data-no-translate>{totalCorrect}</strong></div><div className="ffg-practice-score"><span>Review score</span><strong data-no-translate>{score}<small>/10</small></strong></div><button type="button" disabled={!all.length} onClick={report}>Get grade report</button></div>
    <button type="button" onClick={()=>setPaused(true)}>Stop & resume later</button><h2>Choose what to review</h2>
-   <div className="a2v-sections">{(['mixed',...reviewSkills] as Section[]).map((s,i)=>{const st=stats[s];return <button key={s} type="button" className={`a2v-section ${s==='mixed'?'a2v-mixed':''}`} onClick={()=>open(s)}><SketchFrame/><span className="a2v-section-num" aria-hidden="true">{s==='mixed'?'★':i}</span><strong>{sectionTitle(s)}</strong><small>{s==='mixed'?'All seven skills, shuffled':reviewSkillInfo[s].from}</small>{st&&<em data-no-translate>{`${st.correct} ✓ · best ${st.best}`}</em>}</button>})}</div>
+   <div className="a2v-sections">{(['mixed',...reviewSkills] as Section[]).map((s,i)=>{const st=stats[s];return <button key={s} type="button" className={`a2v-section ${s==='mixed'?'a2v-mixed':''}`} onClick={()=>open(s)}><SketchFrame/><span className="a2v-section-num" aria-hidden="true">{s==='mixed'?'★':i}</span><strong>{sectionTitle(s)}</strong><small>{s==='mixed'?'All seven skills, shuffled':isQuizLevel(s)?quizLevelInfo[s].from:reviewSkillInfo[s].from}</small>{st&&<em data-no-translate>{`${st.correct} ✓ · best ${st.best}`}</em>}</button>})}</div>
+   <h2 className="a2v-quiz-level-heading">Quiz-level practice</h2><p className="a2v-quiz-level-note">The same kinds of questions as the quiz, with feedback after every answer. Quiz practice has no rules tab, just like the quiz.</p>
+   <div className="a2v-sections">{quizLevelSections.map((s,i)=>{const st=stats[s];return <button key={s} type="button" className={`a2v-section a2v-quiz-level ${s==='quizStyle'?'a2v-mixed':''}`} onClick={()=>open(s)}><SketchFrame/><span className="a2v-section-num" aria-hidden="true">{s==='quizStyle'?'Q':`Q${i}`}</span><strong>{sectionTitle(s)}</strong><small>{quizLevelInfo[s].from}</small>{st&&<em data-no-translate>{`${st.correct} ✓ · best ${st.best}`}</em>}</button>})}</div>
    {storageOff&&<p className="a2r-privacy">This browser is not saving work (private mode or storage blocked). Your review still works.</p>}
   </section>
   :q&&<>
@@ -124,7 +127,7 @@ export default function ReviewPractice({mode}:{mode:Mode}){
    <section className="a2r-workspace">
     <section className="a2r-paper a2r-problem"><SketchFrame/><QuestionStage q={q} answered={answered} right={right} points={points} onPoints={setPoints}/></section>
     <section className="a2r-paper a2r-answers"><SketchFrame/>
-     {transformationSkill(q.skill)?<div className="a2r-tabs" role="tablist" aria-label="Answer side or rules side"><button type="button" role="tab" aria-selected={!flip} onClick={()=>setFlip(false)}>Answer choices</button><button type="button" role="tab" aria-selected={flip} onClick={()=>setFlip(true)}>Transformation rules</button></div>:null}
+     {transformationSkill(q.skill)&&section!=='quizStyle'?<div className="a2r-tabs" role="tablist" aria-label="Answer side or rules side"><button type="button" role="tab" aria-selected={!flip} onClick={()=>setFlip(false)}>Answer choices</button><button type="button" role="tab" aria-selected={flip} onClick={()=>setFlip(true)}>Transformation rules</button></div>:null}
      <div className="a2r-face" key={String(flip)}>{flip?<TransformationRules/>:<><h2>Choose your answer.</h2><ChoiceButtons q={q} selected={selected} answered={answered} onChoose={choose} eliminated={eliminated}/></>}</div>
      {mode==='stretch'&&!answered&&<section className="a2v-hints" aria-label="Guided hints">
       {!hint.step?<button type="button" onClick={requestHint}>Help me think · {demo?'free example':'0.25 point'}</button>:<>

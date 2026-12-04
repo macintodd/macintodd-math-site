@@ -1,3 +1,9 @@
+## A2 Review: quiz-level practice; Quiz: no live timer · December 4, 2026
+
+- Teacher: the Review should practice what the Quiz asks (the Quiz felt harder), and the Quiz's live timer adds stress. Both use the same generators; the Review now has a Quiz-level practice group: Quiz practice (the quiz's 20-question order, no rules tab), Two moves on a graph, Two- and three-move equations, Combined moves in f(x) notation (`quizLevelSections`, `quizLevelQuestion`). Spanish rows added. The Quiz's live Time used chip and its one-second timer were removed; start/submit times and Time used remain on the results/completion record.
+- Validation: typecheck, lint, check:content, test-a2-review (new quiz-level checks), test-beta-spanish, test-a2-explorer, test-a2-lesson, test-app-directory, test-widget-cards, production build; Playwright: every new section (rules tab hidden only in Quiz practice), Spanish menu, quiz bar without a clock, phone width (no horizontal overflow).
+- Deployment: published to main (see the follow-up line for Vercel).
+
 ## Rational Functions Test Review (beta) · December 4, 2026
 
 - Teacher request: finish the 17-question review widget the other Mac started (it ran out of tokens before committing anything). New `/apps/beta/rational-test-review`: a practice type for each of the 17 multiple-choice test questions, free hints (help never costs points; it only withholds that problem's star), unlimited new problems per question, star per question for an unassisted correct answer, “Safe” after 3 unassisted in a row, open navigation, worked solutions, scratch paper, local save, per-question report with both reflections. Score = stars/17. Details and the question-7/question-8 mathematical notes: docs/rational-test-review.md.

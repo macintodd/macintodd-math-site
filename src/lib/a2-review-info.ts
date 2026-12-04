@@ -11,7 +11,7 @@ export const a2ReviewInfo:Record<A2ReviewWidget,readonly {label:string;value:str
  review:[
   {label:'Skills',value:'Every A2 Transformation Sequence skill: families from graphs and equations, parent graphs and values, transformations from graphs, f(x) notation and equations, stretches, shrinks and reflections.'},
   {label:'Scoring',value:'Best streak in any section, out of 10. Number correct and each section’s results appear on the report.'},
-  {label:'Special Features',value:'Choose one skill to practice or Mixed review; switch sections any time; Transformation Rules flip side; Star Launch; saved on this device.'},
+  {label:'Special Features',value:'Choose one skill to practice, Mixed review, or quiz-level practice (the quiz mix, two-move graphs, two- and three-move equations, combined f(x) notation); switch sections any time; Transformation Rules flip side; Star Launch; saved on this device.'},
  ],
  sprint:[
   {label:'Skills',value:'Read g(x) and choose the description of its transformations: 10 single moves, then 6 two-move equations, then a mix of 1, 2 and 3 moves.'},

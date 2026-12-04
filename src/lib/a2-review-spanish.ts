@@ -21,7 +21,7 @@ Saved work on this device:	Trabajo guardado en este dispositivo:
 Continue	Continuar
 Every A2 Transformation Sequence skill: families from graphs and equations, parent graphs and values, transformations from graphs, f(x) notation and equations, stretches, shrinks and reflections.	Todas las destrezas de la Secuencia de transformaciones A2: familias a partir de gráficas y ecuaciones, gráficas y valores de las funciones base, transformaciones a partir de gráficas, de la notación f(x) y de ecuaciones, estiramientos, compresiones y reflexiones.
 Best streak in any section, out of 10. Number correct and each section’s results appear on the report.	La mejor racha en cualquier sección, sobre 10. El informe muestra el número de respuestas correctas y los resultados de cada sección.
-Choose one skill to practice or Mixed review; switch sections any time; Transformation Rules flip side; Star Launch; saved on this device.	Elige una destreza para practicar o el repaso mixto; cambia de sección cuando quieras; reverso con las Reglas de transformación; Star Launch; guardado en este dispositivo.
+Choose one skill to practice, Mixed review, or quiz-level practice (the quiz mix, two-move graphs, two- and three-move equations, combined f(x) notation); switch sections any time; Transformation Rules flip side; Star Launch; saved on this device.	Elige una destreza para practicar, el repaso mixto o la práctica al nivel de la prueba (la mezcla de la prueba, gráficas con dos movimientos, ecuaciones con dos y tres movimientos, notación f(x) combinada); cambia de sección cuando quieras; reverso con las Reglas de transformación; Star Launch; guardado en este dispositivo.
 Review it all. Pick a skill.	Repásalo todo. Elige una destreza.
 Seven skills or a mixed review	Siete destrezas o un repaso mixto
 Review every skill in the A2 Transformation Sequence	Repasa todas las destrezas de la Secuencia de transformaciones A2
@@ -219,6 +219,16 @@ The saved session has expired or is no longer available.	La sesión guardada ha 
 
 Resume quiz	Continuar la prueba
 
+Quiz-level practice	Práctica al nivel de la prueba
+The same kinds of questions as the quiz, with feedback after every answer. Quiz practice has no rules tab, just like the quiz.	Los mismos tipos de preguntas que la prueba, con retroalimentación después de cada respuesta. La práctica de la prueba no tiene la pestaña de reglas, igual que la prueba.
+Quiz practice: the same mix as the quiz	Práctica de la prueba: la misma mezcla que la prueba
+All 20 quiz question types in quiz order · no rules tab	Los 20 tipos de preguntas de la prueba en su orden · sin pestaña de reglas
+Two moves on a graph	Dos movimientos en una gráfica
+Reflection first, then a translation	Primero la reflexión, luego la traslación
+Two- and three-move equations	Ecuaciones con dos y tres movimientos
+Reflections, stretches, shrinks and translations together	Reflexiones, alargamientos, encogimientos y traslaciones juntos
+Combined moves in f(x) notation	Movimientos combinados en notación f(x)
+Two transformations written in function notation	Dos transformaciones escritas en notación de funciones
 `
 const dir:Record<string,string>={up:'hacia arriba',down:'hacia abajo',left:'hacia la izquierda',right:'hacia la derecha'}
 export function a2ReviewTemplate(body:string,tr:(text:string)=>string):string|undefined{

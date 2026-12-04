@@ -143,3 +143,22 @@ export function mixedSkill(seed:number,index:number):ReviewSkill{const block=Mat
 export const quizBlueprint:[ReviewSkill,number][]=[['graphFamily',3],['equationFamily',3],['parents',3],['graphMoves',3],['notation',3],['stretch',3],['equationMoves',2]]
 export const quizLength=quizBlueprint.reduce((n,[,c])=>n+c,0)
 export function quizQuestions(seed:number):ReviewQuestion[]{let i=0;return quizBlueprint.flatMap(([skill,count])=>Array.from({length:count},()=>({...reviewQuestion(skill,seed,i++),id:`q${i}`})))}
+
+// ── Quiz-level review sections (teacher request, December 4): practice at quiz conditions ─────────────
+export type QuizLevelSection='quizStyle'|'graphTwo'|'equationMulti'|'notationCombined'
+export const quizLevelSections:QuizLevelSection[]=['quizStyle','graphTwo','equationMulti','notationCombined']
+export const quizLevelInfo:Record<QuizLevelSection,{title:string;from:string}>={
+ quizStyle:{title:'Quiz practice: the same mix as the quiz',from:'All 20 quiz question types in quiz order · no rules tab'},
+ graphTwo:{title:'Two moves on a graph',from:'Reflection first, then a translation'},
+ equationMulti:{title:'Two- and three-move equations',from:'Reflections, stretches, shrinks and translations together'},
+ notationCombined:{title:'Combined moves in f(x) notation',from:'Two transformations written in function notation'},
+}
+/** The quiz's skill order (3, 3, 3, 3, 3, 3, 2), repeated, so quiz practice mirrors a full quiz every 20 problems. */
+const quizOrder:ReviewSkill[]=quizBlueprint.flatMap(([skill,count])=>Array.from({length:count},()=>skill))
+export function quizLevelQuestion(section:QuizLevelSection,seed:number,index:number):ReviewQuestion{
+ const rng=seededRng((seed^Math.imul(index+1,0x2C1B3C6D)^Math.imul(quizLevelSections.indexOf(section)+11,0x297A2D39))>>>0),id=`${section}-${index}`
+ if(section==='quizStyle')return {...reviewQuestion(quizOrder[index%quizOrder.length],seed+40503,index),id}
+ if(section==='equationMulti')return movesQuestion(id,rng()<.5?2:3,rng)
+ if(section==='notationCombined'){let q=makeQuestion(3,index,rng);for(let i=0;i<60&&!q.answer.includes('; then');i++)q=makeQuestion(3,index,rng);return {id,skill:'notation',prompt:'Describe the transformation from f to g.',display:{kind:'tex',lines:[q.tex]},choices:q.choices.map(text=>({id:text,text})),answer:q.answer,explain:q.hint}}
+ const q=a2DoubleQuestion(index,false,rng);return {id,skill:'graphMoves',prompt:'Two moves: how did the graph move? (Reflections first.)',display:{kind:'rigidGraph',q},choices:q.choices.map(text=>({id:text,text})),answer:q.answer,explain:q.hint,answerTex:q.tex}
+}
