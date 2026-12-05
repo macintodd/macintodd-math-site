@@ -1,5 +1,6 @@
+import {systemsDiscoverySpanish} from './systems-discovery-spanish.ts'
 /** Whole-page Spanish; English remains available by tapping translated text. */
-export const systemsSpanish=String.raw`
+export const systemsSpanish=systemsDiscoverySpanish+String.raw`
 Market view	Vista del mercado
 Use the scene’s changing totals to test your model.	Usa los totales cambiantes de la escena para comprobar tu modelo.
 
