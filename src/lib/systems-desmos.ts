@@ -42,6 +42,7 @@ function legacyDeck(seed:number):Slide[]{const r=rng(seed),p=generatedPair(seed,
  {...solve('shirt-meeting',1,shirtsPair,'xy'),title:'When do both quotes match?',prompt:'Use the two printing equations. Find the number of shirts and the price where both plans cost the same.',scene:'shirts'},
  solve('independent-1',2,t1,'xy',true),solve('independent-2',2,t2,'standard',true)
  ]}
+export function stickerTotals(count:number){return Number.isSafeInteger(count)&&count>=0?{count,your:2*count,other:6+count}:null}
 export const discoveryPair:Pair={m1:2,b1:0,m2:1,b2:6,x:6,y:12}
 export const goalPair:Pair={m1:2,b1:0,m2:0,b2:60,x:30,y:60}
 export const freshDiscovery=():Session=>({...freshSystems(),edition:2,drafts:{}})

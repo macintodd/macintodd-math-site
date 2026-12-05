@@ -1,4 +1,10 @@
 export const systemsDiscoverySpanish=String.raw`
+Enter a whole number of stickers to explore.	Introduce un número entero de pegatinas para explorar.
+Stickers are whole items. Enter a whole, nonnegative number.	Las pegatinas son artículos enteros. Introduce un número entero que no sea negativo.
+
+Next entry	Siguiente casilla
+. Tap an entry box to choose what you are editing.	. Toca una casilla para elegir lo que estás editando.
+
 Test ordered pairs by substitution; solve systems in y notation, function notation and standard form; interpret linear models.	Comprueba pares ordenados por sustitución; resuelve sistemas en notación con y, de función y forma estándar; interpreta modelos lineales.
 
 Model-building checks	Comprobaciones de modelos
