@@ -1,5 +1,8 @@
 /** Whole-page Spanish; English remains available by tapping translated text. */
 export const systemsSpanish=String.raw`
+Market view	Vista del mercado
+Use the scene’s changing totals to test your model.	Usa los totales cambiantes de la escena para comprobar tu modelo.
+
 Complete 14 checks.	Completa 14 respuestas.
 Compare the input inside the parentheses and the output after the equals sign.	Compara la entrada entre paréntesis y la salida después del signo igual.
 Profit is revenue minus cost. The money collected is not all profit.	La ganancia es el ingreso menos el costo. No todo el dinero recibido es ganancia.

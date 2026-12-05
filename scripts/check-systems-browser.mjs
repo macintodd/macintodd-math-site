@@ -4,7 +4,7 @@ import {freshSystems,systemsDeck,checkSystems,systemsTotals} from '../src/lib/sy
 const require=createRequire(import.meta.url),{chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright')
 const browser=await chromium.launch({headless:true}),ctx=await browser.newContext({viewport:{width:1024,height:768}}),p=await ctx.newPage(),errors=[]
 p.on('pageerror',e=>errors.push(e.message))
-const url='http://localhost:3020/apps/beta/systems-desmos',slug='beta/systems-desmos'
+const url=process.env.SYSTEMS_URL||'http://localhost:3020/apps/beta/systems-desmos',slug='beta/systems-desmos'
 let s={...freshSystems(),identity:{first:'Test',last:'Learner',hour:'3'},startedAt:Date.now()-60000,activeMs:20000,scene:'lesson',index:3,reached:3,toolOpen:true}
 await p.addInitScript(({s,slug})=>{localStorage.setItem('macintodd.progress.'+slug,JSON.stringify({savedAt:Date.now(),expires:Date.now()+86400000,data:{session:s,ink:{}}}))},{s,slug})
 await p.goto(url);await p.getByRole('button',{name:'Resume saved work',exact:true}).click();await p.getByRole('button',{name:'Yes, resume my work',exact:true}).click();await p.waitForFunction(()=>window.Desmos)
