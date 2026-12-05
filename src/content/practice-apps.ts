@@ -1,3 +1,4 @@
+import {systemsTitle,systemsInfo} from '../lib/systems-desmos.ts'
 import {actTitle,actInfo} from '../lib/act-function-translations.ts'
 import {compositionTitle,compositionInfo} from '../lib/composition-practice.ts'
 import {matchTitle,matchInfo} from '../lib/function-match.ts'
@@ -23,6 +24,7 @@ const p=(slug:string):LessonReference=>({course:'precalculus',slug})
 // The A2 sequence also appears in the Transformations course disclosures; Beta/All retain their sequence heading.
 export const a2TransformationSequence='A2 Transformation Sequence'
 export const practiceApps:PracticeApp[]=[
+ {slug:'beta/systems-desmos',title:systemsTitle,description:'Find the point that makes both equations true with real Desmos, then build models in an interactive night-market story.',descriptionBullets:systemsInfo,category:'Linear graphs and equations',courses:['algebra-2','precalculus'],lessons:[],note:'Beta · Internet connection required for Desmos'},
  {slug:'act/function-translations',title:actTitle,description:actInfo.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:actInfo,category:'ACT',courses:['algebra-2','precalculus'],lessons:[],note:'Two-question ACT-style check · six graph versions · one attempt each · ½ point per redo · no survey'},
  {slug:'precalculus-composition-1-8b',title:compositionTitle,description:compositionInfo.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:compositionInfo,category:'Precalculus',courses:['precalculus'],lessons:[],note:'1.8B handout practice · free hints and retries · interval notation · local resume codes'},
  {slug:'function-match',title:matchTitle,description:matchInfo.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:matchInfo,category:'Games',courses:['algebra-2','precalculus'],lessons:[p('parent-functions')],note:'18 equation–graph pairs · five families · shifts only · local named results'},
