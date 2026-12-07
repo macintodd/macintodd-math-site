@@ -1078,6 +1078,8 @@ Final page-scope follow-up `909b78b26cd8cd33de65fc6d797776952853293c` is deploye
 
 - Teacher requested removing confusing extra parentheses from the loaded Desmos expressions. The restricted parser now carries operator precedence and formats only necessary grouping. First child is `g(x)=|x-4|+2`; powers retain `(x-2)^2`, subtraction retains grouping of a compound right operand, and absolute-value/function inputs no longer carry redundant arithmetic parentheses. Answer evaluation, lesson content, state and reporting are unchanged.
 - Focused regression passes all 13 response paths and exact formatting checks, including preserved power/subtraction semantics. Content/typecheck/lint/production build passed. Publishing now; live verification follows.
+- **Published/verified:** `5d7b2aa` succeeded on both Vercel deployments. Live first Load example graphs shows `g(x)=|x-4|+2` with no redundant parentheses, with two traceable curves. Preview left open at that example. No scoring/state changes.
+
 
 ## December 6, 2026 — clean private Form B; active widget preserved
 
