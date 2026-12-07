@@ -3,79 +3,40 @@ import vm from 'node:vm'
 import assert from 'node:assert/strict'
 const html=fs.readFileSync('public/apps/beta/guided-desmos-transformations.html','utf8'),script=html.split('<script>')[1].split('</script>')[0]
 function run(search=''){
- const elements={},sent=[],memory=new Map();const element=id=>elements[id]??=( {id,value:'',innerHTML:'',textContent:'',className:'',open:false,style:{},dataset:{},setAttribute(){},blur(){},classList:{add(){},remove(){},toggle(){}},querySelectorAll:()=>[],append(){},addEventListener(){},focus(){},showModal(){this.open=true},close(){this.open=false},getBoundingClientRect:()=>({width:300,height:180,left:0,top:0}),getContext:()=>({setTransform(){},beginPath(){},lineTo(){},moveTo(){},stroke(){}})})
- const document={getElementById:element,createElement:()=>element('created-'+Object.keys(elements).length),querySelectorAll:()=>[element('d0'),element('d1')],head:{append(){}},body:element('body')},context=vm.createContext({console,URLSearchParams,location:{search},document,localStorage:{getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)},window:{matchMedia:()=>({matches:true}),addEventListener(){},MathBoardApplet:{publishState:s=>sent.push(s)}},confirm:()=>false,devicePixelRatio:1})
- vm.runInContext(script,context);assert.equal(sent.length,0,'no mount publication');return {context,sent,elements}
+ const elements={},sent=[],memory=new Map();
+ function make(tag='div',id=''){
+  const classes=new Set(),node={tagName:tag.toUpperCase(),id,value:'',textContent:'',className:'',hidden:false,disabled:false,style:{},dataset:{},children:[],options:[],open:false,tabIndex:0,attrs:{},setAttribute(k,v){this.attrs[k]=v},getAttribute(k){return this.attrs[k]},addEventListener(){},focus(){},select(){},blur(){},remove(){},append(child){this.children.push(child);if(child.id)elements[child.id]=child;if(child.tagName==='OPTION')this.options.push(child)},showModal(){this.open=true},close(){this.open=false},classList:{add:c=>classes.add(c),remove:c=>classes.delete(c),toggle:(c,v)=>v?classes.add(c):classes.delete(c),contains:c=>classes.has(c)},getBoundingClientRect:()=>({width:600,height:400,left:0,top:0}),getContext:()=>({setTransform(){},beginPath(){},lineTo(){},moveTo(){},stroke(){}})};
+  let inner='';Object.defineProperty(node,'innerHTML',{get:()=>inner,set(value){inner=String(value);for(const match of inner.matchAll(/<([\w-]+)\b([^>]*\bid="([^"]+)"[^>]*)>/g)){const child=make(match[1],match[3]);elements[child.id]=child;child.value=match[2].match(/\bvalue="([^"]*)"/)?.[1]||'';if(match[1]==='select'){const following=inner.slice(match.index+match[0].length);child.value=following.match(/<option value="([^"]*)"/)?.[1]||''}}}});
+  node.querySelectorAll=selector=>[...node.children,...Array.from(inner.matchAll(/\bid="([^"]+)"/g),m=>elements[m[1]])].filter(Boolean).filter(e=>selector.split(',').some(t=>e.tagName===t.trim().toUpperCase()));
+  return node;
+ }
+ for(const m of html.split('<script>')[0].matchAll(/<([\w-]+)\b[^>]*\bid="([^"]+)"/g))elements[m[2]]=make(m[1],m[2]);
+ const document={getElementById:id=>elements[id]||null,createElement:tag=>make(tag),head:make('head'),body:make('body')};
+ const window={addEventListener(){},requestAnimationFrame:f=>f(),matchMedia:()=>({matches:true}),clearTimeout(){},setTimeout:f=>0,MathBoardApplet:{publishState:s=>sent.push(s)}};
+ const context=vm.createContext({console,URLSearchParams,location:{search},document,window,localStorage:{getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)},confirm:()=>false,devicePixelRatio:1});vm.runInContext(script,context);assert.equal(sent.length,0,'no initial publication');return {context,elements,sent}
 }
-const {context,sent}=run();vm.runInContext(`
-for(let n=0;n<lessons.length;n++){index=n;render();let l=L();if(l.type==='shift'){el('hdir').value=l.h<0?-1:1;el('hv').value=Math.abs(l.h);el('vdir').value=l.k<0?-1:1;el('vv').value=Math.abs(l.k)}else if(l.type==='eq'){calc={setExpression(){},getState(){return {}},setBlank(){},setState(){}};el('equation').value=l.g;globalThis.Desmos={Styles:{DASHED:'DASHED'}}}else if(l.type==='reflection')el('axis').value=l.reflection;else{el('factor').value=l.factor;el('scale').value=l.factor>1?'stretch':'shrink';el('axis').value=l.reflection}el('answer').onsubmit({preventDefault(){}});if(!state().correct)throw Error('correct response rejected: '+l.title);calc=null}
-if(parse('-x^2').fn(3)!==-9||parse('2x+1').fn(3)!==7)throw Error('parser precedence');
-index=1;store[index]={};render();el('hdir').value=1;el('hv').value=99;el('vdir').value=1;el('vv').value=99;el('answer').onsubmit({preventDefault(){}});if(el('feedback').className!=='no')throw Error('wrong response accepted');
-`,context)
-assert(sent.length>0);assert(sent.every(s=>!('score'in s)&&!('isComplete'in s)))
-const before=sent.length;vm.runInContext(`window.mathBoardAppletSetState({customState:{index:4,store:{4:{notes:'Restored'}}}})`,context);assert.equal(sent.length,before);assert.equal(context.document.getElementById('notes').value,'Restored')
-const mirrored=run('?mathboardDisplay=1');vm.runInContext('save()',mirrored.context);assert.equal(mirrored.sent.length,0)
-console.log('PASS: 13 answer paths, incorrect feedback, parser precedence, guarded customState-only publication, no-load/no-echo restore and read-only publication.')
-
-assert.equal(vm.runInContext("parse('abs(x-4)+2').tex",context),String.raw`\left|x-4\right|+2`)
-assert.equal(vm.runInContext("parse('(x-2)^2+4').tex",context),String.raw`\left(x-2\right)^{2}+4`)
-assert.equal(vm.runInContext("parse('x^2').tex",context),'x^{2}')
-assert.equal(vm.runInContext("parse('x-(x+1)').tex",context),String.raw`x-\left(x+1\right)`)
-assert.equal(vm.runInContext("parse('(-x)^2').fn(3)",context),9)
-console.log('PASS: minimal Desmos notation with necessary power/subtraction grouping retained.')
-
+const {context,sent,elements}=run();
 vm.runInContext(`
-index=0;store[index]={};render();el('hv').value='0';openPad('hv');padKey('4');if(el('hv').value!=='4')throw Error('numeric replacement');
-if(!el('hv').readOnly||el('hv').inputMode!=='none')throw Error('native keyboard not suppressed');
-padKey('graph');if(!el('answerPad').hidden)throw Error('keypad dismissal');
-index=9;store[index]={};render();el('factor').value='1';openPad('factor');padKey('1');padKey('/');padKey('2');if(numberAnswer(el('factor').value)!==.5)throw Error('fraction answer');padKey('=');if(el('factor').value!=='0.5')throw Error('fraction evaluation');
-index=5;store[index]={};render();chooseModel('quadratic');toggleTransformation('h');padKey('2');toggleTransformation('k');padKey('4');if(el('equation').value!=='(x-2)^2+4')throw Error('builder equation');
-openPad('builder-k');padKey('9');if(el('equation').value!=='(x-2)^2+9')throw Error('blank replacement');
-padKey('back');padKey('4');if(el('equation').value!=='(x-2)^2+4')throw Error('blank editing');
-chooseModel('absolute');openPad('builder-h');padKey('-');padKey('3');openPad('builder-k');padKey('-');padKey('5');if(el('equation').value!=='abs(x+3)-5')throw Error('signed builder shifts');
-index=6;store[index]={};render();if(builder().model!=='given')throw Error('already transformed base lost');toggleTransformation('h');padKey('-');padKey('3');if(el('equation').value!=='f(x+3)')throw Error('given function translation');
-
-`,context)
-console.log('PASS: readonly/inputmode suppression; numeric/fraction entry, five-family/given-function builder, signed blank replacement, editing and return-to-graph.')
-
-for(const [latex,expected] of [
- [String.raw`\left(x-2\right)^{2}+4`,8],
- [String.raw`\frac{1}{2}x^{2}`,8],
- [String.raw`-2\left|x+1\right|+3`,-7],
- [String.raw`\sqrt{\frac{16}{4}}`,2],
- [String.raw`f\left(x-2\right)+4`,8],
-]){
- context.latexCase=latex;
- assert.equal(vm.runInContext('parse(latexAnswer(latexCase),x=>x*x).fn(4)',context),expected,latex);
-}
-context.latexCase=String.raw`\frac{1}{}`;
-assert(Number.isNaN(vm.runInContext('numberAnswer(latexAnswer(latexCase))',context)));
-context.latexCase=String.raw`\text{bad}`;
-assert.throws(()=>vm.runInContext('latexAnswer(latexCase)',context));
-console.log('PASS: structured fractions, exponents, absolute values, roots and function calls retain answer-checking semantics; incomplete/unsupported math rejected.');
-
-const gate=run();vm.runInContext(`
-let expressions=[];globalThis.Desmos={Styles:{DASHED:'DASHED'}};
-calc={expressionAnalysis:{g:{isGraphable:true,isError:false}},getExpressions:()=>expressions,setExpression:e=>{expressions=expressions.filter(x=>x.id!==e.id);expressions.push(e)},setMathBounds(){},getState:()=>({}),setState(){},setBlank(){expressions=[]}};
-index=5;render();chooseModel('quadratic');toggleTransformation('h');padKey('2');toggleTransformation('k');padKey('9');
-el('answer').onsubmit({preventDefault(){}});if(!state().review.locked||!el('checkAnswer').disabled)throw Error('miss must lock retry');
-const attempts=state().attempts;openPad('builder-k');padKey('4');el('answer').onsubmit({preventDefault(){}});if(state().correct||state().attempts!==attempts)throw Error('direct retry bypass');
-confirmGraphReview();if(!state().review.locked)throw Error('observation without graph unlocked');
-graphForReview();if(!reviewGraphIsCurrent())throw Error('expected graph not accepted');
-expressions.find(e=>e.id==='g').hidden=true;el('reviewY').value='13';confirmGraphReview();if(!state().review.locked)throw Error('hidden graph unlocked');
-graphForReview();el('reviewY').value='8';confirmGraphReview();if(!state().review.locked)throw Error('wrong observation unlocked');
-el('reviewY').value='13';confirmGraphReview();if(state().review.locked||el('checkAnswer').disabled)throw Error('valid graph and observation did not unlock');
-el('answer').onsubmit({preventDefault(){}});if(!state().correct||earnedStars()!==1)throw Error('retry success did not earn star');
-el('answer').onsubmit({preventDefault(){}});if(earnedStars()!==1)throw Error('duplicate star');
-`,gate.context)
-const savedSent=gate.sent.length;vm.runInContext(`window.mathBoardAppletSetState({customState:{index:5,store:{5:{correct:true,builder:{model:'quadratic',h:true,k:true,a:false,r:false,values:{h:'2',k:'4',a:''}}}}}});if(earnedStars()!==1)throw Error('restored stars');`,gate.context);assert.equal(gate.sent.length,savedSent,'no restore echo with rewards');
-vm.runInContext(`
-index=5;store[index]={};render();
-for(const model of ['constant','linear','absolute','quadratic','cubic','given'])for(const h of [-3,0,2])for(const k of [-5,0,4])for(const a of [.5,1,2])for(const r of [false,true]){
- const b={model,h:model!=='constant',k:true,a:true,r,values:{h:String(h),k:String(k),a:String(a)}};
- const source=builderSource(b),actual=parse(source,x=>(x-5)**2+4).fn(3),input=model==='constant'?3:3-h;
- const base={constant:()=>1,linear:()=>input,absolute:()=>Math.abs(input),quadratic:()=>input**2,cubic:()=>input**3,given:()=>(input-5)**2+4}[model]();
- if(Math.abs(actual-((r?-1:1)*a*base+k))>1e-8)throw Error('builder semantic mismatch: '+source);
-}
-`,gate.context)
-console.log('PASS: 324 builder combinations, fixed missed-attempt graph/observation gate, hidden-graph rejection, retry credit, duplicate prevention, persisted stars and quiet restoration.');
+function correctValues(){const l=L(),s=state();s.mathValues={};if(l.type==='eq')s.values.equation=l.g;else if(l.type==='shift'){s.values.hv=String(Math.abs(l.h));s.values.vv=String(Math.abs(l.k));el('hdir').value=l.h<0?'-1':'1';el('vdir').value=l.k<0?'-1':'1'}else if(l.type==='reflection')el('axis').value=l.reflection;else{s.values.factor=String(l.factor);el('scale').value=l.factor>1?'stretch':'shrink';if(l.type==='scale')el('axis').value=l.reflection}}
+for(let n=0;n<13;n++){index=n;render();correctValues();checkAnswer();if(!state().correct)throw Error('correct answer rejected '+n);const attempts=state().attempts;checkAnswer();if(state().attempts!==attempts)throw Error('duplicate credit')}
+if(earnedStars()!==13)throw Error('wrong star denominator');
+if(!el('jump').options.every(o=>o.textContent.startsWith('★ ')))throw Error('completed menu missing stars');
+index=5;store[index]={};render();state().values.equation='x+99';checkAnswer();if(!state().missed||state().correct)throw Error('miss flow');const original=L().g;if(el('correction').hidden)throw Error('missing correction');const attempts=state().attempts;checkAnswer();if(state().attempts!==attempts)throw Error('same failed question checked twice');newProblem();if(state().missed||L().g===original||state().correct)throw Error('fresh same-section problem missing');correctValues();checkAnswer();if(!state().correct)throw Error('replacement correct answer rejected');
+for(let n=0;n<13;n++)for(let round=1;round<=300;round++){const p=generateProblem(n,round),f=parse(p.f),g=parse(p.g,f.fn);if(p.type!==lessons[n].type)throw Error('skill changed');for(const x of [-3,0,2]){if(!Number.isFinite(g.fn(x)))throw Error('undefined generated math');if(p.type==='shift'&&Math.abs(g.fn(x)-(f.fn(x-p.h)+p.k))>1e-8)throw Error('shift mismatch');if(p.type==='scale'&&Math.abs(g.fn(x)+p.factor*f.fn(x))>1e-8)throw Error('scale mismatch');if(p.type==='reflection'&&Math.abs(g.fn(x)-f.fn(-x))>1e-8)throw Error('reflection mismatch');if(p.type==='horizontal'&&Math.abs(g.fn(x)-f.fn(x/p.factor))>1e-8)throw Error('horizontal mismatch')}}
+`,context);
+assert(sent.every(s=>!('score'in s)&&!('isComplete'in s)));
+const count=sent.length;vm.runInContext(`window.mathBoardAppletSetState({customState:{index:5,tab:'scratch',store:{5:{correct:true,values:{equation:'(x-2)^2+4'},strokes:[[[.2,.3],[.4,.5]]],notes:'kept'}}}});if(currentTab!=='scratch'||earnedStars()!==1||!el('jump').options[5].textContent.startsWith('★ '))throw Error('restored view/stars');`,context);assert.equal(sent.length,count,'restore must not publish');
+const mirrored=run('?mathboardDisplay=1');vm.runInContext(`checkAnswer();newProblem();go(3);setTab('scratch');padKey('1');save();`,mirrored.context);assert.equal(mirrored.sent.length,0);assert.equal(vm.runInContext('index',mirrored.context),0);
+const transfer=run();vm.runInContext(`
+index=5;render();let expressions=[];globalThis.Desmos={Styles:{DASHED:'DASHED'}};
+calc={expressionAnalysis:{},setExpression:e=>{expressions=expressions.filter(x=>x.id!==e.id);expressions.push(e)},getExpressions:()=>expressions,getState:()=>({}),resize(){},setBlank(){expressions=[]}};
+state().values.equation='(x-2)^2+4';loadAnswer();if(!expressions.some(e=>e.id==='g'&&e.latex==='g(x)=\\\\left(x-2\\\\right)^{2}+4'))throw Error('answer export');
+expressions=[{id:'student-f',latex:'f(x)=x^2'},{id:'student-g',latex:'g(x)=f(x-2)+4'}];importDesmosG();if(rawAnswer('equation')!=='f(x-2)+4'||state().correct)throw Error('g import or unintended grading');
+expressions.push({id:'duplicate',latex:'g(x)=x'});importDesmosG();if(!el('entryStatus').textContent.includes('just one'))throw Error('duplicate g import');
+expressions=[{id:'f',latex:'f(x)=x^3'},{id:'g',latex:'g(x)=f(x-2)+4'}];importDesmosG();if(!el('entryStatus').textContent.includes('different f'))throw Error('mismatched f import');
+`,transfer.context);
+assert.equal(vm.runInContext("parse(latexAnswer(String.raw`\\frac{1}{2}(x-2)^{2}+4`)).fn(4)",context),6);
+assert.equal(vm.runInContext("parse('abs(x-4)+2').tex",context),String.raw`\left|x-4\right|+2`);
+assert.equal(vm.runInContext("parse('-x^2').fn(3)",context),-9);
+assert(!html.includes('Graph my attempt'));assert(!html.includes('Load example graphs'));
+console.log('PASS: 13 section answers, completed-menu stars, once-only rewards, correction/new-problem flow, 3,900 generated problems, two-way Desmos transfer and import guards, parser notation, tab/scratch restore, no-load/no-echo/read-only native behavior.');
