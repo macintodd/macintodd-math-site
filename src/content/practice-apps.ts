@@ -1,3 +1,4 @@
+import {warmupTitle,warmupInfo} from '../lib/transformation-warmup.ts'
 import {systemsTitle,systemsInfo} from '../lib/systems-desmos.ts'
 import {actTitle,actInfo} from '../lib/act-function-translations.ts'
 import {compositionTitle,compositionInfo} from '../lib/composition-practice.ts'
@@ -14,7 +15,7 @@ import {a2RigidInfo,a2RigidTitles} from '../lib/a2-rigid-info.ts'
 import {explorerInfo,explorerTitle} from '../lib/a2-explorer.ts'
 import {goWordPath,lessonInfo,sectionOrder,sections,widgetTitle} from '../lib/a2-lesson.ts'
 import {a2ReviewInfo,a2ReviewSlugs,a2ReviewTitles} from '../lib/a2-review-info.ts'
-export const appCategories=['Arithmetic foundations','Equations and factoring','Functions','Precalculus','AP Precalculus','ACT','Transformations','Linear graphs and equations','Games','Puzzles'] as const
+export const appCategories=['Warm-ups','Arithmetic foundations','Equations and factoring','Functions','Precalculus','AP Precalculus','ACT','Transformations','Linear graphs and equations','Games','Puzzles'] as const
 export type AppCategory=typeof appCategories[number]
 export type AppCourse='algebra-2'|'precalculus'
 export type LessonReference={course:AppCourse;slug:string}
@@ -24,6 +25,7 @@ const p=(slug:string):LessonReference=>({course:'precalculus',slug})
 // The A2 sequence also appears in the Transformations course disclosures; Beta/All retain their sequence heading.
 export const a2TransformationSequence='A2 Transformation Sequence'
 export const practiceApps:PracticeApp[]=[
+ {slug:'warm-ups/transformations',title:warmupTitle,description:warmupInfo.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:warmupInfo,category:'Warm-ups',courses:['algebra-2'],lessons:[],note:'Five paper-matched fill-in answers · teacher-reviewable partial credit · class-period timing'},
  {slug:'beta/guided-desmos-transformations',title:'Transformations with Desmos: Guided Demonstration',description:'Model a transformation in Desmos, then try a parallel example with feedback.',descriptionBullets:[{label:'Skills',value:'Translations (h and k), vertical scaling (a), and reflections over the x-axis with absolute-value and quadratic functions.'},{label:'Scoring',value:'Ungraded guided demonstration; answer feedback is for learning, with no final grade or completion report.'},{label:'Special Features',value:'Desmos, scratch work and keypad tabs; two-way equation transfer; completed-section stars; fresh same-skill problems after a miss; pause and resume on this device.'}],activityType:'demonstration',category:'Transformations',courses:['algebra-2'],lessons:[],note:'Beta preview · Internet required · 11 guided screens'},
  {slug:'beta/systems-desmos',title:systemsTitle,description:'Drag values into equations, find a shared point, and fund a sticker pop-up before solving systems in real Desmos.',descriptionBullets:systemsInfo,category:'Linear graphs and equations',courses:['algebra-2','precalculus'],lessons:[],note:'Beta · Internet connection required for Desmos'},
  {slug:'act/function-translations',title:actTitle,description:actInfo.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:actInfo,category:'ACT',courses:['algebra-2','precalculus'],lessons:[],note:'Two-question ACT-style check · six graph versions · one attempt each · ½ point per redo · no survey'},
