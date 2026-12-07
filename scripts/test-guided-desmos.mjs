@@ -11,7 +11,7 @@ function run(search=''){
   return node;
  }
  for(const m of html.split('<script>')[0].matchAll(/<([\w-]+)\b[^>]*\bid="([^"]+)"/g))elements[m[2]]=make(m[1],m[2]);
- const document={getElementById:id=>elements[id]||null,createElement:tag=>make(tag),head:make('head'),body:make('body')};
+ const document={addEventListener(){},getElementById:id=>elements[id]||null,createElement:tag=>make(tag),head:make('head'),body:make('body')};
  const window={addEventListener(){},requestAnimationFrame:f=>f(),matchMedia:()=>({matches:true}),clearTimeout(){},setTimeout:f=>0,MathBoardApplet:{publishState:s=>sent.push(s)}};
  const context=vm.createContext({console,URLSearchParams,location:{search},document,window,localStorage:{getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)},confirm:()=>false,devicePixelRatio:1});vm.runInContext(script,context);assert.equal(sent.length,0,'no initial publication');return {context,elements,sent}
 }
