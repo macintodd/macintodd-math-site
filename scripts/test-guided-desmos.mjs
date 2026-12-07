@@ -34,3 +34,19 @@ padKey('left');padKey('back');padKey('-');if(el('equation').value!=='(x-2)^2-4')
 el('equation').value='';openPad('equation');padState().start=padState().end=0;for(const key of ['abs(','x','-','4',')','+','2'])padKey(key);if(el('equation').value!=='abs(x-4)+2')throw Error('absolute value insertion');
 `,context)
 console.log('PASS: readonly/inputmode suppression; numeric/fraction/equation entry, cursor editing, auto-close and return-to-graph.')
+
+for(const [latex,expected] of [
+ [String.raw`\left(x-2\right)^{2}+4`,8],
+ [String.raw`\frac{1}{2}x^{2}`,8],
+ [String.raw`-2\left|x+1\right|+3`,-7],
+ [String.raw`\sqrt{\frac{16}{4}}`,2],
+ [String.raw`f\left(x-2\right)+4`,8],
+]){
+ context.latexCase=latex;
+ assert.equal(vm.runInContext('parse(latexAnswer(latexCase),x=>x*x).fn(4)',context),expected,latex);
+}
+context.latexCase=String.raw`\frac{1}{}`;
+assert(Number.isNaN(vm.runInContext('numberAnswer(latexAnswer(latexCase))',context)));
+context.latexCase=String.raw`\text{bad}`;
+assert.throws(()=>vm.runInContext('latexAnswer(latexCase)',context));
+console.log('PASS: structured fractions, exponents, absolute values, roots and function calls retain answer-checking semantics; incomplete/unsupported math rejected.');
