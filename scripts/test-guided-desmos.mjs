@@ -3,8 +3,8 @@ import vm from 'node:vm'
 import assert from 'node:assert/strict'
 const html=fs.readFileSync('public/apps/beta/guided-desmos-transformations.html','utf8'),script=html.split('<script>')[1].split('</script>')[0]
 function run(search=''){
- const elements={},sent=[],memory=new Map();const element=id=>elements[id]??=( {id,value:'',innerHTML:'',textContent:'',className:'',open:false,style:{},querySelectorAll:()=>[],append(){},addEventListener(){},focus(){},showModal(){this.open=true},close(){this.open=false},getBoundingClientRect:()=>({width:300,height:180,left:0,top:0}),getContext:()=>({setTransform(){},beginPath(){},lineTo(){},moveTo(){},stroke(){}})})
- const document={getElementById:element,createElement:()=>element('script'),querySelectorAll:()=>[element('d0'),element('d1')],head:{append(){}}},context=vm.createContext({console,URLSearchParams,location:{search},document,localStorage:{getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)},window:{addEventListener(){},MathBoardApplet:{publishState:s=>sent.push(s)}},confirm:()=>false,devicePixelRatio:1})
+ const elements={},sent=[],memory=new Map();const element=id=>elements[id]??=( {id,value:'',innerHTML:'',textContent:'',className:'',open:false,style:{},dataset:{},setAttribute(){},blur(){},classList:{remove(){},toggle(){}},querySelectorAll:()=>[],append(){},addEventListener(){},focus(){},showModal(){this.open=true},close(){this.open=false},getBoundingClientRect:()=>({width:300,height:180,left:0,top:0}),getContext:()=>({setTransform(){},beginPath(){},lineTo(){},moveTo(){},stroke(){}})})
+ const document={getElementById:element,createElement:()=>element('created-'+Object.keys(elements).length),querySelectorAll:()=>[element('d0'),element('d1')],head:{append(){}},body:element('body')},context=vm.createContext({console,URLSearchParams,location:{search},document,localStorage:{getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)},window:{addEventListener(){},MathBoardApplet:{publishState:s=>sent.push(s)}},confirm:()=>false,devicePixelRatio:1})
  vm.runInContext(script,context);assert.equal(sent.length,0,'no mount publication');return {context,sent,elements}
 }
 const {context,sent}=run();vm.runInContext(`
@@ -23,3 +23,14 @@ assert.equal(vm.runInContext("parse('x^2').tex",context),'x^{2}')
 assert.equal(vm.runInContext("parse('x-(x+1)').tex",context),String.raw`x-\left(x+1\right)`)
 assert.equal(vm.runInContext("parse('(-x)^2').fn(3)",context),9)
 console.log('PASS: minimal Desmos notation with necessary power/subtraction grouping retained.')
+
+vm.runInContext(`
+index=0;render();el('hv').value='0';openPad('hv');padKey('4');if(el('hv').value!=='4')throw Error('numeric replacement');
+if(!el('hv').readOnly||el('hv').inputMode!=='none')throw Error('native keyboard not suppressed');
+padKey('graph');if(!el('answerPad').hidden)throw Error('keypad dismissal');
+index=9;render();el('factor').value='1';openPad('factor');padKey('1');padKey('/');padKey('2');if(numberAnswer(el('factor').value)!==.5)throw Error('fraction answer');padKey('=');if(el('factor').value!=='0.5')throw Error('fraction evaluation');
+index=5;render();el('equation').value='';openPad('equation');for(const key of ['(','x','-','2',')','^2','+','4'])padKey(key);if(el('equation').value!=='(x-2)^2+4')throw Error('equation keypad');
+padKey('left');padKey('back');padKey('-');if(el('equation').value!=='(x-2)^2-4')throw Error('cursor editing');
+el('equation').value='';openPad('equation');padState().start=padState().end=0;for(const key of ['abs(','x','-','4',')','+','2'])padKey(key);if(el('equation').value!=='abs(x-4)+2')throw Error('absolute value insertion');
+`,context)
+console.log('PASS: readonly/inputmode suppression; numeric/fraction/equation entry, cursor editing, auto-close and return-to-graph.')
