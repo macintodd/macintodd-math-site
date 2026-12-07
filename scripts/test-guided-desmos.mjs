@@ -18,11 +18,11 @@ function run(search=''){
 const {context,sent,elements}=run();
 vm.runInContext(`
 function correctValues(){const l=L(),s=state();s.mathValues={};if(l.type==='eq')s.values.equation=l.g;else if(l.type==='shift'){s.values.hv=String(Math.abs(l.h));s.values.vv=String(Math.abs(l.k));el('hdir').value=l.h<0?'-1':'1';el('vdir').value=l.k<0?'-1':'1'}else if(l.type==='reflection')el('axis').value=l.reflection;else{s.values.factor=String(l.factor);el('scale').value=l.factor>1?'stretch':'shrink';if(l.type==='scale')el('axis').value=l.reflection}}
-for(let n=0;n<13;n++){index=n;render();correctValues();checkAnswer();if(!state().correct)throw Error('correct answer rejected '+n);const attempts=state().attempts;checkAnswer();if(state().attempts!==attempts)throw Error('duplicate credit')}
-if(earnedStars()!==13)throw Error('wrong star denominator');
+for(let n=0;n<11;n++){index=n;render();correctValues();checkAnswer();if(!state().correct)throw Error('correct answer rejected '+n);const attempts=state().attempts;checkAnswer();if(state().attempts!==attempts)throw Error('duplicate credit')}
+if(earnedStars()!==11)throw Error('wrong star denominator');
 if(!el('jump').options.every(o=>o.textContent.startsWith('★ ')))throw Error('completed menu missing stars');
 index=5;store[index]={};render();state().values.equation='x+99';checkAnswer();if(!state().missed||state().correct)throw Error('miss flow');const original=L().g;if(el('correction').hidden)throw Error('missing correction');const attempts=state().attempts;checkAnswer();if(state().attempts!==attempts)throw Error('same failed question checked twice');newProblem();if(state().missed||L().g===original||state().correct)throw Error('fresh same-section problem missing');correctValues();checkAnswer();if(!state().correct)throw Error('replacement correct answer rejected');
-for(let n=0;n<13;n++)for(let round=1;round<=300;round++){const p=generateProblem(n,round),f=parse(p.f),g=parse(p.g,f.fn);if(p.type!==lessons[n].type)throw Error('skill changed');for(const x of [-3,0,2]){if(!Number.isFinite(g.fn(x)))throw Error('undefined generated math');if(p.type==='shift'&&Math.abs(g.fn(x)-(f.fn(x-p.h)+p.k))>1e-8)throw Error('shift mismatch');if(p.type==='scale'&&Math.abs(g.fn(x)+p.factor*f.fn(x))>1e-8)throw Error('scale mismatch');if(p.type==='reflection'&&Math.abs(g.fn(x)-f.fn(-x))>1e-8)throw Error('reflection mismatch');if(p.type==='horizontal'&&Math.abs(g.fn(x)-f.fn(x/p.factor))>1e-8)throw Error('horizontal mismatch')}}
+for(let n=0;n<11;n++)for(let round=1;round<=300;round++){const p=generateProblem(n,round),f=parse(p.f),g=parse(p.g,f.fn);if(p.type!==lessons[n].type)throw Error('skill changed');for(const x of [-3,0,2]){if(!Number.isFinite(g.fn(x)))throw Error('undefined generated math');if(p.type==='shift'&&Math.abs(g.fn(x)-(f.fn(x-p.h)+p.k))>1e-8)throw Error('shift mismatch');if(p.type==='scale'&&Math.abs(g.fn(x)+p.factor*f.fn(x))>1e-8)throw Error('scale mismatch');if(p.type==='reflection'&&Math.abs(g.fn(x)-f.fn(-x))>1e-8)throw Error('reflection mismatch');if(p.type==='horizontal'&&Math.abs(g.fn(x)-f.fn(x/p.factor))>1e-8)throw Error('horizontal mismatch')}}
 `,context);
 assert(sent.every(s=>!('score'in s)&&!('isComplete'in s)));
 const count=sent.length;vm.runInContext(`window.mathBoardAppletSetState({customState:{index:5,tab:'scratch',store:{5:{correct:true,values:{equation:'(x-2)^2+4'},strokes:[[[.2,.3],[.4,.5]]],notes:'kept'}}}});if(currentTab!=='scratch'||earnedStars()!==1||!el('jump').options[5].textContent.startsWith('★ '))throw Error('restored view/stars');`,context);assert.equal(sent.length,count,'restore must not publish');
@@ -39,4 +39,14 @@ assert.equal(vm.runInContext("parse(latexAnswer(String.raw`\\frac{1}{2}(x-2)^{2}
 assert.equal(vm.runInContext("parse('abs(x-4)+2').tex",context),String.raw`\left|x-4\right|+2`);
 assert.equal(vm.runInContext("parse('-x^2').fn(3)",context),-9);
 assert(!html.includes('Graph my attempt'));assert(!html.includes('Load example graphs'));
-console.log('PASS: 13 section answers, completed-menu stars, once-only rewards, correction/new-problem flow, 3,900 generated problems, two-way Desmos transfer and import guards, parser notation, tab/scratch restore, no-load/no-echo/read-only native behavior.');
+console.log('PASS: 11 section answers, completed-menu stars, once-only rewards, correction/new-problem flow, 3,300 generated problems, two-way Desmos transfer and import guards, parser notation, tab/scratch restore, no-load/no-echo/read-only native behavior.');
+
+vm.runInContext(`
+if(lessons.length!==11||lessons.some(l=>['reflection','horizontal'].includes(l.type)||l.reflection==='y'))throw Error('unsupported section');
+const legacy=migrate({index:12,store:{9:{correct:true},10:{correct:true},11:{correct:true},12:{correct:true}}});if(legacy.index!==10||Object.keys(legacy.store).length!==2||!legacy.store[10].correct)throw Error('legacy migration');
+for(let n=0;n<11;n++)for(let r=1;r<=300;r++){const p=generateProblem(n,r);if(p.reflection==='y'||p.type==='horizontal'||p.g.includes('f(-x)'))throw Error('unsupported generated transformation')}
+el('pause').onclick();if(!el('pauseDialog').open)throw Error('pause dialog missing');el('returnPractice').onclick();if(el('pauseDialog').open)throw Error('return did not dismiss');el('pause').onclick();el('quitPractice').onclick();if(el('pauseTitle').textContent!=='Practice paused'||el('leavePractice').hidden)throw Error('quit save missing');
+`,context);
+console.log('PASS: curriculum restrictions, legacy progress migration, pause/return/quit saving.');
+
+vm.runInContext(`localStorage.setItem=()=>{throw Error('blocked')};el('pause').onclick();el('quitPractice').onclick();if(!el('pauseError').textContent.includes('could not save')||!el('leavePractice').hidden)throw Error('blocked save claimed success');`,context);
