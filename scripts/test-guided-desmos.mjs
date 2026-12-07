@@ -50,3 +50,10 @@ el('pause').onclick();if(!el('pauseDialog').open)throw Error('pause dialog missi
 console.log('PASS: curriculum restrictions, legacy progress migration, pause/return/quit saving.');
 
 vm.runInContext(`localStorage.setItem=()=>{throw Error('blocked')};el('pause').onclick();el('quitPractice').onclick();if(!el('pauseError').textContent.includes('could not save')||!el('leavePractice').hidden)throw Error('blocked save claimed success');`,context);
+
+const {guidedSections,normalizeGuidedProgress}=await import('../src/lib/guided-desmos-info.ts')
+assert.deepEqual(Array.from(vm.runInContext('lessons.map(l=>l.title)',context)),guidedSections)
+const oldSave=normalizeGuidedProgress({version:1,index:12,store:{0:{correct:true},10:{correct:true},12:{correct:true}},tab:'scratch'})
+assert.equal(oldSave.index,10);assert.equal(Object.keys(oldSave.store).length,2);assert(oldSave.store[10].correct);assert.equal(oldSave.tab,'scratch')
+assert(html.includes('s.completedAt=Date.now()'))
+console.log('PASS: report sections match the lesson; legacy session upgrade preserves supported stars and current section.')

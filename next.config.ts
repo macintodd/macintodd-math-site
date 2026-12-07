@@ -2,6 +2,7 @@ import type { NextConfig } from 'next'
 const nextConfig: NextConfig = {
   async redirects() {
     return [
+      { source: '/apps/beta/guided-desmos-transformations.html', missing: [{type:'query',key:'embedded',value:'1'}], destination:'/apps/beta/guided-desmos-transformations', permanent:false },
       { source: '/assignments/unit1a', destination: '/courses/algebra-2/one-step-equations', permanent: true },
       { source: '/apps/quadratic-formula', destination: '/apps', permanent: false },
       { source: '/progress', destination: '/', permanent: false },
