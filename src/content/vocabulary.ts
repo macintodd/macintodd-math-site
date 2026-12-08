@@ -3,6 +3,7 @@ import type { Lesson } from "./lessons"
 export type VocabularyTerm = { id: string; term: string; definition: string }
 
 export const vocabulary: Record<string, VocabularyTerm> = {
+  "x-axis-reflection": {id:"x-axis-reflection",term:"Reflection over the x-axis",definition:"Multiply every output by -1: $g(x)=-f(x)$. The point $(x,y)$ becomes $(x,-y)$."},
   "translation": {id:"translation",term:"Translation",definition:"A shift of every graph point by the same horizontal or vertical amount. In $g(x)=f(x-h)+k$, h shifts the graph horizontally and k shifts it vertically."},
   "reflection": {id:"reflection",term:"Reflection",definition:"A flip across an axis. $-f(x)$ reflects across the x-axis; $f(-x)$ reflects across the y-axis."},
   "vertical-scale": {id:"vertical-scale",term:"Vertical scale factor",definition:"In $g(x)=af(x)$, each output is multiplied by a. A magnitude greater than 1 stretches vertically; a magnitude between 0 and 1 shrinks vertically."},
@@ -333,6 +334,12 @@ export const vocabulary: Record<string, VocabularyTerm> = {
 }
 
 const lessonTerms: Record<string, string[]> = {
+  "1c-parent-functions": ["parent-function","function-notation","constant","equation"],
+  "1c-vertical-translations": ["translation","function-notation","parent-function"],
+  "1c-horizontal-translations": ["translation","function-notation","parent-function"],
+  "1c-x-axis-reflections": ["x-axis-reflection","function-notation","parent-function"],
+  "1c-vertical-stretches-shrinks": ["vertical-scale","x-axis-reflection","coefficient"],
+  "1c-desmos-mixed-practice": ["translation","vertical-scale","x-axis-reflection","function-notation","graphing-window"],
   "writing-linear-equations": ["linear-equation","slope","y-intercept","slope-intercept-form","point-slope-form"],
   "unit-1b-lessons-1-3-review": ["function-notation","slope","rate-of-change","y-intercept","slope-intercept-form"],
   "transformations-shifts-reflections": ["parent-function","translation","reflection","function-notation"],
