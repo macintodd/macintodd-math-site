@@ -41,3 +41,5 @@ for(let seed=1;seed<=100;seed++)for(let slot=0;slot<15;slot++){
 }
 `,context);
 console.log('PASS: 1,500 independent transformation, evaluation, substitution and description consistency checks.');
+
+vm.runInContext(`for(const n of [4,12])for(let r=0;r<50;r++){index=n;store[index]={};render();state().missed=true;const old=JSON.stringify([L().f,L().g]);newProblem();if(JSON.stringify([L().f,L().g])===old)throw Error('same static graph regenerated')}`,context);
