@@ -63,3 +63,10 @@
 .a2v-app .a2v-quiz-level-heading{margin:26px 0 4px}
 .a2v-quiz-level-note{margin:0 0 12px;color:#5c574f;font-size:15px}
 .a2v-app .a2v-quiz-level.a2v-mixed{background:#f4f7fc}
+/* Optional Macintodd ID (MathBoard reporting) on the quiz entry screen */
+.a2v-mbid{display:grid;gap:4px;margin:10px 0 6px}
+.a2v-mbid label{font-weight:700;color:var(--ink-navy,#0f3460)}
+.a2v-mbid input{min-height:44px;max-width:260px;font-size:18px;padding:6px 10px;border:1.5px solid #c9bda9;border-radius:6px 9px 7px 8px;text-transform:uppercase;letter-spacing:.04em}
+.a2v-mbid p{margin:0;font-size:14px;color:#5c574f}
+.a2v-mbfail p{margin:0 0 4px}
+.a2v-mbstatus{font-size:15px;color:#24563f;font-weight:600}

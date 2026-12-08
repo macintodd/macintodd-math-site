@@ -21,6 +21,6 @@ export const a2ReviewInfo:Record<A2ReviewWidget,readonly {label:string;value:str
  quiz:[
   {label:'Skills',value:'20 questions across the whole A2 Transformation Sequence, in teaching order.'},
   {label:'Scoring',value:'Number correct out of 20. No feedback until the quiz is submitted.'},
-  {label:'Special Features',value:'Full screen; every time the student leaves the quiz tab, switches apps, exits full screen or reopens the quiz is recorded on the quiz record; saved on this device.'},
+  {label:'Special Features',value:'Full screen; every time the student leaves the quiz tab, switches apps, exits full screen or reopens the quiz is recorded on the quiz record; saved on this device; an optional Macintodd ID sends the score, answers, quiz record and reflections to MathBoard (no names) and lets the student continue on another device.'},
  ],
 }

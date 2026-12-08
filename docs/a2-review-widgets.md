@@ -93,3 +93,7 @@ All four give feedback after every answer and count toward the Review score (bes
 
 The Quiz no longer shows a live clock (it added stress). It still records the Start and Submit times; **Time used** stays on the results and
 completion record.
+
+## MathBoard reporting (teacher request, December 8, 2026)
+
+The Quiz has an optional **Macintodd ID** box on its start screen. With an ID and an open MathBoard assignment, progress saves to MathBoard's cloud (no names), the student can continue on another device, and the full record (score, every answer, the away log and both reflections; no name or class hour) is sent once when the completion record is made. Otherwise the quiz works on this device only. The completion record always says whether it was sent. Details: docs/mathboard-browser-report.md.

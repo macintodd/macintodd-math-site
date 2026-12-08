@@ -229,6 +229,27 @@ Two- and three-move equations	Ecuaciones con dos y tres movimientos
 Reflections, stretches, shrinks and translations together	Reflexiones, alargamientos, encogimientos y traslaciones juntos
 Combined moves in f(x) notation	Movimientos combinados en notación f(x)
 Two transformations written in function notation	Dos transformaciones escritas en notación de funciones
+Full screen; every time the student leaves the quiz tab, switches apps, exits full screen or reopens the quiz is recorded on the quiz record; saved on this device; an optional Macintodd ID sends the score, answers, quiz record and reflections to MathBoard (no names) and lets the student continue on another device.	Pantalla completa; cada vez que el estudiante sale de la pestaña de la prueba, cambia de aplicación, sale de la pantalla completa o vuelve a abrir la prueba, queda anotado en el registro de la prueba; guardado en este dispositivo; un Macintodd ID opcional envía la puntuación, las respuestas, el registro de la prueba y las reflexiones a MathBoard (sin nombres) y permite continuar en otro dispositivo.
+Optional. Enter it to send your quiz to MathBoard and to continue on another device.	Opcional. Escríbelo para enviar tu prueba a MathBoard y poder continuar en otro dispositivo.
+You can fix your ID and press Start again, or take the quiz without MathBoard. You will still get your completion record.	Puedes corregir tu ID y pulsar Empezar otra vez, o hacer la prueba sin MathBoard. Igual recibirás tu registro de finalización.
+Start without MathBoard	Empezar sin MathBoard
+Connecting to MathBoard…	Conectando con MathBoard…
+Sending to MathBoard…	Enviando a MathBoard…
+Your name and class hour stay on this device. With a Macintodd ID, your answers, quiz record, score and reflections (no name) go to MathBoard.	Tu nombre y tu hora de clase se quedan en este dispositivo. Con un Macintodd ID, tus respuestas, el registro de la prueba, la puntuación y las reflexiones (sin nombre) se envían a MathBoard.
+Could not connect to MathBoard. Check your internet and try again.	No se pudo conectar con MathBoard. Revisa tu conexión a internet e inténtalo de nuevo.
+This activity is not currently open in MathBoard.	Esta actividad no está abierta en MathBoard en este momento.
+This assignment is closed in MathBoard.	Esta tarea está cerrada en MathBoard.
+Macintodd ID not recognized. Check your ID and try again.	No se reconoce el Macintodd ID. Revisa tu ID e inténtalo de nuevo.
+This Macintodd ID is already active on another device. If that is you, wait a moment and try again, or find your teacher.	Este Macintodd ID ya está activo en otro dispositivo. Si eres tú, espera un momento e inténtalo de nuevo, o busca a tu maestro.
+MathBoard is not saving right now (offline or the assignment was closed). Your work is still saved on this device.	MathBoard no está guardando en este momento (sin conexión o la tarea se cerró). Tu trabajo sigue guardado en este dispositivo.
+Connected to MathBoard. Your quiz is sent when you get your completion record.	Conectado a MathBoard. Tu prueba se envía cuando obtienes tu registro de finalización.
+Sent to MathBoard ✓	Enviado a MathBoard ✓
+Not sent to MathBoard. Turn in this completion record as usual.	No se envió a MathBoard. Entrega este registro de finalización como siempre.
+No Macintodd ID entered. Turn in this completion record as usual.	No se escribió un Macintodd ID. Entrega este registro de finalización como siempre.
+Your work is saved to your Macintodd ID. You can resume on any device by entering the same ID while the quiz is open in MathBoard. It is also saved on this iPad for 7 days.	Tu trabajo se guarda con tu Macintodd ID. Puedes continuar en cualquier dispositivo escribiendo el mismo ID mientras la prueba esté abierta en MathBoard. También se guarda en este iPad durante 7 días.
+Your quiz is saved in MathBoard	Tu prueba está guardada en MathBoard
+Your submitted quiz is saved in MathBoard	Tu prueba entregada está guardada en MathBoard
+Resume from where you left off	Continuar donde lo dejaste
 `
 const dir:Record<string,string>={up:'hacia arriba',down:'hacia abajo',left:'hacia la izquierda',right:'hacia la derecha'}
 export function a2ReviewTemplate(body:string,tr:(text:string)=>string):string|undefined{
@@ -272,6 +293,8 @@ export function a2ReviewTemplate(body:string,tr:(text:string)=>string):string|un
   [/^Correct answer: ([^.]+\.?)$/,(_,a)=>{const t=tr(a.replace(/\.$/,''));return t===a.replace(/\.$/,'')?'':`Respuesta correcta: ${t}${a.endsWith('.')?'.':''}`}],
   [/^Ten in a row, (.+)! That is a 10\/10 review score\. Keep practicing any section, or get your grade report\.$/,(_,n)=>`¡Diez seguidas, ${n}! Es una puntuación de repaso de 10/10. Sigue practicando cualquier sección o pide tu informe de calificación.`],
   [/^Welcome, (.+)!$/,(_,n)=>`¡Te damos la bienvenida, ${n}!`],
+  [/^Saved (.+)\.$/,(_,d)=>`Guardado: ${d}.`],
+  [/^Not connected to MathBoard: (.+?) Your work is still saved on this device\.$/,(_,m)=>{const t=tr(m);return t===m?'':`No hay conexión con MathBoard: ${t} Tu trabajo sigue guardado en este dispositivo.`}],
  ]
  for(const [pattern,replace] of rules){const m=body.match(pattern);if(m){const out=replace(...m);if(out)return out}}
  return undefined
