@@ -36,7 +36,7 @@ export const units: Unit[] = [
 {
   "course": "algebra-2",
   "slug": "unit-1b",
-  "current": true,
+  "current": false,
   "number": "1B",
   "title": "Functions, Slope & Rate of Change",
   "introduction": "Connect the equations and inequalities from Unit 1A to functions. Use function notation to track inputs and outputs, then describe how quantities change using slope and average rate of change.",
@@ -61,6 +61,12 @@ export const units: Unit[] = [
     }
   ]
 },
+  {
+    course: 'algebra-2', slug: 'unit-1c', number: '1C', title: 'Transformations', current: true,
+    introduction: 'Recognize parent functions, connect equations and graphs, and describe or write transformations using h, k and a. Practice horizontal and vertical shifts, reflections over the x-axis, and vertical stretches and shrinks.',
+    skills: ['Identify constant, linear, absolute-value, quadratic and cubic function families.', 'Graph parent and transformed functions and label exact points.', 'Describe horizontal and vertical translations using h and k.', 'Use a to describe vertical stretches, shrinks and reflections over the x-axis.', 'Write transformations in function notation and explicit equation form.', 'Use Desmos to check equations and points; complete the 15-question Test 1C Review.'],
+    relevance: [{title:'Adjust a model',text:'A vertical shift can represent adding a fixed fee or changing a starting height while keeping the original pattern.'},{title:'Move a familiar pattern',text:'Horizontal shifts move the same pattern to a different input or starting time. Function notation helps track the change.'},{title:'Change the scale',text:'Multiplying outputs changes the size of a model; a negative multiplier reverses the outputs across the x-axis.'}],
+  },
   {
     course: 'precalculus',
     slug: 'unit-1',
