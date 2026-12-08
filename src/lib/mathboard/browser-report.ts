@@ -23,6 +23,8 @@ export async function hashMacintoddID(rawID:string){
 
 type SessionDoc={sessionToken?:string;ownerUID?:string;isComplete?:boolean;lastActiveMs:number|null}
 type ProgressDoc={progressData:string;savedMs:number|null}
+/** Live progress for the teacher's MathBoard view: plain integer fields beside progressData (MathBoard request, December 2026). */
+export type ProgressCounts={currentScore:number;questionsAnswered:number}
 /** The few Firestore operations the report needs. The real one talks to mathboard-b1c16; tests supply a mock. */
 export type BrowserBackend={
  uid:string
@@ -31,7 +33,7 @@ export type BrowserBackend={
  createSession:(code:string,hash:string,data:{sessionToken:string;ownerUID:string})=>Promise<void>
  updateSession:(code:string,hash:string,data:{sessionToken?:string;ownerUID?:string;isComplete?:boolean;touch?:boolean;release?:boolean})=>Promise<void>
  getProgress:(code:string,hash:string)=>Promise<ProgressDoc|null>
- setProgress:(code:string,hash:string,progressData:string)=>Promise<void>
+ setProgress:(code:string,hash:string,progressData:string,counts:ProgressCounts)=>Promise<void>
  addSubmission:(code:string,id:string,data:{alternateIDHash:string;score:number;possible:number;metadata:Record<string,string>})=>Promise<void>
 }
 type MockWindow=Window&{__mathboardBrowserMock?:BrowserBackend}
@@ -54,7 +56,7 @@ export function connectMathBoard():Promise<BrowserBackend>{
    createSession:(code,hash,d)=>fs.setDoc(ref(code,'sessions',hash),{...d,createdAt:fs.serverTimestamp(),lastActiveAt:fs.serverTimestamp(),isComplete:false}),
    updateSession:(code,hash,{touch,release,...d})=>fs.updateDoc(ref(code,'sessions',hash),{...d,...(release?{lastActiveAt:fs.Timestamp.fromMillis(0)}:touch?{lastActiveAt:fs.serverTimestamp()}:{})}),
    getProgress:async(code,hash)=>{const s=await fs.getDoc(ref(code,'progress',hash));if(!s.exists())return null;const d=s.data();return {progressData:String(d.progressData??''),savedMs:ms(d.savedAt)}},
-   setProgress:(code,hash,progressData)=>fs.setDoc(ref(code,'progress',hash),{progressData,savedAt:fs.serverTimestamp()}),
+   setProgress:(code,hash,progressData,counts)=>fs.setDoc(ref(code,'progress',hash),{progressData,currentScore:counts.currentScore,questionsAnswered:counts.questionsAnswered,savedAt:fs.serverTimestamp()}),
    addSubmission:(code,id,d)=>fs.setDoc(ref(code,'submissions',id),{id,...d,submittedAt:fs.serverTimestamp()}),
   }
  })()
@@ -100,8 +102,9 @@ export async function loginToMathBoard<T>(widgetId:string,macintoddID:string,now
  return {ok:true,session:{code,hash,sessionToken},progress}
 }
 
-export async function saveMathBoardProgress(session:MathBoardSession,data:unknown){
- const backend=await connectMathBoard();await backend.setProgress(session.code,session.hash,JSON.stringify(data))
+export async function saveMathBoardProgress(session:MathBoardSession,data:unknown,counts:ProgressCounts){
+ const backend=await connectMathBoard(),whole=(n:number)=>Math.max(0,Math.round(n))
+ await backend.setProgress(session.code,session.hash,JSON.stringify(data),{currentScore:whole(counts.currentScore),questionsAnswered:whole(counts.questionsAnswered)})
 }
 export async function heartbeatMathBoard(session:MathBoardSession){
  const backend=await connectMathBoard();await backend.updateSession(session.code,session.hash,{touch:true})

@@ -28,6 +28,8 @@ type CloudWork=Work&{reported?:boolean}
 const slug=a2ReviewSlugs.quiz,WIDGET_ID='a2-transformations-quiz'
 export const awaySummary=awayCounts
 const clock=quizClock
+/** Right so far and answered so far (right or wrong), for MathBoard's live view. */
+const counts=(questions:ReviewQuestion[],answers:Record<string,string>)=>({currentScore:questions.filter(q=>answers[q.id]===q.answer).length,questionsAnswered:questions.filter(q=>answers[q.id]).length})
 const notSent='Not sent to MathBoard. Turn in this completion record as usual.'
 const eventText=(e:AwayEvent)=>`${new Date(e.at).toLocaleTimeString()} · ${e.kind==='left'?`Left the quiz for ${Math.max(1,Math.round(e.seconds))} s`:e.kind==='fullscreen'?'Exited full screen':'Reopened the quiz (page reload or return)'}`
 
@@ -46,9 +48,9 @@ export default function Quiz(){
  // Cloud copy for MathBoard (no names), shortly after each change
  useEffect(()=>{
   if(!mb||scene!=='quiz'&&scene!=='results'||reported.current)return
-  const id=setTimeout(()=>{saveMathBoardProgress(mb,{seed,answers,current,events,startedAt,submittedAt:submittedAt||null} satisfies CloudWork).catch(()=>{if(!cloudWarned.current){cloudWarned.current=true;setMbNote('MathBoard is not saving right now (offline or the assignment was closed). Your work is still saved on this device.')}})},1200)
+  const id=setTimeout(()=>{saveMathBoardProgress(mb,{seed,answers,current,events,startedAt,submittedAt:submittedAt||null} satisfies CloudWork,counts(questions,answers)).catch(()=>{if(!cloudWarned.current){cloudWarned.current=true;setMbNote('MathBoard is not saving right now (offline or the assignment was closed). Your work is still saved on this device.')}})},1200)
   return()=>clearTimeout(id)
- },[mb,scene,seed,answers,current,events,startedAt,submittedAt])
+ },[mb,scene,questions,seed,answers,current,events,startedAt,submittedAt])
  // Heartbeat keeps this device's MathBoard session active until the record is sent
  useEffect(()=>{if(!mb||scene==='welcome')return;const id=setInterval(()=>{if(!reported.current)heartbeatMathBoard(mb).catch(()=>{})},HEARTBEAT_MS);return()=>clearInterval(id)},[mb,scene])
  // Leaving: tab hidden or window blur starts the clock; coming back records one event
@@ -90,7 +92,7 @@ export default function Quiz(){
   const work:Work={seed,answers,current,events,startedAt,submittedAt:submittedAt||null},local=saveProgress<Saved>(slug,{...work,identity,macintoddId:mb?macId.trim():undefined})
   if(!local&&!mb){setWarning('This browser could not save progress. Keep this page open until you finish.');return}
   // Save the cloud copy now and release the 15-minute lock so the student can continue on another device right away
-  if(mb){const session=mb;saveMathBoardProgress(session,work satisfies CloudWork).then(()=>releaseMathBoardSession(session)).catch(()=>{})}
+  if(mb){const session=mb;saveMathBoardProgress(session,work satisfies CloudWork,counts(questions,answers)).then(()=>releaseMathBoardSession(session)).catch(()=>{})}
   away.current=null;setSaved(loadProgress<Saved>(slug));setIdentity({first:'',last:'',hour:''});setMacId('');setMb(null);setMbNote('');setScene('welcome')
  }
  function resume(){
@@ -105,7 +107,7 @@ export default function Quiz(){
   if(!mb)return Promise.resolve([macId.trim()?notSent:'No Macintodd ID entered. Turn in this completion record as usual.'])
   if(!sending.current){
    const session=mb,{score,possible,metadata}=quizMathBoardMetadata({questions,answers,events,startedAt,submittedAt,seed,reflection:{question:r.question,confidence:r.confidence,confidenceLabel:confidenceLabels[r.confidence-1],difficulty:r.difficulty,difficultyLabel:difficultyLabels[r.difficulty-1]}})
-   const p=submitMathBoardScore(session,score,possible,metadata).then(()=>{reported.current=true;saveMathBoardProgress(session,{seed,answers,current,events,startedAt,submittedAt,reported:true} satisfies CloudWork).catch(()=>{});return 'Sent to MathBoard ✓'})
+   const p=submitMathBoardScore(session,score,possible,metadata).then(()=>{reported.current=true;saveMathBoardProgress(session,{seed,answers,current,events,startedAt,submittedAt,reported:true} satisfies CloudWork,counts(questions,answers)).catch(()=>{});return 'Sent to MathBoard ✓'})
    p.catch(()=>{if(sending.current===p)sending.current=null})
    sending.current=p
   }

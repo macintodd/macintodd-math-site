@@ -1,3 +1,8 @@
+## A2 Quiz: live counts on the MathBoard progress document · December 8, 2026
+
+- MathBoard AI request (teacher confirmed the connection works): every progress write now also sets top-level integers `currentScore` (answered correctly so far) and `questionsAnswered` (answered so far, right or wrong). `progressData` is unchanged. `saveMathBoardProgress(session, state, counts)` takes them as a parameter. No rule changes.
+- Validation: typecheck, lint, check:content, test-mathboard-browser-report (counts are integers and not inside the JSON), production build, Playwright mock flows (counts reach 20 answered; final currentScore equals the submitted score).
+
 ## A2 Transformations Quiz reports to MathBoard (optional Macintodd ID) · December 8, 2026
 
 - Teacher request: connect the quiz to MathBoard following the MathBoard AI's `BrowserWidgetMathBoard_handoff.md` (v3, revised after our review: hash list private, sessions bound to the anonymous uid, score range checked). Teacher decisions: no names or class hour to Firebase; the ID is optional and the quiz works without MathBoard; every student still gets the completion record; cloud progress allowed; reflections and everything else the widget knows go to MathBoard; no big-name confirmation screen (that is for formal tests later).

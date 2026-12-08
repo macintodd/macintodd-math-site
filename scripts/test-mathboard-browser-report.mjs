@@ -15,7 +15,7 @@ function fakeBackend(uid,store){
   createSession:async(code,hash,d)=>{if(!store.assignments[code]?.isOpen||!store.roster.includes(hash))throw Error('permission-denied');store.sessions[`${code}/${hash}`]={...d,isComplete:false,lastActiveMs:store.now}},
   updateSession:async(code,hash,{touch,release,...d})=>{const s=store.sessions[`${code}/${hash}`];if(!s)throw Error('not-found');const stale=store.now-(s.lastActiveMs??0)>15*60000;if(s.ownerUID!==uid&&!stale)throw Error('permission-denied');Object.assign(s,d,release?{lastActiveMs:0}:touch?{lastActiveMs:store.now}:{})},
   getProgress:async(code,hash)=>store.progress[`${code}/${hash}`]??null,
-  setProgress:async(code,hash,progressData)=>{const s=store.sessions[`${code}/${hash}`];if(!store.assignments[code]?.isOpen||s?.ownerUID!==uid)throw Error('permission-denied');store.progress[`${code}/${hash}`]={progressData,savedMs:store.now}},
+  setProgress:async(code,hash,progressData,counts)=>{const s=store.sessions[`${code}/${hash}`];if(!store.assignments[code]?.isOpen||s?.ownerUID!==uid)throw Error('permission-denied');store.progress[`${code}/${hash}`]={progressData,...counts,savedMs:store.now}},
   addSubmission:async(code,id,d)=>{const s=store.sessions[`${code}/${d.alternateIDHash}`];if(s?.ownerUID!==uid||!(d.score>=0&&d.score<=d.possible))throw Error('permission-denied');store.submissions.push({id,...d})},
  }
 }
@@ -29,7 +29,8 @@ assert.equal((await B.loginToMathBoard(code,'ALG-7K2QX',store.now)).reason,'clos
 store.assignments[code]={isOpen:true}
 assert.equal((await B.loginToMathBoard(code,'WRONG-ID',store.now)).reason,'not-recognized')
 let r=await B.loginToMathBoard(code,' alg-7k2qx ',store.now);assert.ok(r.ok);assert.equal(r.progress,null);assert.equal(r.session.hash,hash)
-await B.saveMathBoardProgress(r.session,{seed:5,answers:{q1:'a'},current:1,events:[],startedAt:1,submittedAt:null})
+await B.saveMathBoardProgress(r.session,{seed:5,answers:{q1:'a'},current:1,events:[],startedAt:1,submittedAt:null},{currentScore:1,questionsAnswered:3})
+{const saved=store.progress[`${code}/${hash}`];assert.equal(saved.currentScore,1);assert.equal(saved.questionsAnswered,3);assert.ok(Number.isInteger(saved.currentScore));assert.ok(!('currentScore' in JSON.parse(saved.progressData)),'counts are top-level, not in the JSON')}
 // Same browser may reclaim after a reload; another device is locked out for 15 minutes
 assert.ok((await B.loginToMathBoard(code,'ALG-7K2QX',store.now)).ok)
 asDevice('ipad-2');assert.equal((await B.loginToMathBoard(code,'ALG-7K2QX',store.now)).reason,'active-elsewhere')
@@ -37,7 +38,7 @@ asDevice('ipad-2');assert.equal((await B.loginToMathBoard(code,'ALG-7K2QX',store
 asDevice('ipad-1');await B.releaseMathBoardSession(r.session)
 asDevice('ipad-2');r=await B.loginToMathBoard(code,'ALG-7K2QX',store.now);assert.ok(r.ok);assert.equal(r.progress.data.seed,5);assert.deepEqual(r.progress.data.answers,{q1:'a'})
 // Old device can no longer write
-asDevice('ipad-1');await assert.rejects(B.saveMathBoardProgress({code,hash,sessionToken:'x'},{}))
+asDevice('ipad-1');await assert.rejects(B.saveMathBoardProgress({code,hash,sessionToken:'x'},{},{currentScore:0,questionsAnswered:0}))
 
 // Quiz metadata: everything except names and class hour, all strings
 asDevice('ipad-2')
