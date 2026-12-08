@@ -31,6 +31,7 @@ const mirror=run('?mathboardDisplay=1');mirror.listeners.message({origin:'https:
 assert(!script.includes("'<select id=\"'+f.id"),'answer dropdowns removed');
 console.log('PASS: 1,500 complete single-response checks, 4,500 seeded versions and unique/non-equivalent choices, MC button selection, retries, notation, legacy progress migration, quiet and read-only restores.');
 
+vm.runInContext(`for(let n=0;n<15;n++)for(let trial=0;trial<40;trial++){index=n;seed=trial*101+3;store[index]={};render();const old=JSON.stringify([L().given,L().prompt,L().f,L().g]);state().missed=true;newProblem();if(JSON.stringify([L().given,L().prompt,L().f,L().g])===old)throw Error('Only shuffled same question '+n)}`,context);
 vm.runInContext(`
 const originalCreate=document.createElement;window.MathfieldElement=function(){};document.createElement=tag=>{const node=originalCreate(tag);if(tag==='math-field')node.setValue=()=>{let p=node;while(p.parentNode)p=p.parentNode;if(p!==el('correctAnswer'))throw Error('Mathfield not mounted')};return node};index=1;store[index]={};state().missed=true;renderFeedback();if(!el('correctAnswer').children.length)throw Error('Missing mounted solution');
 `,context);console.log('PASS: math solutions attach to the visible DOM before MathLive formatting.');
