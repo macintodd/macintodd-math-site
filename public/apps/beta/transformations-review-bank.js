@@ -63,5 +63,6 @@ function generate(slot,version,seed){let r=(seed+slot*1013+version*7919)>>>0;con
  ][slot];
  return q;
 }
-root.TransformationReview={titles,generate};
+const order=[0,5,2,12,6,1,8,3,10,4,13,7,11,9,14];
+root.TransformationReview={titles:order.map(i=>titles[i]),generate:(position,version,seed)=>({...generate(order[position],version,seed),position})};
 })(typeof window==='undefined'?globalThis:window);
