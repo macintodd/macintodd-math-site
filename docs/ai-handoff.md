@@ -1,6 +1,7 @@
 ## A2 Quiz: live counts on the MathBoard progress document · December 8, 2026
 
 - MathBoard AI request (teacher confirmed the connection works): every progress write now also sets top-level integers `currentScore` (answered correctly so far) and `questionsAnswered` (answered so far, right or wrong). `progressData` is unchanged. `saveMathBoardProgress(session, state, counts)` takes them as a parameter. No rule changes.
+- Deployment: published to main at ad95658; Vercel reported success.
 - Validation: typecheck, lint, check:content, test-mathboard-browser-report (counts are integers and not inside the JSON), production build, Playwright mock flows (counts reach 20 answered; final currentScore equals the submitted score).
 
 ## A2 Transformations Quiz reports to MathBoard (optional Macintodd ID) · December 8, 2026
