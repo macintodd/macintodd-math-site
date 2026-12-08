@@ -561,6 +561,37 @@ Current website reference: `src/app/apps/beta/function-family-graphs/StarRewards
 ---
 <!-- END:macintodd-widget-achievements -->
 
+<!-- BEGIN:macintodd-browser-reporting -->
+## macintodd.net Browser Reporting to MathBoard (Macintodd ID)
+
+**Teacher approval, December 8, 2026.** This is a second, separate path to MathBoard for students who open a widget in an **ordinary browser** (not inside the MathBoard app). The widget writes to Firestore in the MathBoard Firebase project (`mathboard-b1c16`), and MathBoard reads the results on the teacher's iPad. The in-app bridge above (`window.MathBoardApplet.publishState`) is unchanged; a widget may support both.
+
+**Add browser reporting only when the teacher asks for it on a widget.** First and reference widget: **A2 Transformations Quiz** (`/apps/beta/a2-transformations-quiz`). Step-by-step recipe, field list and tests: `docs/mathboard-browser-report.md`.
+
+### Privacy rules (SOPPA)
+
+- **Never send the student's name or class hour.** They stay on the device for the completion record. Only the SHA-256 hash of the Macintodd ID identifies the student; MathBoard matches it to its roster.
+- Never put the name, ID, answers or results in cookies. The device copy uses `local-progress` as usual.
+- For connected students only, cloud progress and reflections in MathBoard are approved exceptions to device-only saving and local-only reflections.
+
+### Student experience
+
+- Add an optional **Macintodd ID** field (that exact label) to the entry screen, with a one-line hint. **The ID is optional.** Without it the widget works exactly as before.
+- If the connection fails (assignment missing or closed, ID not recognized, ID active on another device, offline), show the message and a **Start without MathBoard** button. Never block the activity.
+- **Every student always gets the completion record** and turns it in as usual. The record states **Sent to MathBoard ✓**, **Not sent to MathBoard…** or **No Macintodd ID entered…**
+- With an ID, offer **Resume from where you left off (saved …)** / **Start over** when cloud progress exists. Stop & resume later must say the work can continue on any device with the same ID.
+- No large-name confirmation screen on practice/activity widgets. That is reserved for formal tests with a test code (not designed yet).
+
+### Required implementation
+
+- Reuse `src/lib/mathboard/browser-report.ts`; do not write a second Firebase connection. Use a unique widget ID as the assignment code (no-code mode) and tell the teacher, who creates and opens that assignment in MathBoard.
+- **Progress:** save soon after each change with `saveMathBoardProgress(session, state, counts)`. `state` is the name-free JSON needed to resume. `counts` is `{currentScore, questionsAnswered}` (integers: right so far, answered so far) for MathBoard's live view. Keep the heartbeat running while working. On Stop & resume later, save and call `releaseMathBoardSession`.
+- **Final record:** send **once per attempt** with `submitMathBoardScore(session, score, possible, metadata)` from the `CompletionFlow` `beforeRecord` hook, after both reflections. `score` and `possible` are integers and the widget alone computes the score. Re-rating a reflection must not send again. Mark the cloud progress as reported afterward.
+- **Metadata:** send everything the widget knows except name and class hour, as string values: score display, times, per-skill results, every question with the student's and correct answers, events/flags, both reflection questions and answers. Build it in a separate testable module (example: `src/lib/a2-quiz-report.ts`).
+- Translate all new student text for Español widgets. Tests use `window.__mathboardBrowserMock` instead of the real database.
+
+<!-- END:macintodd-browser-reporting -->
+
 ## Checklist Before Submitting a Widget
 
 **All widgets**
@@ -583,6 +614,12 @@ Current website reference: `src/app/apps/beta/function-family-graphs/StarRewards
 - [ ] `isComplete: true` is sent only when the student has actually finished — not prematurely on the last attempt if the answer is still wrong
 - [ ] Completion condition reflects the widget's real finish state (all correct, explicit submit, etc.)
 - [ ] `extraData` keys are descriptive and do not conflict with reserved field names (`score`, `maxScore`, `isComplete`, `scoreDisplay`, `timePerProblem`, etc.)
+
+**Browser reporting with a Macintodd ID (only when the teacher asks)**
+- [ ] Follows "macintodd.net Browser Reporting to MathBoard" above and `docs/mathboard-browser-report.md`
+- [ ] No name or class hour is sent; the ID is optional and failures offer Start without MathBoard
+- [ ] Progress writes include `currentScore` and `questionsAnswered`; the final record is sent once from `beforeRecord`
+- [ ] Every student still gets the completion record, which states whether it was sent
 
 **Completion-only widgets (Pattern 2) only**
 - [ ] `publishState` sends `isComplete: true` when the student finishes

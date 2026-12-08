@@ -1,3 +1,7 @@
+## Browser reporting rules for all future widgets · December 8, 2026
+
+- Teacher request: make the MathBoard browser-reporting requirements visible to any widget-building AI. Added a **macintodd.net Browser Reporting to MathBoard (Macintodd ID)** section and checklist items to `docs/webwidget-Design-Guidelines.md`, generalized the AGENTS.md rule (any widget, only when the teacher asks), and rewrote `docs/mathboard-browser-report.md` as a step-by-step recipe with the A2 Quiz as the reference. Documentation only; no widget behavior changed.
+
 ## A2 Quiz: live counts on the MathBoard progress document · December 8, 2026
 
 - MathBoard AI request (teacher confirmed the connection works): every progress write now also sets top-level integers `currentScore` (answered correctly so far) and `questionsAnswered` (answered so far, right or wrong). `progressData` is unchanged. `saveMathBoardProgress(session, state, counts)` takes them as a parameter. No rule changes.
