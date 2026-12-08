@@ -908,7 +908,33 @@ const functionNotationPractice: Lesson = {
     { file: 'algebra-2/function-notation/completed-practice-2.pdf', label: 'Completed Practice 2', title: 'Completed Practice 2', description: 'Second Function Notation practice with classroom solutions, problems 1-23.', kind: 'completed-practice', pages: 2 },
   ],
 }
-export const lessons: Lesson[] = [...originalLessons, ...additionalAlgebraLessons, functionNotationPractice, mathboardLesson, unit1bReviewLesson, writingLinearLesson, ...precalculusLessons, ...testReviewLessons].sort((a, b) =>
+const transformationSections = [
+  {slug:'1c-parent-functions',title:'Parent Functions and Function Families',activities:[
+    {slug:'beta/function-family-graphs',description:'Identify constant, linear, absolute-value, quadratic and cubic families from graphs.'},
+    {slug:'beta/function-family-equations',description:'Recognize parent and transformed function families from equations.'},
+    {slug:'beta/graph-evaluate-parent-functions',description:'Graph and evaluate the five Algebra 2 parent families.'},
+  ]},
+  {slug:'1c-vertical-translations',title:'Vertical Translations',sheet:'1-vertical-translations',activities:[{slug:'beta/a2-vertical-translations',description:'Use k to move a graph up or down and connect the graph to function notation.'}]},
+  {slug:'1c-horizontal-translations',title:'Horizontal Translations',sheet:'2-horizontal-translations',activities:[{slug:'beta/a2-horizontal-translations',description:'Use h to move a graph left or right and interpret the sign inside f(x-h).'}]},
+  {slug:'1c-x-axis-reflections',title:'Reflections over the x-axis',sheet:'3-reflections',activities:[{slug:'beta/a2-reflections',description:'Reflect outputs across the x-axis and connect matching points with g(x)=-f(x).'}]},
+  {slug:'1c-vertical-stretches-shrinks',title:'Vertical Stretches and Shrinks',sheet:'4-vertical-stretches-shrinks',activities:[
+    {slug:'beta/a2-vertical-stretches',description:'Use a to stretch, shrink and reflect outputs vertically.'},
+    {slug:'beta/a2-stretch-reflect',description:'Practice identifying vertical stretches, shrinks and x-axis reflections from graphs and equations.'},
+  ]},
+  {slug:'1c-desmos-mixed-practice',title:'Equations, Function Notation and Desmos',activities:[
+    {slug:'beta/guided-desmos-transformations',description:'Practice graphing, entering equations and checking exact points with Desmos, scratch paper and a keypad.'},
+    {slug:'beta/a2-transformation-sprint',description:'Optional 60-second practice reading transformation equations; class competition uses the teacher go word.'},
+  ]},
+]
+const transformationLessons: Lesson[] = transformationSections.map((section,index)=>({
+  course:'algebra-2',unitSlug:'unit-1c',unit:'Unit 1C',slug:section.slug,title:section.title,number:`Lesson ${index+1}`,sortOrder:index+1,
+  description:section.activities.map(activity=>activity.description).join(' '),goals:section.activities.map(activity=>activity.description),
+  prerequisites:'Function notation, ordered pairs, and the five Algebra 2 parent functions.',concepts:[],videos:[],examples:[],practiceActivities:section.activities,
+  materialSet:'resources',
+  materials:section.sheet?[{kind:'notes',title:'Blank notes',label:'Blank Notes / Data Sheet',description:'Two-sided classroom data sheet for this transformation lesson.',pages:2,file:`algebra-2/a2-transformations-lesson/${section.sheet}-data-sheet.pdf`}]:[],
+  materialsNote:'This section uses the webwidgets below; a separate assignment and answer sheet have not been posted. Use the Test 1C Review link on the Algebra 2 contents page when you are ready for the full review.',
+}))
+export const lessons: Lesson[] = [...originalLessons, ...additionalAlgebraLessons, ...transformationLessons, functionNotationPractice, mathboardLesson, unit1bReviewLesson, writingLinearLesson, ...precalculusLessons, ...testReviewLessons].sort((a, b) =>
   a.course.localeCompare(b.course) || a.unitSlug.localeCompare(b.unitSlug) ||
   (a.sortOrder ?? Number(a.number.match(/\d+/)?.[0] ?? 0)) - (b.sortOrder ?? Number(b.number.match(/\d+/)?.[0] ?? 0))
 )
