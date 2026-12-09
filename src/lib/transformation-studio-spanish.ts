@@ -153,4 +153,8 @@ Your progress	Tu progreso
 Skills completed	Habilidades completadas
 Your work is saved on this iPad for seven days from the first save.	Tu trabajo se guarda en este iPad durante siete días desde el primer guardado.
 You can return to practice from your record.	Puedes volver a la práctica desde tu registro.
+Directions	Instrucciones
+New slide — read the directions	Nueva diapositiva — lee las instrucciones
+Read the directions	Lee las instrucciones
+Skill completed	Habilidad completada
 `

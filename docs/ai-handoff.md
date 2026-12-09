@@ -1170,3 +1170,7 @@ Final page-scope follow-up `909b78b26cd8cd33de65fc6d797776952853293c` is deploye
 ## December 9 — Workshop LaTeX repair
 - Fixed JavaScript string escaping in the reflection whole-output explanation and shrink fraction (String.raw, braced fraction). Split the long reflection equivalence into two typeset rows to fit the iPad question column. Added regression assertions for lost LaTeX escapes/control characters. Generated mathematics suite passes; real browser confirmed rendered reflection and fraction commands. Release verification pending.
 - Published `382f6bf`, primary Vercel succeeded. Live browser confirms two formatted reflection rows and the braced shrink fraction; typecheck/lint/content/model checks and production build passed.
+
+## December 9 — Workshop slide identification and directions
+- Added visible per-skill slide numbers and a New slide/read directions cue. Number briefly highlights on actual slide changes only (not answer edits or restores); reduced motion omits it. Reset the question scroll position when a new slide arrives. Directions now use a larger, bold 20px pale-gold instructional panel on every stage. Grading, saved progress and native snapshots unchanged. Spanish copy included.
+- Model suite and real-browser complete lesson pass, including assertions that slide 1.1 advances to 1.2 after the opening check. Landscape screenshot reviewed. Final release checks pending.
