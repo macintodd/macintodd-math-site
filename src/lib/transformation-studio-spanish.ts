@@ -148,4 +148,9 @@ Skill completed. Choose another section or view your record.	Habilidad completad
 Your checked equations are saved.	Tus ecuaciones comprobadas están guardadas.
 Keep your first correct form and use it as your plan.	Conserva tu primera forma correcta y úsala como guía.
 Use f first. Then substitute its actual formula.	Usa f primero. Después sustituye su fórmula real.
+Save	Guardar
+Your progress	Tu progreso
+Skills completed	Habilidades completadas
+Your work is saved on this iPad for seven days from the first save.	Tu trabajo se guarda en este iPad durante siete días desde el primer guardado.
+You can return to practice from your record.	Puedes volver a la práctica desde tu registro.
 `
