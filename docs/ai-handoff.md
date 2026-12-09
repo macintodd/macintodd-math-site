@@ -1174,3 +1174,4 @@ Final page-scope follow-up `909b78b26cd8cd33de65fc6d797776952853293c` is deploye
 ## December 9 — Workshop slide identification and directions
 - Added visible per-skill slide numbers and a New slide/read directions cue. Number briefly highlights on actual slide changes only (not answer edits or restores); reduced motion omits it. Reset the question scroll position when a new slide arrives. Directions now use a larger, bold 20px pale-gold instructional panel on every stage. Grading, saved progress and native snapshots unchanged. Spanish copy included.
 - Model suite and real-browser complete lesson pass, including assertions that slide 1.1 advances to 1.2 after the opening check. Landscape screenshot reviewed. Final release checks pending.
+- Released `3401446`, primary Vercel succeeded. Full live browser walkthrough passes with numbered slides/noticeable directions through final report. Typecheck, lint, content/model checks and production build pass.
