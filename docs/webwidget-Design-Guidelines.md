@@ -180,8 +180,17 @@ window.MathBoardApplet.publishState({
 |---|---|
 | Student's first action (fresh start only) | Full state with current counts |
 | Student submits / checks an answer | Updated score and enrichment fields |
+| Slider/input changes, graph/point drag or pan/zoom, scratch stroke, selected point, meaningful hover label, tab/dialog change | Full restorable visual state during the interaction, not only after checking an answer |
 | Student completes the final item | Full final state with `isComplete: true` |
 | Student resets / starts over | Zeroed-out state |
+
+**Live secondary-display requirement (December 9, 2026):** Publish every meaningful visual interaction while it is happening. A graph or slider must move on the projector before the teacher lifts their finger. Include unfinished inputs, in-progress scratch strokes, graph expressions and viewport, selected points and visible hover annotations when the widget owns those annotations. A raw cursor movement with no visible state change needs no publication.
+
+- For high-frequency input, coalesce the latest full state in a short bounded window (the current Desmos workspaces use 50 ms). Do not use a trailing debounce that restarts on every event: sustained dragging would prevent publication until release. Do not publish continuously while idle or on every decorative animation frame.
+- Flush pending changes on pointer release/cancel, committed changes and leaving the page. Cancel pending captures before restoring incoming state; suppress changes caused by restore/render and keep the external display read-only. A restore must never echo or replay stale queued work.
+- Publishing a field is insufficient unless the receiver restores it. Verify with separate teacher/projector pages during a held drag or stroke, then verify final convergence, return-to-slide restoration, no initial publication and no receiver echo. Physical MathBoard/TV testing remains a separate check.
+- Preserve each widget's scoring, completion and state-schema compatibility. Native live-state cadence is separate from disk autosaves and opt-in Firebase browser reporting; never add high-frequency database writes. Audit older unbridged widgets explicitly rather than claiming that a shared helper automatically integrates them.
+- Standalone framed Desmos implementations can reuse `public/apps/mathboard-live-capture.js` with their existing guarded full-state capture; request on meaningful changes, flush on release, cancel on restore. The helper itself neither publishes nor owns scoring.
 
 **Do not** call `publishState` on page load. If the student is returning to the slide, `mathBoardAppletSetState` will be called with their saved state — publishing zero at load time would flash incorrect data on the teacher dashboard and risks echoing stale values.
 
@@ -607,6 +616,7 @@ Current website reference: `src/app/apps/beta/function-family-graphs/StarRewards
 - [ ] `isRestoring` flag covers both the data restoration and the subsequent render
 - [ ] `mathBoardAppletSetState` does **not** call `publish()` (no restoration echo)
 - [ ] `customState` contains everything needed to fully restore the student's session
+- [ ] Meaningful continuous changes reach the secondary display during a held drag/stroke; final state converges, pending work cancels on restore, and idle/receiver pages remain quiet
 - [ ] Catalog **Activity Mode** and category describe the activity; neither overrides its chosen reporting pattern
 
 **Scored widgets (Pattern 1) only**
