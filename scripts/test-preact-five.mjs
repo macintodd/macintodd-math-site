@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {preactQuestion,fraction} from '../src/lib/preact-five.ts'
+import {legacyPreactQuestion as preactQuestion,preactQuestion as expandedQuestion,fraction} from '../src/lib/preact-five.ts'
 for(let seed=1;seed<=200;seed++)for(let topic=0;topic<5;topic++)for(let v=0;v<20;v++){
  const q=preactQuestion(topic,v,seed);assert.equal(q.choices.length,4);assert.equal(new Set(q.choices).size,4);assert.ok(q.answer>=0&&q.answer<4);assert.ok(q.solution.length>=3);assert.ok(!/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(q.givens.join('')+q.choices.join('')+q.solution.join('')))
  if(topic===0){assert.equal(q.graph.kind,'trip');assert.equal(q.graph.points.length,6);const p=q.graph.points,flat=p.slice(1).map((point,i)=>point[1]===p[i][1]);assert.equal(flat.filter(Boolean).length,1);const i=flat.indexOf(true);assert.equal(q.choices[q.answer],`\\overline{${'ABCDEF'[i]}${'ABCDEF'[i+1]}}`)}
@@ -9,4 +9,20 @@ for(let seed=1;seed<=200;seed++)for(let topic=0;topic<5;topic++)for(let v=0;v<20
  if(topic===4){assert.equal(q.graph.kind,'points');assert.equal(q.graph.points.length,5);const xs=[...new Set(q.graph.points.map(p=>p[0]))].sort((a,b)=>a-b);assert.equal(q.choices[q.answer],`\\{${xs.join(',')}\\}`);assert.equal(xs.length,4)}
  const n=preactQuestion(topic,v+1,seed);assert.notEqual(JSON.stringify([q.prompt,q.givens,q.graph,q.counts]),JSON.stringify([n.prompt,n.givens,n.graph,n.counts]),`identical consecutive ${topic}`)
 }
-console.log('PASS 20,000 original variants: four unique choices, mathematically verified answers, graph fidelity, nonidentical replacements and LaTeX safety.')
+
+const fmtSet=v=>`\\{${[...new Set(v)].sort((a,b)=>a-b).join(',')}\\}`
+const unit=(n,u='m')=>`${n}\\,\\mathrm{${u}}`,segment=i=>`\\overline{${'ABCDEF'[i]}${'ABCDEF'[i+1]}}`,rate=(n,d)=>`${fraction(n,d)}\\,\\mathrm{m/min}`
+const holds=(a,r,b)=>r==='<'?a<b:r==='>'?a>b:r==='\\le'?a<=b:a>=b
+const seen=Array.from({length:5},()=>new Set())
+for(let seed=1;seed<=150;seed++)for(let topic=0;topic<5;topic++)for(let version=0;version<24;version++){
+ const q=expandedQuestion(topic,version,seed),answer=q.choices[q.answer],d=q.data;seen[topic].add(q.variant);assert.equal(q.choices.length,4);assert.equal(new Set(q.choices).size,4);assert.ok(q.solution.length>=3);assert.ok(!/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(q.givens.join('')+q.choices.join('')+q.solution.join('')))
+ if(topic===0){assert.equal(q.graph.kind,'trip');for(const [x,y]of q.graph.points){assert.equal(x%q.graph.step,0);assert.equal(y%q.graph.distanceStep,0);assert.ok(y<=q.graph.distanceStep*6)}const p=q.graph.points,delta=p.slice(1).map((v,i)=>v[1]-p[i][1]),times=p.slice(1).map((v,i)=>v[0]-p[i][0]),speed=delta.map((v,i)=>Math.abs(v)/times[i]),rest=delta.indexOf(0);assert.equal(delta.filter(v=>v===0).length,1);assert.equal(new Set(speed).size,5)
+  let expected;if([0,1,3,4].includes(d.mode)){const s=d.mode===3?speed.map((v,i)=>delta[i]>0?v:-1):d.mode===4?speed.map((v,i)=>delta[i]<0?v:-1):speed;expected=segment(d.mode===0?rest:s.indexOf(Math.max(...s)))}else if(d.mode===2)expected=unit(Math.max(...p.map(v=>v[1])));else if(d.mode===5)expected=unit(times[rest],'min');else if(d.mode===6)expected=rate(Math.abs(delta[d.segment]),times[d.segment]);else if(d.mode===7)expected=unit(p[d.point][1]);else expected=unit(delta.reduce((a,b)=>a+Math.abs(b),0));assert.equal(answer,expected)
+  assert.notEqual(JSON.stringify(q.graph.points),JSON.stringify(expandedQuestion(topic,version+1,seed).graph.points))
+ }
+ if(topic===1){const {groups,selected}=q.collection,total=groups.reduce((n,g)=>n+g.count,0),fav=selected.reduce((n,i)=>n+groups[i].count,0);assert.equal(answer,fraction(fav,total));assert.ok(groups.length===2||groups.length===3);if(q.variant==='either-color')assert.equal(selected.length,2);if(q.variant==='complement')assert.equal(selected.length,groups.length-1)}
+ if(topic===2){const {a,b,c,d:rhs,rel,bound,desired}=d;assert.notEqual(a,c);for(let x=-15;x<=15;x+=.5)assert.equal(holds(a*x+b,rel,c*x+rhs),holds(x,desired,bound));if(q.variant==='equivalent'||q.variant==='distribute'){assert.equal(answer,`x ${desired} ${bound}`)}else if(q.variant==='solution-value'){assert.equal(q.choices.filter(v=>holds(a*Number(v)+b,rel,c*Number(v)+rhs)).length,1);assert.ok(holds(a*Number(answer)+b,rel,c*Number(answer)+rhs))}else{const expected=desired==='<'?bound-1:desired==='>'?bound+1:bound;assert.equal(Number(answer),expected)}}
+ if(topic===3){const {mode,b,outside,mult,input,offset,exponent}=d;assert.equal(exponent,input+offset);const power=(-b)**exponent,expected=mode===0||mode===4?outside-power:mode===1?outside+power:mode===2?-(b**exponent)+outside:mode===3?mult*power-outside:power-outside;assert.equal(Number(answer),expected)}
+ if(topic===4){assert.equal(q.graph.kind,'points');const p=q.graph.points,xs=[...new Set(p.map(v=>v[0]))],ys=[...new Set(p.map(v=>v[1]))],axis=[1,4,5].includes(d.mode)?ys:xs;assert.ok(p.length>=5&&p.length<=7);if(d.mode<2)assert.equal(answer,fmtSet(axis));else if(d.mode===2||d.mode===4){assert.ok(!axis.includes(Number(answer)));assert.equal(q.choices.filter(v=>!axis.includes(Number(v))).length,1)}else assert.equal(Number(answer),axis.length);for(const [x,y]of p){assert.ok(x>=-4&&x<=7&&y>=-3&&y<=6)}}
+}
+assert.deepEqual(seen.map(s=>s.size),[9,4,4,6,6]);console.log('PASS legacy 20,000 + expanded 18,000 cases; 29 question modes, graph-based speed/distance, grouped probability, signed inequalities, power order and graphical input/output reasoning.')

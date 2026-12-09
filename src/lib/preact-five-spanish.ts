@@ -68,3 +68,89 @@ export function preactTemplate(text:string):string|null{
  if(text.startsWith('Collect the variable terms on the left:'))return text.replace('Collect the variable terms on the left:','Agrupa los términos con variable a la izquierda:')
  return null
 }
+
+const colorWords:Record<string,string>={red:'rojo',blue:'azul',green:'verde',yellow:'amarillo',purple:'morado',white:'blanco',orange:'naranja',black:'negro',pink:'rosa'}
+const objectWords:Record<string,string>={marble:'canica',button:'botón',counter:'ficha',pencil:'lápiz',card:'tarjeta',bead:'cuenta'}
+export function expandedPreactTemplate(text:string):string|null{
+ const group=text.match(/^(red|blue|green|yellow|purple|white|orange|black|pink) (marbles|buttons|counters|pencils|cards|beads)$/);if(group){const nouns:Record<string,string>={marbles:'canicas',buttons:'botones',counters:'fichas',pencils:'lápices',cards:'tarjetas',beads:'cuentas'};let color=colorWords[group[1]];if(!['buttons','pencils'].includes(group[2])&&color.endsWith('o'))color=color.slice(0,-1)+'a';return nouns[group[2]]+' '+(color==='azul'?'azules':color+'s')}
+
+ const m=text.match(/^One (marble|button|counter|pencil|card|bead) is selected at random\. What is the probability that it is (.+)\?$/)
+ if(m){let event=m[2];for(const [en,es] of Object.entries(colorWords))event=event.replace(new RegExp('\\b'+en+'\\b','g'),es);event=event.replace('not ','no sea de color ').replace(' or ',' o ');return `Se elige al azar un objeto (${objectWords[m[1]]}). ¿Cuál es la probabilidad de que ${m[2].startsWith('not ')?event.replace('no sea de color ','no sea '):'sea '+event}?`}
+ const speed=text.match(/^What is the speed during segment ([A-F]{2})\?$/);if(speed)return `¿Cuál es la rapidez durante el segmento ${speed[1]}?`
+ const distance=text.match(/^How far is the object from its start at (\d+) minutes\?$/);if(distance)return `¿A qué distancia del inicio está el objeto a los ${distance[1]} minutos?`
+ const count=text.match(/^There are (\d+) distinct values\.$/);if(count)return `Hay ${count[1]} valores distintos.`
+ if(text.startsWith('Favorable outcomes:'))return text.replace('Favorable outcomes:','Resultados favorables:')
+ if(text.startsWith('Total outcomes:'))return text.replace('Total outcomes:','Resultados totales:')
+ if(text.startsWith('Expand the parentheses first:'))return text.replace('Expand the parentheses first:','Desarrolla primero los paréntesis:')
+ return null
+}
+export const expandedPreactSpanish=`
+Interpret graphs, find simple probabilities, solve linear inequalities, evaluate exponential expressions and identify domains and ranges from plotted points.\tInterpreta gráficas, encuentra probabilidades simples, resuelve desigualdades lineales, evalúa expresiones exponenciales e identifica dominios y rangos a partir de puntos graficados.
+Read inputs and outputs from a graph\tLee entradas y salidas de una gráfica
+Five question types: distance–time graphs, probability, inequalities, exponential evaluation and reading inputs/outputs from graphs.\tCinco tipos: gráficas de distancia y tiempo, probabilidad, desigualdades, evaluación exponencial y lectura de entradas/salidas en gráficas.
+A delivery robot's distance from its charging station is shown.\tSe muestra la distancia de un robot de reparto a su estación de carga.
+A walker's distance from a meeting point is shown.\tSe muestra la distancia de una persona a un punto de encuentro.
+A cyclist's distance from a trail marker is shown.\tSe muestra la distancia de un ciclista a un marcador del sendero.
+Which segment shows no movement?\t¿Qué segmento muestra que no hay movimiento?
+During which segment is the object traveling fastest, regardless of direction?\t¿En qué segmento viaja más rápido el objeto, sin importar la dirección?
+What is the greatest distance the object reaches from its start?\t¿Cuál es la mayor distancia que alcanza el objeto desde el inicio?
+During which segment is the object moving away from its start fastest?\t¿En qué segmento se aleja más rápido del inicio?
+During which segment is the object returning toward its start fastest?\t¿En qué segmento regresa más rápido hacia el inicio?
+How long does the object remain stopped?\t¿Cuánto tiempo permanece detenido el objeto?
+What total distance does the object travel over the whole trip?\t¿Qué distancia total recorre el objeto durante todo el viaje?
+No movement means the distance stays unchanged as time passes.\tNo hay movimiento cuando la distancia permanece igual mientras pasa el tiempo.
+Look for the horizontal segment.\tBusca el segmento horizontal.
+Speed is the distance changed divided by the time elapsed. Use a positive speed even when returning.\tLa rapidez es el cambio de distancia dividido por el tiempo transcurrido. Usa una rapidez positiva incluso al regresar.
+Only consider segments where distance increases.\tConsidera solo los segmentos donde aumenta la distancia.
+Only consider segments where distance decreases.\tConsidera solo los segmentos donde disminuye la distancia.
+Compare steepness in both directions; distance alone is not speed.\tCompara la inclinación en ambas direcciones; la distancia por sí sola no es rapidez.
+The greatest distance is the highest vertical value on the graph.\tLa mayor distancia es el valor vertical más alto en la gráfica.
+Read the distance axis, not the time axis.\tLee el eje de distancia, no el de tiempo.
+Find the horizontal segment.\tEncuentra el segmento horizontal.
+Elapsed time is ending time minus starting time.\tEl tiempo transcurrido es el tiempo final menos el inicial.
+Use the change in distance divided by the change in time.\tUsa el cambio de distancia dividido por el cambio de tiempo.
+Speed is nonnegative, including on a return segment.\tLa rapidez no es negativa, incluso en un segmento de regreso.
+Locate the given time on the horizontal axis.\tUbica el tiempo indicado en el eje horizontal.
+Move to the graph and read the vertical distance.\tVe hasta la gráfica y lee la distancia vertical.
+Total distance counts all movement away and back.\tLa distancia total cuenta todo el recorrido de ida y vuelta.
+Add the absolute change in distance from each segment; stopped time adds no distance.\tSuma el cambio absoluto de distancia de cada segmento; el tiempo detenido no añade distancia.
+Collection contents\tContenido de la colección
+red\trojo
+blue\tazul
+green\tverde
+yellow\tamarillo
+purple\tmorado
+white\tblanco
+orange\tnaranja
+black\tnegro
+pink\trosa
+marbles\tcanicas
+buttons\tbotones
+counters\tfichas
+pencils\tlápices
+cards\ttarjetas
+beads\tcuentas
+Count every item in the collection for the denominator.\tCuenta todos los objetos de la colección para el denominador.
+Either color is a success: add the counts of the two requested colors.\tCualquiera de los dos colores cuenta: suma las cantidades de los dos colores pedidos.
+Not that color means all the other colors count as successes.\tQue no sea de ese color significa que todos los demás colores cuentan como éxitos.
+The requested color gives the favorable outcomes.\tEl color pedido da los resultados favorables.
+Which value of x satisfies the inequality?\t¿Qué valor de x satisface la desigualdad?
+What is the largest integer that satisfies this inequality?\t¿Cuál es el mayor entero que satisface esta desigualdad?
+What is the smallest integer that satisfies this inequality?\t¿Cuál es el menor entero que satisface esta desigualdad?
+Which inequality gives the complete solution set?\t¿Qué desigualdad da el conjunto solución completo?
+Dividing by a negative number reverses the inequality sign.\tDividir por un número negativo invierte el signo de desigualdad.
+Dividing by a positive number keeps the inequality sign.\tDividir por un número positivo conserva el signo de desigualdad.
+A strict inequality excludes the boundary. An inclusive inequality allows it.\tUna desigualdad estricta excluye el límite. Una inclusiva lo permite.
+Substitute the chosen value to confirm both sides make a true inequality.\tSustituye el valor elegido para confirmar que la desigualdad es verdadera.
+Substitute the input into the exponent before evaluating the power.\tSustituye la entrada en el exponente antes de evaluar la potencia.
+Parentheses matter: a negative base raised to an even power is positive; a leading minus sign is applied after the power.\tLos paréntesis importan: una base negativa elevada a una potencia par es positiva; un signo menos delante se aplica después de la potencia.
+Which set is the domain of the plotted relation?\t¿Qué conjunto es el dominio de la relación graficada?
+Which set is the range of the plotted relation?\t¿Qué conjunto es el rango de la relación graficada?
+Which value is NOT an input represented in the graph?\t¿Qué valor NO es una entrada representada en la gráfica?
+How many distinct input values does this relation have?\t¿Cuántos valores de entrada distintos tiene esta relación?
+Which value is NOT an output represented in the graph?\t¿Qué valor NO es una salida representada en la gráfica?
+How many distinct output values does this relation have?\t¿Cuántos valores de salida distintos tiene esta relación?
+Inputs are x-coordinates: read them horizontally.\tLas entradas son coordenadas x: léelas horizontalmente.
+Outputs are y-coordinates: read them vertically.\tLas salidas son coordenadas y: léelas verticalmente.
+A repeated coordinate is included only once in a domain or range.\tUna coordenada repetida se incluye solo una vez en el dominio o rango.
+`
