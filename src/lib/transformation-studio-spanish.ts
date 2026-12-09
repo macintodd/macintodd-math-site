@@ -1,0 +1,151 @@
+export const studioSpanish=`
+Write the Transformation: Function Workshop	Escribe la transformación: Taller de funciones
+One function. Four kinds of moves.	Una función. Cuatro tipos de cambios.
+Write transformed functions in terms of f and explicitly, including transformations of an already transformed function.	Escribe funciones transformadas en términos de f y explícitamente, incluso al transformar una función que ya está transformada.
+Explore four skills.	Explora cuatro habilidades.
+Write both forms.	Escribe ambas formas.
+Transform an already transformed function.	Transforma una función que ya está transformada.
+Explore vertical/horizontal translations, x-axis reflections, and vertical scaling; write f-notation and explicit equations.	Explora traslaciones verticales y horizontales, reflexiones sobre el eje x y escalas verticales; escribe notación f y ecuaciones explícitas.
+Three quick checks in a row and one two-form written check per skill, then a final challenge. Two points per completed goal, 10 total; retries support learning.	Tres respuestas rápidas seguidas y un problema escrito de dos formas por habilidad; después, un reto final. Dos puntos por meta completada, 10 en total; puedes reintentar para aprender.
+Real Desmos, scratch work, math keypad and highlighted rules; free section navigation, optional streak keepers, seven-day resume and named completion records.	Desmos, borrador, teclado matemático y reglas resaltadas; navegación libre, protectores de racha opcionales, reanudación por siete días y registro final con tu nombre.
+Vertical translations	Traslaciones verticales
+Horizontal translations	Traslaciones horizontales
+Reflections over the x-axis	Reflexiones sobre el eje x
+Vertical stretches & shrinks	Estiramientos y compresiones verticales
+Final challenge: transform a transformed function	Reto final: transforma una función ya transformada
+THE FUNCTION WORKSHOP	EL TALLER DE FUNCIONES
+Make a move.	Haz un cambio.
+Stop & save	Detener y guardar
+My record	Mi registro
+Scratch	Borrador
+Rules	Reglas
+Try it. Notice it. Explain it.	Prueba. Observa. Explica.
+Clear Desmos	Borrar Desmos
+A place to think.	Un espacio para pensar.
+My answer → Desmos	Mi respuesta → Desmos
+Plot given f	Graficar f dada
+A little help	Una pista
+Transformation Rules	Reglas de transformación
+Outside changes outputs.	Los cambios exteriores afectan los resultados.
+Inside changes inputs; outside changes outputs.	Los cambios interiores afectan las entradas; los exteriores, los resultados.
+Reflect the whole old output.	Refleja todo el resultado anterior.
+Multiply every part of the old output.	Multiplica cada parte del resultado anterior.
+Use the given function as one complete object.	Usa la función dada como un objeto completo.
+Vertical reflection · x-axis	Reflexión vertical · eje x
+Horizontal reflection · y-axis	Reflexión horizontal · eje y
+Horizontal dilation	Dilatación horizontal
+The highlighted rules are today’s focus. Y-axis reflections and horizontal dilations are reference only.	Las reglas resaltadas son el enfoque actual. Las reflexiones sobre el eje y y las dilataciones horizontales son solo de referencia.
+Give Desmos a function	Dale una función a Desmos
+On line 1, type f(x)=x². You are giving the function a name so Desmos can use it.	En la línea 1, escribe f(x)=x². Le das un nombre a la función para que Desmos pueda usarla.
+A function is an input → output rule	Una función es una regla de entrada → resultado
+On line 2, type f(2). Desmos should show 4. That means the graph contains the point (2, 4).	En la línea 2, escribe f(2). Desmos debe mostrar 4. Esto significa que la gráfica contiene el punto (2, 4).
+Make that ordered pair visible	Haz visible ese par ordenado
+On line 3, type (2,4). Open the point’s settings (press and hold its colored icon) and turn on Label.	En la línea 3, escribe (2,4). Abre las opciones del punto (mantén pulsado su icono) y activa Label (etiqueta).
+Make room for a new move	Haz espacio para un cambio nuevo
+Delete lines 2 and 3. Keep the definition f(x)=x² on line 1.	Borra las líneas 2 y 3. Conserva la definición f(x)=x² en la línea 1.
+Change every output	Cambia cada resultado
+On line 2, type f(x)+2. Compare the two graphs. How did the new graph move?	En la línea 2, escribe f(x)+2. Compara las dos gráficas. ¿Cómo se movió la nueva?
+Same instruction. Different function.	La misma instrucción. Una función diferente.
+Change line 1 to f(x)=|x|. Keep f(x)+2 on line 2. The graph still moves up 2. Using f gives the same instruction for any given function.	Cambia la línea 1 a f(x)=|x|. Conserva f(x)+2 en la línea 2. La nueva gráfica sigue subiendo 2. Usar f permite dar instrucciones sin reescribir su fórmula.
+Two ways to write the same rule	Dos formas de escribir la misma regla
+In terms of f means using the name f. Explicit means writing the actual formula instead: replace f(x) with |x|. Open Rules to see the highlighted vertical translation.	En términos de f significa usar el nombre f. Explícita significa escribir la fórmula real: reemplaza f(x) con |x|. Abre Reglas para ver la traslación vertical resaltada.
+Change the input	Cambia la entrada
+Define f(x)=x². On another line type f(x−3). Compare the vertices. How did the new graph move?	Define f(x)=x². En otra línea escribe f(x−3). Compara los vértices. ¿Cómo se movió la nueva gráfica?
+Inside changes inputs. Outside changes outputs.	Adentro cambian las entradas. Afuera cambian los resultados.
+A right shift uses x−h inside f. Add k outside for a vertical shift. Your last checks will combine the two moves.	Para mover a la derecha, usa x−h dentro de f. Suma k afuera para una traslación vertical. Las últimas preguntas combinan ambos cambios.
+Reflect an entire function	Refleja una función completa
+Define f(x)=|x−1|+2. Graph −f(x). The old output f(0)=3 becomes −3. Choose the axis that the graph reflected over.	Define f(x)=|x−1|+2. Grafica −f(x). El resultado anterior f(0)=3 se convierte en −3. Elige el eje de reflexión.
+The constant is part of the old output	La constante forma parte del resultado anterior
+The negative sign applies to everything in f: −(|x−1|+2)=−|x−1|−2. The +2 changes sign too.	El signo negativo afecta todo en f: −(|x−1|+2)=−|x−1|−2. El +2 también cambia de signo.
+Multiply the output	Multiplica el resultado
+Define f(x)=|x|. Graph 2f(x). At x=1, the old output is 1 and the new output is 2. Enter the new output.	Define f(x)=|x|. Grafica 2f(x). Cuando x=1, el resultado anterior es 1 y el nuevo es 2. Escribe el nuevo resultado.
+A fraction makes a vertical shrink	Una fracción produce una compresión vertical
+Replace line 2 with (1/2)f(x). At x=2 the old output is 2. What is the new output?	Reemplaza la línea 2 con (1/2)f(x). Cuando x=2, el resultado anterior es 2. ¿Cuál es el nuevo?
+Keep the whole old output together	Conserva todo el resultado anterior junto
+If f already has a constant, that constant gets multiplied too. A vertical shrink is a multiplier between 0 and 1. A negative multiplier also reflects over the x-axis.	Si f ya tiene una constante, esa constante también se multiplica. Una compresión vertical usa un factor entre 0 y 1. Un factor negativo también refleja sobre el eje x.
+Start quick checks	Iniciar preguntas rápidas
+Check Desmos & my answer	Comprobar Desmos y mi respuesta
+Choose the new rule	Elige la regla nueva
+Build a streak keeper	Gana un protector de racha
+Use the name f — in terms of f.	Usa el nombre f: en términos de f.
+Write the actual formula — explicitly.	Escribe la fórmula real: explícitamente.
+Which expression gives g(x) in terms of f(x)?	¿Qué expresión da g(x) en términos de f(x)?
+Which expression gives g(x) explicitly?	¿Qué expresión da g(x) explícitamente?
+Three quick checks, then one problem written both ways.	Tres preguntas rápidas y después un problema escrito de ambas formas.
+Good noticing. Keep going.	Buena observación. Sigue adelante.
+Your turn. Write it two ways.	Tu turno. Escríbela de dos formas.
+Transform a transformed function	Transforma una función ya transformada
+In terms of f:	En términos de f:
+use the name f.	usa el nombre f.
+Explicit:	Explícita:
+replace f with its actual formula.	reemplaza f con su fórmula real.
+1 · In terms of f(x)	1 · En términos de f(x)
+2 · Explicit formula	2 · Fórmula explícita
+Check this form	Comprobar esta forma
+Check explicit form	Comprobar fórmula explícita
+Check my choice	Comprobar mi elección
+Write both forms	Escribir ambas formas
+Next quick check	Siguiente pregunta rápida
+Another quick check	Otra pregunta rápida
+Claim this skill	Confirmar esta habilidad
+Try a fresh question	Probar una pregunta nueva
+Your f-notation is correct. Now replace f with its formula.	Tu notación f es correcta. Ahora reemplaza f con su fórmula.
+Both forms are correct!	¡Ambas formas son correctas!
+Three in a row! A keeper is yours. Now write one rule in both forms.	¡Tres seguidas! Ganaste un protector. Ahora escribe una regla de ambas formas.
+Streak keeper earned! Take it to your next skill, or keep practicing.	¡Protector ganado! Úsalo en la siguiente habilidad o sigue practicando.
+Skill locked in.	Habilidad dominada.
+Completed correctly	Completado correctamente
+I know how to translate a function vertically by adding or subtracting a number!	¡Sé trasladar una función verticalmente sumando o restando un número!
+I know how to translate a function horizontally by changing its input!	¡Sé trasladar una función horizontalmente cambiando su entrada!
+I know how to reflect a function over the x-axis by changing every output’s sign!	¡Sé reflejar una función sobre el eje x cambiando el signo de cada resultado!
+I know how to stretch or shrink a function vertically by multiplying every output!	¡Sé estirar o comprimir una función verticalmente multiplicando cada resultado!
+I can transform a function that has already been transformed!	¡Puedo transformar una función que ya está transformada!
+Your two checked equations are the evidence. Can you explain the move?	Tus dos ecuaciones comprobadas son la evidencia. ¿Puedes explicar el cambio?
+YES — I’ve got this!	¡SÍ, lo entiendo!
+Not yet. Show me the rule.	Aún no. Muéstrame la regla.
+Another skill is yours. Your progress is saved.	Dominaste otra habilidad. Tu progreso está guardado.
+You transformed a function that had already been transformed. That is the goal.	Transformaste una función que ya estaba transformada. Esa es la meta.
+Keep going	Seguir
+Next skill	Siguiente habilidad
+Earn another streak keeper	Ganar otro protector de racha
+Get my record	Obtener mi registro
+Goals completed	Metas completadas
+Keepers earned	Protectores ganados
+Keepers used	Protectores usados
+Four skills learned. Final challenge completed.	Cuatro habilidades dominadas. Reto final completado.
+How independently can you write transformed functions in terms of f and explicitly, including transformations of an already transformed function?	¿Con qué independencia puedes escribir funciones transformadas en términos de f y explícitamente, incluso al transformar una función ya transformada?
+Explore → Choose → Write	Explora → Elige → Escribe
+Final challenge	Reto final
+keepers	protectores
+Moved it	Se movió
+Direction	Dirección
+New output	Nuevo resultado
+Add or subtract AFTER the whole function: this changes every output.	Suma o resta DESPUÉS de toda la función: esto cambia cada resultado.
+Replace x everywhere inside f. For a move right, use x minus the distance. Keep any vertical change outside.	Reemplaza cada x dentro de f. Para mover a la derecha, resta la distancia a x. Conserva el cambio vertical afuera.
+The minus sign changes the ENTIRE old output, including any constant already in f.	El signo menos cambia TODO el resultado anterior, incluida cualquier constante que ya tenga f.
+Multiply the ENTIRE old output. Distribute to the outside constant too, then make the requested translations.	Multiplica TODO el resultado anterior. Distribuye también a la constante exterior; luego aplica las traslaciones indicadas.
+First replace x with x+3 in the GIVEN f. Then multiply the entire result by −2 and add 4.	Primero reemplaza x con x+3 en la f DADA. Luego multiplica todo el resultado por −2 y suma 4.
+Use the name f in this box. You will write the actual formula in the next box.	Usa el nombre f en este campo. Escribirás la fórmula real en el siguiente.
+Explicit means replace f with its actual formula. Your first answer is already correct.	Explícita significa reemplazar f con su fórmula real. Tu primera respuesta ya es correcta.
+Write your expression first.	Escribe primero tu expresión.
+Choose an expression first.	Elige primero una expresión.
+Desmos is still loading. Check your connection and try again.	Desmos sigue cargando. Revisa tu conexión e inténtalo de nuevo.
+First define f(x) on line 1. Use the name f so Desmos can use it again.	Primero define f(x) en la línea 1. Usa el nombre f para que Desmos pueda volver a usarla.
+Check line 1. The definition of f needs to match the function in the directions.	Revisa la línea 1. La definición de f debe coincidir con la función de las instrucciones.
+Type f(2) on a new line. It asks Desmos for the output when the input is 2.	Escribe f(2) en una línea nueva. Esto pide el resultado cuando la entrada es 2.
+Add (2,4), then press and hold the point’s colored icon and turn on Label.	Añade (2,4), mantén pulsado el icono del punto y activa Label.
+Delete the f(2) line and the (2,4) line. Leave your f(x) definition.	Borra la línea f(2) y la línea (2,4). Conserva tu definición de f(x).
+Enter the requested expression using f on another Desmos line. Keep the given definition of f.	Escribe la expresión indicada usando f en otra línea de Desmos. Conserva la definición dada de f.
+Compare outputs at the same input: every point is 2 higher. Which direction is that?	Compara los resultados para la misma entrada: cada punto está 2 más alto. ¿En qué dirección?
+The new vertex occurs when x−3=0, so x=3. Compare it with the old vertex at x=0.	El nuevo vértice ocurre cuando x−3=0, así que x=3. Compáralo con el vértice anterior en x=0.
+At x=0 the old output is 3; −f(0) is −3. The x-coordinate stays the same.	Cuando x=0, el resultado anterior es 3; −f(0) es −3. La coordenada x no cambia.
+Multiply the old output 1 by 2.	Multiplica el resultado anterior 1 por 2.
+Take one half of the old output 2.	Toma la mitad del resultado anterior 2.
+Read the highlighted rule. Your checked equations are saved. Use Claim this skill when you are ready.	Lee la regla resaltada. Tus ecuaciones comprobadas están guardadas. Usa Confirmar esta habilidad cuando estés listo.
+Use Desmos’s own keyboard for this step. Open Desmos and tap an expression line.	Usa el teclado de Desmos en este paso. Abre Desmos y toca una línea de expresión.
+The app keypad is for answer boxes on the left.	El teclado de la actividad es para los campos de respuesta a la izquierda.
+Skill completed. Choose another section or view your record.	Habilidad completada. Elige otra sección o consulta tu registro.
+Your checked equations are saved.	Tus ecuaciones comprobadas están guardadas.
+Keep your first correct form and use it as your plan.	Conserva tu primera forma correcta y úsala como guía.
+Use f first. Then substitute its actual formula.	Usa f primero. Después sustituye su fórmula real.
+`
