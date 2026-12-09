@@ -1,3 +1,4 @@
+import {interceptTitle,interceptInfo} from '../lib/transformation-intercept.ts'
 import {studioTitle,studioInfo} from '../lib/transformation-studio-info.ts'
 import {guidedInfo} from '../lib/guided-desmos-info.ts'
 import {warmupTitle,warmupInfo} from '../lib/transformation-warmup.ts'
@@ -27,6 +28,7 @@ const p=(slug:string):LessonReference=>({course:'precalculus',slug})
 // The A2 sequence also appears in the Transformations course disclosures; Beta/All retain their sequence heading.
 export const a2TransformationSequence='A2 Transformation Sequence'
 export const practiceApps:PracticeApp[]=[
+ {slug:'beta/transformation-intercept',title:interceptTitle,description:interceptInfo.map(b=>`${b.label}: ${b.value}`).join(' '),descriptionBullets:interceptInfo,category:'Games',courses:['algebra-2','precalculus'],lessons:[],note:'Beta · ten falling targets · translations · three speeds'},
  {slug:'beta/transformation-studio',title:studioTitle,description:studioInfo.map(b=>`${b.label}: ${b.value}`).join(' '),descriptionBullets:studioInfo,category:'Transformations',courses:['algebra-2','precalculus'],lessons:[],note:'Beta · four freely accessible skills + a final challenge · Internet required for Desmos · seven-day resume'},
  {slug:'beta/transformations-test-review',title:'Transformations Test Review · 15 Questions',description:'Static, any-order review of the transformations test skills.',descriptionBullets:[{label:'Skills',value:'Function families, graph recognition, equations, h/k shifts, vertical scaling and x-axis reflections.'},{label:'Scoring',value:'One point per question solved correctly, including a fresh version after a miss; 15 points possible. First-try results and attempts are recorded separately.'},{label:'Special Features',value:'One-answer questions; graph and equation choices; Desmos, keypad and scratch paper; fresh versions after misses; downloadable completion image.'}],category:'Transformations',courses:['algebra-2'],lessons:[],note:'Beta · 15 questions · multiple versions · MathBoard scoring · local completion image'},
  {slug:'warm-ups/transformations',title:warmupTitle,description:warmupInfo.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:warmupInfo,category:'Warm-ups',courses:['algebra-2'],lessons:[],note:'Five paper-matched fill-in answers · teacher-reviewable partial credit · class-period timing'},
