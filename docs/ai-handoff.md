@@ -1,3 +1,10 @@
+## PreACT Practice Lab · Skills 6–10 (beta) · December 9, 2026
+
+- Teacher request: a widget like `/apps/beta/preact-five` for questions 6–10 of the PreACT 2026 Fall document. New `/apps/beta/preact-six-ten`: midpoints/endpoints, quadrants, angles formed by three diameters, graphs of linear inequalities, scatterplots and correlation. Original parallel questions only; the PDF is not in the repository. Same streak/star scoring, tabs, local save and CompletionFlow as PreACT Five; Spanish-first like PreACT Five; no MathBoard reporting. See `docs/preact-six-ten.md`.
+- Files: `src/lib/preact-six-ten.ts`, `src/lib/preact-six-ten-spanish.ts` (+ hook in `src/lib/beta-spanish.ts`), `src/app/apps/beta/preact-six-ten/` (page, Lab, Figure, CSS; reuses PreACT Five's Calculator and CSS), card in `src/content/practice-apps.ts`, skill text in `src/lib/scorecard.ts`, `scripts/test-preact-six-ten.mjs`.
+- Validation: typecheck, lint, check:content, test-preact-six-ten (12,800 questions), test-preact-five, test-beta-spanish, test-app-directory, production build; Playwright at 1280 and 390 wide: all five skills render, no KaTeX errors or horizontal overflow, check/replacement, Spanish (fixed prose pieces between math in skill 9 prompts and feedback), graph choices. test-widget-cards still has its pre-existing guided-desmos-transformations failure (same on main). The only browser 404 is the site-wide /favicon.ico.
+- Deployment: pending.
+
 ## Browser reporting rules for all future widgets · December 8, 2026
 
 - Teacher request: make the MathBoard browser-reporting requirements visible to any widget-building AI. Added a **macintodd.net Browser Reporting to MathBoard (Macintodd ID)** section and checklist items to `docs/webwidget-Design-Guidelines.md`, generalized the AGENTS.md rule (any widget, only when the teacher asks), and rewrote `docs/mathboard-browser-report.md` as a step-by-step recipe with the A2 Quiz as the reference. Documentation only; no widget behavior changed.

@@ -2,6 +2,7 @@ import {skillGoals,skillTitles,type RigidSkill} from './rigid-skills.ts'
 import {practiceApps} from '@/content/practice-apps'
 export const reportColors={activity:'#174d8c',student:'#653d91',score:'#087366',text:'#111111',muted:'#425466',paper:'#ffffff'}
 const skills:Record<string,string>={
+ 'beta/preact-six-ten':'Find midpoints and endpoints, locate quadrants, find angles formed by diameters, match linear inequalities to their graphs and recognize correlation in scatterplots.',
  'beta/preact-five':'Interpret graphs, find simple probabilities, solve linear inequalities, evaluate exponential expressions and identify domains and ranges from plotted points.',
  'beta/transformation-intercept':'Write translations of quadratic and absolute-value functions to place their vertex at a specified point.',
  'beta/transformation-studio':'Write transformed functions in terms of f and explicitly, including transformations of an already transformed function.',

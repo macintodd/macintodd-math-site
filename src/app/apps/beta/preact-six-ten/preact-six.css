@@ -1,0 +1,12 @@
+/* PreACT Practice Lab · Skills 6–10: figures and graph answer choices (shared lab styles come from preact-five) */
+.preact6-lab h2 .katex{font-size:1.05em}
+.preact6-figure{display:block;width:100%;max-width:360px;margin:8px auto;font:14px Arial;fill:#294957}
+.preact6-figure text{fill:#294957}
+.preact6-figure-wrap{max-width:330px;margin:8px auto}
+.preact6-graph{display:block;width:100%;height:auto}
+.preact6-graph text{font:11px Arial;fill:#294957}
+.preact6-lab .preact6-graph-choices{grid-template-columns:repeat(2,minmax(0,1fr))}
+.preact6-lab .preact6-graph-choices button{flex-direction:column;align-items:stretch;gap:4px;padding:6px 8px 8px}
+.preact6-lab .preact6-graph-choices button>b{align-self:flex-start}
+.preact6-lab .preact6-graph-choices .preact6-graph{max-width:220px;margin:0 auto}
+@media(max-width:760px){.preact6-lab .preact6-graph-choices{gap:6px}.preact6-lab .preact6-graph-choices button{padding:4px}}
