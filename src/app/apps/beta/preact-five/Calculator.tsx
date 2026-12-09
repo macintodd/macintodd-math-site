@@ -1,0 +1,14 @@
+'use client'
+import {useEffect,useRef,useState} from 'react'
+import {desmosScript} from '@/lib/desmos-config'
+import {useWidgetLanguage} from '@/components/practice/BilingualWidget'
+// The existing Desmos integration declares the API type globally.
+import type {} from '../systems-desmos/DesmosPanel'
+let loading:Promise<void>|null=null
+function load(){if(window.Desmos)return Promise.resolve();if(!loading)loading=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=desmosScript;script.onload=()=>window.Desmos?resolve():reject(Error());script.onerror=()=>{loading=null;script.remove();reject(Error())};document.head.append(script)});return loading}
+export default function Calculator({saved,onChange}:{saved?:unknown;onChange:(state:unknown)=>void}){
+ const el=useRef<HTMLDivElement>(null),change=useRef(onChange),initial=useRef(saved),calc=useRef<ReturnType<NonNullable<Window['Desmos']>['GraphingCalculator']>|null>(null),[failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0),{language,translate:t}=useWidgetLanguage()
+ useEffect(()=>{change.current=onChange},[onChange])
+ useEffect(()=>{let active=true,resize:ResizeObserver|undefined;load().then(()=>{if(!active||!el.current||!window.Desmos)return;const c=window.Desmos.GraphingCalculator(el.current,{expressions:true,keypad:true,fontSize:17,language});calc.current=c;if(initial.current)c.setState(initial.current);else c.setMathBounds({left:-8,right:8,bottom:-8,top:8});c.observeEvent('change',(_,e)=>{if(e.isUserInitiated){initial.current=c.getState();change.current(initial.current)}});resize=new ResizeObserver(()=>c.resize());resize.observe(el.current)}).catch(()=>active&&setFailed(true));return()=>{active=false;resize?.disconnect();calc.current?.destroy();calc.current=null}},[attempt,language])
+ return <div className="preact-calculator">{failed&&<div role="alert"><p>{t('Desmos could not load. Your questions and scratch paper still work.')}</p><button onClick={()=>{setFailed(false);setAttempt(n=>n+1)}}>{t('Retry Desmos')}</button></div>}<div ref={el} data-no-translate aria-label="Desmos graphing calculator"/></div>
+}
