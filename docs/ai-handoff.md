@@ -3,7 +3,7 @@
 - Teacher request: a widget like `/apps/beta/preact-five` for questions 6–10 of the PreACT 2026 Fall document. New `/apps/beta/preact-six-ten`: midpoints/endpoints, quadrants, angles formed by three diameters, graphs of linear inequalities, scatterplots and correlation. Original parallel questions only; the PDF is not in the repository. Same streak/star scoring, tabs, local save and CompletionFlow as PreACT Five; Spanish-first like PreACT Five; no MathBoard reporting. See `docs/preact-six-ten.md`.
 - Files: `src/lib/preact-six-ten.ts`, `src/lib/preact-six-ten-spanish.ts` (+ hook in `src/lib/beta-spanish.ts`), `src/app/apps/beta/preact-six-ten/` (page, Lab, Figure, CSS; reuses PreACT Five's Calculator and CSS), card in `src/content/practice-apps.ts`, skill text in `src/lib/scorecard.ts`, `scripts/test-preact-six-ten.mjs`.
 - Validation: typecheck, lint, check:content, test-preact-six-ten (12,800 questions), test-preact-five, test-beta-spanish, test-app-directory, production build; Playwright at 1280 and 390 wide: all five skills render, no KaTeX errors or horizontal overflow, check/replacement, Spanish (fixed prose pieces between math in skill 9 prompts and feedback), graph choices. test-widget-cards still has its pre-existing guided-desmos-transformations failure (same on main). The only browser 404 is the site-wide /favicon.ico.
-- Deployment: published to main at 9a0841c; both Vercel deployments reported success; live page returns 200.
+- Deployment: published to main at 9a0841c; both Vercel deployments reported success (the live page could not be fetched from the cloud sandbox).
 
 ## Browser reporting rules for all future widgets · December 8, 2026
 
