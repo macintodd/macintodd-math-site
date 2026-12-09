@@ -1166,3 +1166,6 @@ Final page-scope follow-up `909b78b26cd8cd33de65fc6d797776952853293c` is deploye
 - Validation: generated-problem suite, typecheck, lint/content checks pass. Real browser full lesson/report walkthrough passes with added Save identity/tab and landscape workbench-height assertions; screenshot visually checked. Final build/deployment verification pending.
 
 - Released compact layout as `5de16b4`; primary Vercel deployment succeeded. Full committed browser walkthrough passed on macintodd.net including the new Save tab/name/hour, no duplicate banner, taller iPad workbench, all five mastery goals and final completion image. Production build passed. No physical iPad testing claimed.
+
+## December 9 — Workshop LaTeX repair
+- Fixed JavaScript string escaping in the reflection whole-output explanation and shrink fraction (String.raw, braced fraction). Split the long reflection equivalence into two typeset rows to fit the iPad question column. Added regression assertions for lost LaTeX escapes/control characters. Generated mathematics suite passes; real browser confirmed rendered reflection and fraction commands. Release verification pending.

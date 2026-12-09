@@ -37,11 +37,11 @@ const explore=[
  ],
  [
  {title:'Reflect an entire function',text:'Define f(x)=|x−1|+2. Graph −f(x). The old output f(0)=3 becomes −3. Choose the axis that the graph reflected over.',math:'g(x)=-f(x)',test:'reflection',fields:true},
- {title:'The constant is part of the old output',text:'The negative sign applies to everything in f: −(|x−1|+2)=−|x−1|−2. The +2 changes sign too.',math:'g(x)=-\left(|x-1|+2\right)=-|x-1|-2',test:'read'}
+ {title:'The constant is part of the old output',text:'The negative sign applies to everything in f: −(|x−1|+2)=−|x−1|−2. The +2 changes sign too.',math:String.raw`g(x)=-\left(|x-1|+2\right)=-|x-1|-2`,mathLines:[String.raw`g(x)=-\left(|x-1|+2\right)`,'g(x)=-|x-1|-2'],test:'read'}
  ],
  [
  {title:'Multiply the output',text:'Define f(x)=|x|. Graph 2f(x). At x=1, the old output is 1 and the new output is 2. Enter the new output.',math:'g(1)=2f(1)',test:'stretch',fields:true},
- {title:'A fraction makes a vertical shrink',text:'Replace line 2 with (1/2)f(x). At x=2 the old output is 2. What is the new output?',math:'g(2)=\frac12 f(2)',test:'shrink',fields:true},
+ {title:'A fraction makes a vertical shrink',text:'Replace line 2 with (1/2)f(x). At x=2 the old output is 2. What is the new output?',math:String.raw`g(2)=\frac{1}{2}f(2)`,test:'shrink',fields:true},
  {title:'Keep the whole old output together',text:'If f already has a constant, that constant gets multiplied too. A vertical shrink is a multiplier between 0 and 1. A negative multiplier also reflects over the x-axis.',math:'g(x)=af(x)',test:'read'}
  ]
 ];
