@@ -25,7 +25,7 @@ const explore=[
  [
  {title:'Give Desmos a function',text:'On line 1, type f(x)=x². You are giving the function a name so Desmos can use it.',math:'f(x)=x^2',test:'parent'},
  {title:'A function is an input → output rule',text:'On line 2, type f(2). Desmos should show 4. That means the graph contains the point (2, 4).',math:'f(2)=4',test:'evaluate'},
- {title:'Make that ordered pair visible',text:'On line 3, type (2,4). Open the point’s settings (press and hold its colored icon) and turn on Label.',math:'(2,4)',test:'point'},
+ {title:'Make that ordered pair visible',text:'On line 3, type (2,4). Check the box next to Label.',math:'(2,4)',test:'point'},
  {title:'Make room for a new move',text:'Delete lines 2 and 3. Keep the definition f(x)=x² on line 1.',math:'f(x)=x^2',test:'clear'},
  {title:'Change every output',text:'On line 2, type f(x)+2. Compare the two graphs. How did the new graph move?',math:'f(x)+2',test:'vertical',fields:true},
  {title:'Same instruction. Different function.',text:'Change line 1 to f(x)=|x|. Keep f(x)+2 on line 2. The graph still moves up 2. Using f gives the same instruction for any given function.',math:'g(x)=f(x)+2',test:'swap'},

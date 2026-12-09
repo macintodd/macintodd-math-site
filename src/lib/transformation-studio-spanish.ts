@@ -40,7 +40,7 @@ On line 1, type f(x)=x². You are giving the function a name so Desmos can use i
 A function is an input → output rule	Una función es una regla de entrada → resultado
 On line 2, type f(2). Desmos should show 4. That means the graph contains the point (2, 4).	En la línea 2, escribe f(2). Desmos debe mostrar 4. Esto significa que la gráfica contiene el punto (2, 4).
 Make that ordered pair visible	Haz visible ese par ordenado
-On line 3, type (2,4). Open the point’s settings (press and hold its colored icon) and turn on Label.	En la línea 3, escribe (2,4). Abre las opciones del punto (mantén pulsado su icono) y activa Label (etiqueta).
+On line 3, type (2,4). Check the box next to Label.	En la línea 3, escribe (2,4). Marca la casilla junto a Label (etiqueta).
 Make room for a new move	Haz espacio para un cambio nuevo
 Delete lines 2 and 3. Keep the definition f(x)=x² on line 1.	Borra las líneas 2 y 3. Conserva la definición f(x)=x² en la línea 1.
 Change every output	Cambia cada resultado
@@ -133,7 +133,7 @@ Desmos is still loading. Check your connection and try again.	Desmos sigue carga
 First define f(x) on line 1. Use the name f so Desmos can use it again.	Primero define f(x) en la línea 1. Usa el nombre f para que Desmos pueda volver a usarla.
 Check line 1. The definition of f needs to match the function in the directions.	Revisa la línea 1. La definición de f debe coincidir con la función de las instrucciones.
 Type f(2) on a new line. It asks Desmos for the output when the input is 2.	Escribe f(2) en una línea nueva. Esto pide el resultado cuando la entrada es 2.
-Add (2,4), then press and hold the point’s colored icon and turn on Label.	Añade (2,4), mantén pulsado el icono del punto y activa Label.
+Add (2,4), then check the box next to Label.	Añade (2,4) y marca la casilla junto a Label (etiqueta).
 Delete the f(2) line and the (2,4) line. Leave your f(x) definition.	Borra la línea f(2) y la línea (2,4). Conserva tu definición de f(x).
 Enter the requested expression using f on another Desmos line. Keep the given definition of f.	Escribe la expresión indicada usando f en otra línea de Desmos. Conserva la definición dada de f.
 Compare outputs at the same input: every point is 2 higher. Which direction is that?	Compara los resultados para la misma entrada: cada punto está 2 más alto. ¿En qué dirección?
