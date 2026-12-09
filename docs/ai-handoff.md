@@ -1178,3 +1178,4 @@ Final page-scope follow-up `909b78b26cd8cd33de65fc6d797776952853293c` is deploye
 
 ## December 9 — Desmos Label wording
 - Teacher-requested copy correction: opening point step and missing-label hint now say to check the box next to Label; Spanish updated. Label correctness check unchanged.
+- Released `c111c14`; both Vercel deployments succeeded and live bank contains the new Label wording. Model, typecheck/lint/content and production build passed.
