@@ -153,4 +153,7 @@ How many distinct output values does this relation have?\t¿Cuántos valores de 
 Inputs are x-coordinates: read them horizontally.\tLas entradas son coordenadas x: léelas horizontalmente.
 Outputs are y-coordinates: read them vertically.\tLas salidas son coordenadas y: léelas verticalmente.
 A repeated coordinate is included only once in a domain or range.\tUna coordenada repetida se incluye solo una vez en el dominio o rango.
+A robot travels along a straight path; its distance from the start is graphed.	Un robot recorre un camino recto; se grafica su distancia desde el inicio.
+A walker follows a straight trail; distance from the start is graphed.	Una persona camina por un sendero recto; se grafica su distancia desde el inicio.
+A cyclist follows a straight route; distance from the start is graphed.	Un ciclista sigue una ruta recta; se grafica su distancia desde el inicio.
 `
