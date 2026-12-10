@@ -30,6 +30,8 @@ const assert=require('node:assert/strict');
   // Answer slide 1.2, then restore while the transition is running.
   await f.evaluate(()=>calc.setExpression({id:'2',latex:'f(2)'}));await f.locator('#checkAnswer').click();
   assert((await f.locator('.split-flap-overlay').count())>0);
+  // Wait for the iframe's asynchronous state message, not just the click's DOM changes.
+  await p.waitForFunction(()=>sent.at(-1)?.customState?.store?.[0]?.step===2);
   const snapshot=await p.evaluate(()=>sent.at(-1)),before=await p.evaluate(()=>sent.length);
   await p.evaluate(s=>window.mathBoardAppletSetState(s),snapshot);await p.waitForTimeout(180);
   assert.equal(await f.locator('.split-flap-overlay').count(),0,'restore clears transient leaves');assert.equal(await p.evaluate(()=>sent.length),before,'quiet restore');
