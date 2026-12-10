@@ -17,6 +17,7 @@ const assert=require('node:assert/strict');
   assert((await f.locator('#directions .split-flap-overlay').count())===1,'directions flip');
   assert((await f.locator('#given .split-flap-overlay').count())===1,'function flips');
   assert.equal(await f.locator('#given .flap-top math-field').evaluate(n=>n.value),'f(x)=x^2','old equation remains on folding leaf');
+  await f.evaluate(()=>{const pulse=document.getAnimations().find(a=>a.animationName==='studio-correct-pulse');pulse.pause();pulse.currentTime=220});
   const green=await f.locator('#questionCard').evaluate(n=>({border:getComputedStyle(n).borderColor,shadow:getComputedStyle(n).boxShadow}));
   assert.equal(green.border,'rgb(57, 255, 20)');assert(green.shadow.includes('24px'),'bright green glow');
   assert.equal(await f.locator('#feedback').textContent(),'Correct. Keep going.');
@@ -25,6 +26,8 @@ const assert=require('node:assert/strict');
   await f.evaluate(()=>{for(const animation of document.getAnimations())if(animation.effect?.target?.closest('.split-flap-overlay'))animation.play()});
   await f.waitForFunction(()=>!document.querySelector('.split-flap-overlay'));
   assert.equal(await f.locator('#given math-field').evaluate(n=>n.value),'f(2)=4','new equation remains');
+  await f.evaluate(()=>document.getAnimations().find(a=>a.animationName==='studio-correct-pulse')?.finish());
+  assert.notEqual(await f.locator('#questionCard').evaluate(n=>getComputedStyle(n).borderColor),'rgb(57, 255, 20)','green glow ends after its one-second pulse');
   const sent=await p.evaluate(()=>sent.length);await p.waitForTimeout(180);assert.equal(await p.evaluate(()=>sent.length),sent,'animation never publishes frames');
   await f.evaluate(()=>render());assert.equal(await f.locator('.split-flap-overlay').count(),0,'unchanged render stays quiet');
   // Answer slide 1.2, then restore while the transition is running.

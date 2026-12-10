@@ -157,4 +157,34 @@ Directions	Instrucciones
 New slide — read the directions	Nueva diapositiva — lee las instrucciones
 Read the directions	Lee las instrucciones
 Skill completed	Habilidad completada
+On line 2, type f(x)+2. Then press Check Desmos & my answer.	En la línea 2, escribe f(x)+2. Después pulsa Comprobar Desmos y mi respuesta.
+Find the minimum points	Encuentra los puntos mínimos
+Tap the lowest point on each graph.	Toca el punto más bajo de cada gráfica.
+This is called the	Esto se llama el
+minimum	mínimo
+. Enter both locations.	. Escribe ambas ubicaciones.
+Compare the minimum points	Compara los puntos mínimos
+How did the new graph move?	¿Cómo se movió la nueva gráfica?
+Original graph minimum	Mínimo de la gráfica original
+New graph minimum	Mínimo de la nueva gráfica
+Correct. Now find the lowest point on each graph.	Correcto. Ahora encuentra el punto más bajo de cada gráfica.
+Check each ordered pair: write (x, y).	Revisa cada par ordenado: escribe (x, y).
+Tap the minimum point on both graphs, then enter their locations.	Toca el punto mínimo de ambas gráficas y después escribe sus ubicaciones.
+Both minimum points are correct. Compare their locations.	Ambos puntos mínimos son correctos. Compara sus ubicaciones.
+Write the explicit formula	Escribe la fórmula explícita
+On line 3, enter |x|+2. Then press Check Desmos & my answer.	En la línea 3, escribe |x|+2. Después pulsa Comprobar Desmos y mi respuesta.
+On line 3, enter |x|+2. Write the formula itself, without f.	En la línea 3, escribe |x|+2. Escribe la fórmula misma, sin f.
+Three lines. Two ways to write the new function.	Tres líneas. Dos formas de escribir la nueva función.
+Read the three lines. Then start the quick checks.	Lee las tres líneas. Después inicia las preguntas rápidas.
+Line 1	Línea 1
+Line 2	Línea 2
+Line 3	Línea 3
+f(x) is defined.	f(x) queda definida.
+The new function in terms of f.	La nueva función en términos de f.
+The explicit formula for the new function.	La fórmula explícita de la nueva función.
+Correct	Correcto
+Not correct yet	Todavía no es correcto
+x squared	x al cuadrado
+x cubed	x al cubo
+minimum point	punto mínimo
 `

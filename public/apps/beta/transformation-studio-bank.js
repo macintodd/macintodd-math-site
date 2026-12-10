@@ -27,9 +27,10 @@ const explore=[
  {title:'A function is an input → output rule',text:'On line 2, type f(2). Desmos should show 4. That means the graph contains the point (2, 4).',math:'f(2)=4',test:'evaluate'},
  {title:'Make that ordered pair visible',text:'On line 3, type (2,4). Check the box next to Label.',math:'(2,4)',test:'point'},
  {title:'Make room for a new move',text:'Delete lines 2 and 3. Keep the definition f(x)=x² on line 1.',math:'f(x)=x^2',test:'clear'},
- {title:'Change every output',text:'On line 2, type f(x)+2. Compare the two graphs. How did the new graph move?',math:'f(x)+2',test:'vertical',fields:true},
+ {title:'Change every output',text:'On line 2, type f(x)+2. Then press Check Desmos & my answer.',math:'f(x)+2',test:'vertical-graph'},
  {title:'Same instruction. Different function.',text:'Change line 1 to f(x)=|x|. Keep f(x)+2 on line 2. The graph still moves up 2. Using f gives the same instruction for any given function.',math:'g(x)=f(x)+2',test:'swap'},
- {title:'Two ways to write the same rule',text:'In terms of f means using the name f. Explicit means writing the actual formula instead: replace f(x) with |x|. Open Rules to see the highlighted vertical translation.',math:'g(x)=f(x)+2=|x|+2',test:'read'}
+ {title:'Write the explicit formula',text:'On line 3, enter |x|+2. Then press Check Desmos & my answer.',math:'|x|+2',test:'explicit'},
+ {title:'Three lines. Two ways to write the new function.',text:'Read the three lines. Then start the quick checks.',math:'g(x)=f(x)+2=|x|+2',test:'read',summary:true}
  ],
  [
  {title:'Change the input',text:'Define f(x)=x². On another line type f(x−3). Compare the vertices. How did the new graph move?',math:'f(x-3)',test:'horizontal',fields:true},
