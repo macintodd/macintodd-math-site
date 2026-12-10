@@ -3,6 +3,7 @@ function translate(text:string):string{
  const clean=text.trim();
  if(clean.startsWith('That is correct! '))return '¡Correcto! '+spanishText(clean.slice(17));
  for(const [ending,spanish] of [[' Your streak was protected!',' ¡Tu racha quedó protegida!'],[' Build a new first-try run on a fresh question.',' Empieza una racha nueva de primeros intentos con otro problema.']])if(text.endsWith(ending))return translate(text.slice(0,-ending.length))+spanish;
+ const final=clean.match(/^First replace x with (.+) in the GIVEN f\. Then multiply the entire result by (.+) and (add|subtract) (.+)\.$/);if(final)return 'Primero reemplaza x por '+final[1]+' en la f DADA. Después multiplica todo el resultado por '+final[2]+' y '+(final[3]==='add'?'suma ':'resta ')+final[4]+'.';
  const earned=clean.match(/^([\d¼½¾]+) Streak Keeper earned!$/);if(earned)return '¡'+earned[1]+' de protector de racha ganado!';
  const completed=clean.match(/^(.+) completed!$/);if(completed)return '¡Completaste '+spanishText(completed[1])+'!';
  const written=clean.match(/^(\d+) \/ 3 first-try problems$/);if(written)return written[1]+' / 3 problemas al primer intento';

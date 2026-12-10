@@ -5,6 +5,7 @@ const titles=['Vertical translations','Horizontal translations','Reflections ove
 const statements=['I know how to translate a function vertically by adding or subtracting a number!','I know how to translate a function horizontally by changing its input!','I know how to reflect a function over the x-axis by changing every output’s sign!','I know how to stretch or shrink a function vertically by multiplying every output!','I can transform a function that has already been transformed!'];
 const input=h=>h>0?'x-'+h:h<0?'x+'+(-h):'x',plus=k=>k>0?'+'+k:k<0?String(k):'',coef=a=>a===1?'':a===-1?'-':Number.isInteger(a)?String(a):a===.5?'1/2':String(a);
 function formula(family,a,h,k,symbolic=false){const core=symbolic?'f('+input(h)+')':family==='abs'?'abs('+input(h)+')':h?'('+input(h)+')^2':'x^2';return (coef(a)?coef(a)+(Math.abs(a)===1?'':'*'):'')+core+plus(k)}
+function finalHint(q){const h=q.h??-3,a=q.a??-2,k=q.k??4;return 'First replace x with '+input(h)+' in the GIVEN f. Then multiply the entire result by '+a+' and '+(k>=0?'add '+k:'subtract '+(-k))+'.'}
 function make(section,round,seed=1,written=false,position=0){
  let r=(Math.imul(seed+17,16807)+round*7919+section*104729)>>>0;r=Math.imul(r^(r>>>16),0x7feb352d);r=Math.imul(r^(r>>>15),0x846ca68b);r=(r^(r>>>16))>>>0;const sign=(n)=>((r>>>n)&1)?1:-1;
  let family=(r&2)?'abs':'square',a0=1,h0=0,k0=0,a=1,h=0,k=0;
@@ -29,7 +30,7 @@ function make(section,round,seed=1,written=false,position=0){
  const changes=[[a,h,k],[-a,h,k],[a,-h,k],[a,h,-k],[1,h,k],[a,h+1,k],[a,h,k+1],[a,h+2,k-2]];
  const seen=new Set(),options=[];for(const [aa,hh,kk]of changes){const key=[aa*a0,h0+hh,aa*k0+kk].join(',');if(seen.has(key))continue;seen.add(key);options.push({value:mode==='symbolic'?formula(family,aa,hh,kk,true):formula(family,aa*a0,h0+hh,aa*k0+kk),correct:aa===a&&hh===h&&kk===k});if(options.length===4)break}
  const rotation=(r>>>15)%4;options.push(...options.splice(0,rotation));
- return {section,round,family,a0,h0,k0,a,h,k,f,symbolic,explicit,mode,options,direction,prompt:mode==='symbolic'?'Which expression gives g(x) in terms of f(x)?':'Which expression gives g(x) explicitly?',hint:section===0?'Add or subtract AFTER the whole function: this changes every output.':section===1?horizontalHint:section===2?'The minus sign changes the ENTIRE old output, including any constant already in f.':section===3?'Multiply the ENTIRE old output. Distribute to the outside constant too, then make the requested translations.':'First replace x with x+3 in the GIVEN f. Then multiply the entire result by −2 and add 4.'};
+ return {section,round,family,a0,h0,k0,a,h,k,f,symbolic,explicit,mode,options,direction,prompt:mode==='symbolic'?'Which expression gives g(x) in terms of f(x)?':'Which expression gives g(x) explicitly?',hint:section===0?'Add or subtract AFTER the whole function: this changes every output.':section===1?horizontalHint:section===2?'The minus sign changes the ENTIRE old output, including any constant already in f.':section===3?'Multiply the ENTIRE old output. Distribute to the outside constant too, then make the requested translations.':finalHint({a,h,k})};
 }
 const explore=[
  [
@@ -56,5 +57,5 @@ const explore=[
  {title:'Keep the whole old output together',text:'If f already has a constant, that constant gets multiplied too. A vertical shrink is a multiplier between 0 and 1. A negative multiplier also reflects over the x-axis.',math:'g(x)=af(x)',test:'read'}
  ]
 ];
-root.TransformationStudio={horizontalHint,titles,statements,make,explore,formula,written:(section,serial,seed,position)=>make(section,99+serial,seed, true,Math.min(2,position))};
+root.TransformationStudio={horizontalHint,finalHint,titles,statements,make,explore,formula,written:(section,serial,seed,position)=>make(section,99+serial,seed, true,Math.min(2,position))};
 })(typeof window==='undefined'?globalThis:window);
