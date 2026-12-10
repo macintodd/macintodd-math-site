@@ -187,4 +187,57 @@ Not correct yet	Todavía no es correcto
 x squared	x al cuadrado
 x cubed	x al cubo
 minimum point	punto mínimo
+Three first-try written problems in a row per goal, each in f-notation and explicit form. Two points per completed goal, 10 total. Corrected problems require replacements.	Tres problemas escritos correctos al primer intento seguidos por meta, en notación f y forma explícita. Dos puntos por meta, 10 en total. Los problemas corregidos requieren reemplazos.
+Real Desmos, scratch work, math keypad, blue mastery stars, fractional streak keepers, five-minute keeper rounds, seven-day resume and named completion records.	Desmos, borrador, teclado matemático, estrellas azules de dominio, protectores fraccionarios, rondas cada cinco minutos, reanudación por siete días y registro con nombre.
+Write three first-try problems in a row.	Resuelve tres problemas seguidos al primer intento.
+In DESMOS, define f(x)=x² on line 1. The name f lets Desmos use the function again.	En DESMOS, define f(x)=x² en la línea 1. El nombre f permite usar la función de nuevo.
+In DESMOS, define f(x)=x². On another line type f(x−3). Compare the vertices. How did the new graph move?	En DESMOS, define f(x)=x². En otra línea escribe f(x−3). Compara los vértices. ¿Cómo se movió la gráfica nueva?
+In DESMOS, define f(x)=|x−1|+2. Graph −f(x). The old output f(0)=3 becomes −3. Choose the axis that the graph reflected over.	En DESMOS, define f(x)=|x−1|+2. Grafica −f(x). El resultado f(0)=3 pasa a −3. Elige el eje de reflexión.
+In DESMOS, define f(x)=|x|. Graph 2f(x). At x=1, the old output is 1 and the new output is 2. Enter the new output.	En DESMOS, define f(x)=|x|. Grafica 2f(x). En x=1, el resultado anterior es 1 y el nuevo es 2. Escribe el resultado nuevo.
+Opposite rule: subtract the distance from x to go right; add it to x to go left.	Regla opuesta: resta la distancia a x para ir a la derecha; súmala a x para ir a la izquierda.
+Opposite rule: subtract the distance from x to go right; add it to x to go left. Keep vertical changes outside f.	Regla opuesta: resta la distancia a x para ir a la derecha; súmala a x para ir a la izquierda. Los cambios verticales van fuera de f.
+On line 2, type f(x)+2. Then press Check answer.	En la línea 2, escribe f(x)+2. Después pulsa Comprobar respuesta.
+On line 3, enter |x|+2. Then press Check answer.	En la línea 3, escribe |x|+2. Después pulsa Comprobar respuesta.
+In DESMOS, define f(x) on line 1. Use the name f so Desmos can use it again.	En DESMOS, define f(x) en la línea 1. Usa el nombre f para poder usar la función de nuevo.
+Earn Streak Keepers	Ganar protectores de racha
+Three more in a row correct will earn you a streak keeper!	¡Tres respuestas más seguidas y correctas te darán un protector de racha!
+You can start another keeper round in this skill once every five minutes.	Puedes empezar otra ronda de protectores de esta habilidad cada cinco minutos.
+Start keeper round	Iniciar ronda de protectores
+Return to my work	Volver a mi trabajo
+Your streak was protected!	¡Tu racha quedó protegida!
+Write three problems	Escribir tres problemas
+Write both forms. Build a run of three.	Escribe ambas formas. Logra tres seguidas.
+Next question	Siguiente pregunta
+Next written question	Siguiente problema escrito
+Replacement question	Problema de reemplazo
+New question (¼ keeper)	Nuevo problema (¼ de protector)
+Both forms correct on the first try!	¡Ambas formas correctas al primer intento!
+Corrected. This problem is practice; use a replacement for mastery.	Corregido. Este problema sirve de práctica; usa un reemplazo para demostrar dominio.
+Corrected. A fresh question will count toward your first-try run.	Corregido. Un problema nuevo podrá contar para tu racha de primeros intentos.
+Three in a row! Now write three first-try problems in both forms.	¡Tres seguidas! Ahora escribe tres problemas en ambas formas al primer intento.
+Three quick checks, then three first-try written problems in a row.	Tres preguntas rápidas y después tres problemas escritos seguidos al primer intento.
+Streak Keeper earned! Return to your written practice.	¡Protector de racha ganado! Vuelve a tus problemas escritos.
+New question. ¼ keeper or the available credit was used.	Nuevo problema. Se usó ¼ de protector o el crédito disponible.
+New question. No keeper credit was available.	Nuevo problema. No había crédito de protectores.
+Your earlier work is saved. Build a run of three first-try written problems.	Tu trabajo anterior está guardado. Logra tres problemas escritos seguidos al primer intento.
+First-try written run	Racha escrita al primer intento
+Replaced question	Problema reemplazado
+First-try pair	Par al primer intento
+Corrected practice	Práctica corregida
+Remember: f names the input–output rule.	Recuerda: f nombra la regla de entrada y resultado.
+Remember: f(2)=4 gives the point (2,4).	Recuerda: f(2)=4 da el punto (2,4).
+Remember: an ordered pair is (input, output).	Recuerda: un par ordenado es (entrada, resultado).
+Remember: keep the definition of f on line 1.	Recuerda: conserva la definición de f en la línea 1.
+Remember: f(x)+2 adds 2 to every output.	Recuerda: f(x)+2 suma 2 a cada resultado.
+Remember: the lowest point is a minimum.	Recuerda: el punto más bajo es un mínimo.
+Remember: (0,0) moved to (0,2), so the graph moved up 2.	Recuerda: (0,0) pasó a (0,2), así que la gráfica subió 2.
+Remember: f(x)+2 moves any given function up 2.	Recuerda: f(x)+2 sube 2 cualquier función dada.
+Remember: the explicit formula writes the rule without f.	Recuerda: la fórmula explícita escribe la regla sin f.
+Remember: subtract 3 from x to move right 3.	Recuerda: resta 3 a x para mover la gráfica 3 a la derecha.
+Remember: −f(x) changes the sign of every output.	Recuerda: −f(x) cambia el signo de cada resultado.
+Remember: multiplying f(x) by 2 doubles every output.	Recuerda: multiplicar f(x) por 2 duplica cada resultado.
+Remember: multiplying f(x) by ½ halves every output.	Recuerda: multiplicar f(x) por ½ divide cada resultado entre dos.
+Keepers spent on new questions	Protectores gastados en problemas nuevos
+Write both forms	Escribe ambas formas
+Earlier completed goal retained	Se conserva la meta completada anteriormente
 `

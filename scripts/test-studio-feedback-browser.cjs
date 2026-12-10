@@ -13,6 +13,9 @@ const assert=require('node:assert/strict');
   assert.equal(await f.locator('.split-flap-overlay').count(),0,'no entry/restore animation');
   await f.evaluate(()=>calc.setExpression({id:'1',latex:'f(x)=x^2'}));
   await f.locator('#checkAnswer').click();
+  assert.equal(await f.evaluate(()=>state().step),0,'success waits for Next');
+  assert((await f.locator('#feedback').textContent()).includes('That is correct! Remember:'));
+  await f.locator('#next').click();
   assert.equal(await f.locator('#slideNumber').evaluate(n=>n.childNodes[0].textContent),'Slide 1.2');
   assert((await f.locator('#directions .split-flap-overlay').count())===1,'directions flip');
   assert((await f.locator('#given .split-flap-overlay').count())===1,'function flips');
@@ -20,7 +23,7 @@ const assert=require('node:assert/strict');
   await f.evaluate(()=>{const pulse=document.getAnimations().find(a=>a.animationName==='studio-correct-pulse');pulse.pause();pulse.currentTime=220});
   const green=await f.locator('#questionCard').evaluate(n=>({border:getComputedStyle(n).borderColor,shadow:getComputedStyle(n).boxShadow}));
   assert.equal(green.border,'rgb(57, 255, 20)');assert(green.shadow.includes('24px'),'bright green glow');
-  assert.equal(await f.locator('#feedback').textContent(),'Correct. Keep going.');
+  assert.equal(await f.locator('#feedback').evaluate(n=>Array.from(n.childNodes).filter(n=>n.nodeType===3).map(n=>n.textContent).join('')),'','new question has no old fact outside decorative flaps');
   await f.evaluate(()=>{for(const animation of document.getAnimations())if(animation.effect?.target?.closest('.split-flap-overlay')){animation.pause();animation.currentTime=160}});
   if(process.env.SCREENSHOT_PATH)await p.screenshot({path:process.env.SCREENSHOT_PATH});
   await f.evaluate(()=>{for(const animation of document.getAnimations())if(animation.effect?.target?.closest('.split-flap-overlay'))animation.play()});
@@ -31,7 +34,7 @@ const assert=require('node:assert/strict');
   const sent=await p.evaluate(()=>sent.length);await p.waitForTimeout(180);assert.equal(await p.evaluate(()=>sent.length),sent,'animation never publishes frames');
   await f.evaluate(()=>render());assert.equal(await f.locator('.split-flap-overlay').count(),0,'unchanged render stays quiet');
   // Answer slide 1.2, then restore while the transition is running.
-  await f.evaluate(()=>calc.setExpression({id:'2',latex:'f(2)'}));await f.locator('#checkAnswer').click();
+  await f.evaluate(()=>calc.setExpression({id:'2',latex:'f(2)'}));await f.locator('#checkAnswer').click();await f.locator('#next').click();
   assert((await f.locator('.split-flap-overlay').count())>0);
   // Wait for the iframe's asynchronous state message, not just the click's DOM changes.
   await p.waitForFunction(()=>sent.at(-1)?.customState?.store?.[0]?.step===2);
