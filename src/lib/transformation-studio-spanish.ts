@@ -72,7 +72,7 @@ Write the actual formula — explicitly.	Escribe la fórmula real: explícitamen
 Which expression gives g(x) in terms of f(x)?	¿Qué expresión da g(x) en términos de f(x)?
 Which expression gives g(x) explicitly?	¿Qué expresión da g(x) explícitamente?
 Three quick checks, then one problem written both ways.	Tres preguntas rápidas y después un problema escrito de ambas formas.
-Good noticing. Keep going.	Buena observación. Sigue adelante.
+Correct. Keep going.	Correcto. Sigue adelante.
 Your turn. Write it two ways.	Tu turno. Escríbela de dos formas.
 Transform a transformed function	Transforma una función ya transformada
 In terms of f:	En términos de f:

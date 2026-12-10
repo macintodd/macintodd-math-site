@@ -491,6 +491,7 @@ If the activity does not collect correctness data, omit the counter and streak d
 - Keep graphs, plotted points, axes, numerical values, and mathematical notation accurate. Do not distort mathematical geometry to make it look hand-drawn. Use appropriate typeset fractions and exponents. Correct-answer equation panels use a clean white background. Teacher-approved corrective handwriting may instead use transparent blue ink over the graph, with subtle text relief. Leave important graph features visible.
 - Prioritize landscape iPads with large prompts and touch-friendly controls. Keep header statistics compact so they do not crowd the graph. Adapt the progress bar and graph/answer columns for narrow screens without horizontal overflow. Honor reduced-motion preferences.
 - Scope presentation styles to the intended widget. Preserve clean-English/whole-page-Spanish behavior, local completion records, and existing data-handling rules.
+- Use clear, task-appropriate success feedback. Avoid “Good noticing.” Prefer a direct acknowledgement such as “Correct” or a specific statement of what the student did correctly (teacher preference, December 9, 2026).
 
 These visual standards do not authorize changes to a working MathBoard bridge. Preserve its guarded publication, early restore callback, no-echo behavior, and established score/completion reporting. Add only the widget state needed to restore new presentation features through the existing contract; do not change native integration merely to change the appearance.
 
