@@ -41,7 +41,7 @@ The done screen, completion record and “Best leaderboard round” exclude paus
 
 - Go word **widget 6. Speed Review** on `/apps/beta/a2-go-word` (and the board's Go word panel); the MathBoard snapshot accepts widget 6.
 - Leaderboard section **`v`** (label “Speed Review”), Widget filter **6. Speed Review**, same anonymous badge reservation.
-- **The teacher must republish `docs/apcalc-survey.rules.json`** in the Firebase console (card-clash-ccb27 Realtime Database → Rules). It now
+- **Deployed December 11, 2026** from the teacher's Mac with the Firebase CLI (`npx firebase-tools`, logged in; plain `firebase` is not on PATH). Live rules were checked against main first and matched. Formerly: the teacher must republish `docs/apcalc-survey.rules.json` in the Firebase console (card-clash-ccb27 Realtime Database → Rules). It now
   accepts section `v` and lets a student delete only their own board row. Until then Speed Review posts fail quietly (the widget says the
   leaderboard is offline; the score still counts locally) and paused rows cannot be deleted.
 

@@ -2,7 +2,7 @@
 
 - New `/apps/beta/a2-speed-review`: 60-second competition like the Sprint, reviewing every Unit 1B test type except systems, all multiple choice (families, parents, graph moves, stretches incl. choose-the-graph with dashed parent, constant/linear translations, write g). Go word widget 6, leaderboard section `v`. Pause stops the clock; a paused go-word round stays live while played and its row is removed when it ends (fallback: 0 points, hidden). Details: docs/speed-review.md.
 - Shared edits: `Choice.pair` + `MiniParentGraph a` (dashed parent), `BoardBackend.remove`, GoWordPanel widget 6, Board filter `v`, a2-rigid letter selector now `>span:not(.math-inline)`, Spanish file wired into beta-spanish, practice card/AppPreview/scorecard, app-directory test count 17.
-- **Teacher action:** republish `docs/apcalc-survey.rules.json` (section `v`, owner may delete own `a2LessonBoard` row).
+- Firebase rules (section `v`, owner may delete own `a2LessonBoard` row) deployed Dec 11 via Remote Control on the Mac mini: `npx firebase-tools` (v15.38.1, logged in; `firebase` not on PATH). Live rules matched main before deploy; read back after deploy matched the branch file.
 - Validation: test-speed-review (4,284 questions, KaTeX, Spanish, write-g math against test items 3/4/5/8/11/12), test-a2-review, test-app-directory, typecheck, lint, check:content, production build. Playwright on the production build (mock board): go word gate, 14 answers across 7 kinds, pause freezes clock and locks answers, resume, paused round → remove; unpaused round → done post; iPad 1180×820 no overflow; Spanish on iPhone 13. Physical iPad check remains with the teacher.
 
 ## EOC 1st Semester Algebra 2 Review 2026 (beta) · December 11, 2026
