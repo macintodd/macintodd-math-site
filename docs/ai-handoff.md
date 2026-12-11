@@ -4,6 +4,7 @@
 - Files: `src/lib/eoc-a2-review.ts` (22 generators, info bullets), `src/app/apps/beta/eoc-algebra-2-review/` (page, Review, Tools, Graphs, Celebrate, review.css), `scripts/test-eoc-a2-review.mjs`, `docs/eoc-a2-review.md`; registered in practice-apps, AppPreview, scorecard and `lessonBridgeBootstrap`.
 - MathBoard: native bridge only, score = gold stars/22, isComplete after both reflections; `customState.liveView` prepared for the teacher's future live-view pop-out. MathBoard repository untouched. No browser (Macintodd ID) reporting.
 - Validation: generator suite (15,840 questions), typecheck, lint, check:content, app-directory/bridge-startup/mathboard regressions, production build (passed on retry after the known Next.js security advisory stop). Playwright on the production build at 1180×820, 1024×768 and iPhone 13: miss → replacement, three correct → gold star/burst/banner, all 22 types answered, every tab, keypad arithmetic, read-only display restore with no echo and no initial publish, reflections → isComplete, Stop & resume dialog, no phone overflow. Desmos itself could not load in the cloud sandbox (host blocked); its failure message and retry were shown instead. Physical iPad/MathBoard check remains with the teacher.
+- Deployment: published `5732fdf` to main (teacher asked to post it in beta apps). Both Vercel deployments (macintodd-math-site-nhx6 and macintodd-math-site) reported success. The live page was not loaded from the cloud session.
 
 ## PreACT Practice Lab · Skills 6–10 (beta) · December 9, 2026
 
