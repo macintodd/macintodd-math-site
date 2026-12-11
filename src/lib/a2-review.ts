@@ -19,7 +19,8 @@ export const reviewSkillInfo:Record<ReviewSkill,{title:string;from:string}>={
  stretch:{title:'Stretches, shrinks and reflections',from:'Lesson 4 and its practice'},
  equationMoves:{title:'Transformations from equations',from:'Lessons 1–4'},
 }
-export type Choice={id:string;text?:string;tex?:string;graph?:FunctionFamily}
+/** pair: a small graph of g(x) = a·f(x) (solid) with its parent f (dashed), for Speed Review. */
+export type Choice={id:string;text?:string;tex?:string;graph?:FunctionFamily;pair?:{family:FunctionFamily;a:number}}
 export type Display=
  |{kind:'familyGraph';q:FamilyQuestion}
  |{kind:'tex';lines:string[]}

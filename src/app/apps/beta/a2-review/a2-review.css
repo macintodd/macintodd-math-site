@@ -70,3 +70,14 @@
 .a2v-mbid p{margin:0;font-size:14px;color:#5c574f}
 .a2v-mbfail p{margin:0 0 4px}
 .a2v-mbstatus{font-size:15px;color:#24563f;font-weight:600}
+/* Speed Review: pause control, paused notice and the question-type label */
+.a2v-speed .a2l-speed-bar .a2v-pause{margin-left:auto;min-height:44px;padding:6px 18px;font-weight:700}
+.a2v-paused{margin:0 0 10px;padding:10px 14px;border-left:5px solid #d7a743;background:#fff8e6;color:#6b4a10;font-weight:600;font-size:17px}
+.a2v-paused-note{margin:0 0 8px;color:#8d382d;font-weight:600;font-size:15px}
+.a2v-qkind{margin:0 0 4px;font:700 20px var(--study-hand);color:#a65324}
+.a2v-why{margin:12px 0 0;padding:10px 12px;border:1.5px dashed #2f6b4f;border-radius:6px 9px 7px 8px;background:#f6faf7;font-size:17px;line-height:1.4}
+.a2v-speed .a2r-problem h2{font-size:22px}
+.a2v-speed .a2r-choices .math-inline{font-size:1.15em}
+.a2v-speed-visual{display:grid;gap:6px;font-size:24px;text-align:center}
+.a2v-speed-visual p{margin:0}
+.a2v-speed-visual em{font:600 22px/1.25 var(--study-hand);color:#a65324;font-style:normal}

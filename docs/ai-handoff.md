@@ -1,3 +1,10 @@
+## Speed Review (beta) · December 11, 2026
+
+- New `/apps/beta/a2-speed-review`: 60-second competition like the Sprint, reviewing every Unit 1B test type except systems, all multiple choice (families, parents, graph moves, stretches incl. choose-the-graph with dashed parent, constant/linear translations, write g). Go word widget 6, leaderboard section `v`. Pause stops the clock; a paused go-word round stays live while played and its row is removed when it ends (fallback: 0 points, hidden). Details: docs/speed-review.md.
+- Shared edits: `Choice.pair` + `MiniParentGraph a` (dashed parent), `BoardBackend.remove`, GoWordPanel widget 6, Board filter `v`, a2-rigid letter selector now `>span:not(.math-inline)`, Spanish file wired into beta-spanish, practice card/AppPreview/scorecard, app-directory test count 17.
+- **Teacher action:** republish `docs/apcalc-survey.rules.json` (section `v`, owner may delete own `a2LessonBoard` row).
+- Validation: test-speed-review (4,284 questions, KaTeX, Spanish, write-g math against test items 3/4/5/8/11/12), test-a2-review, test-app-directory, typecheck, lint, check:content, production build. Playwright on the production build (mock board): go word gate, 14 answers across 7 kinds, pause freezes clock and locks answers, resume, paused round → remove; unpaused round → done post; iPad 1180×820 no overflow; Spanish on iPhone 13. Physical iPad check remains with the teacher.
+
 ## EOC 1st Semester Algebra 2 Review 2026 (beta) · December 11, 2026
 
 - Teacher request: a review widget for the revised semester 1 final with the Transformation Studio-style right half (Desmos, Scratch, Keypad, Rules, Save), a warmer tactile look (real folder tabs, textured paper, raised buttons that press down, hand-drawn edges), Rational Test Review-style question navigation, replacement problems after a miss, 3 blue stars in a row → gold star in each question button, a CORRECT stamp and a geometric shape burst. An earlier session's start on this app was never pushed; this is a fresh build.
@@ -5,6 +12,7 @@
 - MathBoard: native bridge only, score = gold stars/22, isComplete after both reflections; `customState.liveView` prepared for the teacher's future live-view pop-out. MathBoard repository untouched. No browser (Macintodd ID) reporting.
 - Validation: generator suite (15,840 questions), typecheck, lint, check:content, app-directory/bridge-startup/mathboard regressions, production build (passed on retry after the known Next.js security advisory stop). Playwright on the production build at 1180×820, 1024×768 and iPhone 13: miss → replacement, three correct → gold star/burst/banner, all 22 types answered, every tab, keypad arithmetic, read-only display restore with no echo and no initial publish, reflections → isComplete, Stop & resume dialog, no phone overflow. Desmos itself could not load in the cloud sandbox (host blocked); its failure message and retry were shown instead. Physical iPad/MathBoard check remains with the teacher.
 - Deployment: published `5732fdf` to main (teacher asked to post it in beta apps). Both Vercel deployments (macintodd-math-site-nhx6 and macintodd-math-site) reported success. The live page was not loaded from the cloud session.
+
 
 ## PreACT Practice Lab · Skills 6–10 (beta) · December 9, 2026
 

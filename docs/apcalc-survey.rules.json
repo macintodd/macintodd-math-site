@@ -57,7 +57,7 @@
     "a2LessonBoard": {
       ".read": "auth != null",
       "$id": {
-        ".write": "auth != null && newData.exists() && newData.child('uid').val() === auth.uid && (!data.exists() || data.child('uid').val() === auth.uid)",
+        ".write": "auth != null && ((newData.exists() && newData.child('uid').val() === auth.uid && (!data.exists() || data.child('uid').val() === auth.uid)) || (!newData.exists() && data.exists() && data.child('uid').val() === auth.uid))",
         ".validate": "$id.length <= 40 && newData.hasChildren(['uid','color','icon','hour','section','points','best','status','startedAt','updatedAt'])",
         "uid": {
           ".validate": "newData.isString()"
@@ -72,7 +72,7 @@
           ".validate": "newData.isString() && newData.val().length <= 2"
         },
         "section": {
-          ".validate": "newData.val() === 'k' || newData.val() === 'h' || newData.val() === 'a' || newData.val() === 'r' || newData.val() === 's' || newData.val() === 'c'"
+          ".validate": "newData.val() === 'k' || newData.val() === 'h' || newData.val() === 'a' || newData.val() === 'r' || newData.val() === 's' || newData.val() === 'c' || newData.val() === 'v'"
         },
         "points": {
           ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 300"

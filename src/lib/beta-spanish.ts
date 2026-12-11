@@ -15,6 +15,7 @@ import {day2TestSpanish} from './day2-test-practice-spanish.ts'
 import {parentLessonSpanish} from './parent-function-lesson-spanish.ts'
 import {a2SequenceSpanish,a2SequenceTemplate} from './a2-sequence-spanish.ts'
 import {a2ReviewSpanish,a2ReviewTemplate} from './a2-review-spanish.ts'
+import {speedReviewSpanish,speedReviewTemplate} from './speed-review-spanish.ts'
 import {a2LessonSpanish,a2LessonTemplate} from './a2-lesson-spanish.ts'
 import {equationFamilySpanish} from './function-family-equations-spanish.ts'
 import {familyGraphSpanish} from './function-family-graphs-spanish.ts'
@@ -448,7 +449,7 @@ All hints shown	Todas las pistas mostradas
 Given point and given line.	Punto dado y recta dada.
 `;
 const normalize=(s:string)=>s.replace(/&amp;/g,'&').replace(/\s+/g,' ').trim()
-const translations=new Map((preactSixSpanish.trim()+'\n'+expandedPreactSpanish.trim()+'\n'+preactSpanish.trim()+'\n'+interceptSpanish.trim()+'\n'+studioSpanish.trim()+'\n'+guidedDesmosSpanish.trim()+'\n'+warmupSpanish.trim()+'\n'+systemsSpanish.trim()+'\n'+apTestHelpSpanish.trim()+'\n'+actSpanish.trim()+'\n'+compositionSpanish.trim()+'\n'+functionMatchSpanish.trim()+'\n'+apTestSpanish.trim()+'\n'+apTestUiSpanish.trim()+'\n'+apTestExtraSpanish.trim()+'\n'+transformationSpanish.trim()+'\n'+transformationConfidence.trim()+'\n'+completionSpanish.trim()+'\n'+rows.trim()+'\n'+equationSpanish.trim()+'\n'+scaleSpanish.trim()+'\n'+horizontalVerticalSpanish.trim()+'\n'+slopeTwoPointsSpanish.trim()+'\n'+parallelClassroomSpanish.trim()+'\n'+parallelDrawingSpanish.trim()+'\n'+apUnitSpanish.trim()+'\n'+rationalSpanish.trim()+'\n'+parentGraphSpanish.trim()+'\n'+linearWorksheetSpanish.trim()+'\n'+day2Spanish.trim()+'\n'+day2ReviewUiSpanish.trim()+'\n'+day1Spanish.trim()+'\n'+day1ReviewUiSpanish.trim()+'\n'+precalcReviewSpanish.trim()+'\n'+precalcReviewUiSpanish.trim()+'\n'+familyGraphSpanish.trim()+'\n'+equationFamilySpanish.trim()+'\n'+parentLessonSpanish.trim()+'\n'+a2SequenceSpanish.trim()+'\n'+a2ReviewSpanish.trim()+'\n'+a2LessonSpanish.trim()+'\n'+day2TestSpanish.trim()+'\n'+plantSpanish.trim()).split('\n').map(row=>{const i=row.indexOf('\t');return [normalize(row.slice(0,i)).toLowerCase(),row.slice(i+1)]}))
+const translations=new Map((preactSixSpanish.trim()+'\n'+expandedPreactSpanish.trim()+'\n'+preactSpanish.trim()+'\n'+interceptSpanish.trim()+'\n'+studioSpanish.trim()+'\n'+guidedDesmosSpanish.trim()+'\n'+warmupSpanish.trim()+'\n'+systemsSpanish.trim()+'\n'+apTestHelpSpanish.trim()+'\n'+actSpanish.trim()+'\n'+compositionSpanish.trim()+'\n'+functionMatchSpanish.trim()+'\n'+apTestSpanish.trim()+'\n'+apTestUiSpanish.trim()+'\n'+apTestExtraSpanish.trim()+'\n'+transformationSpanish.trim()+'\n'+transformationConfidence.trim()+'\n'+completionSpanish.trim()+'\n'+rows.trim()+'\n'+equationSpanish.trim()+'\n'+scaleSpanish.trim()+'\n'+horizontalVerticalSpanish.trim()+'\n'+slopeTwoPointsSpanish.trim()+'\n'+parallelClassroomSpanish.trim()+'\n'+parallelDrawingSpanish.trim()+'\n'+apUnitSpanish.trim()+'\n'+rationalSpanish.trim()+'\n'+parentGraphSpanish.trim()+'\n'+linearWorksheetSpanish.trim()+'\n'+day2Spanish.trim()+'\n'+day2ReviewUiSpanish.trim()+'\n'+day1Spanish.trim()+'\n'+day1ReviewUiSpanish.trim()+'\n'+precalcReviewSpanish.trim()+'\n'+precalcReviewUiSpanish.trim()+'\n'+familyGraphSpanish.trim()+'\n'+equationFamilySpanish.trim()+'\n'+parentLessonSpanish.trim()+'\n'+a2SequenceSpanish.trim()+'\n'+a2ReviewSpanish.trim()+'\n'+speedReviewSpanish.trim()+'\n'+a2LessonSpanish.trim()+'\n'+day2TestSpanish.trim()+'\n'+plantSpanish.trim()).split('\n').map(row=>{const i=row.indexOf('\t');return [normalize(row.slice(0,i)).toLowerCase(),row.slice(i+1)]}))
 export function spanishText(value:string,context=''):string{
  const body=normalize(value);if(!body)return value
  let translated=translations.get(body.toLowerCase())??preactTemplate(body)??expandedPreactTemplate(body)??preactSixTemplate(body)??undefined
@@ -496,6 +497,7 @@ export function spanishText(value:string,context=''):string{
  if(!translated&&body.includes('; then ')){const parts=body.split('; then '),next=parts.map(part=>spanishText(part,context));if(next.every((part,i)=>part!==parts[i]))translated=next.map((part,i)=>i?part.charAt(0).toLocaleLowerCase('es')+part.slice(1):part).join('; después ')}
  if(!translated)translated=a2LessonTemplate(body,chunk=>spanishText(chunk,context))
  if(!translated)translated=a2ReviewTemplate(body,chunk=>spanishText(chunk,context))
+ if(!translated)translated=speedReviewTemplate(body,chunk=>spanishText(chunk,context))
  if(!translated)translated=a2SequenceTemplate(body,chunk=>spanishText(chunk,context))
  if(!translated)translated=parallelDrawingTemplate(body)
  if(!translated)translated=transformationTemplate(body,chunk=>spanishText(chunk,context))

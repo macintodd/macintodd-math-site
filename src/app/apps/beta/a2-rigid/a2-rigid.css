@@ -22,7 +22,8 @@
 @keyframes a2r-flip{from{transform:perspective(900px) rotateY(80deg);opacity:.2}to{transform:none;opacity:1}}
 .a2r-choices{display:grid;gap:8px}
 .a2r-app .a2r-choices button{display:flex;align-items:center;gap:12px;text-align:left;min-height:46px;padding:8px 14px;font-size:16px;font-weight:500}
-.a2r-choices button span{font:700 22px/1 var(--study-hand);color:#a65324;min-width:18px}
+/* Letter only: a direct child, never the spans inside typeset math (Speed Review has equation choices) */
+.a2r-choices button>span:not(.math-inline){font:700 22px/1 var(--study-hand);color:#a65324;min-width:18px}
 .a2r-app .a2r-choices .a2r-correct{background:#f0f9f3;border-color:#28815c;color:#145c3e;box-shadow:0 0 12px #28815c44;opacity:1}
 .a2r-app .a2r-choices .a2r-wrong{background:#fff3f0;border-color:#bd4d40;color:#8d382d;opacity:1}
 .a2r-choices button:disabled:not(.a2r-correct):not(.a2r-wrong){opacity:.6}

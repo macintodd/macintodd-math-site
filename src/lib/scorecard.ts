@@ -22,6 +22,7 @@ const skills:Record<string,string>={
  'beta/a2-vertical-stretches':'Describe and write vertical stretches and shrinks of parent functions: g(x) = a · f(x).',
  'beta/a2-stretch-reflect':'Identify vertical stretches, shrinks and reflections over the x-axis from graphs and equations: g(x) = a · f(x).',
  'beta/a2-transformations-review':'Review the A2 Transformation Sequence: function families, parent functions and transformations from graphs, notation and equations.',
+ 'beta/a2-speed-review':'Review the Unit 1B test skills: parent functions and families, transformations from graphs and equations, and writing g(x) from a described transformation.',
  'beta/a2-transformation-sprint':'Read a function’s equation and describe its transformations: translations, reflections over the x-axis, and vertical stretches and shrinks.',
  'beta/a2-transformations-quiz':'Identify function families, graph and evaluate parent functions, and describe transformations from graphs, notation and equations.',
  'beta/a2-transformation-explorer':'Explain how k, h, a and b move, reflect and stretch the graph of a parent function.',

@@ -1,7 +1,7 @@
 // One source for the cards, Details and in-widget information windows of the newest A2 Transformation Sequence widgets.
-export type A2ReviewWidget='stretch'|'review'|'sprint'|'quiz'
-export const a2ReviewSlugs:Record<A2ReviewWidget,string>={stretch:'beta/a2-stretch-reflect',review:'beta/a2-transformations-review',sprint:'beta/a2-transformation-sprint',quiz:'beta/a2-transformations-quiz'}
-export const a2ReviewTitles:Record<A2ReviewWidget,string>={stretch:'Practice: Stretches, Shrinks and Reflections',review:'A2 Transformations Review',sprint:'A2 Transformation Sprint (60 seconds)',quiz:'A2 Transformations Quiz'}
+export type A2ReviewWidget='stretch'|'review'|'sprint'|'quiz'|'speed'
+export const a2ReviewSlugs:Record<A2ReviewWidget,string>={stretch:'beta/a2-stretch-reflect',review:'beta/a2-transformations-review',sprint:'beta/a2-transformation-sprint',quiz:'beta/a2-transformations-quiz',speed:'beta/a2-speed-review'}
+export const a2ReviewTitles:Record<A2ReviewWidget,string>={stretch:'Practice: Stretches, Shrinks and Reflections',review:'A2 Transformations Review',sprint:'A2 Transformation Sprint (60 seconds)',quiz:'A2 Transformations Quiz',speed:'Speed Review'}
 export const a2ReviewInfo:Record<A2ReviewWidget,readonly {label:string;value:string}[]>={
  stretch:[
   {label:'Skills',value:'Identify a vertical stretch (2 or 3), a vertical shrink (1/2, 1/4 or 3/4) and a reflection over the x-axis, from graphs and from equations.'},
@@ -17,6 +17,11 @@ export const a2ReviewInfo:Record<A2ReviewWidget,readonly {label:string;value:str
   {label:'Skills',value:'Read g(x) and choose the description of its transformations: 10 single moves, then 6 two-move equations, then a mix of 1, 2 and 3 moves.'},
   {label:'Scoring',value:'1 point per correct answer in 60 seconds; best streak shown. Misses cost time, not points.'},
   {label:'Special Features',value:'Teacher go word starts the class together; anonymous badge on the Transformations leaderboard; practice round any time.'},
+ ],
+ speed:[
+  {label:'Skills',value:'Unit 1B test review without systems: function families, parent graphs and values, transformations from graphs and equations (b = 1), stretches and shrinks, and writing g(x) from a described transformation of f.'},
+  {label:'Scoring',value:'1 point per correct answer in 60 seconds; best streak shown. Every question is multiple choice. Misses cost time, not points.'},
+  {label:'Special Features',value:'Teacher go word (widget 6) starts the class together; anonymous badge on the Transformations leaderboard; Pause stops the clock for a discussion, and a paused round is removed from the leaderboard when it ends; practice round any time.'},
  ],
  quiz:[
   {label:'Skills',value:'20 questions across the whole A2 Transformation Sequence, in teaching order.'},

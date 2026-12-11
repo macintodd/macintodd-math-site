@@ -11,16 +11,19 @@ import A2RigidGraph from '../a2-rigid/A2RigidGraph'
 import ExplorerGraph from '../a2-transformation-explorer/ExplorerGraph'
 
 /** Small parent graph for “Which graph shows…?” choices: equal x and y units, −4…4. The label never names the family. */
-export function MiniParentGraph({family,label}:{family:FunctionFamily;label:string}){
- const s=13,sx=(x:number)=>60+x*s,sy=(y:number)=>60-y*s,value=(x:number)=>family==='constant'?1:family==='linear'?x:family==='absolute'?Math.abs(x):family==='quadratic'?x*x:x*x*x
- let d='';for(let i=0;i<=160;i++){const x=-4.4+i*8.8/160,y=value(x);if(Math.abs(y)>4.6)continue;d+=`${d&&!d.endsWith(' ')?'L':'M'}${sx(x).toFixed(1)},${sy(y).toFixed(1)}`}
+export function MiniParentGraph({family,label,a}:{family:FunctionFamily;label:string;a?:number}){
+ const s=13,sx=(x:number)=>60+x*s,sy=(y:number)=>60-y*s,parent=(x:number)=>family==='constant'?1:family==='linear'?x:family==='absolute'?Math.abs(x):family==='quadratic'?x*x:x*x*x
+ // Sampled path clipped to the window; a pen-up wherever the curve leaves it (so a steep stretch never draws across the edge)
+ const path=(value:(x:number)=>number)=>{let d='',down=false;for(let i=0;i<=320;i++){const x=-4.4+i*8.8/320,y=value(x);if(Math.abs(y)>4.6){down=false;continue}d+=`${down?'L':'M'}${sx(x).toFixed(1)},${sy(y).toFixed(1)}`;down=true}return d}
  // An absolute-value corner must stay sharp
- if(family==='absolute')d=`M${sx(-4.4)},${sy(4.4)}L${sx(0)},${sy(0)}L${sx(4.4)},${sy(4.4)}`
+ const vee=(m:number)=>{const r=Math.min(4.4,4.6/Math.abs(m));return `M${sx(-r)},${sy(m*r)}L${sx(0)},${sy(0)}L${sx(r)},${sy(m*r)}`}
+ const d=family==='absolute'?vee(a??1):path(x=>(a??1)*parent(x)),dashed=a===undefined?'':family==='absolute'?vee(1):path(parent)
  return <svg className="a2v-mini" viewBox="0 0 120 120" role="img" aria-label={label}>
   <rect x="2" y="2" width="116" height="116" fill="#fff"/>
   {Array.from({length:9},(_,i)=>i-4).map(n=><path key={n} d={`M${sx(n)} 6V114M6 ${sy(n)}H114`} stroke="#e1e8ee" strokeWidth="1"/>)}
   <path d="M4 60H116M60 4V116" stroke="#557089" strokeWidth="1.4"/>
-  <path d={d} fill="none" stroke="#174d8c" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+  {dashed&&<path d={dashed} fill="none" stroke="#2f6fb5" strokeWidth="2" strokeDasharray="5 4" strokeLinecap="round"/>}
+  <path d={d} fill="none" stroke={a===undefined?'#174d8c':'#c0392b'} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
  </svg>
 }
 
@@ -44,9 +47,9 @@ export function QuestionStage({q,answered,right,points,onPoints}:{q:ReviewQuesti
 }
 
 export function ChoiceButtons({q,selected,answered,onChoose,revealAnswer=true,letters=true,eliminated=[]}:{q:ReviewQuestion;selected:string;answered:boolean;onChoose:(id:string)=>void;revealAnswer?:boolean;letters?:boolean;eliminated?:string[]}){
- const graphs=q.choices.some(c=>c.graph)
+ const graphs=q.choices.some(c=>c.graph||c.pair)
  const mark=(c:Choice)=>!answered?(c.id===selected?'a2v-picked':''):revealAnswer?(c.id===q.answer?'a2r-correct':c.id===selected?'a2r-wrong':''):c.id===selected?'a2v-picked':''
- return <div className={`a2r-choices ${graphs?'a2v-graph-choices':''}`}>{q.choices.map((c,i)=><button key={c.id} type="button" disabled={(answered&&revealAnswer)||eliminated.includes(c.id)} aria-pressed={!revealAnswer?c.id===selected:undefined} className={`${mark(c)} ${eliminated.includes(c.id)?'a2v-eliminated':''}`} onClick={()=>onChoose(c.id)}>{letters&&<span>{String.fromCharCode(65+i)}</span>}{c.graph?<MiniParentGraph family={c.graph} label={`Graph ${String.fromCharCode(65+i)}`}/>:c.tex?<Formula>{c.tex}</Formula>:c.text}</button>)}</div>
+ return <div className={`a2r-choices ${graphs?'a2v-graph-choices':''}`}>{q.choices.map((c,i)=><button key={c.id} type="button" disabled={(answered&&revealAnswer)||eliminated.includes(c.id)} aria-pressed={!revealAnswer?c.id===selected:undefined} className={`${mark(c)} ${eliminated.includes(c.id)?'a2v-eliminated':''}`} onClick={()=>onChoose(c.id)}>{letters&&<span>{String.fromCharCode(65+i)}</span>}{c.graph?<MiniParentGraph family={c.graph} label={`Graph ${String.fromCharCode(65+i)}`}/>:c.pair?<MiniParentGraph family={c.pair.family} a={c.pair.a} label={`Graph ${String.fromCharCode(65+i)}`}/>:c.tex?<Formula>{c.tex}</Formula>:c.text}</button>)}</div>
 }
 
 /** The small sketched i next to the title, with the same bullets as the card. */

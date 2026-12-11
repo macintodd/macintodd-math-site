@@ -1,8 +1,8 @@
 // Anonymous speed-round leaderboard in the Card Clash Firebase project (card-clash-ccb27).
-// Only a random color/icon badge (unique within a class period via a2LessonBadges), class hour, widget (section k, h, r or s), points, best streak and times are sent: no names (SOPPA).
+// Only a random color/icon badge (unique within a class period via a2LessonBadges), class hour, widget (section k, h, r, s, c Sprint or v Speed Review), points, best streak and times are sent: no names (SOPPA).
 // Rules: docs/apcalc-survey.rules.json (the combined rules deployed to that database) → a2LessonBoard. Browser tests can set window.__a2BoardMock.
 export type BoardEntry={uid:string;color:string;icon:string;hour:string;section:string;points:number;best:number;status:'live'|'done';startedAt:number;updatedAt:number;finishedAt?:number}
-export type BoardBackend={uid:string;save:(id:string,entry:BoardEntry)=>Promise<void>;reserveBadge?:(day:string,hour:string)=>Promise<Badge>;watch:(listener:(entries:Record<string,BoardEntry>)=>void)=>()=>void;now:()=>number}
+export type BoardBackend={uid:string;save:(id:string,entry:BoardEntry)=>Promise<void>;remove?:(id:string)=>Promise<void>;reserveBadge?:(day:string,hour:string)=>Promise<Badge>;watch:(listener:(entries:Record<string,BoardEntry>)=>void)=>()=>void;now:()=>number}
 export const badgeColors=[{name:'Red',hex:'#d1373b'},{name:'Orange',hex:'#e07b1c'},{name:'Gold',hex:'#c9a300'},{name:'Lime',hex:'#7cb518'},{name:'Green',hex:'#1f8a4c'},{name:'Teal',hex:'#13908f'},{name:'Sky',hex:'#2f8fd8'},{name:'Blue',hex:'#2b4fc7'},{name:'Purple',hex:'#7a3fb0'},{name:'Pink',hex:'#d6458f'},{name:'Brown',hex:'#8a5a2b'},{name:'Gray',hex:'#5f6b76'}] as const
 /** Icons handed out (December 2026): flowers, animals, space, ocean, weather, gems, trees and music. Hand-drawn in BadgeMark.tsx. */
 export const badgeIcons=['Star','Moon','Sun','Lightning','Flower','Note','Tulip','Clover','Fox','Owl','Bee','Butterfly','Rocket','Planet','Comet','Fish','Whale','Shell','Wave','Cloud','Rainbow','Snowflake','Gem','Crystal','Pine','Oak','Palm','Leaf'] as const
@@ -21,7 +21,7 @@ export const ordinalHour=(hour:string)=>{const n=Number(hour);return Number.isFi
 export function schoolYearStart(now:number){const d=new Date(now),y=d.getMonth()>=7?d.getFullYear():d.getFullYear()-1;return new Date(y,7,1).getTime()}
 export function schoolYearLabel(now:number){const y=new Date(schoolYearStart(now)).getFullYear();return `${y}–${String(y+1).slice(2)}`}
 /** Board labels: 1–4 are the four lesson widgets; a is the earlier combined Section 3 (and the fallback before the r/s rules are published). */
-export const sectionLabels:Record<string,string>={k:'1 · Vertical',h:'2 · Horizontal',r:'3 · Reflections',s:'4 · Stretches',c:'Sprint',a:'3–4 · a'}
+export const sectionLabels:Record<string,string>={k:'1 · Vertical',h:'2 · Horizontal',r:'3 · Reflections',s:'4 · Stretches',c:'Sprint',v:'Speed Review',a:'3–4 · a'}
 /** Rules published before December 2026 accept only k, h and a. */
 export const legacySection=(section:string)=>section==='r'||section==='s'?'a':section
 export const LIVE_STALE_MS=2*60*1000,DONE_SHOWN_MS=20*60*1000
@@ -46,6 +46,8 @@ export function connectBoard():Promise<BoardBackend>{
   db.onValue(db.ref(database,'.info/serverTimeOffset'),(s:{val:()=>number|null})=>{offset=s.val()||0})
   return {uid:a.currentUser.uid,now:()=>Date.now()+offset,
    save:(id:string,entry:BoardEntry)=>db.set(db.ref(database,`a2LessonBoard/${id}`),entry),
+   // Speed Review removes a paused round's own row when the round ends (rules allow the owner to delete)
+   remove:(id:string)=>db.remove(db.ref(database,`a2LessonBoard/${id}`)),
    // One badge per student per class period: a create-only path a2LessonBadges/{day}/{hour}/{Color-Icon}. A student who already holds one today keeps it.
    reserveBadge:async(day:string,hour:string)=>{
     const path=`a2LessonBadges/${day}/${hour}`,held=(await db.get(db.ref(database,path))).val() as Record<string,{uid:string}>|null??{}
