@@ -5,6 +5,8 @@
 - Firebase rules (section `v`, owner may delete own `a2LessonBoard` row) deployed Dec 11 via Remote Control on the Mac mini: `npx firebase-tools` (v15.38.1, logged in; `firebase` not on PATH). Live rules matched main before deploy; read back after deploy matched the branch file.
 - Validation: test-speed-review (4,284 questions, KaTeX, Spanish, write-g math against test items 3/4/5/8/11/12), test-a2-review, test-app-directory, typecheck, lint, check:content, production build. Playwright on the production build (mock board): go word gate, 14 answers across 7 kinds, pause freezes clock and locks answers, resume, paused round → remove; unpaused round → done post; iPad 1180×820 no overflow; Spanish on iPhone 13. Physical iPad check remains with the teacher.
 
+- Deployment: teacher approved; published `38afbde` to main. Both Vercel deployments (macintodd-math-site-nhx6 and macintodd-math-site) reported success. The live page was not loaded from the cloud session (host blocked).
+
 ## EOC 1st Semester Algebra 2 Review 2026 (beta) · December 11, 2026
 
 - Teacher request: a review widget for the revised semester 1 final with the Transformation Studio-style right half (Desmos, Scratch, Keypad, Rules, Save), a warmer tactile look (real folder tabs, textured paper, raised buttons that press down, hand-drawn edges), Rational Test Review-style question navigation, replacement problems after a miss, 3 blue stars in a row → gold star in each question button, a CORRECT stamp and a geometric shape burst. An earlier session's start on this app was never pushed; this is a fresh build.
