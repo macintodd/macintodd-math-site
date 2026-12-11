@@ -1,0 +1,245 @@
+'use client'
+import Link from 'next/link'
+import {useCallback,useEffect,useId,useRef,useState} from 'react'
+import CompletionFlow from '@/components/practice/CompletionFlow'
+import LocalResumeConfirm from '@/components/practice/LocalResumeConfirm'
+import SkillWelcome,{SkillIdentityFields} from '@/components/practice/SkillWelcome'
+import {clearProgress,loadProgress,saveProgress} from '@/lib/local-progress'
+import {installLessonBridge,type LessonMathBoardWindow} from '@/lib/mathboard/lesson-bridge'
+import {concepts,eocInfo,eocSlug,eocTitle,goldRun,questionCount,reviewQuestion,ruleForQuestion,typedCorrect,type Question} from '@/lib/eoc-a2-review'
+import type {ScratchStroke} from '../../graph-linear/ScratchPad'
+import {Graph,PlaneGraph} from './Graphs'
+import {CorrectStamp,geometricBurst,reducedMotion} from './Celebrate'
+import Tools,{RichText,toolTabs,type ToolTab} from './Tools'
+
+/** EOC 1st Semester Algebra 2 Review 2026.
+ *  Each of the 22 final-exam concepts has a generator. A correct answer with no help adds a small blue star to that
+ *  question's button; three in a row (no help, no miss) turns it into a permanent gold star. A miss or help starts the
+ *  run over, and every answered problem is followed by a new problem of the same type, so nothing can be re-answered.
+ *  Score = gold stars out of 22. Saved on this device (local-progress); MathBoard bridge publishes score + live view. */
+
+export type Stat={tries:number;own:number;helped:number;missed:number;run:number;best:number;gold:boolean;version:number;hints:number}
+export type Run={version:number;selected:number;typed:string;checked:boolean;right:boolean;hints:number}
+type Identity={first:string;last:string;hour:string}
+type Scene='welcome'|'practice'|'report'
+type Saved={identity:Identity;startedAt:number|null;seed:number;current:number;stats:Record<number,Stat>;runs:Record<number,Run>;tab:ToolTab}
+type Shared=Saved&{scene:Scene;completed:boolean;finishedAt:number;scratch:ScratchStroke[];calcLine:string;infoOpen:boolean}
+const freshStat=():Stat=>({tries:0,own:0,helped:0,missed:0,run:0,best:0,gold:false,version:0,hints:0})
+const freshRun=(version:number):Run=>({version,selected:-1,typed:'',checked:false,right:false,hints:0})
+const blankIdentity={first:'',last:'',hour:''}
+const APP='eoc-a2-review'
+
+/** Plain-text view of the current problem for MathBoard's live view (a future teacher pop-out). */
+function liveView(s:Shared,q:Question|null){
+ const run=s.runs[s.current],stat=s.stats[s.current]??freshStat()
+ return {scene:s.scene,question:s.current,of:questionCount,concept:concepts[s.current-1],prompt:q?.prompt??'',
+  choices:q&&!q.typed?q.choices.map((c,i)=>`${'ABCD'[i]}. ${c.text??'(graph)'}`):[],correctChoice:q&&!q.typed?'ABCD'[q.answer]:'',
+  typedPrompt:q?.typed?.label??'',typedAnswer:run?.typed??'',correctTyped:q?.typed?String(q.typed.value):'',
+  selected:run&&run.selected>=0?'ABCD'[run.selected]:'',checked:!!run?.checked,result:run?.checked?(run.right?(run.hints?'correct with help':'correct'):'missed'):'',
+  hintsShown:run?.hints??0,blueStars:Math.min(stat.run,goldRun),gold:stat.gold,tool:s.tab,
+  goldStars:Object.values(s.stats).filter(x=>x.gold).length,numberCorrect:Object.values(s.stats).reduce((n,x)=>n+x.own+x.helped,0)}
+}
+function snapshot(s:Shared,q:Question|null){
+ const stats=Object.values(s.stats),gold=stats.filter(x=>x.gold).length,correct=stats.reduce((n,x)=>n+x.own+x.helped,0)
+ return {app:APP,version:1,score:gold,maxScore:questionCount,isComplete:s.completed,scoreDisplay:`${gold}/${questionCount}`,totalItems:questionCount,
+  answeredItems:stats.filter(x=>x.tries>0).length,correctFirstTry:stats.reduce((n,x)=>n+x.own,0),correctAfterRetry:stats.reduce((n,x)=>n+x.helped,0),longestStreak:stats.reduce((m,x)=>Math.max(m,x.best),0),
+  extraData:{goldStars:gold,numberCorrect:correct,problemsAnswered:stats.reduce((n,x)=>n+x.tries,0),missed:stats.reduce((n,x)=>n+x.missed,0),hintsUsed:stats.reduce((n,x)=>n+x.hints,0),currentQuestion:s.current,allGold:gold===questionCount},
+  customState:{state:s,liveView:liveView(s,q)}}
+}
+const obj=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v)
+const int=(v:unknown,max=1e9)=>typeof v==='number'&&Number.isInteger(v)&&v>=0&&v<=max
+export function readSnapshot(v:unknown):Shared|null{
+ if(!obj(v)||v.app!==APP||v.version!==1||!obj(v.customState)||!obj(v.customState.state))return null
+ const s=v.customState.state
+ if(!['welcome','practice','report'].includes(String(s.scene))||!int(s.current,questionCount)||(s.current as number)<1||!int(s.seed,2**32)||!toolTabs.includes(s.tab as ToolTab))return null
+ if(!obj(s.identity)||!['first','last','hour'].every(k=>typeof (s.identity as Record<string,unknown>)[k]==='string'))return null
+ if(!obj(s.stats)||!obj(s.runs)||!Array.isArray(s.scratch)||typeof s.calcLine!=='string'||typeof s.completed!=='boolean')return null
+ for(const [k,x] of Object.entries(s.stats))if(!int(Number(k),questionCount)||!obj(x)||!['tries','own','helped','missed','run','best','version','hints'].every(f=>int(x[f]))||typeof x.gold!=='boolean')return null
+ for(const [k,x] of Object.entries(s.runs))if(!int(Number(k),questionCount)||!obj(x)||!int(x.version)||typeof x.selected!=='number'||x.selected<-1||x.selected>3||typeof x.typed!=='string'||(x.typed as string).length>40||typeof x.checked!=='boolean'||typeof x.right!=='boolean'||!int(x.hints,5))return null
+ if(s.scratch.length>800||!s.scratch.every(x=>obj(x)&&int(x.id)&&typeof x.erase==='boolean'&&typeof x.path==='string'&&/^[MLl0-9.,\s-]*$/.test(x.path as string)))return null
+ return {identity:s.identity as Identity,startedAt:typeof s.startedAt==='number'?s.startedAt:null,seed:s.seed as number,current:s.current as number,stats:s.stats as Record<number,Stat>,runs:s.runs as Record<number,Run>,tab:s.tab as ToolTab,
+  scene:s.scene as Scene,completed:s.completed,finishedAt:typeof s.finishedAt==='number'?s.finishedAt:0,scratch:s.scratch as ScratchStroke[],calcLine:s.calcLine.slice(0,60),infoOpen:s.infoOpen===true}
+}
+
+function GoldStar({n,pop}:{n:number;pop:boolean}){
+ return <svg className={`eoc-gold ${pop?'eoc-pop':''}`} viewBox="0 0 60 58" aria-hidden="true"><path d="M30 2L38.2 19.6L57.4 21.9L43.2 35.1L47 54.1L30 44.6L13 54.1L16.8 35.1L2.6 21.9L21.8 19.6Z" fill="#f6c343" stroke="#8a5a00" strokeWidth="2.4" strokeLinejoin="round"/><path d="M30 7L36.5 21.5L52 23.4" fill="none" stroke="#fff6c9" strokeWidth="2.4" strokeLinecap="round" opacity=".8"/><text x="30" y="38" textAnchor="middle">{n}</text></svg>
+}
+function BlueStar({on,pop}:{on:boolean;pop:boolean}){
+ return <svg className={`eoc-blue ${on?'eoc-blue-on':''} ${pop?'eoc-pop':''}`} viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8L15 8.4L22.2 9.2L16.8 14L18.3 21.2L12 17.6L5.7 21.2L7.2 14L1.8 9.2L9 8.4Z"/></svg>
+}
+
+function Information({open,onOpenChange}:{open:boolean;onOpenChange:(open:boolean)=>void}){
+ const dialog=useRef<HTMLDialogElement>(null),title=useId()
+ useEffect(()=>{const el=dialog.current;if(!el)return;if(open&&!el.open)el.showModal();if(!open&&el.open)el.close()},[open])
+ return <>
+  <button className="eoc-info" type="button" aria-label="About this widget" aria-haspopup="dialog" aria-expanded={open} onClick={()=>onOpenChange(true)}>i</button>
+  <dialog ref={dialog} className="eoc-dialog" aria-labelledby={title} onCancel={e=>{e.preventDefault();onOpenChange(false)}}>
+   <header><h2 id={title}>About this review</h2><button type="button" className="eoc-btn eoc-btn-small" aria-label="Close information" onClick={()=>onOpenChange(false)}>×</button></header>
+   <ul>{eocInfo.map(item=><li key={item.label}><strong>{item.label}:</strong> {item.value}</li>)}</ul>
+  </dialog>
+ </>
+}
+
+export default function Review(){
+ const [identity,setIdentity]=useState<Identity>(blankIdentity),[scene,setScene]=useState<Scene>('welcome')
+ const [seed,setSeed]=useState(0),[startedAt,setStartedAt]=useState<number|null>(null),[finishedAt,setFinishedAt]=useState(0),[completed,setCompleted]=useState(false)
+ const [current,setCurrent]=useState(1),[stats,setStats]=useState<Record<number,Stat>>({}),[runs,setRuns]=useState<Record<number,Run>>({})
+ const [tab,setTab]=useState<ToolTab>('scratch'),[scratch,setScratch]=useState<ScratchStroke[]>([]),[calcLine,setCalcLine]=useState(''),[desmos,setDesmos]=useState<unknown>(null)
+ const [infoOpen,setInfoOpen]=useState(false),[entryError,setEntryError]=useState(''),[saved,setSaved]=useState<{data:Saved;savedAt:number}|null>(null),[storageOff,setStorageOff]=useState(false),[confirm,setConfirm]=useState<'stop'|'resume'|null>(null)
+ const [revision,setRevision]=useState(0),[stamp,setStamp]=useState(''),[pop,setPop]=useState<{n:number;at:number}|null>(null),[banner,setBanner]=useState<{text:string;at:number}|null>(null)
+ const [readOnly,setReadOnly]=useState(false)
+ const top=useRef<HTMLDivElement>(null),interacted=useRef(false),pending=useRef<number|null>(null),latest=useRef<ReturnType<typeof snapshot>|null>(null)
+ const name=`${identity.first.trim()} ${identity.last.trim()}`
+
+ const stat=stats[current]??freshStat(),run=runs[current]??freshRun(stat.version)
+ const q=scene==='welcome'?null:reviewQuestion(current,seed,run.version)
+ const all=Object.values(stats),gold=all.filter(s=>s.gold).length,numberCorrect=all.reduce((n,s)=>n+s.own+s.helped,0)
+ const shared:Shared={identity,startedAt,seed,current,stats,runs,tab,scene,completed,finishedAt,scratch,calcLine,infoOpen}
+
+ // Local save on this device (no desmos/scratch: they are per-session tools).
+ useEffect(()=>{const s=loadProgress<Saved>(eocSlug);if(s)queueMicrotask(()=>setSaved(s))},[])
+ useEffect(()=>{if(scene!=='practice'||readOnly)return;if(!saveProgress<Saved>(eocSlug,{identity,startedAt,seed,current,stats,runs,tab}))queueMicrotask(()=>setStorageOff(true))},[scene,identity,startedAt,seed,current,stats,runs,tab,readOnly])
+
+ // MathBoard bridge: never publish on load or restore; coalesce live changes in a 50 ms window.
+ const apply=useCallback((s:Shared,desmosState:unknown)=>{
+  if(pending.current!==null){clearTimeout(pending.current);pending.current=null}
+  interacted.current=false
+  setIdentity(s.identity);setStartedAt(s.startedAt);setSeed(s.seed);setCurrent(s.current);setStats(s.stats);setRuns(s.runs);setTab(s.tab);setScene(s.scene);setCompleted(s.completed);setFinishedAt(s.finishedAt);setScratch(s.scratch);setCalcLine(s.calcLine);setInfoOpen(s.infoOpen);setDesmos(desmosState??null);setStamp('');setRevision(n=>n+1)
+ },[])
+ useEffect(()=>{
+  const bridge=installLessonBridge(window as LessonMathBoardWindow)
+  if(bridge.displayOnly)queueMicrotask(()=>setReadOnly(true))
+  const arm=(e:Event)=>{if(e.isTrusted)interacted.current=true},events=['pointerdown','keydown','input','click','wheel']
+  events.forEach(n=>window.addEventListener(n,arm,true))
+  const disconnect=bridge.listen(v=>{const s=readSnapshot(v);if(!s)return false;const st=obj(v)&&obj(v.customState)?(v.customState as Record<string,unknown>).desmos:null;apply(s,st);return true})
+  const flush=()=>{if(pending.current!==null){clearTimeout(pending.current);pending.current=null;send()}}
+  window.addEventListener('pagehide',flush)
+  return()=>{disconnect();events.forEach(n=>window.removeEventListener(n,arm,true));window.removeEventListener('pagehide',flush)}
+ },[apply])
+ function send(){const host=window as LessonMathBoardWindow;if(!latest.current||!host.MathBoardApplet||!host.mathBoardLessonBridge?.canPublish())return;host.MathBoardApplet.publishState?.(latest.current)}
+ useEffect(()=>{
+  const snap=snapshot(shared,q);latest.current={...snap,customState:{...snap.customState,desmos} as typeof snap.customState}
+  const host=window as LessonMathBoardWindow
+  if(!interacted.current||readOnly||!host.MathBoardApplet||!host.mathBoardLessonBridge?.canPublish())return
+  if(pending.current===null)pending.current=window.setTimeout(()=>{pending.current=null;send()},50)
+ })
+
+ useEffect(()=>{if(!banner)return;const t=setTimeout(()=>setBanner(null),3800);return()=>clearTimeout(t)},[banner])
+
+ function begin(){
+  if(!identity.first.trim()||!identity.last.trim()||!/^[1-8]$/.test(identity.hour)){setEntryError('Enter your first name, last name, and class hour.');return}
+  clearProgress(eocSlug);setSaved(null);setSeed(Math.floor(Math.random()*2**31));setStartedAt(Date.now());setStats({});setRuns({});setCurrent(1);setTab('scratch');setScratch([]);setCompleted(false);setEntryError('');setScene('practice')
+ }
+ function resume(){
+  const s=loadProgress<Saved>(eocSlug);setConfirm(null);if(!s){setSaved(null);setEntryError('The saved session has expired or is no longer available.');return}
+  const d=s.data;setIdentity(d.identity);setStartedAt(d.startedAt);setSeed(d.seed);setCurrent(d.current);setStats(d.stats);setRuns(d.runs??{});setTab(d.tab??'scratch');setScratch([]);setCompleted(false);setScene('practice')
+ }
+ function stop(){setConfirm(null);if(!saveProgress<Saved>(eocSlug,{identity,startedAt,seed,current,stats,runs,tab})){setStorageOff(true);return}setSaved(loadProgress<Saved>(eocSlug));setIdentity(blankIdentity);setScene('welcome')}
+ function go(n:number){if(n===current)return;setCurrent(n);setScratch([]);setCalcLine('');setStamp('');top.current?.scrollIntoView({block:'start',behavior:reducedMotion()?'auto':'smooth'})}
+ function setRun(change:Partial<Run>){setRuns(r=>({...r,[current]:{...(r[current]??freshRun(stat.version)),...change}}))}
+ function another(){setRuns(r=>({...r,[current]:freshRun(stat.version)}));setScratch([]);setCalcLine('');setStamp('')}
+ function check(){
+  if(!q||run.checked||readOnly)return
+  if(q.typed?!run.typed.trim():run.selected<0)return
+  const right=q.typed?typedCorrect(q,run.typed):run.selected===q.answer,own=right&&run.hints===0,nextRun=own?stat.run+1:0,newGold=!stat.gold&&nextRun>=goldRun
+  const next:Stat={...stat,tries:stat.tries+1,own:stat.own+(own?1:0),helped:stat.helped+(right&&!own?1:0),missed:stat.missed+(right?0:1),run:nextRun,best:Math.max(stat.best,nextRun),gold:stat.gold||newGold,version:Math.max(stat.version,run.version+1),hints:stat.hints+run.hints}
+  setStats(s=>({...s,[current]:next}));setRun({checked:true,right})
+  if(right)setStamp(`${current}-${run.version}`)
+  if(own){const at=Date.now();setPop({n:current,at})}
+  if(newGold){
+   const count=gold+1,n=current
+   window.setTimeout(()=>geometricBurst(document.getElementById(`eoc-nav-${n}`),count===questionCount?60:30),80)
+   if(count===questionCount){window.setTimeout(()=>geometricBurst(document.querySelector('.eoc-progress'),60),500);window.setTimeout(()=>geometricBurst(document.querySelector('.eoc-problem'),60),1000)}
+   setBanner({at:Date.now(),text:count===questionCount?'All 22 gold stars! You are ready for the final.':count===1?`Your first gold star! Question ${n} is done.`:count===11?`Halfway there: 11 gold stars!`:count===questionCount-1?'One more gold star to go!':`Gold star on question ${n}!`})
+  }
+ }
+ function report(){setFinishedAt(Date.now());setScene('report')}
+
+ if(scene==='report'){
+  const reportStats=[{label:'Gold stars',value:`${gold}/${questionCount}`},{label:'Number correct',value:numberCorrect},{label:'Problems answered',value:all.reduce((n,s)=>n+s.tries,0)},
+   ...concepts.map((c,i)=>{const s=stats[i+1];return {label:`${i+1}. ${c}`,value:!s||!s.tries?'Not practiced':`${s.gold?'★ gold':`${Math.min(s.run,goldRun)} blue in a row`} · ${s.own} on my own · ${s.helped} with help · ${s.missed} missed`}})]
+  return <div className="eoc-report"><CompletionFlow key={finishedAt} readOnly={readOnly} timing={{startedAt,endedAt:finishedAt}} slug={eocSlug} name={name} hour={identity.hour} completedAt={finishedAt} score={`${gold}/${questionCount} gold stars`} stats={reportStats}
+   details={['A gold star means three practice problems of that question type answered correctly in a row with no help.','Every problem was new, made to match a concept on the semester 1 final.']}
+   beforeRecord={async()=>{setCompleted(true);return []}} onReturn={()=>setScene('practice')} onImageSaved={()=>clearProgress(eocSlug)}/></div>
+ }
+
+ const stampOn=!!q&&run.checked&&run.right&&stamp===`${current}-${run.version}`
+ return <main className={`eoc-app ${readOnly?'eoc-readonly':''}`} inert={readOnly?true:undefined}>
+  <header className="eoc-header">
+   <div><Link href="/apps/beta" className="eoc-back">← Beta apps</Link><p className="eoc-eyebrow">ALGEBRA 2 · SEMESTER 1 FINAL REVIEW</p><div className="eoc-title-row"><h1>{eocTitle}</h1><Information open={infoOpen} onOpenChange={setInfoOpen}/></div></div>
+   {scene!=='welcome'&&<div className="eoc-identity"><strong data-no-translate>{name}</strong><span>Class hour <b data-no-translate>{identity.hour}</b></span></div>}
+  </header>
+  {scene==='welcome'?<SkillWelcome catchphrase="Ready for the final? Earn your gold stars." subtitle="22 question types, a new problem every time" skill="Review every concept on the semester 1 final: equations, inequalities, absolute value, lines, functions, transformations and parabolas."
+    visual={<PlaneGraph spec={{kind:'plane',range:6,curves:[{kind:'quad',a:-0.5,h:1,k:4,tone:'blue'},{kind:'line',m:0.5,b:-2,tone:'red'}],points:[{x:1,y:4,label:'Vertex'}]}} label="A downward parabola with vertex (1, 4) and the line y = one half x minus 2."/>}
+    goal={<><p className="eoc-goal-line"><span className="eoc-goal-stars"><BlueStar on pop={false}/><BlueStar on pop={false}/><BlueStar on pop={false}/></span> in a row <span aria-hidden="true">→</span> <GoldStar n={1} pop={false}/></p><p>A gold star on every question <strong>22</strong></p></>}
+    scoreNote="Score = gold stars out of 22. A blue star needs a correct answer with no help; a miss or a hint starts the three over. Help is always free.">
+   <form onSubmit={e=>{e.preventDefault();begin()}}>
+    {saved&&<div className="eoc-saved" role="status"><p><strong>Saved work on this device:</strong> <span data-no-translate>{`${saved.data.identity.first} ${saved.data.identity.last}`}</span>{` · hour ${saved.data.identity.hour} · ${new Date(saved.savedAt).toLocaleString()}`}</p><button type="button" className="eoc-btn eoc-btn-go" onClick={()=>{setIdentity(saved.data.identity);setConfirm('resume')}}>Continue</button><button type="button" className="eoc-btn" onClick={()=>{clearProgress(eocSlug);setSaved(null)}}>Start over</button></div>}
+    <SkillIdentityFields value={identity} onChange={(field,value)=>setIdentity(v=>({...v,[field]:value}))}/>
+    <button className="skill-welcome-start" type="submit">Start Skill Practice<span aria-hidden="true">→</span></button>
+    {entryError&&<p role="alert" className="eoc-error">{entryError}</p>}
+    <p className="eoc-muted">Your name and work are saved only on this device, until you finish or for 7 days.</p>
+   </form>
+  </SkillWelcome>
+  :q&&<>
+   <div ref={top} className="eoc-progress">
+    <p className="eoc-goal"><span className="eoc-goal-stars" aria-hidden="true"><BlueStar on pop={false}/><BlueStar on pop={false}/><BlueStar on pop={false}/></span> <span>3 blue stars in a row = 1 gold star.</span> <strong>Get a gold star on all 22 questions!</strong></p>
+    <div className="eoc-stat"><span>Number correct</span><strong data-no-translate>{numberCorrect}</strong></div>
+    <div className="eoc-stat eoc-stat-gold"><span>Gold stars</span><strong data-no-translate>{gold}<small>/{questionCount}</small></strong></div>
+    <button type="button" className="eoc-btn" onClick={report}>Get grade report</button>
+   </div>
+   <nav className="eoc-nav" aria-label="Questions">{concepts.map((c,i)=>{const n=i+1,s=stats[n]??freshStat(),popping=pop?.n===n
+    return <button key={n} id={`eoc-nav-${n}`} type="button" aria-current={n===current?'step':undefined} className={`eoc-nav-btn ${s.gold?'eoc-nav-gold':''}`} title={c}
+     aria-label={`Question ${n}: ${c}. ${s.gold?'Gold star earned.':`${Math.min(s.run,goldRun)} of 3 blue stars.`}`} onClick={()=>go(n)}>
+     {s.gold?<GoldStar n={n} pop={popping}/>:<><b data-no-translate>{n}</b><span className="eoc-mini">{[0,1,2].map(k=><BlueStar key={k} on={s.run>k} pop={popping&&k===s.run-1}/>)}</span></>}
+    </button>})}</nav>
+   {banner&&<div key={banner.at} className="eoc-banner" role="status">{banner.text}</div>}
+   <div className="eoc-workspace">
+    <section className="eoc-paper eoc-problem" aria-labelledby="eoc-prompt">
+     <div className="eoc-problem-head"><span className="eoc-qnum" data-no-translate>{current}</span><span className="eoc-chip">{concepts[current-1]}</span>
+      <span className="eoc-run" aria-label={stat.gold?'Gold star earned':`${Math.min(stat.run,goldRun)} of 3 in a row`}>{stat.gold?'Gold star ✓':<>{[0,1,2].map(k=><BlueStar key={k} on={stat.run>k} pop={false}/>)}</>}</span></div>
+     <h2 id="eoc-prompt">{q.prompt.split('\n').map((line,i)=><span key={i} className="eoc-line"><RichText text={line}/></span>)}</h2>
+     {q.graph&&<div className="eoc-figure"><Graph spec={q.graph}/></div>}
+     {q.table&&<div className="eoc-table-wrap"><table className="eoc-table"><tbody>{q.table.rowLabels.map((label,r)=><tr key={label}><th scope="row">{label}</th>{q.table!.columns[r].map((v,c)=><td key={c} data-no-translate>{v}</td>)}</tr>)}</tbody></table></div>}
+     <div className="eoc-answer-area">
+      {q.typed?<label className="eoc-typed"><span><RichText text={`$${q.typed.label.replace(/=$/,'').trim()}$`}/> =</span>
+        <input value={run.typed} disabled={run.checked} inputMode="text" autoComplete="off" spellCheck={false} maxLength={20} placeholder="Type a number or fraction" aria-label="Your answer"
+         className={run.checked?(run.right?'eoc-right':'eoc-wrong'):''} onChange={e=>setRun({typed:e.target.value})} onKeyDown={e=>{if(e.key==='Enter')check()}}/>{q.typed.unit&&<span>{q.typed.unit}</span>}</label>
+       :<div className={`eoc-choices ${q.choices.some(c=>c.graph?.kind==='plane')?'eoc-choices-graphs':''}`}>{q.choices.map((c,i)=><button key={`${q.id}-${i}`} type="button" disabled={run.checked} aria-pressed={run.selected===i}
+         className={`eoc-choice ${run.checked?(i===q.answer?'eoc-right':i===run.selected?'eoc-wrong':'eoc-dim'):run.selected===i?'eoc-picked':''}`} onClick={()=>setRun({selected:i})}>
+         <b className="eoc-letter" aria-hidden="true">{'ABCD'[i]}</b><span className="eoc-choice-body">{c.graph?<Graph spec={c.graph} small/>:<RichText text={c.text??''}/>}</span></button>)}</div>}
+      {stampOn&&<CorrectStamp key={stamp}/>}
+     </div>
+     {!run.checked&&<div className="eoc-actions"><button type="button" className="eoc-btn eoc-btn-go eoc-btn-big" disabled={q.typed?!run.typed.trim():run.selected<0} onClick={check}>Check answer</button></div>}
+     {!run.checked&&<section className="eoc-help" aria-label="Help">
+      {q.hints.slice(0,run.hints).map((h,i)=><p key={i}><b>{`Hint ${i+1}.`}</b> <RichText text={h}/></p>)}
+      {run.hints<q.hints.length&&<button type="button" className="eoc-btn eoc-btn-small" onClick={()=>setRun({hints:run.hints+1})}>{run.hints?'Another hint':'I need a hint'}</button>}
+      <p className="eoc-muted">{run.hints?'Hints are free. This problem will not add a blue star; your next one can.':'Hints are free, but a blue star needs a correct answer with no hint.'}</p>
+     </section>}
+     {run.checked&&<div className={`eoc-feedback ${run.right?'eoc-feedback-right':'eoc-feedback-miss'}`} role="status">
+      <strong>{run.right?(run.hints?'Correct, with a hint.':'Correct!'):'Not this time.'}</strong>
+      {run.right&&!run.hints&&!stat.gold&&<p>{`Blue star ${Math.min(stat.run,goldRun)} of 3.`}</p>}
+      {run.right&&run.hints>0&&<p>Try a new one on your own to start your blue stars.</p>}
+      {!run.right&&<p>{q.typed?<>Correct answer: <b data-no-translate>{Number.isInteger(q.typed.value)?q.typed.value:`${q.typed.value.toFixed(4).replace(/0+$/,'')}…`}</b></>:<>Correct answer: <b>{`(${'ABCD'[q.answer]})`}</b></>} Your blue stars start over. Here is a replacement problem to try next.</p>}
+      <details className="eoc-solution" open={!run.right}><summary>Worked solution</summary>{q.solution.map((s,i)=><p key={i}><RichText text={s}/></p>)}</details>
+     </div>}
+     {run.checked&&<div className="eoc-next">
+      <button type="button" className={`eoc-btn ${stat.gold?'':'eoc-btn-go'} eoc-btn-big`} onClick={another}>{run.right?`New question ${current} problem`:'Try the replacement problem'}</button>
+      {current<questionCount?<button type="button" className={`eoc-btn ${stat.gold?'eoc-btn-go':''}`} onClick={()=>go(current+1)}>{`Go to question ${current+1} →`}</button>:<button type="button" className={`eoc-btn ${stat.gold?'eoc-btn-go':''}`} onClick={report}>Get grade report →</button>}
+      <p className="eoc-muted">{stat.gold?'This question has its gold star. Move on, or keep practicing.':'Three correct in a row with no hint earns the gold star. You can jump to any question at any time.'}</p>
+     </div>}
+    </section>
+    <Tools tab={tab} onTab={setTab} readOnly={readOnly} revision={revision} desmos={desmos} onDesmos={setDesmos} problemLatex={q.desmos}
+     scratch={scratch} onScratch={setScratch} scratchKey={`${current}-${revision}`} calcLine={calcLine} onCalcLine={setCalcLine} typedLabel={q.typed&&!run.checked?q.typed.label:undefined}
+     onUseResult={v=>setRun({typed:v})} rule={ruleForQuestion[current-1]}
+     save={<div className="eoc-save"><h3>Your progress</h3><p className="eoc-save-name" data-no-translate>{name}</p><p>Class hour <b data-no-translate>{identity.hour}</b></p>
+      <dl><div><dt>Gold stars</dt><dd>{`${gold}/${questionCount}`}</dd></div><div><dt>Number correct</dt><dd>{numberCorrect}</dd></div></dl>
+      <button type="button" className="eoc-btn eoc-btn-go" onClick={()=>setConfirm('stop')}>Stop &amp; resume later</button><p className="eoc-muted">Your work is saved on this device for seven days from the first save.</p>
+      {storageOff&&<p role="alert" className="eoc-error">Saving is unavailable. Keep this tab open.</p>}
+      <button type="button" className="eoc-btn" onClick={report}>Get my completion record</button><p className="eoc-muted">Turn in the completion record when you finish. You can return to practice from it.</p></div>}/>
+   </div>
+  </>}
+  {confirm==='stop'&&<LocalResumeConfirm kind="stop" onYes={stop} onNo={()=>setConfirm(null)}/>}
+  {confirm==='resume'&&saved&&<LocalResumeConfirm kind="resume" identity={saved.data.identity} onYes={resume} onNo={()=>{setConfirm(null);setIdentity(blankIdentity)}}/>}
+ </main>
+}

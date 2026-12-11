@@ -11,6 +11,7 @@ import {matchTitle,matchInfo} from '../lib/function-match.ts'
 import {reviewTitle,reviewInfo} from '../lib/ap-test-review.ts'
 import {plantInfo,plantTitle} from '../lib/plant-growth.ts'
 import {testReviewInfo} from '../lib/rational-test-review-info.ts'
+import {eocInfo,eocTitle} from '../lib/eoc-a2-review.ts'
 import {testInfo} from '../lib/day2-test-practice.ts'
 import {parentLessonInfo} from '../lib/parent-function-lesson.ts'
 import {equationFamilyInfo} from '../lib/function-family-equation-info.ts'
@@ -30,6 +31,7 @@ const p=(slug:string):LessonReference=>({course:'precalculus',slug})
 // The A2 sequence also appears in the Transformations course disclosures; Beta/All retain their sequence heading.
 export const a2TransformationSequence='A2 Transformation Sequence'
 export const practiceApps:PracticeApp[]=[
+ {slug:'beta/eoc-algebra-2-review',title:eocTitle,description:eocInfo.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:eocInfo,category:'Functions',courses:['algebra-2'],lessons:[],note:'Beta · 22 question types matched to the semester 1 final · 3 blue stars = 1 gold star · Desmos, scratch, keypad, rules · MathBoard'},
  {slug:'beta/preact-five',title:preactTitle,description:preactInfo.map(b=>`${b.label}: ${b.value}`).join(' '),descriptionBullets:preactInfo,category:'ACT',courses:['algebra-2','precalculus'],lessons:[],note:'Beta · five original question types · three-in-a-row gold stars · Internet required for Desmos'},
  {slug:'beta/preact-six-ten',title:preactSixTitle,description:preactSixInfo.map(b=>`${b.label}: ${b.value}`).join(' '),descriptionBullets:preactSixInfo,category:'ACT',courses:['algebra-2','precalculus'],lessons:[],note:'Beta · PreACT questions 6–10 · five original question types · three-in-a-row gold stars · Internet required for Desmos'},
  {slug:'beta/transformation-intercept',title:interceptTitle,description:interceptInfo.map(b=>`${b.label}: ${b.value}`).join(' '),descriptionBullets:interceptInfo,category:'Games',courses:['algebra-2','precalculus'],lessons:[],note:'Beta · ten falling targets · translations · three speeds'},
