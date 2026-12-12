@@ -2,6 +2,7 @@
 
 - Teacher request: Streak Saver tokens. Start with 1, earn ¼ per blue star (teacher clarified blue, not gold), spend 1 after a miss that breaks 2 blue stars in a row to keep them; next correct earns the gold. Offer persists until that question's next answer. Shown in the progress strip, on the report (used/left) and in MathBoard extraData/liveView. State: `savers` in saved/native state, `Stat.broken`/`saves` (optional; older saves default to 1 saver).
 - Validation: typecheck, lint, generator suite, production build; Playwright: 1 → 1½ after two blue stars, offer after miss, persists on the replacement, spend → ½ with 2 blue restored, next correct → gold and ¾, no offer after a 1-star run, report and extraData counts.
+- Deployment: published `cd4850e` to main; both Vercel deployments reported success.
 
 ## EOC review: compact report grid · December 12, 2026
 
