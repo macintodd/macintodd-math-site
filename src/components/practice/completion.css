@@ -7,3 +7,15 @@
 
 .completion-timing{border-bottom:1px solid #dce4ed;padding:18px 0}.completion-timing p{margin:4px 0;font-size:19px}.completion-timing svg{width:100%;height:auto;display:block}
 .completion-note{font-size:19px;font-weight:700;color:#174d8c;margin:4px 0 14px}.completion-flow button:disabled{opacity:.7;cursor:wait}
+
+.completion-results{margin:20px auto 8px;max-width:1150px}.completion-results h2{font-size:26px;color:#174d8c;margin:0 0 10px;text-align:center}
+.completion-result-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.completion-result-grid li{position:relative;display:flex;flex-direction:column;min-height:118px;padding:8px 10px;border:2px solid #7f9cc4;border-radius:12px;background:#fff}
+.completion-result-grid li.is-gold{border:3px solid #b8860b;background:#fff4cc}.completion-result-grid li.is-empty{border-color:#c4ccd6;background:#f2f4f7;color:#6b7785}
+.completion-result-top{display:flex;align-items:center;gap:6px}.completion-result-top b{font-size:22px;color:#174d8c}.completion-result-top span{margin-left:auto;font-size:13px;color:#5a6b7c}.completion-result-top span.is-flag{color:#c62828;font-weight:700}
+.completion-result-top i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#c62828;color:#fff;font-style:normal;font-weight:700}
+.completion-result-grid p{margin:4px 0;font-size:14px;line-height:1.3;flex:1}
+.completion-result-stars{text-align:center;font-size:22px;letter-spacing:2px}.completion-result-stars .gold{font-size:36px;color:#e0a019;text-shadow:0 1px 0 #8a5a00}.completion-result-stars .blue{color:#2f6fc0}.completion-result-stars .empty{color:#7f9cc4}
+.completion-result-legend{text-align:center;font-size:15px;color:#425466}
+.completion-reflection-pair{display:grid;grid-template-columns:1fr 1fr;gap:28px;border-bottom:1px solid #dce4ed}.completion-reflection-pair h3{font-size:21px!important}
+@media(max-width:900px){.completion-result-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.completion-reflection-pair{grid-template-columns:1fr}}

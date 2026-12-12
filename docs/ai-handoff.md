@@ -1,3 +1,8 @@
+## EOC review: compact report grid · December 12, 2026
+
+- Teacher request: reformat the EOC review's final report (wasted space, no quick topic view). Added optional `results` (per-question grid) and `reflectionsSideBySide` props to the shared `CompletionFlow` (screen and canvas image); only the EOC review passes them, so every other widget's report is unchanged. Red ! = more than 7 tries before/without the gold star; new optional `Stat.triesToGold` (older saves without it simply show no flag for gold questions).
+- Validation: typecheck, lint, generator suite, production build; Playwright run with a 9-try gold, a 3-try gold, a partial run and a 9-miss question; screen and saved PNG inspected.
+
 ## Speed Review (beta) · December 11, 2026
 
 - New `/apps/beta/a2-speed-review`: 60-second competition like the Sprint, reviewing every Unit 1B test type except systems, all multiple choice (families, parents, graph moves, stretches incl. choose-the-graph with dashed parent, constant/linear translations, write g). Go word widget 6, leaderboard section `v`. Pause stops the clock; a paused go-word round stays live while played and its row is removed when it ends (fallback: 0 points, hidden). Details: docs/speed-review.md.

@@ -18,7 +18,10 @@ import Tools,{RichText,toolTabs,type ToolTab} from './Tools'
  *  run over, and every answered problem is followed by a new problem of the same type, so nothing can be re-answered.
  *  Score = gold stars out of 22. Saved on this device (local-progress); MathBoard bridge publishes score + live view. */
 
-export type Stat={tries:number;own:number;helped:number;missed:number;run:number;best:number;gold:boolean;version:number;hints:number}
+export type Stat={tries:number;own:number;helped:number;missed:number;run:number;best:number;gold:boolean;version:number;hints:number;triesToGold?:number}
+/** More problems than this before a gold star (or still without one) marks a question as a struggle on the report. */
+export const struggleAfter=7
+export const struggled=(s:Stat)=>s.gold?(s.triesToGold??0)>struggleAfter:s.tries>struggleAfter
 export type Run={version:number;selected:number;typed:string;checked:boolean;right:boolean;hints:number}
 type Identity={first:string;last:string;hour:string}
 type Scene='welcome'|'practice'|'report'
@@ -54,7 +57,7 @@ export function readSnapshot(v:unknown):Shared|null{
  if(!['welcome','practice','report'].includes(String(s.scene))||!int(s.current,questionCount)||(s.current as number)<1||!int(s.seed,2**32)||!toolTabs.includes(s.tab as ToolTab))return null
  if(!obj(s.identity)||!['first','last','hour'].every(k=>typeof (s.identity as Record<string,unknown>)[k]==='string'))return null
  if(!obj(s.stats)||!obj(s.runs)||!Array.isArray(s.scratch)||typeof s.calcLine!=='string'||typeof s.completed!=='boolean')return null
- for(const [k,x] of Object.entries(s.stats))if(!int(Number(k),questionCount)||!obj(x)||!['tries','own','helped','missed','run','best','version','hints'].every(f=>int(x[f]))||typeof x.gold!=='boolean')return null
+ for(const [k,x] of Object.entries(s.stats))if(!int(Number(k),questionCount)||!obj(x)||!['tries','own','helped','missed','run','best','version','hints'].every(f=>int(x[f]))||typeof x.gold!=='boolean'||x.triesToGold!==undefined&&!int(x.triesToGold))return null
  for(const [k,x] of Object.entries(s.runs))if(!int(Number(k),questionCount)||!obj(x)||!int(x.version)||typeof x.selected!=='number'||x.selected<-1||x.selected>3||typeof x.typed!=='string'||(x.typed as string).length>40||typeof x.checked!=='boolean'||typeof x.right!=='boolean'||!int(x.hints,5))return null
  if(s.scratch.length>800||!s.scratch.every(x=>obj(x)&&int(x.id)&&typeof x.erase==='boolean'&&typeof x.path==='string'&&/^[MLl0-9.,\s-]*$/.test(x.path as string)))return null
  return {identity:s.identity as Identity,startedAt:typeof s.startedAt==='number'?s.startedAt:null,seed:s.seed as number,current:s.current as number,stats:s.stats as Record<number,Stat>,runs:s.runs as Record<number,Run>,tab:s.tab as ToolTab,
@@ -142,7 +145,7 @@ export default function Review(){
   if(!q||run.checked||readOnly)return
   if(q.typed?!run.typed.trim():run.selected<0)return
   const right=q.typed?typedCorrect(q,run.typed):run.selected===q.answer,own=right&&run.hints===0,nextRun=own?stat.run+1:0,newGold=!stat.gold&&nextRun>=goldRun
-  const next:Stat={...stat,tries:stat.tries+1,own:stat.own+(own?1:0),helped:stat.helped+(right&&!own?1:0),missed:stat.missed+(right?0:1),run:nextRun,best:Math.max(stat.best,nextRun),gold:stat.gold||newGold,version:Math.max(stat.version,run.version+1),hints:stat.hints+run.hints}
+  const next:Stat={...stat,tries:stat.tries+1,own:stat.own+(own?1:0),helped:stat.helped+(right&&!own?1:0),missed:stat.missed+(right?0:1),run:nextRun,best:Math.max(stat.best,nextRun),gold:stat.gold||newGold,version:Math.max(stat.version,run.version+1),hints:stat.hints+run.hints,...(newGold?{triesToGold:stat.tries+1}:{})}
   setStats(s=>({...s,[current]:next}));setRun({checked:true,right})
   if(right)setStamp(`${current}-${run.version}`)
   if(own){const at=Date.now();setPop({n:current,at})}
@@ -156,9 +159,10 @@ export default function Review(){
  function report(){setFinishedAt(Date.now());setScene('report')}
 
  if(scene==='report'){
-  const reportStats=[{label:'Gold stars',value:`${gold}/${questionCount}`},{label:'Number correct',value:numberCorrect},{label:'Problems answered',value:all.reduce((n,s)=>n+s.tries,0)},
-   ...concepts.map((c,i)=>{const s=stats[i+1];return {label:`${i+1}. ${c}`,value:!s||!s.tries?'Not practiced':`${s.gold?'★ gold':`${Math.min(s.run,goldRun)} blue in a row`} · ${s.own} on my own · ${s.helped} with help · ${s.missed} missed`}})]
-  return <div className="eoc-report"><CompletionFlow key={finishedAt} readOnly={readOnly} timing={{startedAt,endedAt:finishedAt}} slug={eocSlug} name={name} hour={identity.hour} completedAt={finishedAt} score={`${gold}/${questionCount} gold stars`} stats={reportStats}
+  const reportStats=[{label:'Gold stars',value:`${gold}/${questionCount}`},{label:'Number correct',value:numberCorrect},{label:'Problems answered',value:all.reduce((n,s)=>n+s.tries,0)},{label:'Hints used',value:all.reduce((n,s)=>n+s.hints,0)},{label:`Struggled (more than ${struggleAfter} tries)`,value:all.filter(struggled).length}]
+  const results={title:'Results by question',legend:`★ gold = 3 correct in a row with no hint · blue stars = current run · tries = problems answered (to the gold star, if earned) · red ! = more than ${struggleAfter} tries without or before the gold star`,
+   cells:concepts.map((label,i)=>{const s=stats[i+1]??freshStat();return {n:i+1,label,practiced:s.tries>0,gold:s.gold,blue:Math.min(s.run,goldRun),tries:s.gold&&s.triesToGold?s.triesToGold:s.tries,flag:struggled(s)}})}
+  return <div className="eoc-report"><CompletionFlow key={finishedAt} readOnly={readOnly} timing={{startedAt,endedAt:finishedAt}} slug={eocSlug} name={name} hour={identity.hour} completedAt={finishedAt} score={`${gold}/${questionCount} gold stars`} stats={reportStats} results={results} reflectionsSideBySide
    details={['A gold star means three practice problems of that question type answered correctly in a row with no help.','Every problem was new, made to match a concept on the semester 1 final.']}
    beforeRecord={async()=>{setCompleted(true);return []}} onReturn={()=>setScene('practice')} onImageSaved={()=>clearProgress(eocSlug)}/></div>
  }

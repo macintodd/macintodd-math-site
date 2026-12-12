@@ -41,5 +41,9 @@ hints shown, blue stars, gold, open tool, gold-star total and number correct. Ma
 
 No Macintodd ID / Firestore browser reporting (not requested). Saves on the device with `local-progress`. English only.
 
+## Report (December 12 revision)
+
+Teacher request: the report wasted space and had no quick per-question view. The completion screen and saved image now show a centered **Results by question** grid (6 across): number, concept, tries, gold star or current blue stars, grey Not practiced. A red **!** marks a struggle: more than 7 problems answered before the gold star (`triesToGold`), or more than 7 without one (`struggleAfter` in Review.tsx). The right column keeps only totals (gold stars, number correct, problems answered, hints, struggled count). Both reflection questions sit side by side. These are new optional `results` / `reflectionsSideBySide` props on the shared CompletionFlow; other widgets are unchanged.
+
 Tests: `node --experimental-strip-types scripts/test-eoc-a2-review.mjs` (15,840 generated questions: four distinct choices, KaTeX,
 graph windows, positive tables, variety, inequality truth checks, quadratic roots, typed-answer parsing).
