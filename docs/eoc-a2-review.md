@@ -41,6 +41,14 @@ hints shown, blue stars, gold, open tool, gold-star total and number correct. Ma
 
 No Macintodd ID / Firestore browser reporting (not requested). Saves on the device with `local-progress`. English only.
 
+## Streak Savers (December 12)
+
+Teacher request (same idea as Streak Keeps/Keepers in other widgets, named **Streak Saver** here). Counted in quarters (`Savers` in Review.tsx):
+start with 1; **+¼ for each blue star** (a no-hint correct answer before the gold). After a **miss** that breaks a run of at least 2
+(`minRunToSave`), the question shows a Streak Saver offer, in the feedback and on the next problem of that question until it is answered.
+Spending one whole saver restores the run (2 blue stars), so the next correct answer earns the gold. The miss still counts as missed;
+no saves for hint-breaks, runs of 1 or gold questions. Balance shows in the progress strip; report and MathBoard `extraData` show used/left.
+
 ## Report (December 12 revision)
 
 Teacher request: the report wasted space and had no quick per-question view. The completion screen and saved image now show a centered **Results by question** grid (6 across): number, concept, tries, gold star or current blue stars, grey Not practiced. A red **!** marks a struggle: more than 7 problems answered before the gold star (`triesToGold`), or more than 7 without one (`struggleAfter` in Review.tsx). The right column keeps only totals (gold stars, number correct, problems answered, hints, struggled count). Both reflection questions sit side by side. These are new optional `results` / `reflectionsSideBySide` props on the shared CompletionFlow; other widgets are unchanged.

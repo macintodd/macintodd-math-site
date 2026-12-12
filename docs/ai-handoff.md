@@ -1,3 +1,8 @@
+## EOC review: Streak Savers · December 12, 2026
+
+- Teacher request: Streak Saver tokens. Start with 1, earn ¼ per blue star (teacher clarified blue, not gold), spend 1 after a miss that breaks 2 blue stars in a row to keep them; next correct earns the gold. Offer persists until that question's next answer. Shown in the progress strip, on the report (used/left) and in MathBoard extraData/liveView. State: `savers` in saved/native state, `Stat.broken`/`saves` (optional; older saves default to 1 saver).
+- Validation: typecheck, lint, generator suite, production build; Playwright: 1 → 1½ after two blue stars, offer after miss, persists on the replacement, spend → ½ with 2 blue restored, next correct → gold and ¾, no offer after a 1-star run, report and extraData counts.
+
 ## EOC review: compact report grid · December 12, 2026
 
 - Teacher request: reformat the EOC review's final report (wasted space, no quick topic view). Added optional `results` (per-question grid) and `reflectionsSideBySide` props to the shared `CompletionFlow` (screen and canvas image); only the EOC review passes them, so every other widget's report is unchanged. Red ! = more than 7 tries before/without the gold star; new optional `Stat.triesToGold` (older saves without it simply show no flag for gold questions).

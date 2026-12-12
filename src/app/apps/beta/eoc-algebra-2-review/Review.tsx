@@ -18,14 +18,19 @@ import Tools,{RichText,toolTabs,type ToolTab} from './Tools'
  *  run over, and every answered problem is followed by a new problem of the same type, so nothing can be re-answered.
  *  Score = gold stars out of 22. Saved on this device (local-progress); MathBoard bridge publishes score + live view. */
 
-export type Stat={tries:number;own:number;helped:number;missed:number;run:number;best:number;gold:boolean;version:number;hints:number;triesToGold?:number}
+export type Stat={tries:number;own:number;helped:number;missed:number;run:number;best:number;gold:boolean;version:number;hints:number;triesToGold?:number;broken?:number;saves?:number}
 /** More problems than this before a gold star (or still without one) marks a question as a struggle on the report. */
 export const struggleAfter=7
+/** Streak Savers are counted in quarters: start with 1 whole (4), +¼ per blue star earned (no-hint correct before gold), a save costs 1 whole. */
+export type Savers={quarters:number;used:number}
+export const freshSavers=():Savers=>({quarters:4,used:0})
+export const minRunToSave=2
+export function saverText(q:number){const w=Math.floor(q/4),r=q%4;return `${w||!r?w:''}${['','¼','½','¾'][r]}`}
 export const struggled=(s:Stat)=>s.gold?(s.triesToGold??0)>struggleAfter:s.tries>struggleAfter
 export type Run={version:number;selected:number;typed:string;checked:boolean;right:boolean;hints:number}
 type Identity={first:string;last:string;hour:string}
 type Scene='welcome'|'practice'|'report'
-type Saved={identity:Identity;startedAt:number|null;seed:number;current:number;stats:Record<number,Stat>;runs:Record<number,Run>;tab:ToolTab}
+type Saved={identity:Identity;startedAt:number|null;seed:number;current:number;stats:Record<number,Stat>;runs:Record<number,Run>;tab:ToolTab;savers?:Savers}
 type Shared=Saved&{scene:Scene;completed:boolean;finishedAt:number;scratch:ScratchStroke[];calcLine:string;infoOpen:boolean}
 const freshStat=():Stat=>({tries:0,own:0,helped:0,missed:0,run:0,best:0,gold:false,version:0,hints:0})
 const freshRun=(version:number):Run=>({version,selected:-1,typed:'',checked:false,right:false,hints:0})
@@ -39,14 +44,14 @@ function liveView(s:Shared,q:Question|null){
   choices:q&&!q.typed?q.choices.map((c,i)=>`${'ABCD'[i]}. ${c.text??'(graph)'}`):[],correctChoice:q&&!q.typed?'ABCD'[q.answer]:'',
   typedPrompt:q?.typed?.label??'',typedAnswer:run?.typed??'',correctTyped:q?.typed?String(q.typed.value):'',
   selected:run&&run.selected>=0?'ABCD'[run.selected]:'',checked:!!run?.checked,result:run?.checked?(run.right?(run.hints?'correct with help':'correct'):'missed'):'',
-  hintsShown:run?.hints??0,blueStars:Math.min(stat.run,goldRun),gold:stat.gold,tool:s.tab,
+  hintsShown:run?.hints??0,streakSavers:saverText((s.savers??freshSavers()).quarters),saverAvailable:(stat.broken??0)>=minRunToSave&&!stat.gold,blueStars:Math.min(stat.run,goldRun),gold:stat.gold,tool:s.tab,
   goldStars:Object.values(s.stats).filter(x=>x.gold).length,numberCorrect:Object.values(s.stats).reduce((n,x)=>n+x.own+x.helped,0)}
 }
 function snapshot(s:Shared,q:Question|null){
  const stats=Object.values(s.stats),gold=stats.filter(x=>x.gold).length,correct=stats.reduce((n,x)=>n+x.own+x.helped,0)
  return {app:APP,version:1,score:gold,maxScore:questionCount,isComplete:s.completed,scoreDisplay:`${gold}/${questionCount}`,totalItems:questionCount,
   answeredItems:stats.filter(x=>x.tries>0).length,correctFirstTry:stats.reduce((n,x)=>n+x.own,0),correctAfterRetry:stats.reduce((n,x)=>n+x.helped,0),longestStreak:stats.reduce((m,x)=>Math.max(m,x.best),0),
-  extraData:{goldStars:gold,numberCorrect:correct,problemsAnswered:stats.reduce((n,x)=>n+x.tries,0),missed:stats.reduce((n,x)=>n+x.missed,0),hintsUsed:stats.reduce((n,x)=>n+x.hints,0),currentQuestion:s.current,allGold:gold===questionCount},
+  extraData:{streakSaversLeft:saverText((s.savers??freshSavers()).quarters),streakSaversUsed:(s.savers??freshSavers()).used,goldStars:gold,numberCorrect:correct,problemsAnswered:stats.reduce((n,x)=>n+x.tries,0),missed:stats.reduce((n,x)=>n+x.missed,0),hintsUsed:stats.reduce((n,x)=>n+x.hints,0),currentQuestion:s.current,allGold:gold===questionCount},
   customState:{state:s,liveView:liveView(s,q)}}
 }
 const obj=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v)
@@ -57,13 +62,17 @@ export function readSnapshot(v:unknown):Shared|null{
  if(!['welcome','practice','report'].includes(String(s.scene))||!int(s.current,questionCount)||(s.current as number)<1||!int(s.seed,2**32)||!toolTabs.includes(s.tab as ToolTab))return null
  if(!obj(s.identity)||!['first','last','hour'].every(k=>typeof (s.identity as Record<string,unknown>)[k]==='string'))return null
  if(!obj(s.stats)||!obj(s.runs)||!Array.isArray(s.scratch)||typeof s.calcLine!=='string'||typeof s.completed!=='boolean')return null
- for(const [k,x] of Object.entries(s.stats))if(!int(Number(k),questionCount)||!obj(x)||!['tries','own','helped','missed','run','best','version','hints'].every(f=>int(x[f]))||typeof x.gold!=='boolean'||x.triesToGold!==undefined&&!int(x.triesToGold))return null
+ for(const [k,x] of Object.entries(s.stats))if(!int(Number(k),questionCount)||!obj(x)||!['tries','own','helped','missed','run','best','version','hints'].every(f=>int(x[f]))||typeof x.gold!=='boolean'||x.triesToGold!==undefined&&!int(x.triesToGold)||x.broken!==undefined&&!int(x.broken,3)||x.saves!==undefined&&!int(x.saves))return null
  for(const [k,x] of Object.entries(s.runs))if(!int(Number(k),questionCount)||!obj(x)||!int(x.version)||typeof x.selected!=='number'||x.selected<-1||x.selected>3||typeof x.typed!=='string'||(x.typed as string).length>40||typeof x.checked!=='boolean'||typeof x.right!=='boolean'||!int(x.hints,5))return null
+ if(s.savers!==undefined&&(!obj(s.savers)||!int(s.savers.quarters,400)||!int(s.savers.used,400)))return null
  if(s.scratch.length>800||!s.scratch.every(x=>obj(x)&&int(x.id)&&typeof x.erase==='boolean'&&typeof x.path==='string'&&/^[MLl0-9.,\s-]*$/.test(x.path as string)))return null
- return {identity:s.identity as Identity,startedAt:typeof s.startedAt==='number'?s.startedAt:null,seed:s.seed as number,current:s.current as number,stats:s.stats as Record<number,Stat>,runs:s.runs as Record<number,Run>,tab:s.tab as ToolTab,
+ return {savers:(s.savers as Savers|undefined)??freshSavers(),identity:s.identity as Identity,startedAt:typeof s.startedAt==='number'?s.startedAt:null,seed:s.seed as number,current:s.current as number,stats:s.stats as Record<number,Stat>,runs:s.runs as Record<number,Run>,tab:s.tab as ToolTab,
   scene:s.scene as Scene,completed:s.completed,finishedAt:typeof s.finishedAt==='number'?s.finishedAt:0,scratch:s.scratch as ScratchStroke[],calcLine:s.calcLine.slice(0,60),infoOpen:s.infoOpen===true}
 }
 
+function SaverToken(){
+ return <svg className="eoc-token" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#ffd76a" stroke="#8a5a00" strokeWidth="2"/><circle cx="16" cy="16" r="10.5" fill="none" stroke="#b8860b" strokeWidth="1.4" strokeDasharray="2 2"/><path d="M16 8.5C19 10 21 10.3 23 10.2C23 17 20.4 21.3 16 23.6C11.6 21.3 9 17 9 10.2C11 10.3 13 10 16 8.5Z" fill="#2f6fc0" stroke="#163f78" strokeWidth="1.2"/><path d="M16 12L17.3 15H20.4L17.9 16.9L18.8 20L16 18.1L13.2 20L14.1 16.9L11.6 15H14.7Z" fill="#fff"/></svg>
+}
 function GoldStar({n,pop}:{n:number;pop:boolean}){
  return <svg className={`eoc-gold ${pop?'eoc-pop':''}`} viewBox="0 0 60 58" aria-hidden="true"><path d="M30 2L38.2 19.6L57.4 21.9L43.2 35.1L47 54.1L30 44.6L13 54.1L16.8 35.1L2.6 21.9L21.8 19.6Z" fill="#f6c343" stroke="#8a5a00" strokeWidth="2.4" strokeLinejoin="round"/><path d="M30 7L36.5 21.5L52 23.4" fill="none" stroke="#fff6c9" strokeWidth="2.4" strokeLinecap="round" opacity=".8"/><text x="30" y="38" textAnchor="middle">{n}</text></svg>
 }
@@ -90,24 +99,24 @@ export default function Review(){
  const [tab,setTab]=useState<ToolTab>('scratch'),[scratch,setScratch]=useState<ScratchStroke[]>([]),[calcLine,setCalcLine]=useState(''),[desmos,setDesmos]=useState<unknown>(null)
  const [infoOpen,setInfoOpen]=useState(false),[entryError,setEntryError]=useState(''),[saved,setSaved]=useState<{data:Saved;savedAt:number}|null>(null),[storageOff,setStorageOff]=useState(false),[confirm,setConfirm]=useState<'stop'|'resume'|null>(null)
  const [revision,setRevision]=useState(0),[stamp,setStamp]=useState(''),[pop,setPop]=useState<{n:number;at:number}|null>(null),[banner,setBanner]=useState<{text:string;at:number}|null>(null)
- const [readOnly,setReadOnly]=useState(false)
+ const [readOnly,setReadOnly]=useState(false),[savers,setSavers]=useState<Savers>(freshSavers),[saverFlash,setSaverFlash]=useState(0)
  const top=useRef<HTMLDivElement>(null),interacted=useRef(false),pending=useRef<number|null>(null),latest=useRef<ReturnType<typeof snapshot>|null>(null)
  const name=`${identity.first.trim()} ${identity.last.trim()}`
 
  const stat=stats[current]??freshStat(),run=runs[current]??freshRun(stat.version)
  const q=scene==='welcome'?null:reviewQuestion(current,seed,run.version)
  const all=Object.values(stats),gold=all.filter(s=>s.gold).length,numberCorrect=all.reduce((n,s)=>n+s.own+s.helped,0)
- const shared:Shared={identity,startedAt,seed,current,stats,runs,tab,scene,completed,finishedAt,scratch,calcLine,infoOpen}
+ const shared:Shared={savers,identity,startedAt,seed,current,stats,runs,tab,scene,completed,finishedAt,scratch,calcLine,infoOpen}
 
  // Local save on this device (no desmos/scratch: they are per-session tools).
  useEffect(()=>{const s=loadProgress<Saved>(eocSlug);if(s)queueMicrotask(()=>setSaved(s))},[])
- useEffect(()=>{if(scene!=='practice'||readOnly)return;if(!saveProgress<Saved>(eocSlug,{identity,startedAt,seed,current,stats,runs,tab}))queueMicrotask(()=>setStorageOff(true))},[scene,identity,startedAt,seed,current,stats,runs,tab,readOnly])
+ useEffect(()=>{if(scene!=='practice'||readOnly)return;if(!saveProgress<Saved>(eocSlug,{identity,startedAt,seed,current,stats,runs,tab,savers}))queueMicrotask(()=>setStorageOff(true))},[scene,identity,startedAt,seed,current,stats,runs,tab,savers,readOnly])
 
  // MathBoard bridge: never publish on load or restore; coalesce live changes in a 50 ms window.
  const apply=useCallback((s:Shared,desmosState:unknown)=>{
   if(pending.current!==null){clearTimeout(pending.current);pending.current=null}
   interacted.current=false
-  setIdentity(s.identity);setStartedAt(s.startedAt);setSeed(s.seed);setCurrent(s.current);setStats(s.stats);setRuns(s.runs);setTab(s.tab);setScene(s.scene);setCompleted(s.completed);setFinishedAt(s.finishedAt);setScratch(s.scratch);setCalcLine(s.calcLine);setInfoOpen(s.infoOpen);setDesmos(desmosState??null);setStamp('');setRevision(n=>n+1)
+  setSavers(s.savers??freshSavers());setIdentity(s.identity);setStartedAt(s.startedAt);setSeed(s.seed);setCurrent(s.current);setStats(s.stats);setRuns(s.runs);setTab(s.tab);setScene(s.scene);setCompleted(s.completed);setFinishedAt(s.finishedAt);setScratch(s.scratch);setCalcLine(s.calcLine);setInfoOpen(s.infoOpen);setDesmos(desmosState??null);setStamp('');setRevision(n=>n+1)
  },[])
  useEffect(()=>{
   const bridge=installLessonBridge(window as LessonMathBoardWindow)
@@ -131,13 +140,13 @@ export default function Review(){
 
  function begin(){
   if(!identity.first.trim()||!identity.last.trim()||!/^[1-8]$/.test(identity.hour)){setEntryError('Enter your first name, last name, and class hour.');return}
-  clearProgress(eocSlug);setSaved(null);setSeed(Math.floor(Math.random()*2**31));setStartedAt(Date.now());setStats({});setRuns({});setCurrent(1);setTab('scratch');setScratch([]);setCompleted(false);setEntryError('');setScene('practice')
+  clearProgress(eocSlug);setSaved(null);setSeed(Math.floor(Math.random()*2**31));setStartedAt(Date.now());setStats({});setRuns({});setSavers(freshSavers());setCurrent(1);setTab('scratch');setScratch([]);setCompleted(false);setEntryError('');setScene('practice')
  }
  function resume(){
   const s=loadProgress<Saved>(eocSlug);setConfirm(null);if(!s){setSaved(null);setEntryError('The saved session has expired or is no longer available.');return}
-  const d=s.data;setIdentity(d.identity);setStartedAt(d.startedAt);setSeed(d.seed);setCurrent(d.current);setStats(d.stats);setRuns(d.runs??{});setTab(d.tab??'scratch');setScratch([]);setCompleted(false);setScene('practice')
+  const d=s.data;setIdentity(d.identity);setStartedAt(d.startedAt);setSeed(d.seed);setCurrent(d.current);setStats(d.stats);setRuns(d.runs??{});setSavers(d.savers??freshSavers());setTab(d.tab??'scratch');setScratch([]);setCompleted(false);setScene('practice')
  }
- function stop(){setConfirm(null);if(!saveProgress<Saved>(eocSlug,{identity,startedAt,seed,current,stats,runs,tab})){setStorageOff(true);return}setSaved(loadProgress<Saved>(eocSlug));setIdentity(blankIdentity);setScene('welcome')}
+ function stop(){setConfirm(null);if(!saveProgress<Saved>(eocSlug,{identity,startedAt,seed,current,stats,runs,tab,savers})){setStorageOff(true);return}setSaved(loadProgress<Saved>(eocSlug));setIdentity(blankIdentity);setScene('welcome')}
  function go(n:number){if(n===current)return;setCurrent(n);setScratch([]);setCalcLine('');setStamp('');top.current?.scrollIntoView({block:'start',behavior:reducedMotion()?'auto':'smooth'})}
  function setRun(change:Partial<Run>){setRuns(r=>({...r,[current]:{...(r[current]??freshRun(stat.version)),...change}}))}
  function another(){setRuns(r=>({...r,[current]:freshRun(stat.version)}));setScratch([]);setCalcLine('');setStamp('')}
@@ -145,10 +154,11 @@ export default function Review(){
   if(!q||run.checked||readOnly)return
   if(q.typed?!run.typed.trim():run.selected<0)return
   const right=q.typed?typedCorrect(q,run.typed):run.selected===q.answer,own=right&&run.hints===0,nextRun=own?stat.run+1:0,newGold=!stat.gold&&nextRun>=goldRun
-  const next:Stat={...stat,tries:stat.tries+1,own:stat.own+(own?1:0),helped:stat.helped+(right&&!own?1:0),missed:stat.missed+(right?0:1),run:nextRun,best:Math.max(stat.best,nextRun),gold:stat.gold||newGold,version:Math.max(stat.version,run.version+1),hints:stat.hints+run.hints,...(newGold?{triesToGold:stat.tries+1}:{})}
+  const next:Stat={...stat,tries:stat.tries+1,own:stat.own+(own?1:0),helped:stat.helped+(right&&!own?1:0),missed:stat.missed+(right?0:1),run:nextRun,best:Math.max(stat.best,nextRun),gold:stat.gold||newGold,version:Math.max(stat.version,run.version+1),hints:stat.hints+run.hints,broken:!right&&!stat.gold&&stat.run>=minRunToSave?stat.run:0,...(newGold?{triesToGold:stat.tries+1}:{})}
   setStats(s=>({...s,[current]:next}));setRun({checked:true,right})
   if(right)setStamp(`${current}-${run.version}`)
   if(own){const at=Date.now();setPop({n:current,at})}
+  if(own&&!stat.gold){setSavers(v=>({...v,quarters:v.quarters+1}));setSaverFlash(Date.now())}
   if(newGold){
    const count=gold+1,n=current
    window.setTimeout(()=>geometricBurst(document.getElementById(`eoc-nav-${n}`),count===questionCount?60:30),80)
@@ -156,10 +166,16 @@ export default function Review(){
    setBanner({at:Date.now(),text:count===questionCount?'All 22 gold stars! You are ready for the final.':count===1?`Your first gold star! Question ${n} is done.`:count===11?`Halfway there: 11 gold stars!`:count===questionCount-1?'One more gold star to go!':`Gold star on question ${n}!`})
   }
  }
+ function spendSaver(){
+  if(readOnly||stat.gold||(stat.broken??0)<minRunToSave||savers.quarters<4)return
+  const restored=stat.broken??0
+  setStats(s=>({...s,[current]:{...stat,run:restored,best:Math.max(stat.best,restored),broken:0,saves:(stat.saves??0)+1}}));setSavers(v=>({quarters:v.quarters-4,used:v.used+1}));setSaverFlash(Date.now())
+  setBanner({at:Date.now(),text:`Streak saved! You still have ${restored} blue stars.`})
+ }
  function report(){setFinishedAt(Date.now());setScene('report')}
 
  if(scene==='report'){
-  const reportStats=[{label:'Gold stars',value:`${gold}/${questionCount}`},{label:'Number correct',value:numberCorrect},{label:'Problems answered',value:all.reduce((n,s)=>n+s.tries,0)},{label:'Hints used',value:all.reduce((n,s)=>n+s.hints,0)},{label:`Struggled (more than ${struggleAfter} tries)`,value:all.filter(struggled).length}]
+  const reportStats=[{label:'Gold stars',value:`${gold}/${questionCount}`},{label:'Number correct',value:numberCorrect},{label:'Problems answered',value:all.reduce((n,s)=>n+s.tries,0)},{label:'Hints used',value:all.reduce((n,s)=>n+s.hints,0)},{label:'Streak Savers used',value:savers.used},{label:'Streak Savers left',value:saverText(savers.quarters)},{label:`Struggled (more than ${struggleAfter} tries)`,value:all.filter(struggled).length}]
   const results={title:'Results by question',legend:`★ gold = 3 correct in a row with no hint · blue stars = current run · tries = problems answered (to the gold star, if earned) · red ! = more than ${struggleAfter} tries without or before the gold star`,
    cells:concepts.map((label,i)=>{const s=stats[i+1]??freshStat();return {n:i+1,label,practiced:s.tries>0,gold:s.gold,blue:Math.min(s.run,goldRun),tries:s.gold&&s.triesToGold?s.triesToGold:s.tries,flag:struggled(s)}})}
   return <div className="eoc-report"><CompletionFlow key={finishedAt} readOnly={readOnly} timing={{startedAt,endedAt:finishedAt}} slug={eocSlug} name={name} hour={identity.hour} completedAt={finishedAt} score={`${gold}/${questionCount} gold stars`} stats={reportStats} results={results} reflectionsSideBySide
@@ -176,7 +192,7 @@ export default function Review(){
   {scene==='welcome'?<SkillWelcome catchphrase="Ready for the final? Earn your gold stars." subtitle="22 question types, a new problem every time" skill="Review every concept on the semester 1 final: equations, inequalities, absolute value, lines, functions, transformations and parabolas."
     visual={<PlaneGraph spec={{kind:'plane',range:6,curves:[{kind:'quad',a:-0.5,h:1,k:4,tone:'blue'},{kind:'line',m:0.5,b:-2,tone:'red'}],points:[{x:1,y:4,label:'Vertex'}]}} label="A downward parabola with vertex (1, 4) and the line y = one half x minus 2."/>}
     goal={<><p className="eoc-goal-line"><span className="eoc-goal-stars"><BlueStar on pop={false}/><BlueStar on pop={false}/><BlueStar on pop={false}/></span> in a row <span aria-hidden="true">→</span> <GoldStar n={1} pop={false}/></p><p>A gold star on every question <strong>22</strong></p></>}
-    scoreNote="Score = gold stars out of 22. A blue star needs a correct answer with no help; a miss or a hint starts the three over. Help is always free.">
+    scoreNote="Score = gold stars out of 22. A blue star needs a correct answer with no help; a miss or a hint starts the three over. Streak Savers: start with 1, earn ¼ per blue star, and use one to keep 2 blue stars after a miss.">
    <form onSubmit={e=>{e.preventDefault();begin()}}>
     {saved&&<div className="eoc-saved" role="status"><p><strong>Saved work on this device:</strong> <span data-no-translate>{`${saved.data.identity.first} ${saved.data.identity.last}`}</span>{` · hour ${saved.data.identity.hour} · ${new Date(saved.savedAt).toLocaleString()}`}</p><button type="button" className="eoc-btn eoc-btn-go" onClick={()=>{setIdentity(saved.data.identity);setConfirm('resume')}}>Continue</button><button type="button" className="eoc-btn" onClick={()=>{clearProgress(eocSlug);setSaved(null)}}>Start over</button></div>}
     <SkillIdentityFields value={identity} onChange={(field,value)=>setIdentity(v=>({...v,[field]:value}))}/>
@@ -189,6 +205,7 @@ export default function Review(){
    <div ref={top} className="eoc-progress">
     <p className="eoc-goal"><span className="eoc-goal-stars" aria-hidden="true"><BlueStar on pop={false}/><BlueStar on pop={false}/><BlueStar on pop={false}/></span> <span>3 blue stars in a row = 1 gold star.</span> <strong>Get a gold star on all 22 questions!</strong></p>
     <div className="eoc-stat"><span>Number correct</span><strong data-no-translate>{numberCorrect}</strong></div>
+    <div key={saverFlash} className={`eoc-stat eoc-stat-saver ${saverFlash?'eoc-saver-flash':''}`} title="Streak Savers: start with 1, earn ¼ for each blue star. Use one after missing with 2 blue stars in a row."><span>Streak Savers</span><strong data-no-translate><SaverToken/>{saverText(savers.quarters)}</strong></div>
     <div className="eoc-stat eoc-stat-gold"><span>Gold stars</span><strong data-no-translate>{gold}<small>/{questionCount}</small></strong></div>
     <button type="button" className="eoc-btn" onClick={report}>Get grade report</button>
    </div>
@@ -214,6 +231,9 @@ export default function Review(){
          <b className="eoc-letter" aria-hidden="true">{'ABCD'[i]}</b><span className="eoc-choice-body">{c.graph?<Graph spec={c.graph} small/>:<RichText text={c.text??''}/>}</span></button>)}</div>}
       {stampOn&&<CorrectStamp key={stamp}/>}
      </div>
+     {!run.checked&&(stat.broken??0)>=minRunToSave&&!stat.gold&&<div className="eoc-saver-offer" role="group" aria-label="Streak Saver">
+       <SaverToken/><p>{savers.quarters>=4?<>You had <b>{stat.broken} blue stars</b> in a row. Use a Streak Saver to keep them; get the next one right for your gold star.</>:<>You had <b>{stat.broken} blue stars</b> in a row, but you need a whole Streak Saver (you have {saverText(savers.quarters)}). Each blue star earns ¼.</>}</p>
+       <button type="button" className="eoc-btn eoc-btn-saver" disabled={savers.quarters<4||readOnly} onClick={spendSaver}>Use a Streak Saver</button></div>}
      {!run.checked&&<div className="eoc-actions"><button type="button" className="eoc-btn eoc-btn-go eoc-btn-big" disabled={q.typed?!run.typed.trim():run.selected<0} onClick={check}>Check answer</button></div>}
      {!run.checked&&<section className="eoc-help" aria-label="Help">
       {q.hints.slice(0,run.hints).map((h,i)=><p key={i}><b>{`Hint ${i+1}.`}</b> <RichText text={h}/></p>)}
@@ -222,9 +242,12 @@ export default function Review(){
      </section>}
      {run.checked&&<div className={`eoc-feedback ${run.right?'eoc-feedback-right':'eoc-feedback-miss'}`} role="status">
       <strong>{run.right?(run.hints?'Correct, with a hint.':'Correct!'):'Not this time.'}</strong>
-      {run.right&&!run.hints&&!stat.gold&&<p>{`Blue star ${Math.min(stat.run,goldRun)} of 3.`}</p>}
+      {run.right&&!run.hints&&!stat.gold&&<p>{`Blue star ${Math.min(stat.run,goldRun)} of 3. +¼ Streak Saver.`}</p>}
       {run.right&&run.hints>0&&<p>Try a new one on your own to start your blue stars.</p>}
-      {!run.right&&<p>{q.typed?<>Correct answer: <b data-no-translate>{Number.isInteger(q.typed.value)?q.typed.value:`${q.typed.value.toFixed(4).replace(/0+$/,'')}…`}</b></>:<>Correct answer: <b>{`(${'ABCD'[q.answer]})`}</b></>} Your blue stars start over. Here is a replacement problem to try next.</p>}
+      {!run.right&&<p>{q.typed?<>Correct answer: <b data-no-translate>{Number.isInteger(q.typed.value)?q.typed.value:`${q.typed.value.toFixed(4).replace(/0+$/,'')}…`}</b></>:<>Correct answer: <b>{`(${'ABCD'[q.answer]})`}</b></>} {(stat.broken??0)>=minRunToSave&&!stat.gold?'Your blue stars start over unless you use a Streak Saver.':'Your blue stars start over.'} Here is a replacement problem to try next.</p>}
+      {(stat.broken??0)>=minRunToSave&&!stat.gold&&<div className="eoc-saver-offer" role="group" aria-label="Streak Saver">
+       <SaverToken/><p>{savers.quarters>=4?<>You had <b>{stat.broken} blue stars</b> in a row. Use a Streak Saver to keep them; get the next one right for your gold star.</>:<>You had <b>{stat.broken} blue stars</b> in a row, but you need a whole Streak Saver (you have {saverText(savers.quarters)}). Each blue star earns ¼.</>}</p>
+       <button type="button" className="eoc-btn eoc-btn-saver" disabled={savers.quarters<4||readOnly} onClick={spendSaver}>Use a Streak Saver</button></div>}
       <details className="eoc-solution" open={!run.right}><summary>Worked solution</summary>{q.solution.map((s,i)=><p key={i}><RichText text={s}/></p>)}</details>
      </div>}
      {run.checked&&<div className="eoc-next">

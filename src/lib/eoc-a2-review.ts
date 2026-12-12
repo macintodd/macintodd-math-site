@@ -48,6 +48,7 @@ export const ruleForQuestion:readonly RuleId[]=['inequality','lines','transforma
 export const eocInfo=[
  {label:'Skills',value:'Semester 1 final review: linear equations and inequalities, formulas, absolute value equations and inequalities, function notation, slope and lines, parallel and perpendicular lines, linear models, parent functions, transformations and parabolas in vertex form. 22 question types, one for each final exam question.'},
  {label:'Scoring',value:'Gold stars out of 22. Three correct in a row on a question, with no help, fills its three blue stars and earns its gold star. Number correct counts every correct answer.'},
+ {label:'Streak Savers',value:'Start with 1 and earn ¼ for each blue star. After a miss that breaks 2 blue stars in a row, a student may spend one to keep the 2 stars; the next correct answer earns the gold star. The miss still counts as missed.'},
  {label:'Special Features',value:'A new problem of the same type after every answer, jump to any question, free hints and worked solutions, Desmos, scratch paper, a calculator keypad, a rules sheet, saving on this device, MathBoard scoring and a completion record.'},
 ] as const
 
