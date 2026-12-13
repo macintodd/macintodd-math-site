@@ -6,6 +6,7 @@ import LocalResumeConfirm from '@/components/practice/LocalResumeConfirm'
 import SkillWelcome,{SkillIdentityFields} from '@/components/practice/SkillWelcome'
 import {clearProgress,loadProgress,saveProgress} from '@/lib/local-progress'
 import {installLessonBridge,type LessonMathBoardWindow} from '@/lib/mathboard/lesson-bridge'
+import {loginToMathBoard,saveMathBoardProgress,heartbeatMathBoard,submitMathBoardScore,withTimeout,HEARTBEAT_MS,type MathBoardSession} from '@/lib/mathboard/browser-report'
 import {concepts,eocInfo,eocSlug,eocTitle,goldRun,questionCount,reviewQuestion,ruleForQuestion,typedCorrect,type Question} from '@/lib/eoc-a2-review'
 import type {ScratchStroke} from '../../graph-linear/ScratchPad'
 import {Graph,PlaneGraph} from './Graphs'
@@ -100,6 +101,7 @@ export default function Review(){
  const [infoOpen,setInfoOpen]=useState(false),[entryError,setEntryError]=useState(''),[saved,setSaved]=useState<{data:Saved;savedAt:number}|null>(null),[storageOff,setStorageOff]=useState(false),[confirm,setConfirm]=useState<'stop'|'resume'|null>(null)
  const [revision,setRevision]=useState(0),[stamp,setStamp]=useState(''),[pop,setPop]=useState<{n:number;at:number}|null>(null),[banner,setBanner]=useState<{text:string;at:number}|null>(null)
  const [readOnly,setReadOnly]=useState(false),[savers,setSavers]=useState<Savers>(freshSavers),[saverFlash,setSaverFlash]=useState(0)
+ const [macintoddID,setMacintoddID]=useState(''),[mbSession,setMbSession]=useState<MathBoardSession|null>(null),[mbLoginPending,setMbLoginPending]=useState(false)
  const answerRef=useRef<HTMLInputElement>(null),caret=useRef<{s:number;e:number}|null>(null),top=useRef<HTMLDivElement>(null),interacted=useRef(false),pending=useRef<number|null>(null),latest=useRef<ReturnType<typeof snapshot>|null>(null)
  const name=`${identity.first.trim()} ${identity.last.trim()}`
 
@@ -110,7 +112,7 @@ export default function Review(){
 
  // Local save on this device (no desmos/scratch: they are per-session tools).
  useEffect(()=>{const s=loadProgress<Saved>(eocSlug);if(s)queueMicrotask(()=>setSaved(s))},[])
- useEffect(()=>{if(scene!=='practice'||readOnly)return;if(!saveProgress<Saved>(eocSlug,{identity,startedAt,seed,current,stats,runs,tab,savers}))queueMicrotask(()=>setStorageOff(true))},[scene,identity,startedAt,seed,current,stats,runs,tab,savers,readOnly])
+ useEffect(()=>{if(scene!=='practice'||readOnly)return;if(!saveProgress<Saved>(eocSlug,{identity,startedAt,seed,current,stats,runs,tab,savers}))queueMicrotask(()=>setStorageOff(true));if(mbSession){const g=Object.values(stats).filter(s=>s.gold).length,a=Object.values(stats).filter(s=>s.tries>0).length;saveMathBoardProgress(mbSession,{goldStars:g,answeredItems:a},{currentScore:g,questionsAnswered:a,possible:questionCount}).catch(()=>{})}},[scene,identity,startedAt,seed,current,stats,runs,tab,savers,readOnly,mbSession])
 
  // MathBoard bridge: never publish on load or restore; coalesce live changes in a 50 ms window.
  const apply=useCallback((s:Shared,desmosState:unknown)=>{
@@ -137,9 +139,19 @@ export default function Review(){
  })
 
  useEffect(()=>{if(!banner)return;const t=setTimeout(()=>setBanner(null),3800);return()=>clearTimeout(t)},[banner])
+ useEffect(()=>{if(!mbSession)return;const id=setInterval(()=>heartbeatMathBoard(mbSession).catch(()=>{}),HEARTBEAT_MS);return()=>clearInterval(id)},[mbSession])
 
- function begin(){
+ async function begin(){
   if(!identity.first.trim()||!identity.last.trim()||!/^[1-8]$/.test(identity.hour)){setEntryError('Enter your first name, last name, and class hour.');return}
+  let session:MathBoardSession|null=null
+  if(macintoddID.trim()){
+   setMbLoginPending(true)
+   const result=await loginToMathBoard<unknown>('eoc-algebra-2-review',macintoddID.trim())
+   setMbLoginPending(false)
+   if(!result.ok){setEntryError(result.message);return}
+   session=result.session
+  }
+  setMbSession(session)
   clearProgress(eocSlug);setSaved(null);setSeed(Math.floor(Math.random()*2**31));setStartedAt(Date.now());setStats({});setRuns({});setSavers(freshSavers());setCurrent(1);setTab('scratch');setScratch([]);setCompleted(false);setEntryError('');setScene('practice')
  }
  function resume(){
@@ -195,7 +207,7 @@ export default function Review(){
    cells:concepts.map((label,i)=>{const s=stats[i+1]??freshStat();return {n:i+1,label,practiced:s.tries>0,gold:s.gold,blue:Math.min(s.run,goldRun),tries:s.gold&&s.triesToGold?s.triesToGold:s.tries,flag:struggled(s)}})}
   return <div className="eoc-report"><CompletionFlow key={finishedAt} readOnly={readOnly} timing={{startedAt,endedAt:finishedAt}} slug={eocSlug} name={name} hour={identity.hour} completedAt={finishedAt} score={`${gold}/${questionCount} gold stars`} stats={reportStats} results={results} reflectionsSideBySide
    details={['A gold star means three practice problems of that question type answered correctly in a row with no help.','Every problem was new, made to match a concept on the semester 1 final.']}
-   beforeRecord={async()=>{setCompleted(true);return []}} onReturn={()=>setScene('practice')} onImageSaved={()=>clearProgress(eocSlug)}/></div>
+   beforeRecord={async()=>{setCompleted(true);if(mbSession){try{await withTimeout(submitMathBoardScore(mbSession,gold,questionCount,{hour:identity.hour,name}),8000)}catch{}}return []}} onReturn={()=>setScene('practice')} onImageSaved={()=>clearProgress(eocSlug)}/></div>
  }
 
  const stampOn=!!q&&run.checked&&run.right&&stamp===`${current}-${run.version}`
@@ -208,10 +220,11 @@ export default function Review(){
     visual={<PlaneGraph spec={{kind:'plane',range:6,curves:[{kind:'quad',a:-0.5,h:1,k:4,tone:'blue'},{kind:'line',m:0.5,b:-2,tone:'red'}],points:[{x:1,y:4,label:'Vertex'}]}} label="A downward parabola with vertex (1, 4) and the line y = one half x minus 2."/>}
     goal={<><p className="eoc-goal-line"><span className="eoc-goal-stars"><BlueStar on pop={false}/><BlueStar on pop={false}/><BlueStar on pop={false}/></span> in a row <span aria-hidden="true">→</span> <GoldStar n={1} pop={false}/></p><p>A gold star on every question <strong>22</strong></p></>}
     scoreNote="Score = gold stars out of 22. A blue star needs a correct answer with no help; a miss or a hint starts the three over. Streak Savers: start with 1, earn ¼ per blue star, and use one to keep 2 blue stars after a miss.">
-   <form onSubmit={e=>{e.preventDefault();begin()}}>
+   <form onSubmit={e=>{e.preventDefault();void begin()}}>
     {saved&&<div className="eoc-saved" role="status"><p><strong>Saved work on this device:</strong> <span data-no-translate>{`${saved.data.identity.first} ${saved.data.identity.last}`}</span>{` · hour ${saved.data.identity.hour} · ${new Date(saved.savedAt).toLocaleString()}`}</p><button type="button" className="eoc-btn eoc-btn-go" onClick={()=>{setIdentity(saved.data.identity);setConfirm('resume')}}>Continue</button><button type="button" className="eoc-btn" onClick={()=>{clearProgress(eocSlug);setSaved(null)}}>Start over</button></div>}
     <SkillIdentityFields value={identity} onChange={(field,value)=>setIdentity(v=>({...v,[field]:value}))}/>
-    <button className="skill-welcome-start" type="submit">Start Skill Practice<span aria-hidden="true">→</span></button>
+    <div className="skill-welcome-fields"><label>Macintodd ID <span className="eoc-muted">(optional)</span><input type="text" value={macintoddID} onChange={e=>setMacintoddID(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="optional — for MathBoard live view"/></label></div>
+    <button className="skill-welcome-start" type="submit" disabled={mbLoginPending}>{mbLoginPending?'Connecting…':'Start Skill Practice'}<span aria-hidden="true">→</span></button>
     {entryError&&<p role="alert" className="eoc-error">{entryError}</p>}
     <p className="eoc-muted">Your name and work are saved only on this device, until you finish or for 7 days.</p>
    </form>
