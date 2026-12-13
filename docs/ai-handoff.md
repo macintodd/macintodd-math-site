@@ -2,6 +2,7 @@
 
 - Teacher request: tapping a typed answer box switches the right half to Keypad and suppresses the iPad keyboard; the keypad has no screen, it types directly into the answer box; tap the box to move the cursor. Implemented with `inputMode="none"`, onFocus → Keypad tab, caret tracking via onSelect, keys use pointerdown preventDefault to keep focus. Multiple-choice questions keep the calculator-with-screen keypad.
 - Validation: typecheck, lint, production build; Playwright iPad (gen 7) landscape: inputmode none, tap → Keypad tab, no screen, insert at cursor, backspace, tap-to-move cursor, Clear, correct answer, keys lock after checking, no page errors.
+- Deployment: published `0d886b4` to main; both Vercel deployments reported success.
 
 ## EOC review: Streak Savers · December 12, 2026
 
