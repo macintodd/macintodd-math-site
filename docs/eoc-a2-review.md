@@ -18,7 +18,10 @@ different answer form on purpose (typed answers for 10, 12, 16 and parts of 17/1
 ## Tools (right half, real folder tabs)
 
 Desmos (real calculator; "Put this problem in Desmos" when the problem has a function), Scratch (shared ScratchPad), Keypad
-(arithmetic calculator, parser without eval, "Put result in my answer" for typed items), Rules (reference sheet, the current
+(typed-answer questions: tapping the answer box opens the Keypad tab; the box has `inputmode="none"` so the iPad keyboard stays
+hidden; the keypad has no screen and types straight into the box at the cursor, with ← → ⌫, Clear and Check answer; tapping
+the box moves the cursor; keys lock after checking. Multiple-choice questions: arithmetic calculator with a screen, parser
+without eval), Rules (reference sheet, the current
 question's card highlighted), Save (progress, Stop & resume later, completion record).
 
 ## Treats (decorative only)

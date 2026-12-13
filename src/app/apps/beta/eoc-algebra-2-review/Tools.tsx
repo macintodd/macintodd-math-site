@@ -59,14 +59,24 @@ export function evaluate(source:string):number|null{
  try{if(!s)return null;const v=expr();return i===s.length&&Number.isFinite(v)?v:null}catch{return null}
 }
 const keys=[['7','8','9','÷','('],['4','5','6','×',')'],['1','2','3','−','^'],['0','.','√','+','⌫']]
-function Keypad({line,onLine,typedLabel,onUse,readOnly}:{line:string;onLine:(v:string)=>void;typedLabel?:string;onUse:(v:string)=>void;readOnly:boolean}){
+const answerKeys=[['7','8','9','/'],['4','5','6','−'],['1','2','3','.'],['0','←','→','⌫']]
+const keyName:Record<string,string>={'⌫':'Backspace','←':'Move cursor left','→':'Move cursor right','√':'Square root','^':'Power','/':'Fraction bar','−':'Negative sign'}
+/** Keys never take focus (pointerdown is cancelled), so the answer box keeps its cursor and the iPad keyboard stays hidden. */
+const keep=(e:{preventDefault:()=>void})=>e.preventDefault()
+function Keypad({line,onLine,typedLabel,answerLocked,onAnswerKey,onCheck,canCheck,readOnly:viewOnly}:{line:string;onLine:(v:string)=>void;typedLabel?:string;answerLocked:boolean;onAnswerKey:(k:string)=>void;onCheck:()=>void;canCheck:boolean;readOnly:boolean}){
+ const readOnly=viewOnly||(!!typedLabel&&answerLocked)
+ if(typedLabel)return <div className="eoc-keypad eoc-answer-keypad">
+  <p className="eoc-keypad-note">{answerLocked?'Answer checked. Tap New problem to keep going.':'Typing into your answer box. Tap the box to move the cursor.'}</p>
+  <div className="eoc-keys eoc-keys-answer">{answerKeys.flat().map(k=><button key={k} type="button" disabled={readOnly} onPointerDown={keep} onMouseDown={keep} className={`eoc-key ${/[0-9.]/.test(k)?'eoc-key-num':'eoc-key-op'}`} aria-label={keyName[k]??k} onClick={()=>onAnswerKey(k)}>{k}</button>)}</div>
+  <div className="eoc-key-row"><button type="button" className="eoc-btn" disabled={readOnly} onPointerDown={keep} onMouseDown={keep} onClick={()=>onAnswerKey('clear')}>Clear</button><button type="button" className="eoc-btn eoc-btn-go eoc-btn-big" disabled={readOnly||!canCheck} onPointerDown={keep} onMouseDown={keep} onClick={onCheck}>Check answer</button></div>
+  <p className="eoc-muted">Fractions are fine: type -3/4 as − 3 / 4.</p>
+ </div>
  const result=evaluate(line),shown=result===null?'':String(Math.round(result*1e6)/1e6)
  return <div className="eoc-keypad">
   <div className="eoc-calc-screen" aria-live="polite"><span className="eoc-calc-line" data-no-translate>{line||' '}</span><span className="eoc-calc-result" data-no-translate>{shown?`= ${shown}`:' '}</span></div>
-  <div className="eoc-keys">{keys.flat().map(k=><button key={k} type="button" disabled={readOnly} className={`eoc-key ${/[0-9.]/.test(k)?'eoc-key-num':'eoc-key-op'}`} aria-label={k==='⌫'?'Backspace':k==='√'?'Square root':k==='^'?'Power':k} onClick={()=>onLine(k==='⌫'?line.slice(0,-1):(line+k).slice(0,60))}>{k}</button>)}</div>
-  <div className="eoc-key-row"><button type="button" className="eoc-btn" disabled={readOnly} onClick={()=>onLine('')}>Clear</button>
-   {typedLabel&&<button type="button" className="eoc-btn eoc-btn-go" disabled={readOnly||!shown} onClick={()=>onUse(shown)}>{`Put ${shown||'result'} in my answer`}</button>}</div>
-  <p className="eoc-muted">{typedLabel?'Work it out here, then put the result in your answer box. Fractions such as -3/4 can also be typed straight into the answer box.':'A calculator for arithmetic. This question uses answer choices, so pick a choice on the left.'}</p>
+  <div className="eoc-keys">{keys.flat().map(k=><button key={k} type="button" disabled={readOnly} className={`eoc-key ${/[0-9.]/.test(k)?'eoc-key-num':'eoc-key-op'}`} aria-label={keyName[k]??k} onClick={()=>onLine(k==='⌫'?line.slice(0,-1):(line+k).slice(0,60))}>{k}</button>)}</div>
+  <div className="eoc-key-row"><button type="button" className="eoc-btn" disabled={readOnly} onClick={()=>onLine('')}>Clear</button></div>
+  <p className="eoc-muted">A calculator for arithmetic. This question uses answer choices, so pick a choice on the left.</p>
  </div>
 }
 
@@ -94,7 +104,7 @@ function Rules({focus}:{focus:RuleId}){
 export type ToolProps={tab:ToolTab;onTab:(tab:ToolTab)=>void;readOnly:boolean;revision:number
  desmos:unknown;onDesmos:(s:unknown)=>void;problemLatex?:string[]
  scratch:ScratchStroke[];onScratch:(s:ScratchStroke[])=>void;scratchKey:string
- calcLine:string;onCalcLine:(v:string)=>void;typedLabel?:string;onUseResult:(v:string)=>void
+ calcLine:string;onCalcLine:(v:string)=>void;typedLabel?:string;answerLocked:boolean;onAnswerKey:(k:string)=>void;onCheck:()=>void;canCheck:boolean
  rule:RuleId;save:ReactNode}
 export default function Tools(p:ToolProps){
  return <section className="eoc-tools" aria-label="Your tools">
@@ -104,7 +114,7 @@ export default function Tools(p:ToolProps){
   <div className={`eoc-tab-panel eoc-panel-${p.tab}`}>
    <div role="tabpanel" id="eoc-panel-desmos" aria-labelledby="eoc-tab-desmos" hidden={p.tab!=='desmos'}><DesmosTool saved={p.desmos} revision={p.revision} readOnly={p.readOnly} problem={p.problemLatex} onChange={p.onDesmos} visible={p.tab==='desmos'}/></div>
    <div role="tabpanel" id="eoc-panel-scratch" aria-labelledby="eoc-tab-scratch" hidden={p.tab!=='scratch'}><ScratchPad key={p.scratchKey} height={420} strokes={p.scratch} onStrokesChange={p.onScratch} readOnly={p.readOnly}/></div>
-   <div role="tabpanel" id="eoc-panel-keypad" aria-labelledby="eoc-tab-keypad" hidden={p.tab!=='keypad'}><Keypad line={p.calcLine} onLine={p.onCalcLine} typedLabel={p.typedLabel} onUse={p.onUseResult} readOnly={p.readOnly}/></div>
+   <div role="tabpanel" id="eoc-panel-keypad" aria-labelledby="eoc-tab-keypad" hidden={p.tab!=='keypad'}><Keypad line={p.calcLine} onLine={p.onCalcLine} typedLabel={p.typedLabel} answerLocked={p.answerLocked} onAnswerKey={p.onAnswerKey} onCheck={p.onCheck} canCheck={p.canCheck} readOnly={p.readOnly}/></div>
    <div role="tabpanel" id="eoc-panel-rules" aria-labelledby="eoc-tab-rules" hidden={p.tab!=='rules'}>{p.tab==='rules'&&<Rules focus={p.rule}/>}</div>
    <div role="tabpanel" id="eoc-panel-save" aria-labelledby="eoc-tab-save" hidden={p.tab!=='save'}>{p.save}</div>
   </div>

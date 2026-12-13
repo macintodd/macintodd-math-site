@@ -1,3 +1,8 @@
+## EOC review: answer-box keypad · December 13, 2026
+
+- Teacher request: tapping a typed answer box switches the right half to Keypad and suppresses the iPad keyboard; the keypad has no screen, it types directly into the answer box; tap the box to move the cursor. Implemented with `inputMode="none"`, onFocus → Keypad tab, caret tracking via onSelect, keys use pointerdown preventDefault to keep focus. Multiple-choice questions keep the calculator-with-screen keypad.
+- Validation: typecheck, lint, production build; Playwright iPad (gen 7) landscape: inputmode none, tap → Keypad tab, no screen, insert at cursor, backspace, tap-to-move cursor, Clear, correct answer, keys lock after checking, no page errors.
+
 ## EOC review: Streak Savers · December 12, 2026
 
 - Teacher request: Streak Saver tokens. Start with 1, earn ¼ per blue star (teacher clarified blue, not gold), spend 1 after a miss that breaks 2 blue stars in a row to keep them; next correct earns the gold. Offer persists until that question's next answer. Shown in the progress strip, on the report (used/left) and in MathBoard extraData/liveView. State: `savers` in saved/native state, `Stat.broken`/`saves` (optional; older saves default to 1 saver).

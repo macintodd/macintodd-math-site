@@ -100,7 +100,7 @@ export default function Review(){
  const [infoOpen,setInfoOpen]=useState(false),[entryError,setEntryError]=useState(''),[saved,setSaved]=useState<{data:Saved;savedAt:number}|null>(null),[storageOff,setStorageOff]=useState(false),[confirm,setConfirm]=useState<'stop'|'resume'|null>(null)
  const [revision,setRevision]=useState(0),[stamp,setStamp]=useState(''),[pop,setPop]=useState<{n:number;at:number}|null>(null),[banner,setBanner]=useState<{text:string;at:number}|null>(null)
  const [readOnly,setReadOnly]=useState(false),[savers,setSavers]=useState<Savers>(freshSavers),[saverFlash,setSaverFlash]=useState(0)
- const top=useRef<HTMLDivElement>(null),interacted=useRef(false),pending=useRef<number|null>(null),latest=useRef<ReturnType<typeof snapshot>|null>(null)
+ const answerRef=useRef<HTMLInputElement>(null),caret=useRef<{s:number;e:number}|null>(null),top=useRef<HTMLDivElement>(null),interacted=useRef(false),pending=useRef<number|null>(null),latest=useRef<ReturnType<typeof snapshot>|null>(null)
  const name=`${identity.first.trim()} ${identity.last.trim()}`
 
  const stat=stats[current]??freshStat(),run=runs[current]??freshRun(stat.version)
@@ -147,9 +147,9 @@ export default function Review(){
   const d=s.data;setIdentity(d.identity);setStartedAt(d.startedAt);setSeed(d.seed);setCurrent(d.current);setStats(d.stats);setRuns(d.runs??{});setSavers(d.savers??freshSavers());setTab(d.tab??'scratch');setScratch([]);setCompleted(false);setScene('practice')
  }
  function stop(){setConfirm(null);if(!saveProgress<Saved>(eocSlug,{identity,startedAt,seed,current,stats,runs,tab,savers})){setStorageOff(true);return}setSaved(loadProgress<Saved>(eocSlug));setIdentity(blankIdentity);setScene('welcome')}
- function go(n:number){if(n===current)return;setCurrent(n);setScratch([]);setCalcLine('');setStamp('');top.current?.scrollIntoView({block:'start',behavior:reducedMotion()?'auto':'smooth'})}
+ function go(n:number){if(n===current)return;caret.current=null;setCurrent(n);setScratch([]);setCalcLine('');setStamp('');top.current?.scrollIntoView({block:'start',behavior:reducedMotion()?'auto':'smooth'})}
  function setRun(change:Partial<Run>){setRuns(r=>({...r,[current]:{...(r[current]??freshRun(stat.version)),...change}}))}
- function another(){setRuns(r=>({...r,[current]:freshRun(stat.version)}));setScratch([]);setCalcLine('');setStamp('')}
+ function another(){caret.current=null;setRuns(r=>({...r,[current]:freshRun(stat.version)}));setScratch([]);setCalcLine('');setStamp('')}
  function check(){
   if(!q||run.checked||readOnly)return
   if(q.typed?!run.typed.trim():run.selected<0)return
@@ -171,6 +171,21 @@ export default function Review(){
   const restored=stat.broken??0
   setStats(s=>({...s,[current]:{...stat,run:restored,best:Math.max(stat.best,restored),broken:0,saves:(stat.saves??0)+1}}));setSavers(v=>({quarters:v.quarters-4,used:v.used+1}));setSaverFlash(Date.now())
   setBanner({at:Date.now(),text:`Streak saved! You still have ${restored} blue stars.`})
+ }
+ /** On-screen keypad typing at the answer box's cursor (the iPad keyboard is suppressed with inputMode=none). */
+ function keyIn(k:string){
+  if(readOnly||run.checked)return
+  const el=answerRef.current,v=run.typed,focused=!!el&&document.activeElement===el
+  const s0=focused?el.selectionStart??v.length:caret.current?.s??v.length,e0=focused?el.selectionEnd??v.length:caret.current?.e??v.length
+  let next=v,at=s0
+  if(k==='⌫'){if(s0!==e0)next=v.slice(0,s0)+v.slice(e0);else if(s0>0){next=v.slice(0,s0-1)+v.slice(s0);at=s0-1}}
+  else if(k==='←')at=Math.max(0,s0-1)
+  else if(k==='→')at=Math.min(v.length,e0+1)
+  else if(k==='clear'){next='';at=0}
+  else{const ch=k==='−'?'-':k;next=(v.slice(0,s0)+ch+v.slice(e0)).slice(0,20);at=Math.min(next.length,s0+ch.length)}
+  caret.current={s:at,e:at}
+  if(next!==v)setRun({typed:next})
+  requestAnimationFrame(()=>{const box=answerRef.current;if(!box)return;box.focus({preventScroll:true});box.setSelectionRange(at,at)})
  }
  function report(){setFinishedAt(Date.now());setScene('report')}
 
@@ -224,7 +239,7 @@ export default function Review(){
      {q.table&&<div className="eoc-table-wrap"><table className="eoc-table"><tbody>{q.table.rowLabels.map((label,r)=><tr key={label}><th scope="row">{label}</th>{q.table!.columns[r].map((v,c)=><td key={c} data-no-translate>{v}</td>)}</tr>)}</tbody></table></div>}
      <div className="eoc-answer-area">
       {q.typed?<label className="eoc-typed"><span><RichText text={`$${q.typed.label.replace(/=$/,'').trim()}$`}/> =</span>
-        <input value={run.typed} disabled={run.checked} inputMode="text" autoComplete="off" spellCheck={false} maxLength={20} placeholder="Type a number or fraction" aria-label="Your answer"
+        <input ref={answerRef} value={run.typed} disabled={run.checked} inputMode="none" onFocus={()=>{if(!readOnly)setTab('keypad')}} onSelect={e=>{caret.current={s:e.currentTarget.selectionStart??0,e:e.currentTarget.selectionEnd??0}}} autoComplete="off" spellCheck={false} maxLength={20} placeholder="Tap here, then use the keypad" aria-label="Your answer"
          className={run.checked?(run.right?'eoc-right':'eoc-wrong'):''} onChange={e=>setRun({typed:e.target.value})} onKeyDown={e=>{if(e.key==='Enter')check()}}/>{q.typed.unit&&<span>{q.typed.unit}</span>}</label>
        :<div className={`eoc-choices ${q.choices.some(c=>c.graph?.kind==='plane')?'eoc-choices-graphs':''}`}>{q.choices.map((c,i)=><button key={`${q.id}-${i}`} type="button" disabled={run.checked} aria-pressed={run.selected===i}
          className={`eoc-choice ${run.checked?(i===q.answer?'eoc-right':i===run.selected?'eoc-wrong':'eoc-dim'):run.selected===i?'eoc-picked':''}`} onClick={()=>setRun({selected:i})}>
@@ -257,8 +272,8 @@ export default function Review(){
      </div>}
     </section>
     <Tools tab={tab} onTab={setTab} readOnly={readOnly} revision={revision} desmos={desmos} onDesmos={setDesmos} problemLatex={q.desmos}
-     scratch={scratch} onScratch={setScratch} scratchKey={`${current}-${revision}`} calcLine={calcLine} onCalcLine={setCalcLine} typedLabel={q.typed&&!run.checked?q.typed.label:undefined}
-     onUseResult={v=>setRun({typed:v})} rule={ruleForQuestion[current-1]}
+     scratch={scratch} onScratch={setScratch} scratchKey={`${current}-${revision}`} calcLine={calcLine} onCalcLine={setCalcLine} typedLabel={q.typed?.label} answerLocked={run.checked}
+     onAnswerKey={keyIn} onCheck={check} canCheck={!!run.typed.trim()&&!run.checked} rule={ruleForQuestion[current-1]}
      save={<div className="eoc-save"><h3>Your progress</h3><p className="eoc-save-name" data-no-translate>{name}</p><p>Class hour <b data-no-translate>{identity.hour}</b></p>
       <dl><div><dt>Gold stars</dt><dd>{`${gold}/${questionCount}`}</dd></div><div><dt>Number correct</dt><dd>{numberCorrect}</dd></div></dl>
       <button type="button" className="eoc-btn eoc-btn-go" onClick={()=>setConfirm('stop')}>Stop &amp; resume later</button><p className="eoc-muted">Your work is saved on this device for seven days from the first save.</p>
