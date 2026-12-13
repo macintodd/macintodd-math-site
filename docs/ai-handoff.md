@@ -1,3 +1,8 @@
+## EOC review: Desmos hints and keypad on every question · December 13, 2026
+
+- Teacher request: multiple-choice questions get the keypad without a calculator screen (shown switched off with a note), and an alternative "Desmos hint" per question following the teacher's list (none for 3 and 4: grayed button with a thin red X). Rewrote q17 multiple-choice hints ("a controls vertical stretches and shrinks…") and made q19's first hint specific to the transformation. Desmos hints do not cost a blue star; counted as "Desmos hints used". Also fixed "1x" coefficients in q5, q10 and q13 prompts.
+- Validation: generator suite (now checks Desmos hints and no "1x"), typecheck, lint, production build; Playwright iPad (gen 7) landscape: MC keypad disabled with no screen, Desmos hint reveals step by step and opens the Desmos tab, correct answer after Desmos hints still earns a blue star, q3 grayed button, typed keypad test still passes. Desmos itself is blocked in the cloud session, so the steps were not tried in a live Desmos.
+
 ## EOC review: answer-box keypad · December 13, 2026
 
 - Teacher request: tapping a typed answer box switches the right half to Keypad and suppresses the iPad keyboard; the keypad has no screen, it types directly into the answer box; tap the box to move the cursor. Implemented with `inputMode="none"`, onFocus → Keypad tab, caret tracking via onSelect, keys use pointerdown preventDefault to keep focus. Multiple-choice questions keep the calculator-with-screen keypad.

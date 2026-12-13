@@ -12,7 +12,9 @@ for(let n=1;n<=questionCount;n++){
  const seen=new Set()
  for(let seed=1;seed<=60;seed++)for(let v=0;v<12;v++){
   const q=reviewQuestion(n,seed*7919,v);count++
-  assert.equal(q.n,n);tex(q.prompt);q.hints.forEach(tex);q.solution.forEach(tex);q.choices.forEach(c=>c.text&&tex(c.text))
+  assert.equal(q.n,n);tex(q.prompt);assert.ok(!/[^\d.]1x/.test(q.prompt),`q${n} no 1x: ${q.prompt}`);q.hints.forEach(tex);q.solution.forEach(tex);q.choices.forEach(c=>c.text&&tex(c.text))
+  if(n===3||n===4)assert.ok(!q.desmosHints?.length,`q${n} has no Desmos hint`)
+  else{assert.ok(q.desmosHints?.length>=2,`q${n} has Desmos hints`);q.desmosHints.forEach(tex);assert.ok(q.desmosHints.every(h=>!/undefined|NaN/.test(h)),`q${n} Desmos hint text`)}
   if(q.typed){
    assert.equal(q.choices.length,0);assert.ok(Number.isFinite(q.typed.value),`q${n} typed value`)
   }else{
@@ -43,7 +45,7 @@ for(let seed=1;seed<400;seed++){
  // Q10, Q12, Q16 typed answers
  for(const n of [10,12,16,17,18]){const q=reviewQuestion(n,seed,1);if(q.typed){assert.ok(typedCorrect(q,String(q.typed.value)),`q${n} accepts its value`);assert.ok(!typedCorrect(q,String(q.typed.value+1)))}}
  // Q13 roots really are zeros
- const q13=reviewQuestion(13,seed,2),[,B,C]=q13.prompt.match(/x\^2 ([+-] \d+)x ([+-] \d+)/).map(s=>s&&Number(s.replace(/ /g,''))),roots=q13.choices[q13.answer].text.match(/-?\d+/g).map(Number)
+ const q13=reviewQuestion(13,seed,2),[,sB,nB,sC]=q13.prompt.match(/x\^2 ([+-]) (\d*)x ([+-] \d+)/),B=Number(sB+(nB||'1')),C=Number(sC.replace(/ /g,'')),roots=q13.choices[q13.answer].text.match(/-?\d+/g).map(Number)
  for(const x of roots)assert.equal(x*x+B*x+C,0,q13.prompt)
 }
 assert.equal(parseTyped('-3/4'),-0.75);assert.equal(parseTyped('x = 2.5'),2.5);assert.equal(parseTyped('f(-2)=7'),7);assert.equal(parseTyped('abc'),null)

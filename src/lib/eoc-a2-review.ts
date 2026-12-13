@@ -13,7 +13,9 @@ export type Choice={text?:string;graph?:GraphSpec}
 export type Table={rowLabels:[string,string];columns:[string[],string[]]}
 export type RuleId='inequality'|'lines'|'parallel'|'absolute'|'literal'|'functions'|'quadratics'|'transformations'|'models'
 export type Question={n:number;id:string;prompt:string;givens:string[];graph?:GraphSpec;table?:Table;choices:Choice[];answer:number;
- typed?:{value:number;label:string;unit?:string};hints:string[];solution:string[];desmos?:string[];rule:RuleId}
+ typed?:{value:number;label:string;unit?:string};hints:string[];solution:string[];desmos?:string[];rule:RuleId
+ /** Steps for checking or solving with Desmos (none for questions 3 and 4). */
+ desmosHints?:string[]}
 
 export const eocTitle='EOC 1st Semester Algebra 2 Review 2026'
 export const eocSlug='beta/eoc-algebra-2-review'
@@ -69,6 +71,8 @@ export function fracTex(n:number,d:number){if(d<0){n=-n;d=-d}const g=gcd(n,d)||1
 function term(c:number,v='x'){return c===1?v:c===-1?`-${v}`:`${c}${v}`}
 function fracTerm(n:number,d:number,v='x'){if(d<0){n=-n;d=-d}const g=gcd(n,d)||1;n/=g;d/=g;if(d===1)return term(n,v);return `${n<0?'-':''}\\frac{${Math.abs(n)}}{${d}}${v}`}
 function signed(c:number){return c>0?` + ${c}`:c<0?` - ${-c}`:''}
+/** Signed x term: + x, - x, + 3x (never 1x). */
+function signedX(c:number){return c===1?' + x':c===-1?' - x':`${signed(c)}x`}
 function signedFrac(n:number,d:number){if(d<0){n=-n;d=-d}if(n===0)return '';const t=fracTex(Math.abs(n),d);return n>0?` + ${t}`:` - ${t}`}
 const dec=(v:number)=>String(Math.round(v*100)/100)
 const money=(v:number)=>Number.isInteger(v)?String(v):v.toFixed(2)
@@ -89,6 +93,7 @@ function q1(r:Rng):Omit<Question,'n'|'id'>{
  const {choices,answer}=place(r,[line(x0,dir),line(x0,other),line(-x0,dir),line(-x0,other)])
  const inner=`${term(b)}${signed(c)}`
  return {prompt:`Select the graph of the solution to $${a}(${inner}) ${ineqWords[op]} ${d}$.`,givens:[],choices,answer,rule:'inequality',
+  desmosHints:[`Type the inequality into Desmos exactly as written: $${a}(${inner}) ${ineqWords[op]} ${d}$. (For $\\le$ or $\\ge$, type < or > and then =.)`,'Look at where the boundary line crosses the x-axis and which side is shaded. A dashed line means an open circle; a solid line means a closed circle.'],
   hints:[`Divide both sides by $${a}$ first (or distribute). Dividing by a **negative** number flips the inequality sign.`,`After dividing: $${inner} ${after} ${d/a}$. Now undo the $${c}$.`],
   solution:[`$${a}(${inner}) ${op} ${d}$`,`Divide both sides by $${a}$ and **flip** the sign: $${inner} ${after} ${d/a}$`,b===1?`Subtract ${c}: $x ${after} ${x0}$`:`$${term(b)} ${after} ${d/a-c}$, so $x ${after} ${x0}$`,`${open?'Open':'Closed'} circle at ${x0}, shaded to the ${dir}.`]}
 }
@@ -100,6 +105,7 @@ function q2(r:Rng):Omit<Question,'n'|'id'>{
  const {choices,answer}=place(r,[g(m,b),g(-m,b),g(d/n,b),g(m,-b)])
  const eq=lineTex([n,d],[b,1])
  return {prompt:`Which graph shows $${eq}$?`,givens:[],choices,answer,rule:'lines',
+  desmosHints:[`Type $${eq}$ into Desmos. (Type / to make the fraction.)`,'Compare y-intercepts: where does your Desmos line cross the y-axis? Which answer graphs cross there too?','Compare slope: does your line rise or fall from left to right, and how steep is it? Pick the graph that matches.'],
   hints:[`Start at the y-intercept $(0, ${b})$.`,`The slope $${fracTex(n,d)}$ means ${n>0?'rise':'go down'} ${Math.abs(n)} and run right ${d}.`],
   solution:[`The y-intercept is $b = ${b}$, so the line crosses the y-axis at $(0, ${b})$.`,`The slope is $m = ${fracTex(n,d)}$: from $(0, ${b})$ ${n>0?'up':'down'} ${Math.abs(n)}, right ${d} to $(${d}, ${b+n})$.`,`The line ${n>0?'rises':'falls'} from left to right.`]}
 }
@@ -139,14 +145,15 @@ function q4(r:Rng):Omit<Question,'n'|'id'>{
 function q5(r:Rng):Omit<Question,'n'|'id'>{
  const fam=int(r,0,3),A=nonzero(r,-4,4),B=nonzero(r,-9,9),h=nonzero(r,-5,5),k=nonzero(r,-6,6),c=(int(r,11,89)/10)
  const forms:string[][]=[
-  [`y = ${term(A,'x^2')}${signed(B)}x + ${c}`,`y = ${c} - ${term(Math.abs(A),'x^2')}`,`y = ${vertexForm(A,h,k)}`],
+  [`y = ${term(A,'x^2')}${signedX(B)} + ${c}`,`y = ${c} - ${term(Math.abs(A),'x^2')}`,`y = ${vertexForm(A,h,k)}`],
   [`y = ${term(A)} + ${c}`,`y = ${k} - \\frac{2}{3}x`,`y = ${A===1?'':A===-1?'-':A}(${shiftX(h)})${signed(k)}`],
-  [`y = ${term(A,'x^3')}${signed(B)}x`,`y = (${shiftX(h)})^3${signed(k)}`,`y = ${c} - x^3`],
+  [`y = ${term(A,'x^3')}${signedX(B)}`,`y = (${shiftX(h)})^3${signed(k)}`,`y = ${c} - x^3`],
   [`y = ${vertexForm(A,h,k,'abs')}`,`y = -${absTex(`${term(Math.abs(A))}${signed(B)}`)}`,`y = ${c} + ${absTex(shiftX(h))}`]]
  const families=['Quadratic','Linear','Cubic','Absolute value']
  const eq=pick(r,forms[fam])
  const why=['The highest power of $x$ is 2.','The highest power of $x$ is 1 (no exponent and no absolute value bars).','The highest power of $x$ is 3.','$x$ is inside absolute value bars.'][fam]
  return {prompt:`Identify the parent function of $${eq}$.`,givens:[],choices:families.map(text=>({text})),answer:fam,rule:'functions',
+  desmosHints:[`Type $${eq}$ into Desmos. Zoom out (the − button) if you need to see more of the graph.`,'Look at the shape. A straight line is linear, a U is quadratic, a V is absolute value, and an S-shaped curve is cubic.'],
   hints:['Ignore the numbers that stretch or shift the graph. Look at what is done to $x$.','Look for an exponent on $x$ (2 or 3), absolute value bars, or neither.'],
   solution:[why,`The parent function is ${families[fam].toLowerCase()}: $y = ${['x^2','x','x^3','|x|'][fam]}$.`]}
 }
@@ -162,6 +169,7 @@ function q6(r:Rng):Omit<Question,'n'|'id'>{
   const f=(t:string,val:number):Choice=>({text:`$${ctx.v} = ${t}$; ${dec(val)} ${ctx.unit}`})
   const {choices,answer}=place(r,[f(`${k}${ctx.out} - ${k*c}`,x0),f(`${k}${ctx.out} - ${c}`,k*o-c),f(`${k}${ctx.out}`,k*o),f(`\\frac{1}{${k}}${ctx.out} - ${c}`,o/k-c)])
   return {prompt:`${ctx.intro} $${ctx.out} = \\frac{1}{${k}}${ctx.v} + ${c}$, ${ctx.def}. ${ctx.ask(o)}`,givens:[],choices,answer,rule:'literal',
+   desmosHints:[`Type the formula into Desmos using $y$ for $${ctx.out}$ and $x$ for $${ctx.v}$: $y = \\frac{1}{${k}}x + ${c}$.`,`Type each answer's formula the same way ($y$ for $${ctx.out}$, $x$ for $${ctx.v}$). The correct one lands exactly on top of your first line.`,`Type $y = ${o}$ and tap where it crosses your line. The x-value is the answer. Zoom out (the − button) if you need to see more of the graph.`],
    hints:[`Undo the $+ ${c}$ first: subtract ${c} from both sides.`,`Then multiply **both** sides by ${k}. Every term on that side gets multiplied.`],
    solution:[`$${ctx.out} - ${c} = \\frac{1}{${k}}${ctx.v}$`,`$${ctx.v} = ${k}(${ctx.out} - ${c}) = ${k}${ctx.out} - ${k*c}$`,`$${ctx.v} = ${k}(${o}) - ${k*c} = ${x0}$ ${ctx.unit}`]}
  }
@@ -173,6 +181,7 @@ function q6(r:Rng):Omit<Question,'n'|'id'>{
  const f=(t:string,val:number):Choice=>({text:`$${ctx.v} = ${t}$; ${dec(val)} ${ctx.unit}`})
  const {choices,answer}=place(r,[f(`\\frac{C - ${fee}}{${rs}}`,x0),f(`\\frac{C}{${rs}} - ${fee}`,o/rate-fee),f(`\\frac{C + ${fee}}{${rs}}`,(o+fee)/rate),f(`${rs}C - ${fee}`,rate*o-fee)])
  return {prompt:`${ctx.text(rs,fee)} ${ctx.ask(os)}`,givens:[],choices,answer,rule:'literal',
+  desmosHints:[`Type the formula into Desmos using $y$ for $C$ and $x$ for $${ctx.v}$: $y = ${rs}x + ${fee}$.`,`Type each answer's formula the same way ($y$ for $C$, $x$ for $${ctx.v}$). The correct one lands exactly on top of your first line.`,`Type $y = ${os}$ and tap where it crosses your line. The x-value is the answer. Zoom out (the − button) if you need to see more of the graph.`],
   hints:[`Subtract ${fee} from both sides first.`,`Then divide the **whole** side by ${rs}.`],
   solution:[`$C - ${fee} = ${rs}${ctx.v}$`,`$${ctx.v} = \\frac{C - ${fee}}{${rs}}$`,`$${ctx.v} = \\frac{${os} - ${fee}}{${rs}} = ${x0}$ ${ctx.unit}`]}
 }
@@ -189,6 +198,7 @@ function q7(r:Rng):Omit<Question,'n'|'id'>{
  const c=(t:string):Choice=>({text:`$${t}$`})
  const {choices,answer}=place(r,[c(`${rs}x + ${F} ${o} ${B}`),c(`${rs}x + ${F} ${not} ${B}`),c(`${F}x + ${rs} ${o} ${B}`),c(`${F}x + ${rs} ${not} ${B}`)])
  return {prompt:`${story} Which inequality represents the situation?`,givens:[],choices,answer,rule:'inequality',
+  desmosHints:['Type each answer choice into Desmos on its own line. Each one shades the values of $x$ that make it true. Zoom out (the − button) if you need to see more of the graph.',`Which shading makes sense? ${atMost?`A small number of ${kind==='party'?'guests':'students'} should fit the budget, and a huge number should not.`:'A huge number of lawns should reach the goal, and a very small number should not.'}`,`Still two choices left? Pick a number in the shaded part and work out the real ${atMost?'cost':'earnings'} for that many. Does it really ${atMost?`stay at or under \\$${B}`:`reach \\$${B}`}?`],
   hints:['The amount that is charged (or earned) **for each** one is multiplied by $x$. The one-time amount is added once.',`"${atMost?'No more than / at most':'At least'}" means ${atMost?'less than or equal to ($\\le$)':'greater than or equal to ($\\ge$)'}.`],
   solution:[`Per item: $${rs}x$. One-time amount: $${F}$.`,`Total: $${rs}x + ${F}$.`,`"${atMost?'No more than':'At least'}" → $${o}$: $${rs}x + ${F} ${o} ${B}$`]}
 }
@@ -205,6 +215,7 @@ function q8(r:Rng):Omit<Question,'n'|'id'>{
  const {choices,answer}=place(r,list)
  const given=lineTex([n,d],[b0,1]),slope=fracTex(m[0],m[1])
  return {prompt:`Which is the equation of the line that passes through $${pair(x1,y1)}$ and is **${perp?'perpendicular':'parallel'}** to $${given}$?`,givens:[],choices,answer,rule:'parallel',
+  desmosHints:[`Type the given line $${given}$ and the point $${pair(x1,y1)}$ into Desmos.`,`Type each answer choice. Find the one that is ${perp?'perpendicular to the given line (they cross at a square corner)':'parallel to the given line (they never meet)'} and goes through the point.`],
   hints:[perp?`Perpendicular slopes are **opposite reciprocals**: flip the fraction and change the sign.`:'Parallel lines have the **same** slope.',`Use $y - y_1 = m(x - x_1)$ with $m = ${slope}$ and the point $${pair(x1,y1)}$, or substitute into $y = mx + b$ to find $b$.`],
   solution:[`Given slope: $${fracTex(n,d)}$, so the new slope is $${slope}$.`,`$${y1} = ${slope}(${x1}) + b$ → $b = ${fracTex(right[0],right[1])}$`,`$${lineTex(m,right)}$`],desmos:[given]}
 }
@@ -222,6 +233,7 @@ function q9(r:Rng):Omit<Question,'n'|'id'>{
  else list=[T(`$x = ${v(-b)}$`),T(pairText(-b,b)),T('No solution'),T('All real numbers')]
  const {choices,answer}=place(r,list)
  return {prompt:`Solve: $${lhs}$`,givens:[],choices,answer,rule:'absolute',
+  desmosHints:[`Type the equation into Desmos exactly as written: $${lhs}$. Use the $|a|$ key for the absolute value bars.`,'Look at what Desmos draws, and read where each line crosses the x-axis. Those x-values are the solutions. If Desmos draws nothing, think about what that means.'],
   hints:[`Isolate the absolute value first: ${c>0?'subtract':'add'} ${Math.abs(c)} on both sides.`,'An absolute value can never be negative. If it equals a positive number, write two equations (positive and negative). If it equals 0, there is one equation.'],
   solution:[`$${absTex(`${term(a)}${signed(b)}`)} = ${d-c}$`,
    mode==='none'?`An absolute value cannot equal $${d-c}$. **No solution.**`
@@ -233,7 +245,8 @@ function q9(r:Rng):Omit<Question,'n'|'id'>{
 function q10(r:Rng):Omit<Question,'n'|'id'>{
  const p=pick(r,[2,3,4,-2,-3]),q=nonzero(r,-6,6),c=int(r,-9,9),n=pick(r,[-1,-2,-3,-4]),name=pick(r,['f','g','h'])
  const value=p*n*n+q*n+c
- return {prompt:`Find the value of $${name}(${n})$ if $${name}(x) = ${term(p,'x^2')}${signed(q)}x${signed(c)}$.`,givens:[],choices:[],answer:-1,typed:{value,label:`${name}(${n}) =`},rule:'functions',desmos:[`${name}(x)=${term(p,'x^2')}${signed(q)}x${signed(c)}`,`${name}(${n})`],
+ return {prompt:`Find the value of $${name}(${n})$ if $${name}(x) = ${term(p,'x^2')}${signedX(q)}${signed(c)}$.`,givens:[],choices:[],answer:-1,typed:{value,label:`${name}(${n}) =`},rule:'functions',desmos:[`${name}(x)=${term(p,'x^2')}${signedX(q)}${signed(c)}`,`${name}(${n})`],
+  desmosHints:[`Type $${name}(x) = ${term(p,'x^2')}${signedX(q)}${signed(c)}$ into Desmos.`,`On the next line, type $${name}(${n})$. Desmos shows its value.`],
   hints:[`Replace every $x$ with $(${n})$, using parentheses.`,`Square first: $(${n})^2 = ${n*n}$, so the first term is $${p}\\cdot${n*n} = ${p*n*n}$.`],
   solution:[`$${name}(${n}) = ${p}(${n})^2 + ${q}(${n})${signed(c)}$`,`$= ${p*n*n}${signed(q*n)}${signed(c)}$`,`$= ${value}$`]}
 }
@@ -247,6 +260,7 @@ function q11(r:Rng):Omit<Question,'n'|'id'>{
  const {choices,answer}=place(r,(isOr?[or,and,half,wrong]:[and,or,half,`$${-x2} ${lo} x ${lo} ${-x1}$`]).map(text=>({text})))
  const expr=`${term(a)}${signed(-b)}`
  return {prompt:`Solve the inequality: $${absTex(expr)} ${op} ${c}$`,givens:[],choices,answer,rule:'absolute',
+  desmosHints:[`Type the inequality into Desmos exactly as written: $${absTex(expr)} ${op} ${c}$. Use the $|a|$ key for the absolute value bars.`,'Look at the shaded region and where each boundary line crosses the x-axis. One shaded band in the middle is an "and" answer; two shaded sides is an "or" answer. Dashed boundary lines mean $<$ or $>$; solid lines mean $\\le$ or $\\ge$.'],
   hints:[isOr?'"Greater than" absolute value → the expression is far from 0 in **either** direction: an **or** statement.':'"Less than" absolute value → the expression is trapped between two numbers: an **and** (between) statement.',`Solve $${expr} = ${c}$ and $${expr} = -${c}$ to find the two boundary values.`],
   solution:[isOr?`$${expr} ${op} ${c}$ or $${expr} ${flip(op)} -${c}$`:`$-${c} ${op} ${expr} ${op} ${c}$`,`Solve both equations: the boundaries are $x = ${x1}$ and $x = ${x2}$.`,isOr?`Answer: ${or}`:`Answer: ${and}`]}
 }
@@ -257,6 +271,7 @@ function q12(r:Rng):Omit<Question,'n'|'id'>{
  const q=nonzero(r,-5,5),c=int(r,-9,9),N=nonzero(r,-12,12),x0=N/(p-s),t=N-p*q+c
  const lhs=`${p}(${shiftX(q)})${signed(c)}`,rhs=`${term(s)}${signed(t)}`
  return {prompt:`Solve the equation: $${lhs} = ${rhs}$`,givens:[],choices:[],answer:-1,typed:{value:x0,label:'x ='},rule:'literal',
+  desmosHints:[`Graph the left side in Desmos: $y = ${lhs}$.`,`Graph the right side: $y = ${rhs}$.`,'Tap the point where the two lines cross. Its x-value is the answer. If it is not a whole number, type it as a fraction or with at least 2 decimal places. Zoom out (the − button) if you need to see more of the graph.'],
   hints:[`Distribute the ${p} first: $${p}x${signed(-p*q)}${signed(c)}$.`,`Get the $x$ terms on one side: subtract $${term(s)}$ from both sides.`],
   solution:[`$${p}x${signed(-p*q+c)} = ${rhs}$`,`$${term(p-s)} = ${t+p*q-c}$`,`$x = ${fracTex(N,p-s)}$`]}
 }
@@ -268,8 +283,9 @@ function q13(r:Rng):Omit<Question,'n'|'id'>{
  const seen=new Set<string>(),list:Choice[]=[]
  for(const [p,q] of [[r1,r2],[-r1,-r2],[B,C],[r1,-r2],[-r1,r2],[r1+1,r2-1]]){const t=fmt(p,q);if(p===q||seen.has(t)||list.length===4)continue;seen.add(t);list.push({text:t})}
  const {choices,answer}=place(r,list)
- const eq=`x^2${signed(B)}x${signed(C)}`
+ const eq=`x^2${signedX(B)}${signed(C)}`
  return {prompt:`Find the x-intercepts of $f(x) = ${eq}$.`,givens:[],choices,answer,rule:'quadratics',desmos:[`f(x)=${eq}`],
+  desmosHints:[`Type $f(x) = ${eq}$ into Desmos.`,'Tap the curve. Gray points appear where it crosses the x-axis. Tap each one so it stays highlighted and shows its coordinates.','The x-intercepts are the x-values of those points, where $y = 0$.'],
   hints:[`Factor: find two numbers that multiply to ${C} and add to ${B}.`,'Set each factor equal to 0. The x-intercepts are where $f(x) = 0$.'],
   solution:[`$${eq} = (${shiftX(r1)})(${shiftX(r2)})$`,`$${shiftX(r1)} = 0$ or $${shiftX(r2)} = 0$`,`x-intercepts: $x = ${r1}$ and $x = ${r2}$`]}
 }
@@ -281,6 +297,7 @@ function q14(r:Rng):Omit<Question,'n'|'id'>{
  const t=Math.sqrt(h0/16),vals=[t,Math.sqrt(h0/8),Math.sqrt(h0/4),h0/16]
  const {choices,answer}=place(r,vals.map(v=>({text:`${place2(v)} seconds`})))
  return {prompt:`A water balloon is dropped from ${where}. Its height is $y = -16t^2 + ${h0}$ feet after $t$ seconds. How long until it hits the ground? Round to the nearest hundredth of a second.`,givens:[],choices,answer,rule:'quadratics',desmos:[`y=-16x^2+${h0}`],
+  desmosHints:[`Type $y = -16x^2 + ${h0}$ into Desmos. Here $x$ stands for the time $t$.`,'It hits the ground when the height $y$ is 0. Find the point on the graph with $y = 0$, the x-intercept $(x, 0)$ on the right side. Tap it to see its coordinates.','Round that x-value to the nearest hundredth.'],
   hints:['It hits the ground when the height is 0. Set $y = 0$.',`$0 = -16t^2 + ${h0}$ → $16t^2 = ${h0}$. Divide by 16, then take the square root.`],
   solution:[`$16t^2 = ${h0}$`,`$t^2 = ${dec(h0/16)}$`,`$t = \\sqrt{${dec(h0/16)}} \\approx ${place2(t)}$ seconds (time is positive)`]}
 }
@@ -291,6 +308,7 @@ function q15(r:Rng):Omit<Question,'n'|'id'>{
  const a=pick(r,[-3,-2,-1,1,2,3]),word=a<0?'maximum (highest point)':'minimum (lowest point)'
  const {choices,answer}=place(r,[[h,k],[-h,k],[h,-k],[k,h]].map(([x,y])=>({text:`$${pair(x,y)}$`})))
  return {prompt:`Find the ${word} on the parabola modeled by $g(x) = ${vertexForm(a,h,k)}$.`,givens:[],choices,answer,rule:'quadratics',desmos:[`g(x)=${vertexForm(a,h,k)}`],
+  desmosHints:[`Type $g(x) = ${vertexForm(a,h,k)}$ into Desmos.`,`Tap the ${a<0?'highest':'lowest'} point of the parabola to see its coordinates.`],
   hints:['In $y = a(x - h)^2 + k$ the vertex is $(h, k)$.',`Careful with the sign inside: $(${shiftX(h)})$ means $h = ${h}$.`],
   solution:[`Compare with $a(x - h)^2 + k$: $a = ${a}$, $h = ${h}$, $k = ${k}$.`,`$a ${a<0?'< 0':'> 0'}$, so the parabola opens ${a<0?'down and the vertex is the highest point':'up and the vertex is the lowest point'}.`,`Vertex: $${pair(h,k)}$`]}
 }
@@ -299,6 +317,7 @@ function q15(r:Rng):Omit<Question,'n'|'id'>{
 function q16(r:Rng):Omit<Question,'n'|'id'>{
  let x1=0,y1=0,x2=0,y2=0;do{x1=int(r,-8,8);y1=int(r,-8,8);x2=int(r,-8,8);y2=int(r,-8,8)}while(x1===x2||y1===y2||Math.abs(y2-y1)===Math.abs(x2-x1))
  return {prompt:`Find the slope of the line that passes through the points $${pair(x1,y1)}$ and $${pair(x2,y2)}$.`,givens:[],choices:[],answer:-1,typed:{value:(y2-y1)/(x2-x1),label:'m ='},rule:'lines',
+  desmosHints:[`Line 1 in Desmos: subtract the y-values, $${y2} - (${y1})$.`,`Line 2: subtract the x-values in the same order, $${x2} - (${x1})$.`,'Line 3: divide the line 1 answer by the line 2 answer (type /). If Desmos shows a decimal, press the fraction button next to it to see a fraction.'],
   hints:['$m = \\frac{y_2 - y_1}{x_2 - x_1}$ (change in y over change in x).','Subtract in the same order on top and bottom. A fraction such as -3/4 is a fine answer.'],
   solution:[`$m = \\frac{${y2} - (${y1})}{${x2} - (${x1})}$`,`$= \\frac{${y2-y1}}{${x2-x1}} = ${fracTex(y2-y1,x2-x1)}$`]}
 }
@@ -308,6 +327,7 @@ function q17(r:Rng):Omit<Question,'n'|'id'>{
  if(r()<0.4){
   const h=nonzero(r,-4,4),k=int(r,-5,5),a1=int(r,1,3),a2=a1+int(r,1,3)
   return {prompt:`A parabola is written $f(x) = a(${shiftX(h)})^2${signed(k)}$. When $a$ changes from ${a1} to ${a2}, by how much does the **y-intercept** increase?`,givens:[],choices:[],answer:-1,typed:{value:(a2-a1)*h*h,label:'Increase ='},rule:'quadratics',desmos:[`f(x)=a(${shiftX(h)})^2${signed(k)}`,`a=${a1}`],
+   desmosHints:[`Type $f(x) = a(${shiftX(h)})^2${signed(k)}$ into Desmos and tap "add slider" for $a$.`,`Set $a = ${a1}$ (tap the number next to the slider and type it). Tap the y-intercept so it stays highlighted, and write down its y-value.`,`Change $a$ to $${a2}$ and read the y-intercept again. Subtract to find the increase.`],
    hints:['The y-intercept is $f(0)$. Substitute $x = 0$.',`$f(0) = a(${-h})^2${signed(k)} = ${h*h}a${signed(k)}$`],
    solution:[`$f(0) = ${h*h}a${signed(k)}$`,`a = ${a1}: $${h*h*a1+k}$. a = ${a2}: $${h*h*a2+k}$.`,`Increase: $${h*h*a2+k} - ${h*h*a1+k} = ${(a2-a1)*h*h}$`]}
  }
@@ -318,8 +338,9 @@ function q17(r:Rng):Omit<Question,'n'|'id'>{
   :v==='up'?[`It increases, because ${why}.`,'It stays the same, because $a$ does not change the vertex.','It decreases, because the parabola gets narrower.','It depends on whether $h$ is positive or negative.']
   :[`It decreases, because ${why}.`,'It stays the same, because $a$ does not change the vertex.','It increases, because the parabola gets wider.','It depends on whether $h$ is positive or negative.']
  const {choices,answer}=place(r,list.map(text=>({text})))
- return {prompt:`A function is written in vertex form, $f(x) = a(x - h)^2 + k$, where $a > 0$ and $h \\ne 0$. ${ask}`,givens:[],choices,answer,rule:'quadratics',desmos:['f(x)=a(x-2)^2+1','a=1'],
-  hints:['Try it in Desmos: make a slider for $a$ and watch the graph.',v==='vertex'?'Where is the vertex of $a(x - h)^2 + k$? Does $a$ appear in it?':'The y-intercept is $f(0) = a(0 - h)^2 + k = ah^2 + k$.'],
+ return {prompt:`A function is written in vertex form, $f(x) = a(x - h)^2 + k$, where $a > 0$ and $h \\ne 0$. ${ask}`,givens:[],choices,answer,rule:'quadratics',desmos:['f(x)=a(x-2)^2','a=1'],
+  desmosHints:['Type $f(x) = a(x - 2)^2$ into Desmos and tap "add slider" for $a$. Any $h \\ne 0$ works, so use 2. Let $k = 0$, since $k$ has no restrictions.',`Tap the ${v==='vertex'?'vertex':'y-intercept'} so it stays highlighted.`,`Slide $a$ ${v==='down'?'smaller':'bigger'} (keep it above 0) and watch the ${v==='vertex'?'vertex':'y-intercept'}.`],
+  hints:['$a$ controls vertical stretches and shrinks.',v==='vertex'?'At the vertex $x = h$, so $(x - h)^2 = 0$, and $a \\cdot 0 = 0$ no matter how big or small $a$ is.':`If $a$ gets ${v==='up'?'bigger':'smaller'}, every y-value of $(x - h)^2$ is multiplied by a ${v==='up'?'bigger':'smaller'} number. That includes the y-intercept $f(0) = a \\cdot h^2 + k$, where $h^2$ is positive.`],
   solution:v==='vertex'?['The vertex of $f(x) = a(x - h)^2 + k$ is $(h, k)$ for every value of $a$.','So its y-value stays $k$; $a$ only makes the graph narrower or wider.']:['$f(0) = a(0 - h)^2 + k = ah^2 + k$.',`Because $h \\ne 0$, $h^2$ is positive, so $ah^2 + k$ ${v==='up'?'increases':'decreases'} as $a$ ${v==='up'?'increases':'decreases'}.`]}
 }
 
@@ -334,16 +355,20 @@ function q18(r:Rng):Omit<Question,'n'|'id'>{
  const xs=Array.from({length:6},(_,i)=>i*s),ys=xs.map(x=>y0-rate*x)
  const table:Table={rowLabels:[ctx.x,ctx.y],columns:[xs.map(String),ys.map(dec)]}
  const mode=int(r,0,2),R=dec(rate),RS=dec(rate*s)
+ const plot=`Type two points from the table into Desmos, such as $(0, ${dec(y0)})$ and $(${xs[1]}, ${dec(ys[1])})$. Zoom out (the − button) until you see them.`
  if(mode===2)return {prompt:`The table shows a situation that changes at a constant rate. Write a linear function for the data, then use it to predict when ${ctx.thing.toLowerCase()} will ${ctx.end}.`,givens:[],table,choices:[],answer:-1,typed:{value:T,label:'x =',unit:`${ctx.xu}s`},rule:'models',
+  desmosHints:[plot,'Type a line $y = mx + b$ and tap "add slider" for $m$ and $b$. Slide them until the line passes through both points.','Tap where the line crosses the x-axis. That x-value is when it reaches 0.'],
   hints:[`Slope: each ${s===1?'':`${s} `}${ctx.xu}${s===1?'':'s'}, y drops by ${RS}${s===1?'':`, so each ${ctx.xu} it drops by ${R}`}. Start value: ${dec(y0)}.`,`Set $-${R}x + ${dec(y0)} = 0$ and solve for $x$.`],
   solution:[`$y = -${R}x + ${dec(y0)}$`,`$0 = -${R}x + ${dec(y0)}$ → $${R}x = ${dec(y0)}$`,`$x = ${dec(T)}$ ${ctx.xu}s`]}
  if(mode===0){const c=(t:string):Choice=>({text:`$${t}$`});const {choices,answer}=place(r,[c(`y = -${R}x + ${dec(y0)}`),c(s===1?`y = ${R}x + ${dec(y0)}`:`y = -${RS}x + ${dec(y0)}`),c(`y = ${dec(y0)}x - ${R}`),c(`y = ${R}x - ${dec(y0)}`)])
   return {prompt:'The table shows a situation that changes at a constant rate. Which linear function models the data?',givens:[],table,choices,answer,rule:'models',
+   desmosHints:[plot,'Type each answer choice. Which line passes through both points?'],
    hints:[`Slope = change in y ÷ change in x. Compare two columns: $\\frac{${dec(ys[1])} - ${dec(ys[0])}}{${xs[1]} - ${xs[0]}}$.`,'The y-intercept is the y-value when $x = 0$.'],
    solution:[`$m = \\frac{${dec(ys[1]-ys[0])}}{${s}} = -${R}$`,`When $x = 0$, $y = ${dec(y0)}$, so $b = ${dec(y0)}$.`,`$y = -${R}x + ${dec(y0)}$`]}}
  const T2=(t:string):Choice=>({text:t})
  const {choices,answer}=place(r,[T2(`${ctx.thing} goes down ${R} ${ctx.yu} each ${ctx.xu}.`),T2(s===1?`${ctx.thing} goes up ${R} ${ctx.yu} each ${ctx.xu}.`:`${ctx.thing} goes down ${RS} ${ctx.yu} each ${ctx.xu}.`),T2(`${ctx.thing} starts at ${dec(y0)} ${ctx.yu}.`),T2(`${ctx.thing} will ${ctx.end} after ${dec(T)} ${ctx.xu}s.`)])
  return {prompt:`The table shows a situation that changes at a constant rate. A linear model is $y = -${R}x + ${dec(y0)}$. What does the **slope** mean in this situation?`,givens:[],table,choices,answer,rule:'models',
+  desmosHints:[plot,`Type the model $y = -${R}x + ${dec(y0)}$. It goes through your points.`,`Type the point $(1, ${dec(y0-rate)})$ too. From $x = 0$ to $x = 1$, how much did $y$ change?`],
   hints:['The slope is a rate: change in y **per one** unit of x.','The y-intercept is the starting value, not the slope.'],
   solution:[`The slope is $-${R}$: y changes by $-${R}$ ${ctx.yu} for every 1 ${ctx.xu}.`,`So ${ctx.thing.toLowerCase()} goes down ${R} ${ctx.yu} each ${ctx.xu}.`]}
 }
@@ -352,19 +377,20 @@ function q18(r:Rng):Omit<Question,'n'|'id'>{
 function q19(r:Rng):Omit<Question,'n'|'id'>{
  const n=int(r,2,4),a=pick(r,[2,3]),k=int(r,2,5),h=int(r,2,5),s=int(r,0,5)
  const cases=[
-  {claim:'When a function is reflected over the x-axis, every point on its graph moves to a new location.',truth:false,good:`On $f(x) = x^2 - ${n*n}$, the point $(${n}, 0)$ stays at $(${n}, 0)$.`,bad:[`On $f(x) = x^2 - ${n*n}$, the point $(0, ${-n*n})$ stays at $(0, ${-n*n})$.`,`On $f(x) = |x|$, the point $(${n}, ${n})$ stays at $(${n}, ${n})$.`]},
-  {claim:`When a function is translated up ${k} units, every point on its graph moves to a new location.`,truth:true,good:'',bad:['On $f(x) = x^2$, the point $(0, 0)$ stays at $(0, 0)$.',`On $f(x) = |x|$, the point $(${k}, ${k})$ stays at $(${k}, ${k})$.`,`On $f(x) = x - ${k}$, the point $(${k}, 0)$ stays at $(${k}, 0)$.`]},
-  {claim:`When a function is stretched vertically by a factor of ${a}, every point on its graph moves to a new location.`,truth:false,good:`On $f(x) = x - ${n}$, the point $(${n}, 0)$ stays at $(${n}, 0)$.`,bad:[`On $f(x) = x - ${n}$, the point $(0, ${-n})$ stays at $(0, ${-n})$.`,`On $f(x) = x - ${n}$, the point $(${n+1}, 1)$ stays at $(${n+1}, 1)$.`]},
-  {claim:'When a function is reflected over the x-axis, its x-intercepts stay in the same place.',truth:true,good:'',bad:[`On $f(x) = x^2 - ${n*n}$, the x-intercept $(${n}, 0)$ moves to $(${-n}, 0)$.`,`On $f(x) = |x| - ${n}$, the x-intercept $(${n}, 0)$ moves to $(${n}, ${-n})$.`,`On $f(x) = x - ${n}$, the x-intercept $(${n}, 0)$ moves to $(0, ${n})$.`]},
-  {claim:`A vertical stretch by a factor of ${a} always moves the vertex of an absolute value graph.`,truth:false,good:`On $f(x) = |x - ${h}|$, the vertex $(${h}, 0)$ stays at $(${h}, 0)$.`,bad:[`On $f(x) = |x| + ${k}$, the vertex $(0, ${k})$ stays at $(0, ${k})$.`,`On $f(x) = |x - ${h}| + ${k}$, the vertex $(${h}, ${k})$ stays at $(${h}, ${k})$.`]},
-  {claim:`Translating a function ${h} units right changes the x-coordinate of every point on its graph.`,truth:true,good:'',bad:['On $f(x) = x^2$, the vertex $(0, 0)$ keeps its x-coordinate.',`On $f(x) = ${s+1}$, the point $(0, ${s+1})$ keeps its x-coordinate.`,`On $f(x) = |x|$, the point $(${h}, ${h})$ keeps its x-coordinate.`]},
+  {claim:'When a function is reflected over the x-axis, every point on its graph moves to a new location.',truth:false,fx:`x^2 - ${n*n}`,gx:'g(x) = -f(x)',about:'A reflection over the x-axis, $-f(x)$, changes the sign of every y-value. The x-values stay the same.',good:`On $f(x) = x^2 - ${n*n}$, the point $(${n}, 0)$ stays at $(${n}, 0)$.`,bad:[`On $f(x) = x^2 - ${n*n}$, the point $(0, ${-n*n})$ stays at $(0, ${-n*n})$.`,`On $f(x) = |x|$, the point $(${n}, ${n})$ stays at $(${n}, ${n})$.`]},
+  {claim:`When a function is translated up ${k} units, every point on its graph moves to a new location.`,truth:true,fx:'x^2',gx:`g(x) = f(x) + ${k}`,about:'A translation up, $f(x) + k$, adds $k$ to every y-value. The x-values stay the same.',good:'',bad:['On $f(x) = x^2$, the point $(0, 0)$ stays at $(0, 0)$.',`On $f(x) = |x|$, the point $(${k}, ${k})$ stays at $(${k}, ${k})$.`,`On $f(x) = x - ${k}$, the point $(${k}, 0)$ stays at $(${k}, 0)$.`]},
+  {claim:`When a function is stretched vertically by a factor of ${a}, every point on its graph moves to a new location.`,truth:false,fx:`x - ${n}`,gx:`g(x) = ${a}f(x)`,about:'A vertical stretch, $a \\cdot f(x)$, multiplies every y-value by $a$. The x-values stay the same.',good:`On $f(x) = x - ${n}$, the point $(${n}, 0)$ stays at $(${n}, 0)$.`,bad:[`On $f(x) = x - ${n}$, the point $(0, ${-n})$ stays at $(0, ${-n})$.`,`On $f(x) = x - ${n}$, the point $(${n+1}, 1)$ stays at $(${n+1}, 1)$.`]},
+  {claim:'When a function is reflected over the x-axis, its x-intercepts stay in the same place.',truth:true,fx:`x^2 - ${n*n}`,gx:'g(x) = -f(x)',about:'A reflection over the x-axis, $-f(x)$, changes the sign of every y-value. The x-values stay the same.',good:'',bad:[`On $f(x) = x^2 - ${n*n}$, the x-intercept $(${n}, 0)$ moves to $(${-n}, 0)$.`,`On $f(x) = |x| - ${n}$, the x-intercept $(${n}, 0)$ moves to $(${n}, ${-n})$.`,`On $f(x) = x - ${n}$, the x-intercept $(${n}, 0)$ moves to $(0, ${n})$.`]},
+  {claim:`A vertical stretch by a factor of ${a} always moves the vertex of an absolute value graph.`,truth:false,fx:`|x - ${h}|`,gx:`g(x) = ${a}f(x)`,about:'A vertical stretch, $a \\cdot f(x)$, multiplies every y-value by $a$. The x-values stay the same.',good:`On $f(x) = |x - ${h}|$, the vertex $(${h}, 0)$ stays at $(${h}, 0)$.`,bad:[`On $f(x) = |x| + ${k}$, the vertex $(0, ${k})$ stays at $(0, ${k})$.`,`On $f(x) = |x - ${h}| + ${k}$, the vertex $(${h}, ${k})$ stays at $(${h}, ${k})$.`]},
+  {claim:`Translating a function ${h} units right changes the x-coordinate of every point on its graph.`,truth:true,fx:'x^2',gx:`g(x) = f(x - ${h})`,about:'$h$ moves the graph horizontally: $f(x - h)$ moves every point $h$ units right, so the x-values change. The y-values stay the same.',good:'',bad:['On $f(x) = x^2$, the vertex $(0, 0)$ keeps its x-coordinate.',`On $f(x) = ${s+1}$, the point $(0, ${s+1})$ keeps its x-coordinate.`,`On $f(x) = |x|$, the point $(${h}, ${h})$ keeps its x-coordinate.`]},
  ]
  const c=pick(r,cases)
  const list:Choice[]=c.truth?[{text:'True.'},...c.bad.slice(0,3).map(b=>({text:`False. Counterexample: ${b}`}))]
   :[{text:`False. Counterexample: ${c.good}`},{text:'True.'},...c.bad.map(b=>({text:`False. Counterexample: ${b}`}))]
  const {choices,answer}=place(r,list)
  return {prompt:`Decide if the statement is True or False. If False, choose a correct counterexample.\n**“${c.claim}”**`,givens:[],choices,answer,rule:'transformations',
-  hints:['Test the statement on a simple graph. Track one point before and after the transformation.','A counterexample must really break the statement: check that the point truly stays (or truly changes).'],
+  desmosHints:[`Type $f(x) = ${c.fx}$ into Desmos (or a function from an answer choice).`,`On the next line, type $${c.gx}$.`,'Compare the two graphs. Tap the point from each answer choice on both graphs: did it move? Then decide if the statement is true or false.'],
+  hints:[c.about,'A counterexample must really break the statement: check that the point truly stays (or truly changes).'],
   solution:c.truth?['The statement is **true**.','Each proposed counterexample fails: apply the transformation to that point and it does move (or its x-coordinate does change).']:['The statement is **false**.',`Counterexample: ${c.good}`,'A point with y = 0 (on the x-axis) is not moved by a reflection over the x-axis or by a vertical stretch, because $-0 = 0$ and $a \\cdot 0 = 0$.']}
 }
 
@@ -382,6 +408,7 @@ function q20(r:Rng):Omit<Question,'n'|'id'>{
  const ordered=err==='none'?[choiceNone,choiceH,choiceK,choiceA]:err==='h'?[choiceH,choiceNone,choiceK,choiceA]:[choiceK,choiceNone,choiceH,choiceA]
  const {choices,answer}=place(r,ordered.map(text=>({text})))
  return {prompt:`${A} says the graph of $f(x) = ${vertexForm(a,h,k,'abs')}$ is ${claim}. ${B} disagrees. Who is correct?`,givens:[],choices,answer,rule:'transformations',desmos:[`f(x)=${vertexForm(a,h,k,'abs')}`],
+  desmosHints:[`Type the parent $y = |x|$ and $f(x) = ${vertexForm(a,h,k,'abs')}$ into Desmos.`,'Look: did the V flip upside down? Did it get steeper? Tap each vertex: which way did it move, and how far? Then check each description.'],
   hints:['In $f(x) = a|x - h| + k$, the vertex is $(h, k)$.',`Inside the bars, $${shiftX(h)}$ moves the graph the **opposite** way of the sign you see: it moves ${hd(h)}.`],
   solution:[`$a = ${a}$: ${a<0?'reflect over the x-axis and ':''}stretch vertically by ${Math.abs(a)}.`,`$h = ${h}$: shift ${hd(h)}. $k = ${k}$: shift ${kd(k)}.`,`Vertex: $${pair(h,k)}$. ${err==='none'?`${A} is correct.`:`${B} is correct.`}`]}
 }
@@ -398,6 +425,7 @@ function q21(r:Rng):Omit<Question,'n'|'id'>{
  else {ask=`a reflection over the x-axis and a vertical ${ad===1?'stretch':'shrink'} by a factor of $${aT}$`;list=[c(`-${aT}${f}`),c(`${aT}${f}`),c(`${f} - ${aT}`),c(`-${f} + ${aT}`)]}
  const {choices,answer}=place(r,list)
  return {prompt:`Given $f(x) = ${f}$, which function $g(x)$ represents ${ask}?`,givens:[],choices,answer,rule:'transformations',
+  desmosHints:[`Type the parent $f(x) = ${f}$ into Desmos.`,'Type each answer choice on its own line and compare it to the parent: steeper is a stretch, wider is a shrink, upside down is a reflection, and moved up or down is a translation.'],
   hints:['A vertical stretch or shrink multiplies the **whole output**: $g(x) = a \\cdot f(x)$.',mode==='shift'?'Stretch first, then add or subtract outside: $a\\,f(x) + k$.':mode==='reflect'?'A reflection over the x-axis makes the output negative: $-f(x)$.':'Adding a number shifts the graph; it does not stretch it.'],
   solution:[`Vertical ${ad===1?'stretch':'shrink'} by $${aw}$: $${aT}\\cdot f(x)$.`,mode==='shift'?`Then ${k>0?'up':'down'} ${Math.abs(k)}: $g(x) = ${aT}${f}${signed(k)}$`:mode==='reflect'?`Reflect: $g(x) = -${aT}${f}$`:`$g(x) = ${aT}${f}$`]}
 }
@@ -410,6 +438,7 @@ function q22(r:Rng):Omit<Question,'n'|'id'>{
  const c=(A:number,H:number,K:number):Choice=>({text:`$y = ${vertexForm(A,H,K)}$`})
  const {choices,answer}=place(r,[c(a,h,k),c(a,-h,k),c(a,h,-k),c(other,h,k)])
  return {prompt:'Which equation, in vertex form $y = a(x - h)^2 + k$, matches the parabola shown?',givens:[],graph:{kind:'plane',range:6,curves:[{kind:'quad',a,h,k,tone:'blue'}],points:pts},choices,answer,rule:'quadratics',
+  desmosHints:['Type each answer choice into Desmos on its own line.','Compare each one with the graph in the problem. Tap its vertex and check the points shown. Which one matches?'],
   hints:['Read the vertex $(h, k)$ from the graph.','Find $a$: from the vertex, move right 1. How far up or down is the graph? That distance (with its sign) is $a$.'],
   solution:[`Vertex: $${pair(h,k)}$, so $h = ${h}$ and $k = ${k}$.`,`One unit right of the vertex, the graph is at $y = ${k+a}$: a change of $${dec(a)}$, so $a = ${Number.isInteger(a)?a:fracTex(Math.round(a*2),2)}$.`,`$y = ${vertexForm(a,h,k)}$`]}
 }

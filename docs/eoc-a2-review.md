@@ -20,8 +20,8 @@ different answer form on purpose (typed answers for 10, 12, 16 and parts of 17/1
 Desmos (real calculator; "Put this problem in Desmos" when the problem has a function), Scratch (shared ScratchPad), Keypad
 (typed-answer questions: tapping the answer box opens the Keypad tab; the box has `inputmode="none"` so the iPad keyboard stays
 hidden; the keypad has no screen and types straight into the box at the cursor, with ← → ⌫, Clear and Check answer; tapping
-the box moves the cursor; keys lock after checking. Multiple-choice questions: arithmetic calculator with a screen, parser
-without eval), Rules (reference sheet, the current
+the box moves the cursor; keys lock after checking. Multiple-choice questions show the same keypad switched off, with a note
+to tap a choice or use Desmos; there is no calculator screen), Rules (reference sheet, the current
 question's card highlighted), Save (progress, Stop & resume later, completion record).
 
 ## Treats (decorative only)
@@ -58,3 +58,11 @@ Teacher request: the report wasted space and had no quick per-question view. The
 
 Tests: `node --experimental-strip-types scripts/test-eoc-a2-review.mjs` (15,840 generated questions: four distinct choices, KaTeX,
 graph windows, positive tables, variety, inequality truth checks, quadratic roots, typed-answer parsing).
+
+## Desmos hints (December 13)
+
+Each question has an optional `desmosHints` list (the teacher's method for checking or solving it in Desmos), shown one step
+at a time by a green "Desmos hint" button next to "I need a hint". Revealing one switches the right half to the Desmos tab.
+Questions 3 and 4 have none: the button is grayed out with a thin red X. Desmos hints do **not** cost a blue star (regular
+hints still do); they are counted per question (`Stat.desmosHints`, `Run.dhints`) and shown as "Desmos hints used" on the
+report and in MathBoard extraData. Question 9's hint must not explain why Desmos draws vertical lines (teacher's request).

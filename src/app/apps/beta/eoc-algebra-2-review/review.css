@@ -240,3 +240,14 @@
 .eoc-keys-answer .eoc-key{min-height:64px;font-size:26px}
 .eoc-keypad-note{margin:0 0 12px;font:700 21px 'Caveat',cursive;color:var(--eoc-copper)}
 .eoc-typed input{caret-color:var(--eoc-navy)}
+
+/* Desmos hints: a green-tinted button next to "I need a hint"; questions with no Desmos method show it grayed with a thin red X. */
+.eoc-help-buttons{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.eoc-btn-desmos{color:#1d5a3a;border-color:#2f7a4f;background:linear-gradient(180deg,#f4fbf5 0%,#d9eedd 100%);box-shadow:0 4px 0 #2f7a4f,0 7px 12px rgba(20,70,40,.16),inset 0 1px 0 #fff}
+.eoc-btn-desmos::before{content:"";width:18px;height:18px;flex:none;background:no-repeat center/contain url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d5a3a' stroke-width='2' stroke-linecap='round'><path d='M3 21C8 21 9 4 12 4S15 21 21 21M2 12.5H22M12 2V22'/></svg>")}
+.eoc-btn-nodesmos{color:#6b6b6b;border-color:#8a8a8a;background:linear-gradient(180deg,#f7f7f5 0%,#e2e2df 100%);box-shadow:0 2px 0 #8a8a8a;overflow:hidden}
+.eoc-btn-nodesmos::before{filter:grayscale(1)}
+.eoc-btn-nodesmos:disabled{opacity:.6}
+.eoc-btn-nodesmos::after{content:"";position:absolute;inset:3px;pointer-events:none;background:linear-gradient(to top right,transparent calc(50% - 1px),#d12b2b calc(50% - 1px),#d12b2b calc(50% + .5px),transparent calc(50% + .5px)),linear-gradient(to bottom right,transparent calc(50% - 1px),#d12b2b calc(50% - 1px),#d12b2b calc(50% + .5px),transparent calc(50% + .5px))}
+.eoc-desmos-hint b{color:#1d5a3a}
+.eoc-keypad-off .eoc-keys,.eoc-keypad-off .eoc-key-row{opacity:.55;filter:grayscale(.6)}

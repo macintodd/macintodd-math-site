@@ -18,7 +18,7 @@ import Tools,{RichText,toolTabs,type ToolTab} from './Tools'
  *  run over, and every answered problem is followed by a new problem of the same type, so nothing can be re-answered.
  *  Score = gold stars out of 22. Saved on this device (local-progress); MathBoard bridge publishes score + live view. */
 
-export type Stat={tries:number;own:number;helped:number;missed:number;run:number;best:number;gold:boolean;version:number;hints:number;triesToGold?:number;broken?:number;saves?:number}
+export type Stat={tries:number;own:number;helped:number;missed:number;run:number;best:number;gold:boolean;version:number;hints:number;triesToGold?:number;broken?:number;saves?:number;desmosHints?:number}
 /** More problems than this before a gold star (or still without one) marks a question as a struggle on the report. */
 export const struggleAfter=7
 /** Streak Savers are counted in quarters: start with 1 whole (4), +¼ per blue star earned (no-hint correct before gold), a save costs 1 whole. */
@@ -27,7 +27,7 @@ export const freshSavers=():Savers=>({quarters:4,used:0})
 export const minRunToSave=2
 export function saverText(q:number){const w=Math.floor(q/4),r=q%4;return `${w||!r?w:''}${['','¼','½','¾'][r]}`}
 export const struggled=(s:Stat)=>s.gold?(s.triesToGold??0)>struggleAfter:s.tries>struggleAfter
-export type Run={version:number;selected:number;typed:string;checked:boolean;right:boolean;hints:number}
+export type Run={version:number;selected:number;typed:string;checked:boolean;right:boolean;hints:number;dhints?:number}
 type Identity={first:string;last:string;hour:string}
 type Scene='welcome'|'practice'|'report'
 type Saved={identity:Identity;startedAt:number|null;seed:number;current:number;stats:Record<number,Stat>;runs:Record<number,Run>;tab:ToolTab;savers?:Savers}
@@ -44,14 +44,14 @@ function liveView(s:Shared,q:Question|null){
   choices:q&&!q.typed?q.choices.map((c,i)=>`${'ABCD'[i]}. ${c.text??'(graph)'}`):[],correctChoice:q&&!q.typed?'ABCD'[q.answer]:'',
   typedPrompt:q?.typed?.label??'',typedAnswer:run?.typed??'',correctTyped:q?.typed?String(q.typed.value):'',
   selected:run&&run.selected>=0?'ABCD'[run.selected]:'',checked:!!run?.checked,result:run?.checked?(run.right?(run.hints?'correct with help':'correct'):'missed'):'',
-  hintsShown:run?.hints??0,streakSavers:saverText((s.savers??freshSavers()).quarters),saverAvailable:(stat.broken??0)>=minRunToSave&&!stat.gold,blueStars:Math.min(stat.run,goldRun),gold:stat.gold,tool:s.tab,
+  hintsShown:run?.hints??0,desmosHintsShown:run?.dhints??0,streakSavers:saverText((s.savers??freshSavers()).quarters),saverAvailable:(stat.broken??0)>=minRunToSave&&!stat.gold,blueStars:Math.min(stat.run,goldRun),gold:stat.gold,tool:s.tab,
   goldStars:Object.values(s.stats).filter(x=>x.gold).length,numberCorrect:Object.values(s.stats).reduce((n,x)=>n+x.own+x.helped,0)}
 }
 function snapshot(s:Shared,q:Question|null){
  const stats=Object.values(s.stats),gold=stats.filter(x=>x.gold).length,correct=stats.reduce((n,x)=>n+x.own+x.helped,0)
  return {app:APP,version:1,score:gold,maxScore:questionCount,isComplete:s.completed,scoreDisplay:`${gold}/${questionCount}`,totalItems:questionCount,
   answeredItems:stats.filter(x=>x.tries>0).length,correctFirstTry:stats.reduce((n,x)=>n+x.own,0),correctAfterRetry:stats.reduce((n,x)=>n+x.helped,0),longestStreak:stats.reduce((m,x)=>Math.max(m,x.best),0),
-  extraData:{streakSaversLeft:saverText((s.savers??freshSavers()).quarters),streakSaversUsed:(s.savers??freshSavers()).used,goldStars:gold,numberCorrect:correct,problemsAnswered:stats.reduce((n,x)=>n+x.tries,0),missed:stats.reduce((n,x)=>n+x.missed,0),hintsUsed:stats.reduce((n,x)=>n+x.hints,0),currentQuestion:s.current,allGold:gold===questionCount},
+  extraData:{streakSaversLeft:saverText((s.savers??freshSavers()).quarters),streakSaversUsed:(s.savers??freshSavers()).used,goldStars:gold,numberCorrect:correct,problemsAnswered:stats.reduce((n,x)=>n+x.tries,0),missed:stats.reduce((n,x)=>n+x.missed,0),hintsUsed:stats.reduce((n,x)=>n+x.hints,0),desmosHintsUsed:stats.reduce((n,x)=>n+(x.desmosHints??0),0),currentQuestion:s.current,allGold:gold===questionCount},
   customState:{state:s,liveView:liveView(s,q)}}
 }
 const obj=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v)
@@ -62,8 +62,8 @@ export function readSnapshot(v:unknown):Shared|null{
  if(!['welcome','practice','report'].includes(String(s.scene))||!int(s.current,questionCount)||(s.current as number)<1||!int(s.seed,2**32)||!toolTabs.includes(s.tab as ToolTab))return null
  if(!obj(s.identity)||!['first','last','hour'].every(k=>typeof (s.identity as Record<string,unknown>)[k]==='string'))return null
  if(!obj(s.stats)||!obj(s.runs)||!Array.isArray(s.scratch)||typeof s.calcLine!=='string'||typeof s.completed!=='boolean')return null
- for(const [k,x] of Object.entries(s.stats))if(!int(Number(k),questionCount)||!obj(x)||!['tries','own','helped','missed','run','best','version','hints'].every(f=>int(x[f]))||typeof x.gold!=='boolean'||x.triesToGold!==undefined&&!int(x.triesToGold)||x.broken!==undefined&&!int(x.broken,3)||x.saves!==undefined&&!int(x.saves))return null
- for(const [k,x] of Object.entries(s.runs))if(!int(Number(k),questionCount)||!obj(x)||!int(x.version)||typeof x.selected!=='number'||x.selected<-1||x.selected>3||typeof x.typed!=='string'||(x.typed as string).length>40||typeof x.checked!=='boolean'||typeof x.right!=='boolean'||!int(x.hints,5))return null
+ for(const [k,x] of Object.entries(s.stats))if(!int(Number(k),questionCount)||!obj(x)||!['tries','own','helped','missed','run','best','version','hints'].every(f=>int(x[f]))||typeof x.gold!=='boolean'||x.triesToGold!==undefined&&!int(x.triesToGold)||x.broken!==undefined&&!int(x.broken,3)||x.saves!==undefined&&!int(x.saves)||x.desmosHints!==undefined&&!int(x.desmosHints))return null
+ for(const [k,x] of Object.entries(s.runs))if(!int(Number(k),questionCount)||!obj(x)||!int(x.version)||typeof x.selected!=='number'||x.selected<-1||x.selected>3||typeof x.typed!=='string'||(x.typed as string).length>40||typeof x.checked!=='boolean'||typeof x.right!=='boolean'||!int(x.hints,5)||x.dhints!==undefined&&!int(x.dhints,5))return null
  if(s.savers!==undefined&&(!obj(s.savers)||!int(s.savers.quarters,400)||!int(s.savers.used,400)))return null
  if(s.scratch.length>800||!s.scratch.every(x=>obj(x)&&int(x.id)&&typeof x.erase==='boolean'&&typeof x.path==='string'&&/^[MLl0-9.,\s-]*$/.test(x.path as string)))return null
  return {savers:(s.savers as Savers|undefined)??freshSavers(),identity:s.identity as Identity,startedAt:typeof s.startedAt==='number'?s.startedAt:null,seed:s.seed as number,current:s.current as number,stats:s.stats as Record<number,Stat>,runs:s.runs as Record<number,Run>,tab:s.tab as ToolTab,
@@ -103,7 +103,7 @@ export default function Review(){
  const answerRef=useRef<HTMLInputElement>(null),caret=useRef<{s:number;e:number}|null>(null),top=useRef<HTMLDivElement>(null),interacted=useRef(false),pending=useRef<number|null>(null),latest=useRef<ReturnType<typeof snapshot>|null>(null)
  const name=`${identity.first.trim()} ${identity.last.trim()}`
 
- const stat=stats[current]??freshStat(),run=runs[current]??freshRun(stat.version)
+ const stat=stats[current]??freshStat(),run=runs[current]??freshRun(stat.version),dShown=run.dhints??0
  const q=scene==='welcome'?null:reviewQuestion(current,seed,run.version)
  const all=Object.values(stats),gold=all.filter(s=>s.gold).length,numberCorrect=all.reduce((n,s)=>n+s.own+s.helped,0)
  const shared:Shared={savers,identity,startedAt,seed,current,stats,runs,tab,scene,completed,finishedAt,scratch,calcLine,infoOpen}
@@ -154,7 +154,7 @@ export default function Review(){
   if(!q||run.checked||readOnly)return
   if(q.typed?!run.typed.trim():run.selected<0)return
   const right=q.typed?typedCorrect(q,run.typed):run.selected===q.answer,own=right&&run.hints===0,nextRun=own?stat.run+1:0,newGold=!stat.gold&&nextRun>=goldRun
-  const next:Stat={...stat,tries:stat.tries+1,own:stat.own+(own?1:0),helped:stat.helped+(right&&!own?1:0),missed:stat.missed+(right?0:1),run:nextRun,best:Math.max(stat.best,nextRun),gold:stat.gold||newGold,version:Math.max(stat.version,run.version+1),hints:stat.hints+run.hints,broken:!right&&!stat.gold&&stat.run>=minRunToSave?stat.run:0,...(newGold?{triesToGold:stat.tries+1}:{})}
+  const next:Stat={...stat,tries:stat.tries+1,own:stat.own+(own?1:0),helped:stat.helped+(right&&!own?1:0),missed:stat.missed+(right?0:1),run:nextRun,best:Math.max(stat.best,nextRun),gold:stat.gold||newGold,version:Math.max(stat.version,run.version+1),hints:stat.hints+run.hints,...(run.dhints?{desmosHints:(stat.desmosHints??0)+run.dhints}:{}),broken:!right&&!stat.gold&&stat.run>=minRunToSave?stat.run:0,...(newGold?{triesToGold:stat.tries+1}:{})}
   setStats(s=>({...s,[current]:next}));setRun({checked:true,right})
   if(right)setStamp(`${current}-${run.version}`)
   if(own){const at=Date.now();setPop({n:current,at})}
@@ -190,7 +190,7 @@ export default function Review(){
  function report(){setFinishedAt(Date.now());setScene('report')}
 
  if(scene==='report'){
-  const reportStats=[{label:'Gold stars',value:`${gold}/${questionCount}`},{label:'Number correct',value:numberCorrect},{label:'Problems answered',value:all.reduce((n,s)=>n+s.tries,0)},{label:'Hints used',value:all.reduce((n,s)=>n+s.hints,0)},{label:'Streak Savers used',value:savers.used},{label:'Streak Savers left',value:saverText(savers.quarters)},{label:`Struggled (more than ${struggleAfter} tries)`,value:all.filter(struggled).length}]
+  const reportStats=[{label:'Gold stars',value:`${gold}/${questionCount}`},{label:'Number correct',value:numberCorrect},{label:'Problems answered',value:all.reduce((n,s)=>n+s.tries,0)},{label:'Hints used',value:all.reduce((n,s)=>n+s.hints,0)},{label:'Desmos hints used',value:all.reduce((n,s)=>n+(s.desmosHints??0),0)},{label:'Streak Savers used',value:savers.used},{label:'Streak Savers left',value:saverText(savers.quarters)},{label:`Struggled (more than ${struggleAfter} tries)`,value:all.filter(struggled).length}]
   const results={title:'Results by question',legend:`★ gold = 3 correct in a row with no hint · blue stars = current run · tries = problems answered (to the gold star, if earned) · red ! = more than ${struggleAfter} tries without or before the gold star`,
    cells:concepts.map((label,i)=>{const s=stats[i+1]??freshStat();return {n:i+1,label,practiced:s.tries>0,gold:s.gold,blue:Math.min(s.run,goldRun),tries:s.gold&&s.triesToGold?s.triesToGold:s.tries,flag:struggled(s)}})}
   return <div className="eoc-report"><CompletionFlow key={finishedAt} readOnly={readOnly} timing={{startedAt,endedAt:finishedAt}} slug={eocSlug} name={name} hour={identity.hour} completedAt={finishedAt} score={`${gold}/${questionCount} gold stars`} stats={reportStats} results={results} reflectionsSideBySide
@@ -252,8 +252,13 @@ export default function Review(){
      {!run.checked&&<div className="eoc-actions"><button type="button" className="eoc-btn eoc-btn-go eoc-btn-big" disabled={q.typed?!run.typed.trim():run.selected<0} onClick={check}>Check answer</button></div>}
      {!run.checked&&<section className="eoc-help" aria-label="Help">
       {q.hints.slice(0,run.hints).map((h,i)=><p key={i}><b>{`Hint ${i+1}.`}</b> <RichText text={h}/></p>)}
-      {run.hints<q.hints.length&&<button type="button" className="eoc-btn eoc-btn-small" onClick={()=>setRun({hints:run.hints+1})}>{run.hints?'Another hint':'I need a hint'}</button>}
-      <p className="eoc-muted">{run.hints?'Hints are free. This problem will not add a blue star; your next one can.':'Hints are free, but a blue star needs a correct answer with no hint.'}</p>
+      {(q.desmosHints??[]).slice(0,dShown).map((h,i)=><p key={`d${i}`} className="eoc-desmos-hint"><b>{`Desmos hint ${i+1}.`}</b> <RichText text={h}/></p>)}
+      <div className="eoc-help-buttons">
+       {run.hints<q.hints.length&&<button type="button" className="eoc-btn eoc-btn-small" onClick={()=>setRun({hints:run.hints+1})}>{run.hints?'Another hint':'I need a hint'}</button>}
+       {q.desmosHints?.length?dShown<q.desmosHints.length&&<button type="button" className="eoc-btn eoc-btn-small eoc-btn-desmos" disabled={readOnly} onClick={()=>{setRun({dhints:dShown+1});setTab('desmos')}}>{dShown?'Next Desmos hint':'Desmos hint'}</button>
+        :<button type="button" className="eoc-btn eoc-btn-small eoc-btn-desmos eoc-btn-nodesmos" disabled aria-label="No Desmos hint for this question"><span>Desmos hint</span></button>}
+      </div>
+      <p className="eoc-muted">{run.hints?'Hints are free. This problem will not add a blue star; your next one can.':q.desmosHints?.length?'Hints are free, but a blue star needs a correct answer with no hint. Desmos hints do not cost a blue star.':'Hints are free, but a blue star needs a correct answer with no hint. This question has no Desmos hint.'}</p>
      </section>}
      {run.checked&&<div className={`eoc-feedback ${run.right?'eoc-feedback-right':'eoc-feedback-miss'}`} role="status">
       <strong>{run.right?(run.hints?'Correct, with a hint.':'Correct!'):'Not this time.'}</strong>
@@ -272,7 +277,7 @@ export default function Review(){
      </div>}
     </section>
     <Tools tab={tab} onTab={setTab} readOnly={readOnly} revision={revision} desmos={desmos} onDesmos={setDesmos} problemLatex={q.desmos}
-     scratch={scratch} onScratch={setScratch} scratchKey={`${current}-${revision}`} calcLine={calcLine} onCalcLine={setCalcLine} typedLabel={q.typed?.label} answerLocked={run.checked}
+     scratch={scratch} onScratch={setScratch} scratchKey={`${current}-${revision}`} typedLabel={q.typed?.label} answerLocked={run.checked}
      onAnswerKey={keyIn} onCheck={check} canCheck={!!run.typed.trim()&&!run.checked} rule={ruleForQuestion[current-1]}
      save={<div className="eoc-save"><h3>Your progress</h3><p className="eoc-save-name" data-no-translate>{name}</p><p>Class hour <b data-no-translate>{identity.hour}</b></p>
       <dl><div><dt>Gold stars</dt><dd>{`${gold}/${questionCount}`}</dd></div><div><dt>Number correct</dt><dd>{numberCorrect}</dd></div></dl>
