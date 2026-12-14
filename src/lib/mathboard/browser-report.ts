@@ -30,7 +30,8 @@ export type ProgressCounts={currentScore:number;questionsAnswered:number;possibl
 /** The few Firestore operations the report needs. The real one talks to mathboard-b1c16; tests supply a mock. */
 export type BrowserBackend={
  uid:string
- getAssignment:(code:string)=>Promise<{isOpen:boolean}|null>
+ /** Returns the classLessonCodes currently open for `widgetSlug` (via browserWidgetIndex). */
+ getOpenClassCodes:(widgetSlug:string)=>Promise<string[]>
  getSession:(code:string,hash:string)=>Promise<SessionDoc|null>
  createSession:(code:string,hash:string,data:{sessionToken:string;ownerUID:string})=>Promise<void>
  updateSession:(code:string,hash:string,data:{sessionToken?:string;ownerUID?:string;isComplete?:boolean;touch?:boolean;release?:boolean})=>Promise<void>
@@ -51,11 +52,13 @@ export function connectMathBoard():Promise<BrowserBackend>{
   const instance=app.getApps().find((a:{name:string})=>a.name==='mathboard-browser')??app.initializeApp(mathboardFirebaseConfig,'mathboard-browser')
   const a=auth.getAuth(instance);await a.authStateReady?.()
   if(!a.currentUser)await auth.signInAnonymously(a)
-  const db=fs.getFirestore(instance),ref=(...path:string[])=>fs.doc(db,'browserAssignments',...path)
+  const db=fs.getFirestore(instance)
+  const ref=(...path:string[])=>fs.doc(db,'browserAssignments',...path)
+  const idxRef=(slug:string)=>fs.doc(db,'browserWidgetIndex',slug)
   const ms=(t:{toMillis?:()=>number}|undefined|null)=>t?.toMillis?t.toMillis():null
   return {uid:a.currentUser.uid,
-   getAssignment:async code=>{const s=await fs.getDoc(ref(code));return s.exists()?{isOpen:s.data().isOpen===true}:null},
-   getSession:async(code,hash)=>{const s=await fs.getDoc(ref(code,'sessions',hash));if(!s.exists())return null;const d=s.data();return {sessionToken:d.sessionToken,ownerUID:d.ownerUID,isComplete:d.isComplete,lastActiveMs:ms(d.lastActiveAt)}},
+   getOpenClassCodes:async(widgetSlug:string)=>{const s=await fs.getDoc(idxRef(widgetSlug));if(!s.exists())return [];return (s.data().openClassCodes as string[])||[]},
+   getSession:async(code,hash)=>{try{const s=await fs.getDoc(ref(code,'sessions',hash));if(!s.exists())return null;const d=s.data();return {sessionToken:d.sessionToken,ownerUID:d.ownerUID,isComplete:d.isComplete,lastActiveMs:ms(d.lastActiveAt)}}catch{return null}},
    createSession:(code,hash,d)=>fs.setDoc(ref(code,'sessions',hash),{...d,createdAt:fs.serverTimestamp(),lastActiveAt:fs.serverTimestamp(),isComplete:false}),
    updateSession:(code,hash,{touch,release,...d})=>fs.updateDoc(ref(code,'sessions',hash),{...d,...(release?{lastActiveAt:fs.Timestamp.fromMillis(0)}:touch?{lastActiveAt:fs.serverTimestamp()}:{})}),
    getProgress:async(code,hash)=>{const s=await fs.getDoc(ref(code,'progress',hash));if(!s.exists())return null;const d=s.data();return {progressData:String(d.progressData??''),savedMs:ms(d.savedAt)}},
@@ -80,30 +83,54 @@ export const loginMessages={
 } as const
 const fail=<T,>(reason:keyof typeof loginMessages):LoginResult<T>=>({ok:false,reason,message:loginMessages[reason]})
 
-/** Claim this student's session for a no-code widget (document ID = widgetId) and read any saved cloud progress. */
-export async function loginToMathBoard<T>(widgetId:string,macintoddID:string,now=Date.now()):Promise<LoginResult<T>>{
+/**
+ * Claim this student's session using only their Macintodd ID — no class code entry required.
+ * Looks up which classLessonCode has `widgetSlug` currently open, then validates that this
+ * student's hash is on that classroom's roster via Firestore security rules.
+ *
+ * Flow:
+ *  1. Read browserWidgetIndex/{widgetSlug} → openClassCodes
+ *  2. For each code: try getSession / createSession — rules reject if hash not in roster
+ *  3. First acceptance → session.code = classLessonCode
+ */
+export async function loginToMathBoard<T>(widgetSlug:string,macintoddID:string,now=Date.now()):Promise<LoginResult<T>>{
  let backend:BrowserBackend,hash:string
  try{[backend,hash]=await Promise.all([connectMathBoard(),hashMacintoddID(macintoddID)])}catch{return fail('offline')}
- const code=widgetId
- let assignment
- try{assignment=await backend.getAssignment(code)}catch{return fail('offline')}
- if(!assignment)return fail('unavailable')
- if(!assignment.isOpen)return fail('closed')
+
+ let openCodes:string[]
+ try{openCodes=await backend.getOpenClassCodes(widgetSlug)}catch{return fail('offline')}
+ if(openCodes.length===0)return fail('closed')
+
  const sessionToken=crypto.randomUUID()
- let existing
- try{existing=await backend.getSession(code,hash)}catch{return fail('offline')}
- if(existing){
-  const age=(now-(existing.lastActiveMs??0))/60000
-  // The same browser (same anonymous owner) may always reclaim its own session, e.g. after a reload.
-  if(!existing.isComplete&&age<STALE_MINUTES&&existing.ownerUID!==backend.uid)return fail('active-elsewhere')
-  try{await backend.updateSession(code,hash,{sessionToken,ownerUID:backend.uid,isComplete:false,touch:true})}catch{return fail(existing.isComplete?'active-elsewhere':'not-recognized')}
- }else{
-  // Security rules reject the create when the hash is not on this assignment's roster.
-  try{await backend.createSession(code,hash,{sessionToken,ownerUID:backend.uid})}catch{return fail('not-recognized')}
+ let connectedCode:string|null=null
+
+ for(const classCode of openCodes){
+  // getSession is wrapped in try/catch inside the backend — returns null on permission denied.
+  const existing=await backend.getSession(classCode,hash)
+  if(existing){
+   const age=(now-(existing.lastActiveMs??0))/60000
+   // Another device has this session open and it's fresh — block immediately.
+   if(!existing.isComplete&&age<STALE_MINUTES&&existing.ownerUID!==backend.uid)return fail('active-elsewhere')
+   try{
+    await backend.updateSession(classCode,hash,{sessionToken,ownerUID:backend.uid,isComplete:false,touch:true})
+    connectedCode=classCode
+    break
+   }catch{continue}
+  }else{
+   // Security rules reject the create when the hash is not in this class's roster.
+   try{
+    await backend.createSession(classCode,hash,{sessionToken,ownerUID:backend.uid})
+    connectedCode=classCode
+    break
+   }catch{continue}
+  }
  }
+
+ if(!connectedCode)return fail('not-recognized')
+
  let progress:{data:T;savedMs:number|null}|null=null
- try{const p=await backend.getProgress(code,hash);if(p?.progressData)progress={data:JSON.parse(p.progressData) as T,savedMs:p.savedMs}}catch{progress=null}
- return {ok:true,session:{code,hash,sessionToken},progress}
+ try{const p=await backend.getProgress(connectedCode,hash);if(p?.progressData)progress={data:JSON.parse(p.progressData) as T,savedMs:p.savedMs}}catch{progress=null}
+ return {ok:true,session:{code:connectedCode,hash,sessionToken},progress}
 }
 
 export async function saveMathBoardProgress(session:MathBoardSession,data:unknown,counts:ProgressCounts){
