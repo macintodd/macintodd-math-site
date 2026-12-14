@@ -57,7 +57,13 @@ export function connectMathBoard():Promise<BrowserBackend>{
   const idxRef=(slug:string)=>fs.doc(db,'browserWidgetIndex',slug)
   const ms=(t:{toMillis?:()=>number}|undefined|null)=>t?.toMillis?t.toMillis():null
   return {uid:a.currentUser.uid,
-   getOpenClassCodes:async(widgetSlug:string)=>{const s=await fs.getDoc(idxRef(widgetSlug));if(!s.exists())return [];return (s.data().openClassCodes as string[])||[]},
+   getOpenClassCodes:async(widgetSlug:string)=>{
+    const [idxSnap,legacySnap]=await Promise.allSettled([fs.getDoc(idxRef(widgetSlug)),fs.getDoc(ref(widgetSlug))])
+    if(idxSnap.status==='fulfilled'&&idxSnap.value.exists()){const codes=(idxSnap.value.data().openClassCodes as string[])||[];if(codes.length>0)return codes}
+    // Legacy fallback: old MathBoard writes isOpen directly on the slug doc (pre-v4 architecture).
+    if(legacySnap.status==='fulfilled'&&legacySnap.value.exists()&&legacySnap.value.data().isOpen===true)return [widgetSlug]
+    return []
+   },
    getSession:async(code,hash)=>{try{const s=await fs.getDoc(ref(code,'sessions',hash));if(!s.exists())return null;const d=s.data();return {sessionToken:d.sessionToken,ownerUID:d.ownerUID,isComplete:d.isComplete,lastActiveMs:ms(d.lastActiveAt)}}catch{return null}},
    createSession:(code,hash,d)=>fs.setDoc(ref(code,'sessions',hash),{...d,createdAt:fs.serverTimestamp(),lastActiveAt:fs.serverTimestamp(),isComplete:false}),
    updateSession:(code,hash,{touch,release,...d})=>fs.updateDoc(ref(code,'sessions',hash),{...d,...(release?{lastActiveAt:fs.Timestamp.fromMillis(0)}:touch?{lastActiveAt:fs.serverTimestamp()}:{})}),
