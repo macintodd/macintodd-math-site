@@ -108,12 +108,12 @@ export async function loginToMathBoard<T>(widgetId:string,macintoddID:string,now
 
 export async function saveMathBoardProgress(session:MathBoardSession,data:unknown,counts:ProgressCounts){
  const backend=await connectMathBoard(),whole=(n:number)=>Math.max(0,Math.round(n))
- await backend.setProgress(session.code,session.hash,JSON.stringify(data),{currentScore:whole(counts.currentScore),questionsAnswered:whole(counts.questionsAnswered)})
- // Also write currentScore/currentPossible to the session doc for the teacher's live view in MathBoard.
- // Fire-and-forget: failure is non-critical (progress doc is the durable record).
+ // Fire live-score update first so the teacher sees the score immediately, independent of the
+ // progress save (which requires a security-rule read of the session doc and can be slower).
  if(counts.possible!=null&&counts.possible>0){
   backend.updateLiveScore(session.code,session.hash,whole(counts.currentScore),whole(counts.possible)).catch(()=>{})
  }
+ await backend.setProgress(session.code,session.hash,JSON.stringify(data),{currentScore:whole(counts.currentScore),questionsAnswered:whole(counts.questionsAnswered)})
 }
 export async function heartbeatMathBoard(session:MathBoardSession){
  const backend=await connectMathBoard();await backend.updateSession(session.code,session.hash,{touch:true})
