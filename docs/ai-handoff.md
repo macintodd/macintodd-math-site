@@ -1,3 +1,10 @@
+## Precalculus Semester 1 Final Review (beta) · December 14, 2026
+
+- Teacher request: a web widget for the precalculus final review, laid out like the EOC Algebra 2 review (reference only; no EOC files changed). New route `/apps/beta/precalc-final-review`, generators in `src/lib/pc-final-review.ts`, 16 question types (one per final question, Larson 1.1–1.9), varied function types, 3 in a row = big gold star, Streak Keepers. No browser reporting. See docs/pc-final-review.md.
+- Registered in practice-apps (Precalculus, precalculus course, Beta), AppPreview, scorecard and `lessonBridgeBootstrap`.
+- Validation: generator suite (11,520 problems), check:content, typecheck, lint, production build, Playwright iPad check (see below).
+- Deployment: on branch `precalc-final-review`; not published to main yet (waiting for teacher approval).
+
 ## EOC review: Desmos hints and keypad on every question · December 13, 2026
 
 - Teacher request: multiple-choice questions get the keypad without a calculator screen (shown switched off with a note), and an alternative "Desmos hint" per question following the teacher's list (none for 3 and 4: grayed button with a thin red X). Rewrote q17 multiple-choice hints ("a controls vertical stretches and shrinks…") and made q19's first hint specific to the transformation. Desmos hints do not cost a blue star; counted as "Desmos hints used". Also fixed "1x" coefficients in q5, q10 and q13 prompts.
