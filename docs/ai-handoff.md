@@ -2,8 +2,9 @@
 
 - Teacher request: a web widget for the precalculus final review, laid out like the EOC Algebra 2 review (reference only; no EOC files changed). New route `/apps/beta/precalc-final-review`, generators in `src/lib/pc-final-review.ts`, 16 question types (one per final question, Larson 1.1–1.9), varied function types, 3 in a row = big gold star, Streak Keepers. No browser reporting. See docs/pc-final-review.md.
 - Registered in practice-apps (Precalculus, precalculus course, Beta), AppPreview, scorecard and `lessonBridgeBootstrap`.
-- Validation: generator suite (11,520 problems), check:content, typecheck, lint, production build, Playwright iPad check (see below).
-- Deployment: on branch `precalc-final-review`; not published to main yet (waiting for teacher approval).
+- Validation: generator suite (11,520 problems), check:content, typecheck, lint, production build; Playwright 1080×810: welcome screen, all 16 question types answered 3 in a row to 16/16 gold stars, Streak Keepers 1 → 13, no page errors except blocked Desmos/gstatic in the cloud session.
+- Deployment: teacher approved December 14; merged to main as `4c5af2d`; both Vercel deployments reported success.
+- Note: `next build` stops once with a Next.js SecurityFatalError upgrade recommendation and passes on retry. The upgrade was not run; teacher informed.
 
 ## EOC review: Desmos hints and keypad on every question · December 13, 2026
 
