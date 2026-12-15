@@ -102,6 +102,9 @@ export default function Review(){
  const [revision,setRevision]=useState(0),[stamp,setStamp]=useState(''),[pop,setPop]=useState<{n:number;at:number}|null>(null),[banner,setBanner]=useState<{text:string;at:number}|null>(null)
  const [readOnly,setReadOnly]=useState(false),[savers,setSavers]=useState<Savers>(freshSavers),[saverFlash,setSaverFlash]=useState(0)
  const [macintoddID,setMacintoddID]=useState(''),[mbSession,setMbSession]=useState<MathBoardSession|null>(null)
+ const [connectingMB,setConnectingMB]=useState(false)
+ const [firebaseSaved,setFirebaseSaved]=useState<{state:Shared;savedMs:number|null;session:MathBoardSession}|null>(null)
+ const [confirmStartOver,setConfirmStartOver]=useState(false)
  const answerRef=useRef<HTMLInputElement>(null),caret=useRef<{s:number;e:number}|null>(null),top=useRef<HTMLDivElement>(null),interacted=useRef(false),pending=useRef<number|null>(null),latest=useRef<ReturnType<typeof snapshot>|null>(null),mbHiddenTimer=useRef<number|null>(null)
  const name=`${identity.first.trim()} ${identity.last.trim()}`
 
@@ -114,7 +117,7 @@ export default function Review(){
  useEffect(()=>{const s=loadProgress<Saved>(eocSlug);if(s)queueMicrotask(()=>setSaved(s))},[])
  // Pre-warm Firebase so login is instant when student submits.
  useEffect(()=>{connectMathBoard().catch(()=>{})},[])
- useEffect(()=>{if(scene!=='practice'||readOnly)return;if(!saveProgress<Saved>(eocSlug,{identity,startedAt,seed,current,stats,runs,tab,savers}))queueMicrotask(()=>setStorageOff(true));if(mbSession){const g=Object.values(stats).filter(s=>s.gold).length,a=Object.values(stats).filter(s=>s.tries>0).length;saveMathBoardProgress(mbSession,{goldStars:g,answeredItems:a},{currentScore:g,questionsAnswered:a,possible:questionCount}).catch(()=>{})}},[scene,identity,startedAt,seed,current,stats,runs,tab,savers,readOnly,mbSession])
+ useEffect(()=>{if(scene!=='practice'||readOnly)return;if(!saveProgress<Saved>(eocSlug,{identity,startedAt,seed,current,stats,runs,tab,savers}))queueMicrotask(()=>setStorageOff(true));if(mbSession){const g=Object.values(stats).filter(s=>s.gold).length,a=Object.values(stats).filter(s=>s.tries>0).length;saveMathBoardProgress(mbSession,snapshot(shared,q),{currentScore:g,questionsAnswered:a,possible:questionCount}).catch(()=>{})}},[scene,identity,startedAt,seed,current,stats,runs,tab,savers,readOnly,mbSession])
 
  // MathBoard bridge: never publish on load or restore; coalesce live changes in a 50 ms window.
  const apply=useCallback((s:Shared,desmosState:unknown)=>{
@@ -167,17 +170,48 @@ export default function Review(){
   }
  },[mbSession])
 
- function begin(){
+ function startFresh(){
+  clearProgress(eocSlug);setSaved(null);setSeed(Math.floor(Math.random()*2**31));setStartedAt(Date.now());setStats({});setRuns({});setSavers(freshSavers());setCurrent(1);setTab('scratch');setScratch([]);setCalcLine('');setCompleted(false);setFirebaseSaved(null);setEntryError('');setScene('practice')
+ }
+ function applyFirebaseState(d:Shared,session:MathBoardSession){
+  setMbSession(session);setIdentity(d.identity);setStartedAt(d.startedAt);setSeed(d.seed);setCurrent(d.current);setStats(d.stats);setRuns(d.runs??{});setSavers(d.savers??freshSavers());setTab(d.tab??'scratch');setScratch(d.scratch??[]);setCalcLine(d.calcLine??'');setCompleted(d.completed);clearProgress(eocSlug);setSaved(null);setFirebaseSaved(null);setScene('practice')
+ }
+ async function begin(){
+  if(connectingMB||firebaseSaved)return
   if(!identity.first.trim()||!identity.last.trim()||!/^[1-8]$/.test(identity.hour)){setEntryError('Enter your first name, last name, and class hour.');return}
-  // Start the quiz immediately — MathBoard login runs in the background.
-  clearProgress(eocSlug);setSaved(null);setSeed(Math.floor(Math.random()*2**31));setStartedAt(Date.now());setStats({});setRuns({});setSavers(freshSavers());setCurrent(1);setTab('scratch');setScratch([]);setCompleted(false);setEntryError('');setScene('practice')
+  setEntryError('')
   if(macintoddID.trim()){
-   loginToMathBoard<unknown>('eoc-algebra-2-review',macintoddID.trim()).then(r=>{if(r.ok)setMbSession(r.session)}).catch(()=>{})
+   setConnectingMB(true)
+   const r=await loginToMathBoard<unknown>('eoc-algebra-2-review',macintoddID.trim()).catch(()=>null)
+   setConnectingMB(false)
+   if(r?.ok){
+    const fbState=r.progress?readSnapshot(r.progress.data):null
+    if(fbState){setFirebaseSaved({state:fbState,savedMs:r.progress!.savedMs,session:r.session});return}
+    setMbSession(r.session)
+   }
   }
+  startFresh()
+ }
+ function resumeFromLocal(){
+  const s=loadProgress<Saved>(eocSlug);setSaved(null);if(!s){setEntryError('The saved session has expired or is no longer available.');return}
+  const d=s.data;setIdentity(d.identity);setStartedAt(d.startedAt);setSeed(d.seed);setCurrent(d.current);setStats(d.stats);setRuns(d.runs??{});setSavers(d.savers??freshSavers());setTab(d.tab??'scratch');setScratch([]);setCompleted(false);setScene('practice')
  }
  function resume(){
-  const s=loadProgress<Saved>(eocSlug);setConfirm(null);if(!s){setSaved(null);setEntryError('The saved session has expired or is no longer available.');return}
-  const d=s.data;setIdentity(d.identity);setStartedAt(d.startedAt);setSeed(d.seed);setCurrent(d.current);setStats(d.stats);setRuns(d.runs??{});setSavers(d.savers??freshSavers());setTab(d.tab??'scratch');setScratch([]);setCompleted(false);setScene('practice')
+  setConfirm(null)
+  if(macintoddID.trim()){
+   setConnectingMB(true)
+   loginToMathBoard<unknown>('eoc-algebra-2-review',macintoddID.trim()).then(r=>{
+    setConnectingMB(false)
+    if(r.ok){
+     const fbState=r.progress?readSnapshot(r.progress.data):null
+     if(fbState){applyFirebaseState(fbState,r.session);return}
+     setMbSession(r.session)
+    }
+    resumeFromLocal()
+   }).catch(()=>{setConnectingMB(false);resumeFromLocal()})
+  } else {
+   resumeFromLocal()
+  }
  }
  function stop(){setConfirm(null);if(mbSession){releaseMathBoardSession(mbSession).catch(()=>{});setMbSession(null)}if(!saveProgress<Saved>(eocSlug,{identity,startedAt,seed,current,stats,runs,tab,savers})){setStorageOff(true);return}setSaved(loadProgress<Saved>(eocSlug));setIdentity(blankIdentity);setScene('welcome')}
  function go(n:number){if(n===current)return;caret.current=null;setCurrent(n);setScratch([]);setCalcLine('');setStamp('');top.current?.scrollIntoView({block:'start',behavior:reducedMotion()?'auto':'smooth'})}
@@ -242,10 +276,16 @@ export default function Review(){
     goal={<><p className="eoc-goal-line"><span className="eoc-goal-stars"><BlueStar on pop={false}/><BlueStar on pop={false}/><BlueStar on pop={false}/></span> in a row <span aria-hidden="true">→</span> <GoldStar n={1} pop={false}/></p><p>A gold star on every question <strong>22</strong></p></>}
     scoreNote="Score = gold stars out of 22. A blue star needs a correct answer with no help; a miss or a hint starts the three over. Streak Savers: start with 1, earn ¼ per blue star, and use one to keep 2 blue stars after a miss.">
    <form onSubmit={e=>{e.preventDefault();begin()}}>
-    {saved&&<div className="eoc-saved" role="status"><p><strong>Saved work on this device:</strong> <span data-no-translate>{`${saved.data.identity.first} ${saved.data.identity.last}`}</span>{` · hour ${saved.data.identity.hour} · ${new Date(saved.savedAt).toLocaleString()}`}</p><button type="button" className="eoc-btn eoc-btn-go" onClick={()=>{setIdentity(saved.data.identity);setConfirm('resume')}}>Continue</button><button type="button" className="eoc-btn" onClick={()=>{clearProgress(eocSlug);setSaved(null)}}>Start over</button></div>}
+    {saved&&<div className="eoc-saved" role="status"><p><strong>Saved work on this device:</strong> <span data-no-translate>{`${saved.data.identity.first} ${saved.data.identity.last}`}</span>{` · hour ${saved.data.identity.hour} · ${new Date(saved.savedAt).toLocaleString()}`}</p><button type="button" className="eoc-btn eoc-btn-go" onClick={()=>{setIdentity(saved.data.identity);setConfirm('resume')}}>Continue</button><button type="button" className="eoc-btn" onClick={()=>{if(macintoddID.trim()&&!confirmStartOver){setConfirmStartOver(true);return}clearProgress(eocSlug);setSaved(null);setConfirmStartOver(false)}}>{confirmStartOver?'Yes, start fresh':'Start over'}</button>{confirmStartOver&&<><button type="button" className="eoc-btn" onClick={()=>setConfirmStartOver(false)}>Keep my progress</button><p role="alert" className="eoc-error">Starting fresh will disconnect your MathBoard session. Submitted scores are not affected.</p></>}</div>}
     <SkillIdentityFields value={identity} onChange={(field,value)=>setIdentity(v=>({...v,[field]:value}))}/>
     <div className="skill-welcome-fields"><label>Macintodd ID <span className="eoc-muted">(optional)</span><input type="text" value={macintoddID} onChange={e=>setMacintoddID(e.target.value)} autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="optional — for MathBoard live view"/></label></div>
-    <button className="skill-welcome-start" type="submit">Start Skill Practice<span aria-hidden="true">→</span></button>
+    {firebaseSaved
+     ?<div className="eoc-saved" role="status">
+       <p><strong>MathBoard has your saved progress</strong> from {firebaseSaved.savedMs?new Date(firebaseSaved.savedMs).toLocaleString():'a previous session'}.</p>
+       <button type="button" className="eoc-btn eoc-btn-go" onClick={()=>applyFirebaseState(firebaseSaved.state,firebaseSaved.session)}>Resume from MathBoard</button>
+       <button type="button" className="eoc-btn" onClick={()=>{setFirebaseSaved(null);startFresh()}}>Start fresh instead</button>
+      </div>
+     :<button className="skill-welcome-start" type="submit" disabled={connectingMB}>{connectingMB?'Connecting to MathBoard…':'Start Skill Practice'}{!connectingMB&&<span aria-hidden="true">→</span>}</button>}
     {entryError&&<p role="alert" className="eoc-error">{entryError}</p>}
     <p className="eoc-muted">Your name and work are saved only on this device, until you finish or for 7 days.</p>
    </form>
