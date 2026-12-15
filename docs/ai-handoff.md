@@ -1,3 +1,12 @@
+## AP Precalculus EOC Semester 1 Review (beta) · December 15, 2026
+
+- Teacher request: an AP Precalculus semester 1 final review built like the EOC Algebra 2 review, with Macintodd ID / MathBoard browser reporting, Desmos only on the last 3 problems, and no problems the same as the exam. New route `/apps/beta/ap-precalc-eoc-review`; see docs/ap-precalc-eoc-review.md. The exam PDF was not added to the repo.
+- MathBoard: the teacher must open assignment code `ap-precalc-eoc-review` for browser reporting. Only the ID hash is sent (no name or hour).
+- Finding (not changed): `eoc-algebra-2-review/Review.tsx` calls `submitMathBoardScore(..., {hour: identity.hour, name})`, sending the student name and class hour to Firestore, against the browser-reporting rule. Awaiting teacher decision.
+- Registered in practice-apps (Precalculus, Beta), AppPreview, scorecard and `lessonBridgeBootstrap`.
+- Validation: generator suite (10,000 questions), check:content, typecheck, lint, production build (passes on retry after the known SecurityFatalError), bridge tests. Playwright: all 20 questions render with no KaTeX errors, Desmos locked on 1–17 and open on 18–20, no-ID record line, mocked MathBoard login/progress/single submission without name or hour, failure → Start without MathBoard, phone width without overflow. `test-widget-cards` and `test-mathboard-browser-report` fail identically on main (pre-existing). Live Firebase not testable from the sandbox.
+- Deployment: pending.
+
 ## Precalculus Semester 1 Final Review (beta) · December 14, 2026
 
 - Teacher request: a web widget for the precalculus final review, laid out like the EOC Algebra 2 review (reference only; no EOC files changed). New route `/apps/beta/precalc-final-review`, generators in `src/lib/pc-final-review.ts`, 16 question types (one per final question, Larson 1.1–1.9), varied function types, 3 in a row = big gold star, Streak Keepers. No browser reporting. See docs/pc-final-review.md.
