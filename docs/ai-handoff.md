@@ -5,7 +5,7 @@
 - Finding (not changed): `eoc-algebra-2-review/Review.tsx` calls `submitMathBoardScore(..., {hour: identity.hour, name})`, sending the student name and class hour to Firestore, against the browser-reporting rule. Awaiting teacher decision.
 - Registered in practice-apps (Precalculus, Beta), AppPreview, scorecard and `lessonBridgeBootstrap`.
 - Validation: generator suite (10,000 questions), check:content, typecheck, lint, production build (passes on retry after the known SecurityFatalError), bridge tests. Playwright: all 20 questions render with no KaTeX errors, Desmos locked on 1–17 and open on 18–20, no-ID record line, mocked MathBoard login/progress/single submission without name or hour, failure → Start without MathBoard, phone width without overflow. `test-widget-cards` and `test-mathboard-browser-report` fail identically on main (pre-existing). Live Firebase not testable from the sandbox.
-- Deployment: pending.
+- Deployment: published `050bd34` to main; both Vercel deployments reported success. Live page not fetchable from the sandbox.
 
 ## Precalculus Semester 1 Final Review (beta) · December 14, 2026
 
