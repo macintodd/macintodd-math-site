@@ -1,3 +1,10 @@
+## Tower Climb · Algebra 2 (beta) · December 16, 2026
+
+- Teacher request: a competitive individual review game. Teacher chose Tower Climb from three pitched ideas. New route `/apps/beta/a2-tower-climb`, shared engine in `src/app/apps/beta/tower-climb/` for the coming AP Precalc version; see docs/tower-climb.md.
+- Reuses the EOC Algebra 2 review generators, Graphs, Tools and Celebrate unchanged. Go word widget 7, leaderboard section `t` (rules file updated; **deploy pending** from the teacher's Mac). Registered in practice-apps (Games, Beta) and scorecard.
+- Validation: scripts/test-tower-climb.mjs, typecheck, lint, production build; Playwright 1180×820 and 1024×768: welcome, badge, topic choice, wrong go word, correct go word, door picking, correct/typed/miss answers, combos to ×3, landings and stickers, closed doors high up, end climb, mocked board rows (section t), completion record, no page errors besides blocked Desmos.
+- Deployment: not published yet (PR open for review).
+
 ## AP Precalculus EOC Semester 1 Review (beta) · December 15, 2026
 
 - Teacher request: an AP Precalculus semester 1 final review built like the EOC Algebra 2 review, with Macintodd ID / MathBoard browser reporting, Desmos only on the last 3 problems, and no problems the same as the exam. New route `/apps/beta/ap-precalc-eoc-review`; see docs/ap-precalc-eoc-review.md. The exam PDF was not added to the repo.

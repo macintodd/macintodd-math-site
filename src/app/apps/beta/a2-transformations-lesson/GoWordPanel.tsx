@@ -7,7 +7,9 @@ import {headlineTitle,sectionOrder,sections} from '@/lib/a2-lesson'
 export const sprintGoTitle='5. Transformation Sprint'
 /** Widget 6 is Speed Review (Unit 1B review, 60 seconds). */
 export const speedGoTitle='6. Speed Review'
-const extraTitle=(widget:number)=>widget===6?speedGoTitle:sprintGoTitle
+/** Widget 7 is Tower Climb · Algebra 2 (review game; the go word opens leaderboard climbs). */
+export const towerGoTitle='7. Tower Climb'
+const extraTitle=(widget:number)=>widget===7?towerGoTitle:widget===6?speedGoTitle:sprintGoTitle
 
 /** Teacher control: choose the class hour and widget, then Reveal shows the go word in large letters.
  *  The word comes from today's date, the hour and the widget, so students' widgets check it with no server. */
@@ -17,7 +19,7 @@ export function readGoWordSnapshot(incoming:unknown):GoWordState|null{
  const c=(incoming as {customState?:Partial<GoWordState>}|null)?.customState
  if(!c||typeof c!=='object')return null
  const widget=Number(c.widget)
- return {hour:/^[1-8]$/.test(String(c.hour??''))?String(c.hour):'',widget:widget>=1&&widget<=6?widget:1,revealed:!!c.revealed,date:/^\d{4}-\d{2}-\d{2}$/.test(String(c.date??''))?String(c.date):''}
+ return {hour:/^[1-8]$/.test(String(c.hour??''))?String(c.hour):'',widget:widget>=1&&widget<=7?widget:1,revealed:!!c.revealed,date:/^\d{4}-\d{2}-\d{2}$/.test(String(c.date??''))?String(c.date):''}
 }
 
 export default function GoWordPanel({compact=false,bridge=false}:{compact?:boolean;bridge?:boolean}){
@@ -36,7 +38,7 @@ export default function GoWordPanel({compact=false,bridge=false}:{compact?:boole
  return <section className={`a2l-go ${compact?'a2l-go-compact':''}`} aria-label="Go word" inert={readOnly?true:undefined}>
   <div className="a2l-go-controls">
    <label>Class hour<select value={state.hour} onChange={e=>change({...state,hour:e.target.value,revealed:false})}><option value="">Choose</option>{Array.from({length:8},(_,i)=><option key={i+1} value={String(i+1)}>{i+1}</option>)}</select></label>
-   <label>Widget<select value={state.widget} onChange={e=>change({...state,widget:Number(e.target.value),revealed:false})}>{sectionOrder.map(sec=><option key={sec} value={sections[sec].number}>{headlineTitle(sec)}</option>)}<option value={5}>{sprintGoTitle}</option><option value={6}>{speedGoTitle}</option></select></label>
+   <label>Widget<select value={state.widget} onChange={e=>change({...state,widget:Number(e.target.value),revealed:false})}>{sectionOrder.map(sec=><option key={sec} value={sections[sec].number}>{headlineTitle(sec)}</option>)}<option value={5}>{sprintGoTitle}</option><option value={6}>{speedGoTitle}</option><option value={7}>{towerGoTitle}</option></select></label>
    {state.revealed?<button type="button" onClick={()=>change({...state,revealed:false})}>Hide</button>
     :<button className="ffg-primary" type="button" disabled={!state.hour} onClick={()=>change({...state,revealed:true,date:localDateKey()})}>Reveal go word</button>}
   </div>

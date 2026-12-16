@@ -13,6 +13,7 @@ const skills:Record<string,string>={
  'precalculus-composition-1-8b':'Evaluate, compose and decompose functions, interpret compositions, and determine domains in interval notation.',
  'function-match':'Match constant, linear, absolute value, quadratic, and cubic equations to their graphs, including horizontal and vertical shifts.',
  'ap-precalculus-test-review':'Analyze rational-function graphs, limits, signs, zeros, holes, asymptotes, and equivalent forms.',
+ 'beta/a2-tower-climb':'Review semester 1 Algebra 2 by topic: equations, inequalities, absolute value, lines, functions, transformations and parabolas.',
  'beta/ap-precalc-eoc-review':'Review every AP Precalculus semester 1 final concept: polynomial and rational functions, zeros, asymptotes, end behavior, transformations and rates of change.',
  'beta/precalc-final-review':'Review every precalculus semester 1 final concept: lines, piecewise functions, domain, rate of change, parent functions, transformations, compositions and inverses.',
  'beta/eoc-algebra-2-review':'Review every semester 1 final concept: equations, inequalities, absolute value, formulas, lines, functions, transformations and parabolas.',

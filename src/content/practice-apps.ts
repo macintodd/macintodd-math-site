@@ -12,6 +12,7 @@ import {reviewTitle,reviewInfo} from '../lib/ap-test-review.ts'
 import {plantInfo,plantTitle} from '../lib/plant-growth.ts'
 import {testReviewInfo} from '../lib/rational-test-review-info.ts'
 import {eocInfo,eocTitle} from '../lib/eoc-a2-review.ts'
+import {towerInfo} from '../lib/tower-climb.ts'
 import {pcfInfo,pcfTitle} from '../lib/pc-final-review.ts'
 import {apcInfo,apcTitle} from '../lib/ap-precalc-eoc-review.ts'
 import {testInfo} from '../lib/day2-test-practice.ts'
@@ -36,6 +37,7 @@ export const practiceApps:PracticeApp[]=[
  {slug:'beta/ap-precalc-eoc-review',title:apcTitle,description:apcInfo.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:apcInfo,category:'Precalculus',courses:['precalculus'],lessons:[],note:'Beta · AP Precalculus · 20 question types matched to the AP semester 1 final · 3 blue stars = 1 gold star · Streak Savers · Desmos on questions 18–20 only · scratch, keypad, AP rules · optional Macintodd ID for MathBoard'},
  {slug:'beta/precalc-final-review',title:pcfTitle,description:pcfInfo.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:pcfInfo,category:'Precalculus',courses:['precalculus'],lessons:[],note:'Beta · 16 question types matched to the semester 1 final (Larson 1.1–1.9) · 3 blue stars = 1 big gold star · Streak Keepers · Desmos, scratch, keypad, rules · MathBoard'},
  {slug:'beta/eoc-algebra-2-review',title:eocTitle,description:eocInfo.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:eocInfo,category:'Functions',courses:['algebra-2'],lessons:[],note:'Beta · 22 question types matched to the semester 1 final · 3 blue stars = 1 gold star · Desmos, scratch, keypad, rules · MathBoard'},
+ {slug:'beta/a2-tower-climb',title:'Tower Climb · Algebra 2',description:towerInfo.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:towerInfo,category:'Games',courses:['algebra-2'],lessons:[],note:'Beta · review game · pick a topic and a Bronze/Silver/Gold door · hearts, combos, stickers · teacher go word (widget 7) · anonymous leaderboard'},
  {slug:'beta/preact-five',title:preactTitle,description:preactInfo.map(b=>`${b.label}: ${b.value}`).join(' '),descriptionBullets:preactInfo,category:'ACT',courses:['algebra-2','precalculus'],lessons:[],note:'Beta · five original question types · three-in-a-row gold stars · Internet required for Desmos'},
  {slug:'beta/preact-six-ten',title:preactSixTitle,description:preactSixInfo.map(b=>`${b.label}: ${b.value}`).join(' '),descriptionBullets:preactSixInfo,category:'ACT',courses:['algebra-2','precalculus'],lessons:[],note:'Beta · PreACT questions 6–10 · five original question types · three-in-a-row gold stars · Internet required for Desmos'},
  {slug:'beta/transformation-intercept',title:interceptTitle,description:interceptInfo.map(b=>`${b.label}: ${b.value}`).join(' '),descriptionBullets:interceptInfo,category:'Games',courses:['algebra-2','precalculus'],lessons:[],note:'Beta · ten falling targets · translations · three speeds'},
