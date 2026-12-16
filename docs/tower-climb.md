@@ -38,15 +38,14 @@ CORRECT stamp, climber badge rising on the tower strip, page sky changing with t
 landing banner + geometric burst, combo banners, sticker slap. **Sticker book**: 19 stickers (10 zones, combos 3/5/10, 5 Gold
 in one climb, Comeback Kid, Flawless floor 10, and 3 rare stickers that can drop on a correct Gold answer, about 1 in 12).
 The sticker book is saved in localStorage (`tower-climb-stickers:<slug>`) with **no name, answers or results**, and does not
-expire. This is outside the 7-day local-progress rule (which is for progress saves); flagged to the teacher.
+expire. This is outside the 7-day local-progress rule (which is for progress saves); the teacher approved it on December 16, 2026.
 
 ## Leaderboard and go word
 
 Go word **widget 7. Tower Climb** (GoWordPanel, board filter, MathBoard go-word snapshot accepts 1–7). Leaderboard section **`t`**
 ("Tower Climb") in `a2LessonBoard`: points = highest floor, best = best streak, live while climbing, done at the end. Same anonymous
-badge reservation as the other speed rounds. **`docs/apcalc-survey.rules.json` now accepts `t`; the rules must be deployed**
-from the teacher's Mac (`npx firebase-tools`) before leaderboard rows save. Until then the game says the leaderboard is offline and
-the climb still counts on the device.
+badge reservation as the other speed rounds. `docs/apcalc-survey.rules.json` accepts `t` and `p`. **Deployed December 16, 2026** from the teacher's Mac via Remote Control
+(`npx firebase-tools` 15.40.0, teacher approved): live rules matched main before deploy; read back after deploy matched this file.
 
 ## Other
 
@@ -68,4 +67,4 @@ Uses the 20 AP EOC review generators (`src/lib/ap-precalc-eoc-review.ts`) unchan
 | Transformations (1.12) | 12 | 7 | 13 |
 
 Difficulty placement is Claude's judgment; the teacher may move types between doors. Go word **widget 8**, leaderboard section **`p`**
-(rules file accepts it; deploy pending with `t`). Separate sticker book (`tower-climb-stickers:beta/ap-precalc-tower-climb`).
+(rules deployed December 16 with `t`). Separate sticker book (`tower-climb-stickers:beta/ap-precalc-tower-climb`).

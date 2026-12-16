@@ -4,7 +4,8 @@
 - Reuses the EOC Algebra 2 review generators, Graphs, Tools and Celebrate unchanged. Go word widget 7, leaderboard section `t` (rules file updated; **deploy pending** from the teacher's Mac). Registered in practice-apps (Games, Beta) and scorecard.
 - Validation: scripts/test-tower-climb.mjs, typecheck, lint, production build; Playwright 1180×820 and 1024×768: welcome, badge, topic choice, wrong go word, correct go word, door picking, correct/typed/miss answers, combos to ×3, landings and stickers, closed doors high up, end climb, mocked board rows (section t), completion record, no page errors besides blocked Desmos.
 - AP Precalc version (same day): `/apps/beta/ap-precalc-tower-climb`, AP EOC review generators, Desmos only on calculator types 18–20, go word widget 8, leaderboard section `p` (rules file updated; deploy pending). Playwright: lobby, wrong go word, Desmos lock, combos and landings, no page errors.
-- Deployment: not published yet (PR open for review).
+- Firebase rules (sections `t` and `p`) deployed December 16 via Remote Control on the Mac mini (firebase-tools 15.40.0, teacher approved). Live rules matched main before; read back matched the branch file. Teacher approved keeping the sticker book on the device with no expiry.
+- Deployment: site not published yet (PR open for review).
 
 ## AP Precalculus EOC Semester 1 Review (beta) · December 15, 2026
 
