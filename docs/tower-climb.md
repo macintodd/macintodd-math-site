@@ -53,3 +53,19 @@ the climb still counts on the device.
 SkillWelcome entry, information **i**, CompletionFlow with both reflections (score "Top floor N"). No MathBoard bridge, nothing saved
 between visits except the sticker book. English only. Development builds expose `window.__towerQ` (current question) for browser tests.
 Tests: `node --experimental-strip-types scripts/test-tower-climb.mjs`.
+
+## AP Precalculus version · December 16, 2026
+
+Route `/apps/beta/ap-precalc-tower-climb` (Beta; Games; precalculus course). Teacher scope: flippedmath AP Precalc 1.1–1.12B.
+Uses the 20 AP EOC review generators (`src/lib/ap-precalc-eoc-review.ts`) unchanged, with the AP review's Graphs and Tools
+(root class `apc-app` supplies its CSS variables). **Desmos follows the exam**: locked on question types 1–17, open on 18–20.
+
+| Topic | Bronze | Silver | Gold |
+|---|---|---|---|
+| Rates of Change (1.1–1.4) | 16 | 3, 10 | 18, 20 |
+| Polynomial Functions (1.4–1.6, 1.11) | 4 | 2, 5, 15 | 1, 17 |
+| Rational Functions (1.7–1.10) | 6, 8 | 9, 14 | 11, 19 |
+| Transformations (1.12) | 12 | 7 | 13 |
+
+Difficulty placement is Claude's judgment; the teacher may move types between doors. Go word **widget 8**, leaderboard section **`p`**
+(rules file accepts it; deploy pending with `t`). Separate sticker book (`tower-climb-stickers:beta/ap-precalc-tower-climb`).

@@ -181,7 +181,7 @@ export default function TowerClimb({pack}:{pack:TowerPack}){
  }
 
  const combo=comboFor(climb.streak+1),zone=zoneOf(climb.floor)
- return <main className={`eoc-app tc-app tc-phase-${phase}`} style={phase==='climb'||phase==='over'?{['--tc-sky1' as string]:zone.sky[0],['--tc-sky2' as string]:zone.sky[1]}:undefined}>
+ return <main className={`eoc-app ${pack.rootClass??''} tc-app tc-phase-${phase}`} style={phase==='climb'||phase==='over'?{['--tc-sky1' as string]:zone.sky[0],['--tc-sky2' as string]:zone.sky[1]}:undefined}>
   <header className="eoc-header">
    <div><Link href={pack.backHref} className="eoc-back">{pack.backLabel}</Link><p className="eoc-eyebrow">{pack.eyebrow}</p><div className="eoc-title-row"><h1>{pack.title}</h1><Information open={infoOpen} onOpenChange={setInfoOpen}/></div></div>
    {phase!=='welcome'&&<div className="eoc-identity"><strong data-no-translate>{name}</strong><span>Class hour <b data-no-translate>{hour}</b></span>{!badgeBusy&&phase!=='badge'&&<BadgeMark badge={badge}/>}</div>}

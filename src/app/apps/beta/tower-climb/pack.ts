@@ -28,5 +28,7 @@ export type TowerPack={
  RichText:ComponentType<{text:string}>
  /** Prefix of the course review's CSS classes (eoc or apc). */
  css:'eoc'|'apc'
+ /** Extra root class that defines the course review's CSS variables (apc-app for AP Precalc). */
+ rootClass?:string
  skill:string;visual:ReactNode
 }

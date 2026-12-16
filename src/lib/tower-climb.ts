@@ -35,6 +35,19 @@ function mixed(list:Topic[]):Topic{
 }
 export const a2Topics:Topic[]=[...a2Base,mixed(a2Base)]
 
+/* ---------- AP Precalculus: the 20 AP EOC review generators (flippedmath 1.1–1.12B), grouped by topic and difficulty ---------- */
+const apcBase:Topic[]=[
+ {id:'rates',name:'Rates of Change',blurb:'1.1–1.4: change in tandem, average rate of change, linear vs quadratic, concavity',
+  types:{bronze:[16],silver:[3,10],gold:[18,20]}},
+ {id:'polynomials',name:'Polynomial Functions',blurb:'1.4–1.6 and 1.11: zeros, end behavior, sign charts, division',
+  types:{bronze:[4],silver:[2,5,15],gold:[1,17]}},
+ {id:'rational',name:'Rational Functions',blurb:'1.7–1.10: end behavior, zeros, vertical asymptotes and holes',
+  types:{bronze:[6,8],silver:[9,14],gold:[11,19]}},
+ {id:'transformations',name:'Transformations',blurb:'1.12: additive and multiplicative transformations',
+  types:{bronze:[12],silver:[7],gold:[13]}},
+]
+export const apcTopics:Topic[]=[...apcBase,mixed(apcBase)]
+
 /* ---------- Game state ---------- */
 export type Climb={floor:number;top:number;hearts:number;streak:number;bestStreak:number;answered:number;correct:number
  /** Per tier: [answered, correct] */

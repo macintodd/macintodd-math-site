@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import * as T from '../src/lib/tower-climb.ts'
 import {reviewQuestion,questionCount} from '../src/lib/eoc-a2-review.ts'
+import * as APC from '../src/lib/ap-precalc-eoc-review.ts'
 import {practiceApps} from '../src/content/practice-apps.ts'
 import {sectionLabels} from '../src/lib/a2-lesson-board.ts'
 import {checkGoWord,goWord,localDateKey} from '../src/lib/a2-go-word.ts'
@@ -16,6 +17,12 @@ assert.equal(T.a2Topics.find(t=>t.id==='mixed').types.gold.length+T.a2Topics.fin
 
 // Every type generates a usable question
 for(let n=1;n<=questionCount;n++)for(let v=1;v<=40;v++){const q=reviewQuestion(n,12345+v,v);assert.ok(q.typed||q.choices.length===4&&q.answer>=0&&q.answer<4,`q${n} usable`)}
+
+// AP Precalc: each of the 20 types in exactly one topic; every tier filled; questions usable
+const apcSeen=T.apcTopics.filter(t=>t.id!=='mixed').flatMap(t=>T.tiers.flatMap(x=>t.types[x])).sort((a,b)=>a-b)
+assert.deepEqual(apcSeen,Array.from({length:APC.questionCount},(_,i)=>i+1),'each AP type in exactly one topic')
+for(const t of T.apcTopics)for(const x of T.tiers)assert.ok(t.types[x].length>0,`apc ${t.id} has ${x}`)
+for(let n=1;n<=APC.questionCount;n++)for(let v=1;v<=40;v++){const q=APC.reviewQuestion(n,777+v,v);assert.ok(q.typed||q.choices.length===4&&q.answer>=0&&q.answer<4,`apc q${n} usable`)}
 
 // Climbing
 let c=T.freshClimb(),o
@@ -59,8 +66,9 @@ assert.equal(new Set(T.stickers.map(x=>x.id)).size,T.stickers.length)
 const topic=T.a2Topics.find(t=>t.id==='functions');for(let i=0;i<50;i++)assert.notEqual(T.pickType(topic,'gold',19,Math.random),19)
 
 // Go word 7, section t, rules, card
-assert.equal(sectionLabels.t,'Tower Climb')
+assert.equal(sectionLabels.t,'Tower Climb');assert.ok(sectionLabels.p)
 const d=localDateKey(new Date());assert.ok(checkGoWord(goWord(d,'3',7),'3',7))
-const rules=readFileSync(new URL('../docs/apcalc-survey.rules.json',import.meta.url),'utf8');assert.ok(rules.includes("newData.val() === 't'"),'rules accept section t')
+const rules=readFileSync(new URL('../docs/apcalc-survey.rules.json',import.meta.url),'utf8');assert.ok(rules.includes("newData.val() === 't'")&&rules.includes("newData.val() === 'p'"),'rules accept sections t and p')
 const card=practiceApps.find(a=>a.slug==='beta/a2-tower-climb');assert.ok(card&&card.category==='Games'&&card.descriptionBullets.length===3)
+assert.ok(practiceApps.some(a=>a.slug==='beta/ap-precalc-tower-climb'&&a.courses.includes('precalculus')))
 console.log('Tower Climb tests passed')

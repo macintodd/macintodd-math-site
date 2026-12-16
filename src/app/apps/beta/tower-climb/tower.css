@@ -102,6 +102,6 @@
 .tc-newbest{font:700 30px 'Caveat',cursive;color:#c2410c;margin:4px 0}
 .tc-run-stickers p{margin:8px 0 2px;font-weight:600}
 
-@media (max-width:900px){.tc-workspace{grid-template-columns:96px minmax(0,1fr)}.tc-workspace>.eoc-tools{grid-column:1/-1}}
+@media (max-width:900px){.tc-workspace{grid-template-columns:96px minmax(0,1fr)}.tc-workspace>:last-child{grid-column:1/-1}}
 @media (max-width:640px){.tc-workspace{grid-template-columns:1fr}.tc-doors{gap:8px}.tc-door-floors{font-size:20px}.tc-score{font-size:72px}}
 @media (prefers-reduced-motion:reduce){.tc-climber{transition:none}.tc-sticker-fresh{animation:none}.tc-app{transition:none}}
