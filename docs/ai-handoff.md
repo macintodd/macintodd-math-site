@@ -5,7 +5,8 @@
 - Validation: scripts/test-tower-climb.mjs, typecheck, lint, production build; Playwright 1180×820 and 1024×768: welcome, badge, topic choice, wrong go word, correct go word, door picking, correct/typed/miss answers, combos to ×3, landings and stickers, closed doors high up, end climb, mocked board rows (section t), completion record, no page errors besides blocked Desmos.
 - AP Precalc version (same day): `/apps/beta/ap-precalc-tower-climb`, AP EOC review generators, Desmos only on calculator types 18–20, go word widget 8, leaderboard section `p` (rules file updated; deploy pending). Playwright: lobby, wrong go word, Desmos lock, combos and landings, no page errors.
 - Firebase rules (sections `t` and `p`) deployed December 16 via Remote Control on the Mac mini (firebase-tools 15.40.0, teacher approved). Live rules matched main before; read back matched the branch file. Teacher approved keeping the sticker book on the device with no expiry.
-- Deployment: site not published yet (PR open for review).
+- Deployment: PR #2 merged to main December 16 (teacher said "publish it"); Vercel production deploy succeeded and both routes load live.
+- Teacher asked to put both Tower Climbs in Games: new optional `listed:true` on PracticeApp lets a teacher-approved beta widget show in its own category as well as Beta/All (`filterDirectoryApps`, scripts/test-app-directory.mjs).
 
 ## AP Precalculus EOC Semester 1 Review (beta) · December 15, 2026
 

@@ -68,3 +68,7 @@ Uses the 20 AP EOC review generators (`src/lib/ap-precalc-eoc-review.ts`) unchan
 
 Difficulty placement is Claude's judgment; the teacher may move types between doors. Go word **widget 8**, leaderboard section **`p`**
 (rules deployed December 16 with `t`). Separate sticker book (`tower-climb-stickers:beta/ap-precalc-tower-climb`).
+
+## Directory listing · December 16, 2026
+
+The teacher asked for both versions to appear in the Practice Apps **Games** category, not only Beta apps. Their practice-apps entries carry `listed:true`, which `filterDirectoryApps` honors for any category.

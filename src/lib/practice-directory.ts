@@ -5,9 +5,9 @@ export const defaultCategory:DirectoryCategory='Functions'
 export function parseDirectoryCategory(value:string|undefined):DirectoryCategory{
  try{const decoded=decodeURIComponent(value??'');return decoded==='beta'||decoded==='all'||appCategories.some(category=>category===decoded)?decoded as DirectoryCategory:defaultCategory}catch{return defaultCategory}
 }
-export function filterDirectoryApps<T extends Pick<PracticeApp,'slug'|'category'|'courses'|'title'|'description'|'group'>>(apps:T[],category:DirectoryCategory,course='',query=''):T[]{
+export function filterDirectoryApps<T extends Pick<PracticeApp,'slug'|'category'|'courses'|'title'|'description'|'group'|'listed'>>(apps:T[],category:DirectoryCategory,course='',query=''):T[]{
  const search=query.trim().toLocaleLowerCase()
- return apps.filter(app=>(category==='all'||(category==='beta'?app.slug.startsWith('beta/'):app.category===category&&(!app.slug.startsWith('beta/')||category==='Transformations'&&app.group===a2TransformationSequence)))&&(!course||app.courses.some(item=>item===course))&&(!search||`${app.title} ${app.description}`.toLocaleLowerCase().includes(search)))
+ return apps.filter(app=>(category==='all'||(category==='beta'?app.slug.startsWith('beta/'):app.category===category&&(!app.slug.startsWith('beta/')||app.listed||category==='Transformations'&&app.group===a2TransformationSequence)))&&(!course||app.courses.some(item=>item===course))&&(!search||`${app.title} ${app.description}`.toLocaleLowerCase().includes(search)))
 }
 
 /** Course groups in the Transformations category, with the numbered A2 sequence in teaching order. */
