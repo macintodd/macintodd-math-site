@@ -1,5 +1,14 @@
 export const preactSpanish=`
-PreACT Practice Lab · Five Skills\tLaboratorio PreACT · Cinco habilidades
+PreACT Practice Lab · Skills 1–5\tLaboratorio PreACT · Habilidades 1–5
+PREACT MARCH MADNESS · ROUND 1\tLOCURA DE MARZO PREACT · RONDA 1
+3 blue stars in a row = 1 gold star.\t3 estrellas azules seguidas = 1 estrella dorada.
+Get a gold star on all 5 skills!\t¡Gana una estrella dorada en las 5 habilidades!
+Gold stars\tEstrellas doradas
+Get grade report\tVer informe de calificación
+Gold!\t¡Oro!
+Gold star earned.\tEstrella dorada ganada.
+Round 1 champion! All five gold stars.\t¡Campeón de la ronda 1! Las cinco estrellas doradas.
+Gold stars out of 5. Each correct answer in a row earns a blue star; three blue stars in a row on a skill become its permanent gold star. A miss resets only that skill’s run.\tEstrellas doradas de 5. Cada respuesta correcta seguida gana una estrella azul; tres estrellas azules seguidas en una habilidad se convierten en su estrella dorada permanente. Un error reinicia solo la racha de esa habilidad.
 Interpret graphs, find simple probabilities, solve linear inequalities, evaluate exponential expressions and identify domains from plotted points.\tInterpreta gráficas, encuentra probabilidades simples, resuelve desigualdades lineales, evalúa expresiones exponenciales e identifica dominios a partir de puntos graficados.
 Five skills. Three in a row.\tCinco habilidades. Tres seguidas.
 One → Two → Three\tUna → Dos → Tres
@@ -65,6 +74,8 @@ New versions after misses, free navigation, worked feedback, scratch paper, real
 export function preactTemplate(text:string):string|null{
  let m=text.match(/^The distance stays at (\d+) metres from (\d+) to (\d+) minutes\.$/);if(m)return `La distancia permanece en ${m[1]} metros desde el minuto ${m[2]} hasta el ${m[3]}.`
  m=text.match(/^(\d+) orange items out of (\d+) total items\.$/);if(m)return `${m[1]} objetos naranjas de ${m[2]} objetos en total.`
+ m=text.match(/^Swish! Your first gold star, skill (\d)\.$/);if(m)return `¡Adentro! Tu primera estrella dorada, habilidad ${m[1]}.`
+ m=text.match(/^Nothing but net! Gold star on skill (\d)\.$/);if(m)return `¡Limpia, sin tocar el aro! Estrella dorada en la habilidad ${m[1]}.`
  if(text.startsWith('Collect the variable terms on the left:'))return text.replace('Collect the variable terms on the left:','Agrupa los términos con variable a la izquierda:')
  return null
 }

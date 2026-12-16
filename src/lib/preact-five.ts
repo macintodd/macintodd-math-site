@@ -1,7 +1,8 @@
-export const preactTitle='PreACT Practice Lab · Five Skills'
+export const preactTitle='PreACT Practice Lab · Skills 1–5'
+export const preactRound='PREACT MARCH MADNESS · ROUND 1'
 export const preactSkill='Interpret graphs, find simple probabilities, solve linear inequalities, evaluate exponential expressions and identify domains and ranges from plotted points.'
 export const preactSkills=['Read a distance–time graph','Simple probability','Linear inequalities','Evaluate an exponential expression','Read inputs and outputs from a graph']
-export const preactInfo=[{label:'Skills',value:'Five question types: distance–time graphs, probability, inequalities, exponential evaluation and reading inputs/outputs from graphs.'},{label:'Scoring',value:'Each skill has its own three-correct streak: black at one, blue at two, gold at three. Misses reset only that skill’s current streak; earned gold stays.'},{label:'Special Features',value:'New versions after misses, free navigation, worked feedback, scratch paper, real Desmos and seven-day local resume.'}] as const
+export const preactInfo=[{label:'Skills',value:'Five question types: distance–time graphs, probability, inequalities, exponential evaluation and reading inputs/outputs from graphs.'},{label:'Scoring',value:'Gold stars out of 5. Each correct answer in a row earns a blue star; three blue stars in a row on a skill become its permanent gold star. A miss resets only that skill’s run.'},{label:'Special Features',value:'New versions after misses, free navigation, worked feedback, scratch paper, real Desmos and seven-day local resume.'}] as const
 export type Point=[number,number]
 export type LabQuestion={id:string;prompt:string;givens:string[];choices:string[];answer:number;solution:string[];graph?:{kind:'trip'|'points';points:Point[];step?:number;distanceStep?:number};counts?:[number,number];collection?:{object:string;groups:{label:string;count:number;color:string}[];selected:number[]};variant?:string;data?:Record<string,unknown>}
 const gcd=(a:number,b:number):number=>b?gcd(b,a%b):Math.abs(a)
