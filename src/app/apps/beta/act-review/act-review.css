@@ -200,7 +200,8 @@
 }
 @media (max-width:760px){
  .act-app{padding:6px 10px 24px}
- .act-app>.act-header{flex-direction:column;align-items:flex-start;padding-top:40px}
+ .act-app>.act-header{flex-direction:column;align-items:flex-start}
+ .act-app{padding-top:46px!important}
  .act-identity{align-items:flex-start;margin-right:0}
  .act-nav{gap:6px}
  .act-nav-btn{display:flex;flex-direction:column;justify-content:center;padding:5px 2px}
@@ -216,3 +217,12 @@
  .act-pop,.act-app .eoc-stamp svg,.act-banner,.act-wrong{animation:none}
  .act-btn,.act-choice,.act-nav-btn,.act-tab{transition:none}
 }
+
+/* Graph answer choices (Skills 6–10): four small graphs in a 2×2 grid, letter in the corner */
+.act-choices-graphs .act-choice{flex-direction:column;align-items:stretch;gap:2px;padding:6px 8px 8px;background:#fff}
+.act-choices-graphs .act-letter{align-self:flex-start;margin-bottom:-30px;position:relative;z-index:1}
+.act-choices-graphs .act-choice-body{overflow:visible}
+.act-choices-graphs .preact6-graph{display:block;width:100%;max-width:220px;height:auto;margin:0 auto}
+.act-app .act-figure .preact6-figure{max-width:290px}.act-app .act-figure .preact6-figure-wrap{max-width:290px}
+.act-app h2 .katex{font-size:1.05em}
+@media (max-width:760px){.act-choices.act-choices-graphs{grid-template-columns:1fr 1fr}}

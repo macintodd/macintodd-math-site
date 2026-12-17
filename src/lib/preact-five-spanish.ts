@@ -74,8 +74,8 @@ New versions after misses, free navigation, worked feedback, scratch paper, real
 export function preactTemplate(text:string):string|null{
  let m=text.match(/^The distance stays at (\d+) metres from (\d+) to (\d+) minutes\.$/);if(m)return `La distancia permanece en ${m[1]} metros desde el minuto ${m[2]} hasta el ${m[3]}.`
  m=text.match(/^(\d+) orange items out of (\d+) total items\.$/);if(m)return `${m[1]} objetos naranjas de ${m[2]} objetos en total.`
- m=text.match(/^Swish! Your first gold star, skill (\d)\.$/);if(m)return `¡Adentro! Tu primera estrella dorada, habilidad ${m[1]}.`
- m=text.match(/^Nothing but net! Gold star on skill (\d)\.$/);if(m)return `¡Limpia, sin tocar el aro! Estrella dorada en la habilidad ${m[1]}.`
+ m=text.match(/^Swish! Your first gold star, skill (\d+)\.$/);if(m)return `¡Adentro! Tu primera estrella dorada, habilidad ${m[1]}.`
+ m=text.match(/^Nothing but net! Gold star on skill (\d+)\.$/);if(m)return `¡Limpia, sin tocar el aro! Estrella dorada en la habilidad ${m[1]}.`
  if(text.startsWith('Collect the variable terms on the left:'))return text.replace('Collect the variable terms on the left:','Agrupa los términos con variable a la izquierda:')
  return null
 }
