@@ -1,8 +1,26 @@
+## Site checks fixed, PreACT in ACT, Skills 6–10 redesign · December 17, 2026
+
+- Teacher request (Dec 16, 9:21 PM): fix the old point-slope test, publish both PreACT widgets in the ACT section, Hoop Shot in Games (done by the Hoop Shot thread, PR #5), redo 6–10 like 1–5 and publish.
+- Site checks: `verify` had been red on main since Dec 15. Eleven tests were out of date, not the widgets: point-slope, mixed-graph, intro-point-slope (both modes), multiplication, function-evaluation, transformation-notation and graph-resume flows still expected the old results/reflection/next-student screens that the shared CompletionFlow replaced (that old JSX is now unreachable). They now mock CompletionFlow and check its props (name, hour, score, details/stats) and onReturn. test-app-previews no longer requires the "Example activity" label that custom previews dropped (it checks the activity-preview root). test-skill-goals checks gates only for apps that have one (newer widgets use SkillWelcome or are games). test-function-families' fake window gained addEventListener. Unreachable old report JSX was left in place (not removed).
+- `npm run build` fails once with SecurityFatalError only when an agent is detected (Next's upgrade nudge); GitHub CI is not affected. Upgrade still not run.
+- ACT listing: `listed:true` on beta/preact-five and beta/preact-six-ten; test-app-directory checks both appear under ACT.
+- Skills 6–10 now uses the 1–5 March Madness look (Round 2). Graph choices are 2×2 graph cards. Old saves on the removed Answers tab open on Scratch paper. Scoring unchanged. Validation: test-preact-six-ten.mjs, Playwright 1024×768 and 390 px phone in Spanish (no overflow, no KaTeX errors, no page errors).
+
 ## Hoop Shot basketball mini-game (beta) · December 16, 2026
 
 - New `/apps/beta/hoop-shot` (Games, Beta/All only): iframe of `public/games/hoop-shot/index.html`, card bullets in `src/lib/hoop-shot.ts`. Built in a Claude project thread with the teacher; details and the embed/postMessage API in docs/hoop-shot.md.
 - Next step (teacher plan): put the `?embed=1` version in a tab of PreACT Skills 1–5 (correct answer → award a shot, switch to the game tab). That widget's redesign is still open as PR #4, so the integration waits for it.
 - Validation: content check, typecheck, lint and production build; Playwright checks of the game page listed in docs/hoop-shot.md.
+## PreACT Skills 1–5 redesign (March Madness look) · December 16, 2026
+
+- Teacher request: retitle the PreACT 1–5 widget with its question numbers like 6–10, restyle it to look like the EOC Algebra 2 review with a "March Madness" ACT theme, and tighten the page header. All future ACT groups of five should share this look.
+- Title is now **PreACT Practice Lab · Skills 1–5** (route unchanged, `/apps/beta/preact-five`), eyebrow **PREACT MARCH MADNESS · ROUND 1**.
+- New shared look for ACT widgets: `src/app/apps/beta/act-review/` (`ActMarks.tsx` stars and basketball, `act-review.css` scoped to `.act-app`). Reuses the EOC `CorrectStamp` and `geometricBurst` unchanged. 6–10 was migrated on December 17 (see above).
+- Layout follows the EOC review: scoreboard strip (Number correct, Misses, Gold stars/5, Get grade report), five tap-to-jump skill buttons with three mini blue stars that turn into a big numbered gold star, question paper on the left with answers as index cards under the question, folder tabs Desmos / Scratch paper / Save on the right. The separate Answers tab is gone; old saves with tab `answers` open on Scratch paper.
+- Scoring unchanged (per-skill streak, gold at 3 is permanent, score = gold/5). Only the star colors changed: blue stars for the run instead of black/blue/gold tiers. Info text updated to say so. New treats: CORRECT stamp, gold-star banner ("Swish!", "Nothing but net!", "Round 1 champion!") and shape bursts.
+- Header: the English/Español buttons sit at the right of the title row (scoped CSS on `.bt-widget:has(>div>.act-app)`), so there is no separate language bar on this page.
+- Validation: test-preact-five.mjs (38,000 cases), test-preact-six-ten.mjs, check:content, typecheck, lint (2 existing warnings in other widgets), production build (passes on retry after the known SecurityFatalError). Browser test updated for the new selectors; passed in the cloud with the Desmos step removed (desmos.com is blocked there). Migration test passed. Run the full browser test on the Mac to cover Desmos.
+- Deployment: branch `claude/project-thread-2k61iy`, PR open, not merged.
 
 ## Tower Climb · Algebra 2 (beta) · December 16, 2026
 

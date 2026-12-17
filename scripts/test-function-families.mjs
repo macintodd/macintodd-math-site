@@ -7,7 +7,7 @@ const elements=new Map(),choices=[],identities=[]
 function element(){const classes=new Set();return {value:'',textContent:'',innerHTML:'',disabled:false,dataset:{},className:'',offsetWidth:100,classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),toggle:(k,on)=>on?classes.add(k):classes.delete(k)},appendChild:b=>choices.push(b),prepend:b=>identities.push(b),blur(){},getContext(){return new Proxy({},{get:()=>()=>{}})},toDataURL:()=> 'data:image/png;base64,test'}}
 const get=id=>{if(!elements.has(id))elements.set(id,element());return elements.get(id)}
 let now=0
-const context=vm.createContext({katex,console,Math,Date,isFinite,performance:{now:()=>now},requestAnimationFrame:()=>{},window:{devicePixelRatio:1},document:{getElementById:get,createElement:element,activeElement:element(),querySelectorAll:s=>s==='.choice'?choices:Array.from({length:5},element)}})
+const context=vm.createContext({katex,console,Math,Date,isFinite,performance:{now:()=>now},requestAnimationFrame:()=>{},window:{devicePixelRatio:1,addEventListener(){},removeEventListener(){}},document:{getElementById:get,createElement:element,activeElement:element(),querySelectorAll:s=>s==='.choice'?choices:Array.from({length:5},element)}})
 let script=html.match(/<script>([\s\S]*?)<\/script>/)[1]
 // Expose the actual isolated widget closure only inside this test process.
 script=script.replace(/\}\)\(\);\s*$/,`globalThis.app={showIntro,newQuestion,choose,tick,drawGraph,equationHTML,equationTex,get snapshot(){return {Q,state,score,correct,attempted,remaining,running,results,playerName,playerHour}},families:FAMS};})();`)

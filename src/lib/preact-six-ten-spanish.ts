@@ -1,6 +1,9 @@
 // Spanish for PreACT Practice Lab · Skills 6–10 (rows: English<TAB>Spanish; templates for generated sentences).
 export const preactSixSpanish=String.raw`
 PreACT Practice Lab · Skills 6–10	Laboratorio PreACT · Habilidades 6–10
+PREACT MARCH MADNESS · ROUND 2	LOCURA DE MARZO PREACT · RONDA 2
+Round 2 champion! All five gold stars.	¡Campeón de la ronda 2! Las cinco estrellas doradas.
+Compare the four graphs, then check. A replacement tests the same skill.	Compara las cuatro gráficas y luego comprueba. Un reemplazo evalúa la misma habilidad.
 Find midpoints and endpoints, locate quadrants, find angles formed by diameters, match linear inequalities to their graphs and recognize correlation in scatterplots.	Encuentra puntos medios y extremos, ubica cuadrantes, halla ángulos formados por diámetros, relaciona desigualdades lineales con sus gráficas y reconoce la correlación en diagramas de dispersión.
 Midpoints and endpoints	Puntos medios y extremos
 Quadrants	Cuadrantes

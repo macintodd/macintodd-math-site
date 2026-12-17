@@ -2,11 +2,12 @@
 // midpoint/endpoint, quadrant of an intersection, angles formed by three diameters, graphs of linear inequalities and
 // correlation in scatterplots. Same lab design as preact-five (three-in-a-row gold per skill). No test wording or diagrams.
 export const preactSixTitle='PreACT Practice Lab · Skills 6–10'
+export const preactSixRound='PREACT MARCH MADNESS · ROUND 2'
 export const preactSixSkill='Find midpoints and endpoints, locate quadrants, find angles formed by diameters, match linear inequalities to their graphs and recognize correlation in scatterplots.'
 export const preactSixSkills=['Midpoints and endpoints','Quadrants','Angles formed by diameters','Graphs of linear inequalities','Scatterplots and correlation']
 export const preactSixInfo=[
  {label:'Skills',value:'Five question types like PreACT questions 6–10: midpoints and endpoints, quadrants, angles formed by diameters, graphs of linear inequalities and correlation in scatterplots.'},
- {label:'Scoring',value:'Each skill has its own three-correct streak: black at one, blue at two, gold at three. Misses reset only that skill’s current streak; earned gold stays.'},
+ {label:'Scoring',value:'Gold stars out of 5. Each correct answer in a row earns a blue star; three blue stars in a row on a skill become its permanent gold star. A miss resets only that skill’s run.'},
  {label:'Special Features',value:'New versions after misses, free navigation, worked feedback, scratch paper, real Desmos and seven-day local resume.'},
 ] as const
 
