@@ -16,6 +16,7 @@ for(const category of [...content.appCategories,'all','beta'])assert.equal(parse
 for(const category of content.appCategories)assert.deepEqual(filterDirectoryApps(content.practiceApps,category).map(app=>app.slug),content.practiceApps.filter(app=>app.category===category&&(!app.slug.startsWith('beta/')||app.listed||category==='Transformations'&&app.group===content.a2TransformationSequence)).map(app=>app.slug))
 assert.equal(filterDirectoryApps(content.practiceApps,'all').length,content.practiceApps.length)
 for(const slug of ['beta/a2-tower-climb','beta/ap-precalc-tower-climb','beta/hoop-shot'])assert(filterDirectoryApps(content.practiceApps,'Games').some(app=>app.slug===slug),slug)
+for(const slug of ['beta/preact-five','beta/preact-six-ten'])assert(filterDirectoryApps(content.practiceApps,'ACT').some(app=>app.slug===slug),slug)
 assert(filterDirectoryApps(content.practiceApps,'beta').every(app=>app.slug.startsWith('beta/')))
 assert(filterDirectoryApps(content.practiceApps,'Functions','precalculus','PARENT').every(app=>app.courses.includes('precalculus')&&`${app.title} ${app.description}`.toLowerCase().includes('parent')))
 assert.equal(filterDirectoryApps(content.practiceApps,'Functions','','not-a-math-widget').length,0)
