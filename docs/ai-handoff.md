@@ -1,3 +1,8 @@
+## Hoop Shot basketball mini-game (beta) · December 16, 2026
+
+- New `/apps/beta/hoop-shot` (Games, Beta/All only): iframe of `public/games/hoop-shot/index.html`, card bullets in `src/lib/hoop-shot.ts`. Built in a Claude project thread with the teacher; details and the embed/postMessage API in docs/hoop-shot.md.
+- Next step (teacher plan): put the `?embed=1` version in a tab of PreACT Skills 1–5 (correct answer → award a shot, switch to the game tab). That widget's redesign is still open as PR #4, so the integration waits for it.
+- Validation: content check, typecheck, lint and production build; Playwright checks of the game page listed in docs/hoop-shot.md.
 ## PreACT Skills 1–5 redesign (March Madness look) · December 16, 2026
 
 - Teacher request: retitle the PreACT 1–5 widget with its question numbers like 6–10, restyle it to look like the EOC Algebra 2 review with a "March Madness" ACT theme, and tighten the page header. All future ACT groups of five should share this look.
