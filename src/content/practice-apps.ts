@@ -13,6 +13,7 @@ import {reviewTitle,reviewInfo} from '../lib/ap-test-review.ts'
 import {plantInfo,plantTitle} from '../lib/plant-growth.ts'
 import {testReviewInfo} from '../lib/rational-test-review-info.ts'
 import {eocInfo,eocTitle} from '../lib/eoc-a2-review.ts'
+import {xpInfo,xpTitle} from '../lib/s1-extra-practice.ts'
 import {towerInfo} from '../lib/tower-climb.ts'
 import {pcfInfo,pcfTitle} from '../lib/pc-final-review.ts'
 import {apcInfo,apcTitle} from '../lib/ap-precalc-eoc-review.ts'
@@ -37,6 +38,7 @@ export const a2TransformationSequence='A2 Transformation Sequence'
 export const practiceApps:PracticeApp[]=[
  {slug:'beta/ap-precalc-eoc-review',title:apcTitle,description:apcInfo.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:apcInfo,category:'Precalculus',courses:['precalculus'],lessons:[],note:'Beta · AP Precalculus · 20 question types matched to the AP semester 1 final · 3 blue stars = 1 gold star · Streak Savers · Desmos on questions 18–20 only · scratch, keypad, AP rules · optional Macintodd ID for MathBoard'},
  {slug:'beta/precalc-final-review',title:pcfTitle,description:pcfInfo.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:pcfInfo,category:'Precalculus',courses:['precalculus'],lessons:[],note:'Beta · 16 question types matched to the semester 1 final (Larson 1.1–1.9) · 3 blue stars = 1 big gold star · Streak Keepers · Desmos, scratch, keypad, rules · MathBoard'},
+ {slug:'beta/s1-extra-practice',title:xpTitle,description:xpInfo.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:xpInfo,category:'Functions',courses:['algebra-2'],lessons:[],note:'Beta · 30 fundamental semester 1 types unlocked in order · 3 in a row with no help · Google sign-in · due January 8, 2027 · teacher report at /apps/beta/s1-extra-practice/teacher'},
  {slug:'beta/eoc-algebra-2-review',title:eocTitle,description:eocInfo.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:eocInfo,category:'Functions',courses:['algebra-2'],lessons:[],note:'Beta · 22 question types matched to the semester 1 final · 3 blue stars = 1 gold star · Desmos, scratch, keypad, rules · MathBoard'},
  {slug:'beta/a2-tower-climb',listed:true,title:'Tower Climb · Algebra 2',description:towerInfo.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:towerInfo,category:'Games',courses:['algebra-2'],lessons:[],note:'Beta · review game · pick a topic and a Bronze/Silver/Gold door · hearts, combos, stickers · teacher go word (widget 7) · anonymous leaderboard'},
  {slug:'beta/ap-precalc-tower-climb',listed:true,title:'Tower Climb · AP Precalculus',description:towerInfo.map(item=>`${item.label}: ${item.value}`).join(' '),descriptionBullets:towerInfo,category:'Games',courses:['precalculus'],lessons:[],note:'Beta · AP Precalc 1.1–1.12B review game · Bronze/Silver/Gold doors · hearts, combos, stickers · Desmos only on calculator-type questions · teacher go word (widget 8) · anonymous leaderboard'},
