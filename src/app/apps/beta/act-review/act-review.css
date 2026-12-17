@@ -226,3 +226,13 @@
 .act-app .act-figure .preact6-figure{max-width:290px}.act-app .act-figure .preact6-figure-wrap{max-width:290px}
 .act-app h2 .katex{font-size:1.05em}
 @media (max-width:760px){.act-choices.act-choices-graphs{grid-template-columns:1fr 1fr}}
+
+/* Hoop Shot tab: every correct answer earns a shot. During a shot the question steps aside and the game gets the full width,
+   so the far zones (4 and 5) fit on an iPad; the widget switches back after the splash. */
+.act-tab-game{--tab:#f6c79c}
+.act-tab-panel.act-game{padding:6px;background:#12141c}
+.act-game-frame{display:block;width:100%;height:500px;border:0;border-radius:10px;background:#12141c}
+.act-workspace.act-shooting{grid-template-columns:1fr}
+.act-workspace.act-shooting>.act-problem{display:none}
+.act-workspace.act-shooting .act-game-frame{height:min(68vh,620px);min-height:380px}
+@media (max-width:760px){.act-game-frame{height:420px}}

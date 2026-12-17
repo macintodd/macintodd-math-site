@@ -11,24 +11,25 @@ import {preactQuestion,legacyPreactQuestion,preactTitle,preactRound,preactSkill,
 import ScratchPad,{type ScratchStroke} from '../../graph-linear/ScratchPad'
 import {CorrectStamp,geometricBurst} from '../eoc-algebra-2-review/Celebrate'
 import {Basketball,BlueStar,GoldStar} from '../act-review/ActMarks'
+import HoopShotPanel,{gameTabIcon,type HoopShotHandle} from '../act-review/HoopShotPanel'
 import Calculator from './Calculator'
 import Graph from './Graph'
 const slug='beta/preact-five'
 type Attempt={question:string;given:string[];selected:string;correct:string;right:boolean;at:number}
 type Topic={bankVersion?:number;version:number;selected:number;checked:boolean;streak:number;best:number;correct:number;missed:number;history:Attempt[];strokes:ScratchStroke[];graph?:unknown}
 const blank=():Topic=>({bankVersion:2,version:0,selected:-1,checked:false,streak:0,best:0,correct:0,missed:0,history:[],strokes:[]})
-type Tab='scratch'|'desmos'|'save'
+type Tab='scratch'|'desmos'|'game'|'save'
 type State={identity:{first:string;last:string;hour:string};scene:'welcome'|'practice'|'report';seed:number;current:number;topics:Record<number,Topic>;tab:Tab;started:number;ended:number}
 // Saves from before the redesign may hold tab 'answers' (answers now sit under the question) and topics without bankVersion.
-const normalizeSave=(s:State):State=>({...s,tab:(['scratch','desmos','save'] as string[]).includes(s.tab)?s.tab:'scratch',topics:Object.fromEntries(Object.entries(s.topics).map(([i,t])=>[i,{...t,bankVersion:t.bankVersion??1}]))})
+const normalizeSave=(s:State):State=>({...s,tab:(['scratch','desmos','game','save'] as string[]).includes(s.tab)?s.tab:'scratch',topics:Object.fromEntries(Object.entries(s.topics).map(([i,t])=>[i,{...t,bankVersion:t.bankVersion??1}]))})
 const fresh=():State=>({identity:{first:'',last:'',hour:''},scene:'welcome',seed:1,current:0,topics:{},tab:'scratch',started:0,ended:0})
 const tokenColors:Record<string,string>={orange:'#d98742',teal:'#398a8b'}
 const reportChoice=(text:string)=>text.replace(/\\overline\{([^}]+)\}/g,'$1').replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g,'($1)/($2)').replace(/\\le/g,'≤').replace(/\\ge/g,'≥').replace(/\\([{}])/g,'$1').replace(/\\mathrm\{([^}]+)\}/g,'$1').replace(/\\,/g,' ')
 function Rich({value}:{value:string}){return <>{value.split('$').map((s,i)=>i%2?<Formula key={i}>{s}</Formula>:<span key={i}>{s}</span>)}</>}
-const tabIcons:Record<Tab,ReactNode>={desmos:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21C8 21 9 4 12 4S15 21 21 21M2 12.5H22M12 2V22"/></svg>,scratch:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16l-1 4zM14 7l3 3"/></svg>,save:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5zM8 3v6h8V3M8 21v-7h8v7"/></svg>}
+const tabIcons:Record<Tab,ReactNode>={desmos:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21C8 21 9 4 12 4S15 21 21 21M2 12.5H22M12 2V22"/></svg>,game:gameTabIcon,scratch:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16l-1 4zM14 7l3 3"/></svg>,save:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5zM8 3v6h8V3M8 21v-7h8v7"/></svg>}
 export default function Lab(){
- const [s,setS]=useState<State>(fresh),[saved,setSaved]=useState<State|null>(null),[notice,setNotice]=useState(''),[confirm,setConfirm]=useState<'stop'|'resume'|null>(null),[info,setInfo]=useState(false),[pop,setPop]=useState<{n:number;at:number}|null>(null),[banner,setBanner]=useState<{text:string;at:number}|null>(null),[stamp,setStamp]=useState('')
- const dialog=useRef<HTMLDialogElement>(null),cleared=useRef(false),questionTop=useRef<HTMLElement>(null),{translate:t,displayText}=useWidgetLanguage(),show=displayText??t
+ const [s,setS]=useState<State>(fresh),[saved,setSaved]=useState<State|null>(null),[notice,setNotice]=useState(''),[confirm,setConfirm]=useState<'stop'|'resume'|null>(null),[info,setInfo]=useState(false),[pop,setPop]=useState<{n:number;at:number}|null>(null),[banner,setBanner]=useState<{text:string;at:number}|null>(null),[stamp,setStamp]=useState(''),[shooting,setShooting]=useState(false)
+ const dialog=useRef<HTMLDialogElement>(null),cleared=useRef(false),questionTop=useRef<HTMLElement>(null),hoop=useRef<HoopShotHandle>(null),tabBeforeShot=useRef<Tab|null>(null),{translate:t,displayText}=useWidgetLanguage(),show=displayText??t
  const stat=s.topics[s.current]??blank(),q=(stat.bankVersion===1?legacyPreactQuestion:preactQuestion)(s.current,stat.version,s.seed),all=Array.from({length:5},(_,i)=>s.topics[i]??blank()),gold=all.filter(a=>a.best>=3).length,totalCorrect=all.reduce((n,a)=>n+a.correct,0),misses=all.reduce((n,a)=>n+a.missed,0),name=`${s.identity.first} ${s.identity.last}`.trim()
  useEffect(()=>{let active=true;void Promise.resolve().then(()=>{const d=loadProgress<State>(slug);if(active&&d?.data?.started&&d.data.current>=0&&d.data.current<5&&d.data.topics){setSaved(normalizeSave(d.data));setS(old=>({...old,identity:d.data.identity}))}});return()=>{active=false}},[])
  useEffect(()=>{if(s.started&&s.scene!=='welcome'&&!cleared.current&&!saveProgress(slug,s))queueMicrotask(()=>setNotice('This browser could not save progress. Keep this page open until you finish.'))},[s])
@@ -42,6 +43,8 @@ export default function Lab(){
   updateTopic({checked:true,streak,best:Math.max(stat.best,Math.min(3,streak)),correct:stat.correct+Number(right),missed:stat.missed+Number(!right),history:[...stat.history,{question:q.prompt,given:q.givens,selected:q.choices[stat.selected],correct:q.choices[q.answer],right,at}]})
   if(!right)return
   setStamp(q.id);setPop({n,at})
+  // Every correct answer earns one Hoop Shot: after the CORRECT stamp, switch to the Game tab (full width) and start the shot.
+  window.setTimeout(()=>{setS(old=>{if(old.tab!=='game')tabBeforeShot.current=old.tab;return {...old,tab:'game'}});setShooting(true);hoop.current?.award();window.requestAnimationFrame(()=>document.querySelector('.act-tools')?.scrollIntoView({block:'nearest',behavior:'smooth'}))},1300)
   if(newGold){
    const count=gold+1
    window.setTimeout(()=>geometricBurst(document.getElementById(`act-nav-${n}`),count===5?60:30),80)
@@ -49,6 +52,8 @@ export default function Lab(){
    setBanner({at,text:count===5?'Round 1 champion! All five gold stars.':count===1?`Swish! Your first gold star, skill ${n}.`:`Nothing but net! Gold star on skill ${n}.`})
   }
  }
+ // The shot ended (made, missed or shot clock): after the splash, go back to the question and the tab the student was using.
+ function shotDone(){window.setTimeout(()=>{setShooting(false);const back=tabBeforeShot.current;tabBeforeShot.current=null;if(back)setS(old=>old.tab==='game'?{...old,tab:back}:old)},2400)}
  function replacement(){updateTopic({bankVersion:2,version:stat.version+1,selected:-1,checked:false,strokes:[],graph:undefined});questionTop.current?.scrollIntoView({block:'nearest'})}
  function go(current:number){setS(old=>({...old,current}))}
  function stop(){if(!saveProgress(slug,s)){setNotice('This browser could not save progress. Keep this page open until you finish.');setConfirm(null);return}setSaved(s);setS(old=>({...old,scene:'welcome'}));setConfirm(null);setNotice('Progress saved on this iPad. Resume within 7 days.')}
@@ -71,7 +76,7 @@ export default function Lab(){
     return <button key={i} id={`act-nav-${n}`} type="button" onClick={()=>go(i)} aria-current={s.current===i?'step':undefined} className={`act-nav-btn ${won?'act-nav-gold':''}`} aria-label={`${t('Question type')} ${n}: ${t(skill)}. ${won?t('Gold star earned.'):`${Math.min(3,topic.streak)} / 3`}`}>
      {won?<GoldStar n={n} pop={popping}/>:<b className="act-nav-num" data-no-translate>{n}</b>}<span className="act-nav-name">{show(skill)}</span>{!won&&<span className="act-mini">{[0,1,2].map(k=><BlueStar key={k} on={topic.streak>k} pop={popping&&k===topic.streak-1}/>)}</span>}</button>})}</nav>
    {banner&&<div key={banner.at} className="act-banner" role="status"><Basketball/>{show(banner.text)}</div>}
-   <div className="act-workspace">
+   <div className={`act-workspace ${shooting&&s.tab==='game'?'act-shooting':''}`}>
     <section className="act-paper act-problem" ref={questionTop} aria-labelledby="act-prompt">
      <div className="act-problem-head"><span className="act-qnum" data-no-translate>{s.current+1}</span><span className="act-chip">{show(preactSkills[s.current])}</span><span className="act-version">{show('Version')} {stat.version+1}</span>
       <span className="act-run" aria-label={secured?t('Gold star earned.'):`${run} / 3`}>{secured?<><GoldStar/>{show('Gold!')}</>:[0,1,2].map(k=><BlueStar key={k} on={stat.streak>k}/>)}</span></div>
@@ -88,9 +93,10 @@ export default function Lab(){
      {stat.checked&&<section className={`act-feedback ${right?'act-feedback-right':'act-feedback-miss'}`} role="status"><strong>{show(right?(stat.streak===3?'Gold star—three in a row!':'Correct! Keep building your streak.'):'A useful miss. Learn it, then try a replacement.')}</strong>{!right&&<p><b>{show('Correct answer')}: </b><Formula>{q.choices[q.answer]}</Formula></p>}{q.solution.map((line,i)=><p key={i}><Rich value={show(line)}/></p>)}<div className="act-actions"><button type="button" className="act-btn act-btn-go" onClick={replacement}>{show(right?'Next version':'Try replacement problem')}</button>{secured&&s.current<4&&<button type="button" className="act-btn" onClick={()=>go(s.current+1)}>{show('Next skill')}</button>}</div></section>}
     </section>
     <section className="act-tools" aria-label="Tools">
-     <div className="act-tabs" role="tablist">{(['desmos','scratch','save'] as const).map(tab=><button key={tab} type="button" role="tab" id={'tab-'+tab} className={`act-tab act-tab-${tab}`} aria-selected={s.tab===tab} aria-controls={'panel-'+tab} onClick={()=>setS(old=>({...old,tab}))}>{tabIcons[tab]}{show({scratch:'Scratch paper',desmos:'Desmos',save:'Save'}[tab])}</button>)}</div>
+     <div className="act-tabs" role="tablist">{(['desmos','scratch','game','save'] as const).map(tab=><button key={tab} type="button" role="tab" id={'tab-'+tab} className={`act-tab act-tab-${tab}`} aria-selected={s.tab===tab} aria-controls={'panel-'+tab} onClick={()=>{if(tab!=='game')setShooting(false);setS(old=>({...old,tab}))}}>{tabIcons[tab]}{show({scratch:'Scratch paper',desmos:'Desmos',game:'Hoop Shot',save:'Save'}[tab])}</button>)}</div>
      <section className="act-tab-panel" role="tabpanel" id="panel-scratch" aria-labelledby="tab-scratch" hidden={s.tab!=='scratch'}><ScratchPad key={q.id} height={420} initialStrokes={stat.strokes} onStrokesCommit={strokes=>updateTopic({strokes})}/></section>
      {s.tab==='desmos'&&<section className="act-tab-panel" role="tabpanel" id="panel-desmos" aria-labelledby="tab-desmos"><Calculator key={q.id} saved={stat.graph} onChange={graph=>updateTopic({graph})}/></section>}
+     <HoopShotPanel ref={hoop} hidden={s.tab!=='game'} onResult={shotDone}/>
      <section className="act-tab-panel act-save" role="tabpanel" id="panel-save" aria-labelledby="tab-save" hidden={s.tab!=='save'}><h3>{show('Your progress')}</h3><p className="act-save-name" data-no-translate>{name}</p><p className="act-muted">{show('Class hour')} <span data-no-translate>{s.identity.hour}</span></p><dl><div><dt>{show('Gold stars')}</dt><dd data-no-translate>{gold}/5</dd></div><div><dt>{show('Number correct')}</dt><dd data-no-translate>{totalCorrect}</dd></div><div><dt>{show('Misses')}</dt><dd data-no-translate>{misses}</dd></div></dl><p>{show('Every skill has its own streak. You may move freely between them.')}</p><button type="button" className="act-btn act-btn-go" onClick={()=>setConfirm('stop')}>{show('Stop & resume later')}</button><button type="button" className="act-btn" onClick={report}>{show('View progress record')}</button></section>
     </section>
    </div>
