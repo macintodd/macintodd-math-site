@@ -1,0 +1,2 @@
+body:has(.standalone-hoop-shot) .site-footer{display:none}
+.standalone-hoop-shot{display:block;border:0;width:100%;height:calc(100dvh - var(--widget-page-nav-height,47px));background:#12141c}

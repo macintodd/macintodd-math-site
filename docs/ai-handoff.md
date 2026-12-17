@@ -1,3 +1,9 @@
+## Hoop Shot basketball mini-game (beta) · December 16, 2026
+
+- New `/apps/beta/hoop-shot` (Games, Beta/All only): iframe of `public/games/hoop-shot/index.html`, card bullets in `src/lib/hoop-shot.ts`. Built in a Claude project thread with the teacher; details and the embed/postMessage API in docs/hoop-shot.md.
+- Next step (teacher plan): put the `?embed=1` version in a tab of PreACT Skills 1–5 (correct answer → award a shot, switch to the game tab). That widget's redesign is still open as PR #4, so the integration waits for it.
+- Validation: content check, typecheck, lint and production build; Playwright checks of the game page listed in docs/hoop-shot.md.
+
 ## Tower Climb · Algebra 2 (beta) · December 16, 2026
 
 - Teacher request: a competitive individual review game. Teacher chose Tower Climb from three pitched ideas. New route `/apps/beta/a2-tower-climb`, shared engine in `src/app/apps/beta/tower-climb/` for the coming AP Precalc version; see docs/tower-climb.md.
