@@ -21,12 +21,17 @@ import NumberLineInput from './NumberLineInput'
 
 type Field='typed'|'left'|'right'
 /** During the Desmos stage, students graph both sides and identify their intersections. */
-type Run={version:number;selected:number;typed:string;pts:Pt[];checked:boolean;right:boolean;hints:number;dhints:number;stage?:'desmos'|'prove';left?:string;right2?:string;note?:string;nl?:LineAnswer;crossings?:number[];noCrossings?:boolean}
+type Run={version:number;selected:number;typed:string;pts:Pt[];checked:boolean;right:boolean;hints:number;dhints:number;stage?:'desmos'|'prove';left?:string;right2?:string;note?:string;nl?:LineAnswer;crossings?:number[];noCrossings?:boolean;level?:number;graphDone?:boolean}
+/** A checked problem kept on this device so students can look back at it (with their graph and scratch work). */
+type Past={version:number;typed:string;selected:number;right:boolean;helped:boolean;level:number;desmos:unknown;scratch:ScratchStroke[];at:number}
+type History=Record<number,Past[]>
+const KEEP_PAST=3
 type Scene='signin'|'practice'|'report'
 type Toast={text:string;kind:'key'|'miss'|'help'|'pass';at:number}
 type SaveState='idle'|'saving'|'saved'|'error'|'device'
 const freshRun=(version:number):Run=>({version,selected:-1,typed:'',pts:[],checked:false,right:false,hints:0,dhints:0})
 const localKey=(uid:string)=>`${xpSlug}.${uid}`
+const historyKey=(uid:string)=>`${xpSlug}.${uid}.earlier`
 const guestUser: XpUser = {uid:'guest',name:'Guest',email:'',district:false}
 const HEARTBEAT=60_000
 
@@ -64,6 +69,7 @@ export default function Practice(){
  const sessionId=useRef<string|null>(null),caret=useRef<{s:number;e:number}|null>(null),top=useRef<HTMLDivElement>(null),lastTouch=useRef(0)
 
  const guestChosen=useRef(false)
+ const [history,setHistory]=useState<History>({}),[reviewing,setReviewing]=useState<number|null>(null),[calcGen,setCalcGen]=useState(0)
  /** Teacher accounts (extraPracticeTeachers in Firebase) can open every type to review it. */
  const [teacher,setTeacher]=useState(false)
  const isGuest=user?.uid===guestUser.uid
@@ -71,6 +77,7 @@ export default function Practice(){
  const open=teacher?typeCount:rec?firstOpen(rec):1,passed=passedCount(rec),allDone=passed===typeCount
  const stat:TypeStat=rec?.types[view]??freshStat(),run=runs[view]??freshRun(stat.tries)
  const q=scene==='practice'&&rec?xpQuestion(view,rec.seed,run.version):null
+ const pasts=history[view]??[],past=reviewing!==null?pasts[pasts.length-1-reviewing]:undefined,pastQ=past&&rec?xpQuestion(view,rec.seed,past.version):null
 
  // Connect on load; a Google sign-in from earlier in this tab is picked up.
  useEffect(()=>{let live=true;connectXp().then(b=>{if(!live)return;setBackend(b);const u=b.user();if(u&&!guestChosen.current)void enter(b,u)}).catch(()=>live&&setConnectError('The sign-in service could not load. Check the internet connection and reload the page.'));return()=>{live=false}
@@ -79,7 +86,11 @@ export default function Practice(){
  const leftGraph=equation?.lhsTex,rightGraph=equation?.rhsTex
  const xGraphRange=Math.max(10,...(equation?.intersections.map(p=>Math.ceil(Math.abs(p.x))+2)??[]))
  const yGraphRange=Math.max(10,...(equation?.intersections.map(p=>Math.ceil(Math.abs(p.y))+3)??[]))
- const checkingGraph=!!equation&&run.stage==='desmos'&&!run.checked
+ /** Equation types fade the help across the 3 in a row: problem 1 solves, then graphs, taps and names the x-coordinate;
+  *  problem 2 solves by graphing and tapping the intersection first; problem 3 just solves by graphing. */
+ const liveLevel=equation?(typeof stat.passedAt==='number'?2:Math.min(stat.run,2)):0,level=run.level??liveLevel
+ const graphFirst=!!equation&&level>=1,graphPhase=graphFirst&&!run.graphDone&&!run.checked
+ const checkingGraph=!!equation&&!run.checked&&(run.stage==='desmos'||graphPhase),canTap=checkingGraph&&level<=1
  useEffect(()=>{
   if(!checkingGraph||leftGraph===undefined||rightGraph===undefined||calcState!=='ready')return
   const calc=calcRef.current
@@ -92,7 +103,7 @@ export default function Practice(){
   checkGraphs()
   const timer=setInterval(checkGraphs,250)
   return()=>clearInterval(timer)
- },[checkingGraph,leftGraph,rightGraph,xGraphRange,yGraphRange,calcState])
+ },[checkingGraph,leftGraph,rightGraph,xGraphRange,yGraphRange,calcState,calcGen])
  useEffect(()=>{if(!toast)return;const t=setTimeout(()=>setToast(null),toast.kind==='pass'?3200:1900);return()=>clearTimeout(t)},[toast])
 
  // Sign-in times: one session per sign-in, its "last" time refreshed every minute while the page is visible and on each answer.
@@ -113,6 +124,7 @@ export default function Practice(){
    else r=loadProgress<StudentRecord>(localKey(u.uid))?.data??null
    const fresh=r??newRecord(u,b.now());fresh.types??={}
    setTeacher(u.district?await b.isTeacher(u.uid):false)
+   setHistory(loadProgress<History>(historyKey(u.uid))?.data??{});setReviewing(null)
    setUser(u);setRec(fresh);setView(Math.min(firstOpen(fresh),typeCount));setRuns({});setSave(u.district?'saved':'device');setScene('practice')
   }catch{setConnectError('Your saved work could not be loaded. Check the internet connection and try again.')}
   finally{setBusy(false)}
@@ -121,6 +133,7 @@ export default function Practice(){
   if(busy)return
   guestChosen.current=true
   const record=loadProgress<StudentRecord>(localKey(guestUser.uid))?.data??newRecord(guestUser,Date.now())
+  setHistory(loadProgress<History>(historyKey(guestUser.uid))?.data??{});setReviewing(null)
   setTeacher(false);setUser(guestUser);setRec(record);setView(Math.min(firstOpen(record),typeCount));setRuns({});setSave('device');setScene('practice')
  }
  async function signIn(){
@@ -136,9 +149,9 @@ export default function Practice(){
   if(!user.district){setSave(saveProgress(localKey(user.uid),next)?'device':'error');return}
   setSave('saving');backend?.save(user.uid,next,passedType).then(()=>setSave('saved')).catch(()=>setSave('error'))
  }
- function go(n:number){if(n===view||n>open)return;caret.current=null;setView(n);setScratch([]);setStamp('');if(rec){const next={...rec,current:n};setRec(next)}top.current?.scrollIntoView({block:'start',behavior:reducedMotion()?'auto':'smooth'})}
+ function go(n:number){if(n===view||n>open)return;caret.current=null;setReviewing(null);setView(n);setScratch([]);setStamp('');if(rec){const next={...rec,current:n};setRec(next)}top.current?.scrollIntoView({block:'start',behavior:reducedMotion()?'auto':'smooth'})}
  function setRun(change:Partial<Run>){setRuns(r=>({...r,[view]:{...(r[view]??freshRun(stat.tries)),...change}}))}
- function another(){setFound({left:false,right:false});setField('typed');caret.current=null;setRuns(r=>({...r,[view]:freshRun(stat.tries)}));setScratch([]);setStamp('')}
+ function another(){setReviewing(null);setFound({left:false,right:false});setField('typed');caret.current=null;setRuns(r=>({...r,[view]:freshRun(stat.tries)}));setScratch([]);setStamp('')}
  const hasProve=!!(q?.prove||q?.proveLine&&!equation),proving=run.stage==='prove'||run.checked
  const grid=q?.plot??(q?.prove&&proving?q.prove:undefined),nlOn=!!q?.proveLine&&!equation&&proving
  const answered=!!q&&(q.typed?!!run.typed.trim():run.selected>=0)
@@ -146,11 +159,14 @@ export default function Practice(){
  const firstStep=hasProve&&run.stage!=='prove'
  const graphsReady=found.left&&found.right
  const selectedCrossings=run.crossings??[]
- const checkReady=checkingGraph&&(calcState==='failed'
+ const namedXs=[run.left,run.right2].slice(0,selectedCrossings.length)
+ const checkReady=checkingGraph&&(graphPhase
+  ?calcState==='failed'||graphsReady&&(level>=2||!!run.noCrossings||selectedCrossings.length>0)
+  :calcState==='failed'
   ?run.noCrossings||!!run.left?.trim()
-  :graphsReady&&(run.noCrossings||selectedCrossings.length>0))
+  :graphsReady&&(run.noCrossings||selectedCrossings.length>0&&namedXs.every(v=>!!v?.trim())))
  function tapCrossing(calc:Calc,p:Pt){
-  if(!equation||!checkingGraph)return
+  if(!equation||!canTap)return
   const current=equationGraphsFound(equation,calc.getExpressions())
   if(!current.left||!current.right)return
   const distances=equation.intersections.map(point=>{
@@ -168,6 +184,7 @@ export default function Practice(){
    return
   }
   setRun({crossings:[...selectedCrossings,index],noCrossings:false,note:''})
+  if(!graphPhase){setField(selectedCrossings.length?'right':'left');setTab('keypad')}
  }
  function startCheck(){
   if(!equation||!ready)return
@@ -189,12 +206,26 @@ export default function Practice(){
    ?values.length===expected.length&&expected.every(p=>values.some(v=>v!==null&&Math.abs(v-p.x)<1e-5))
    :selectedCrossings.length===expected.length
   if(!proved){setRun({note:'Check again. Identify every x-value where the two sides have the same y-value.'});return}
+  if(calcState!=='failed'&&!run.noCrossings){
+   const named=namedXs.map(v=>parseTyped(v??''))
+   if(named.some((v,i)=>v===null||Math.abs(v-expected[selectedCrossings[i]].x)>1e-5)){setRun({note:'Not quite. In a point (x, y), the x-coordinate is the first number.'});return}
+  }
   grade()
+ }
+ /** Problems 2 and 3: graphing comes first, then the answer. */
+ function finishGraph(){
+  if(!equation||!checkReady)return
+  if(calcState!=='failed'){
+   const calc=calcRef.current,current=calc&&equationGraphsFound(equation,calc.getExpressions())
+   if(!current?.left||!current.right)return
+   if(level===1&&(run.noCrossings?equation.intersections.length>0:selectedCrossings.length!==equation.intersections.length)){setRun({note:'Check again. Tap every point where the two graphs meet. If they never meet, choose No intersection.'});return}
+  }
+  setRun({graphDone:true,note:''});setField('typed');setTab(q?.typed?'keypad':'scratch')
  }
 
  function check(){
   if(firstStep&&!run.checked){if(answered){if(q?.typed&&parseTyped(run.typed)===null){setRun({note:'Type your answer as a number, like -3 or 5/2.'});return}setRun({stage:'prove',pts:[],nl:blankLine(),note:''});setTab('scratch')}return}
-  if(equation){if(run.stage==='desmos')finishCheck();else startCheck();return}
+  if(equation){if(graphPhase)finishGraph();else if(graphFirst)grade();else if(run.stage==='desmos')finishCheck();else startCheck();return}
   grade()
  }
  function grade(){
@@ -207,7 +238,9 @@ export default function Practice(){
   const now=cloud?(backend?.now()??Date.now()):Date.now()
   const next:TypeStat={...stat,tries:stat.tries+1,correct:stat.correct+(own?1:0),helped:stat.helped+(right&&helped?1:0),missed:stat.missed+(right?0:1),hints:stat.hints+run.hints,dhints:stat.dhints+run.dhints,run:nextRun,best:Math.max(stat.best,nextRun),...(nowPass?{passedAt:now,triesToPass:stat.tries+1}:{})}
   const types={...rec.types,[view]:next},nextOpen=firstOpen({types}),record:StudentRecord={...rec,types,current:nowPass?Math.min(nextOpen,typeCount):view,updatedAt:now}
-  setRec(record);setRun({checked:true,right});persist(record,nowPass?view:undefined);touch()
+  setRec(record);setRun({checked:true,right,level});persist(record,nowPass?view:undefined);touch()
+  if(user){const kept:History={...history,[view]:[...(history[view]??[]),{version:run.version,typed:run.typed,selected:run.selected,right,helped,level,desmos,scratch,at:now}].slice(-KEEP_PAST)}
+   setHistory(kept);saveProgress(historyKey(user.uid),kept)}
   if(right)setStamp(`${view}-${run.version}`)
   if(own)setPop({n:view,at:Date.now()})
   if(nowPass){
@@ -219,8 +252,8 @@ export default function Practice(){
   else if(!right&&!already)setToast({kind:'miss',at:Date.now(),text:stat.run>0?'Keys reset. Same kind, new numbers.':'Not yet. Same kind, new numbers.'})
  }
  function keyIn(k:string){
-  if(run.checked)return
-  const f:Field=run.stage==='desmos'?(field==='typed'?'left':field):'typed',key=f==='typed'?'typed':f==='left'?'left':'right2'
+  if(run.checked||graphPhase)return
+  const f:Field=run.stage==='desmos'&&!graphPhase?(field==='typed'?'left':field):'typed',key=f==='typed'?'typed':f==='left'?'left':'right2'
   const el=fieldRefs[f].current,v=(run[key] as string|undefined)??'',focused=!!el&&document.activeElement===el
   const s0=focused?el.selectionStart??v.length:caret.current?.s??v.length,e0=focused?el.selectionEnd??v.length:caret.current?.e??v.length
   let next=v,at=s0
@@ -231,6 +264,15 @@ export default function Practice(){
   else{const ch=k==='−'?'-':k;next=(v.slice(0,s0)+ch+v.slice(e0)).slice(0,20);at=Math.min(next.length,s0+ch.length)}
   caret.current={s:at,e:at};if(next!==v)setRun({[key]:next,...(run.stage==='desmos'?{noCrossings:false}:{})})
   requestAnimationFrame(()=>{const box=fieldRefs[f].current;if(!box)return;box.focus({preventScroll:true});box.setSelectionRange(at,at)})
+ }
+ /** Teacher demo: put one type back to a fresh start (0 keys, not passed) so it plays exactly like a student's first visit. */
+ function resetType(){
+  if(!teacher||!rec||!user)return
+  const types={...rec.types};delete types[view]
+  const record={...rec,types,updatedAt:Date.now()};setRec(record);persist(record)
+  const kept={...history};delete kept[view];setHistory(kept);saveProgress(historyKey(user.uid),kept)
+  setReviewing(null);setFound({left:false,right:false});setField('typed');caret.current=null;setRuns(r=>({...r,[view]:freshRun(0)}));setScratch([]);setStamp('')
+  setToast({kind:'help',at:Date.now(),text:`Type ${view} reset. It now plays like a student's first try.`})
  }
  function report(){setFinishedAt(Date.now());setScene('report')}
 
@@ -282,25 +324,59 @@ export default function Practice(){
      </button>})}</nav></section>)}
    {toast&&<div key={toast.at} className={`xp-toast xp-toast-${toast.kind}`} role="status">{toast.text}</div>}
    <div className="eoc-workspace">
-    <section className="eoc-paper eoc-problem" aria-labelledby="xp-prompt">
+    {past&&pastQ&&reviewing!==null?<section className="eoc-paper eoc-problem xp-review" aria-labelledby="xp-review-title">
+     <div className="eoc-problem-head"><span className="eoc-qnum" data-no-translate>{view}</span><span className="eoc-chip">Earlier problem</span><span className="xp-review-count">{`${pasts.length-reviewing} of ${pasts.length}`}</span></div>
+     <h2 id="xp-review-title">{((pastQ.equationGraph??pastQ.check)&&past.level>=1?pastQ.prompt.replace(/^Solve:/,past.level===1?'Solve by graphing and finding the point of intersection:':'Solve by graphing:'):pastQ.prompt).split('\n').map((line,i)=><span key={i} className="eoc-line"><RichText text={line}/></span>)}</h2>
+     {pastQ.graph&&<div className="eoc-figure"><Graph spec={pastQ.graph}/></div>}
+     {pastQ.table&&<div className="eoc-table-wrap"><table className="eoc-table"><tbody>{pastQ.table.rowLabels.map((label,r)=><tr key={label}><th scope="row">{label}</th>{pastQ.table!.columns[r].map((v,c)=><td key={c} data-no-translate>{v}</td>)}</tr>)}</tbody></table></div>}
+     <div className={`eoc-feedback ${past.right?'eoc-feedback-right':'eoc-feedback-miss'}`}>
+      <strong>{past.right?(past.helped?'You got it right, with help.':'You got it right.'):'This one was not right.'}</strong>
+      {pastQ.typed?<p>Your answer: <b data-no-translate>{past.typed||'—'}</b>{!past.right&&<> · Correct answer: <b data-no-translate>{Number.isInteger(pastQ.typed.value)?pastQ.typed.value:Number(pastQ.typed.value.toFixed(4))}</b></>}</p>
+       :pastQ.choices.length>0&&past.selected>=0?<p>Your choice: <b>{`(${'ABCD'[past.selected]})`}</b> {pastQ.choices[past.selected]?.text&&<RichText text={pastQ.choices[past.selected].text??''}/>}{!past.right&&<> · Correct choice: <b>{`(${'ABCD'[pastQ.answer]})`}</b></>}</p>:null}
+     </div>
+     <p className="eoc-muted">Your Desmos graph and scratch work from this problem are in the tools. Look, but you cannot change them.</p>
+     <details className="eoc-solution" open><summary>Worked solution</summary>{pastQ.solution.map((t,i)=><p key={i}><RichText text={t}/></p>)}</details>
+     <div className="eoc-next">
+      {reviewing<pasts.length-1&&<button type="button" className="eoc-btn" onClick={()=>setReviewing(reviewing+1)}>◀ Earlier</button>}
+      {reviewing>0&&<button type="button" className="eoc-btn" onClick={()=>setReviewing(reviewing-1)}>Later ▶</button>}
+      <button type="button" className="eoc-btn eoc-btn-go eoc-btn-big" onClick={()=>setReviewing(null)}>Back to my problem →</button>
+     </div>
+    </section>
+    :<section className="eoc-paper eoc-problem" aria-labelledby="xp-prompt">
      <div className="eoc-problem-head"><span className="eoc-qnum" data-no-translate>{view}</span><span className="eoc-chip">{types[view-1].title}</span>
-      <span className="eoc-run xp-run" aria-label={passedHere?'Passed':`${Math.min(stat.run,passRun)} of 3 in a row`}>{passedHere?'Passed ✓':<>{[0,1,2].map(k=><Keyhole key={k} filled={stat.run>k}/>)}<small>{`${Math.min(stat.run,passRun)} of 3`}</small></>}</span></div>
-     <h2 id="xp-prompt">{q.prompt.split('\n').map((line,i)=><span key={i} className="eoc-line"><RichText text={line}/></span>)}</h2>
+      <span className="eoc-run xp-run" aria-label={passedHere?'Passed':`${Math.min(stat.run,passRun)} of 3 in a row`}>{passedHere?'Passed ✓':<>{[0,1,2].map(k=><Keyhole key={k} filled={stat.run>k}/>)}<small>{`${Math.min(stat.run,passRun)} of 3`}</small></>}</span>
+      {pasts.length>0&&<button type="button" className="eoc-btn eoc-btn-small xp-earlier" onClick={()=>{setReviewing(0);setTab('desmos')}}>◀ Earlier problem</button>}
+      {teacher&&(stat.tries>0||passedHere)&&<button type="button" className="eoc-btn eoc-btn-small xp-earlier" onClick={resetType} title="Teacher only">↺ Reset this type</button>}</div>
+     <h2 id="xp-prompt">{(graphFirst?q.prompt.replace(/^Solve:/,level===1?'Solve by graphing and finding the point of intersection:':'Solve by graphing:'):q.prompt).split('\n').map((line,i)=><span key={i} className="eoc-line"><RichText text={line}/></span>)}</h2>
      {q.graph&&<div className="eoc-figure"><Graph spec={q.graph}/></div>}
      {q.table&&<div className="eoc-table-wrap"><table className="eoc-table"><tbody>{q.table.rowLabels.map((label,r)=><tr key={label}><th scope="row">{label}</th>{q.table!.columns[r].map((v,c)=><td key={c} data-no-translate>{v}</td>)}</tr>)}</tbody></table></div>}
      <div className="eoc-answer-area">
       {q.plot?<><p className="xp-plot-how"><RichText text={q.plot.instructions}/></p><PlotGrid plot={q.plot} points={run.pts} onChange={pts=>setRun({pts})} checked={run.checked} disabled={false}/></>
        :q.typed?<label className="eoc-typed"><span><RichText text={`$${q.typed.label.replace(/=$/,'').trim()}$`}/> =</span>
-        <input ref={fieldRefs.typed} value={run.typed} disabled={run.checked||run.stage==='desmos'||run.stage==='prove'} inputMode="none" onFocus={()=>{setTab('keypad');setField('typed')}} onSelect={e=>{caret.current={s:e.currentTarget.selectionStart??0,e:e.currentTarget.selectionEnd??0}}} autoComplete="off" spellCheck={false} maxLength={20} placeholder="Tap here, then use the keypad" aria-label="Your answer"
+        <input ref={fieldRefs.typed} value={run.typed} disabled={run.checked||run.stage==='desmos'||run.stage==='prove'||graphPhase} inputMode="none" onFocus={()=>{setTab('keypad');setField('typed')}} onSelect={e=>{caret.current={s:e.currentTarget.selectionStart??0,e:e.currentTarget.selectionEnd??0}}} autoComplete="off" spellCheck={false} maxLength={20} placeholder="Tap here, then use the keypad" aria-label="Your answer"
          className={run.checked?(run.right?'eoc-right':'eoc-wrong'):''} onChange={e=>setRun({typed:e.target.value})} onKeyDown={e=>{if(e.key==='Enter')check()}}/>{q.typed.unit&&<span>{q.typed.unit}</span>}</label>
-       :<div className={`eoc-choices ${q.choices.some(c=>c.graph?.kind==='plane')?'eoc-choices-graphs':''}`}>{q.choices.map((c,i)=><button key={`${q.id}-${i}`} type="button" disabled={run.checked||run.stage==='desmos'} aria-pressed={run.selected===i}
+       :<div className={`eoc-choices ${q.choices.some(c=>c.graph?.kind==='plane')?'eoc-choices-graphs':''}`}>{q.choices.map((c,i)=><button key={`${q.id}-${i}`} type="button" disabled={run.checked||run.stage==='desmos'||graphPhase} aria-pressed={run.selected===i}
          className={`eoc-choice ${run.checked?(i===q.answer?'eoc-right':i===run.selected?'eoc-wrong':'eoc-dim'):run.selected===i?'eoc-picked':''}`} onClick={()=>{if(run.stage!=='prove')setRun({selected:i})}}>
          <b className="eoc-letter" aria-hidden="true">{'ABCD'[i]}</b><span className="eoc-choice-body">{c.graph?<Graph spec={c.graph} small/>:<RichText text={c.text??''}/>}</span></button>)}</div>}
       {stampOn&&<CorrectStamp key={stamp}/>}
      </div>
      {q.prove&&grid&&<div className="xp-prove"><p className="xp-plot-how"><RichText text={q.prove.instructions}/></p><PlotGrid plot={q.prove} points={run.pts} onChange={pts=>setRun({pts})} checked={run.checked} disabled={false}/>{!run.checked&&<button type="button" className="eoc-btn eoc-btn-small" onClick={()=>setRun({stage:undefined,pts:[]})}>Change my answer</button>}</div>}
      {q.proveLine&&nlOn&&<div className="xp-prove"><p className="xp-plot-how"><RichText text={q.proveLine.instructions}/></p><NumberLineInput value={run.nl??blankLine()} onChange={nl=>setRun({nl})} answer={q.proveLine.answer} checked={run.checked}/>{!run.checked&&<button type="button" className="eoc-btn eoc-btn-small" onClick={()=>setRun({stage:undefined,nl:blankLine()})}>Change my answer</button>}</div>}
-     {checkingGraph&&equation&&<section className="xp-check" aria-label="Check your answer in Desmos">
+     {graphPhase&&equation&&<section className="xp-check" aria-label="Solve by graphing">
+      <h3>{level===1?'Solve by graphing. Find the point of intersection.':'Solve by graphing.'}</h3>
+      {level===1&&<p>Graph the left side and the right side of the equation, each as its own <i>y</i> = equation. Then tap every point of intersection.</p>}
+      <ul className="xp-graph-ticks">
+       <li className={found.left?'xp-done':''}>Left side{found.left&&<span className="xp-tick">✓ Graphed</span>}</li>
+       <li className={found.right?'xp-done':''}>Right side{found.right&&<span className="xp-tick">✓ Graphed</span>}</li>
+      </ul>
+      {level===1&&selectedCrossings.length>0&&<p role="status"><strong>Intersections marked:</strong> {selectedCrossings.map(i=>{const p=equation.intersections[i];return `(${Number(p.x.toFixed(3))}, ${Number(p.y.toFixed(3))})`}).join(', ')}</p>}
+      {calcState==='failed'&&<p>Desmos could not load. Solve it on scratch paper, then press Done.</p>}
+      <div className="eoc-help-buttons">
+       <button type="button" className="eoc-btn eoc-btn-small eoc-btn-desmos" onClick={()=>setTab('desmos')}>Open Desmos</button>
+       {level===1&&<button type="button" className="eoc-btn eoc-btn-small" disabled={!graphsReady&&calcState!=='failed'} aria-pressed={!!run.noCrossings} onClick={()=>setRun({noCrossings:!run.noCrossings,crossings:[],note:''})}>No intersection</button>}
+      </div>
+     </section>}
+     {checkingGraph&&!graphPhase&&equation&&<section className="xp-check" aria-label="Check your answer in Desmos">
       <h3>Graph both sides. Find where they meet.</h3>
       <ol>
        <li className={found.left?'xp-done':''}><RichText text={`In the **Desmos** tab, type $y = ${equation.lhsTex}$.`}/>{found.left&&<span className="xp-tick">✓ Graphed</span>}</li>
@@ -311,6 +387,11 @@ export default function Practice(){
        const p=equation.intersections[i]
        return `(${Number(p.x.toFixed(3))}, ${Number(p.y.toFixed(3))})`
       }).join(', ')}</p>}
+      {selectedCrossings.length>0&&calcState!=='failed'&&<div className="xp-big-idea">
+       <p><strong>Big idea:</strong> at a point of intersection, both sides have the <b>same y-value</b>. So the <b>x-coordinate</b> of that point is the number x has to be to make the two sides equal. It is the solution.</p>
+       <div className="xp-sides">{selectedCrossings.map((c,i)=>{const side=i===0?'left':'right',key=i===0?'left':'right2',label=selectedCrossings.length>1?`x-coordinate of intersection ${i+1}`:'What is the x-coordinate of the point of intersection?'
+        return <label key={c} className="eoc-typed"><span>{label}</span><input ref={fieldRefs[side]} value={run[key]??''} inputMode="none" onFocus={()=>{setTab('keypad');setField(side)}} onChange={e=>setRun({[key]:e.target.value})} onKeyDown={e=>{if(e.key==='Enter')check()}} autoComplete="off" maxLength={20} aria-label={label}/></label>})}</div>
+      </div>}
       {calcState==='failed'&&<div>
        <p>Desmos could not load. Use scratch paper to find the x-values that make both sides equal, then enter them here.</p>
        <div className="xp-sides">
@@ -325,7 +406,7 @@ export default function Practice(){
       <button type="button" className="eoc-btn eoc-btn-small" onClick={()=>{setRun({stage:undefined,note:''});setField('typed')}}>Change my answer</button>
      </section>}
      {run.note&&!run.checked&&<p role="alert" className="eoc-error">{run.note}</p>}
-     {!run.checked&&<div className="eoc-actions"><button type="button" className="eoc-btn eoc-btn-go eoc-btn-big" disabled={equation&&run.stage==='desmos'?!checkReady:firstStep?!answered:!ready} onClick={check}>{equation?(run.stage==='desmos'?'Finish check':'Check it in Desmos →'):firstStep?'Next: prove it on the graph →':'Check answer'}</button></div>}
+     {!run.checked&&<div className="eoc-actions"><button type="button" className="eoc-btn eoc-btn-go eoc-btn-big" disabled={equation&&(graphPhase||run.stage==='desmos')?!checkReady:firstStep?!answered:!ready} onClick={check}>{equation?(graphPhase?(level===1?'Done: I found the intersection →':'Done graphing →'):graphFirst?'Check answer':run.stage==='desmos'?'Finish check':'Check it in Desmos →'):firstStep?'Next: prove it on the graph →':'Check answer'}</button></div>}
      {!run.checked&&<section className="eoc-help" aria-label="Help">
       {q.hints.slice(0,run.hints).map((h,i)=><p key={i}><b>{`Hint ${i+1}.`}</b> <RichText text={h}/></p>)}
       {(q.desmosHints??[]).slice(0,run.dhints).map((h,i)=><p key={`d${i}`} className="eoc-desmos-hint"><b>{`Desmos hint ${i+1}.`}</b> <RichText text={h}/></p>)}
@@ -349,10 +430,10 @@ export default function Practice(){
        :passedHere&&allDone?<><button type="button" className="eoc-btn eoc-btn-go eoc-btn-big" onClick={report}>Get completion record →</button><button type="button" className="eoc-btn" onClick={another}>Practice this type more</button></>
        :<button type="button" className="eoc-btn eoc-btn-go eoc-btn-big xp-next-same" onClick={another}><span>Next problem</span><small>{`same type · key ${Math.min(stat.run,passRun)+1} of 3`}</small></button>}
      </div>}
-    </section>
-    <Tools tab={tab} onTab={setTab} readOnly={false} revision={0} desmos={desmos} onDesmos={setDesmos} problemLatex={undefined}
-     scratch={scratch} onScratch={setScratch} scratchKey={`${view}-${run.version}`} typedLabel={q.typed?.label} answerLocked={run.checked} onDesmosCalc={c=>{calcRef.current=c;setCalcState(c?'ready':'failed')}}
-     onDesmosGraphTap={checkingGraph?tapCrossing:undefined} onAnswerKey={keyIn} onCheck={check} canCheck={equation&&run.stage==='desmos'?checkReady:firstStep?answered:ready} rule={types[view-1].rule} keypadOffNote={grid||nlOn?'This problem is graphed: tap points on the grid. Need to calculate? Use the Desmos tab.':undefined}
+    </section>}
+    <Tools tab={tab} onTab={setTab} readOnly={!!past} revision={0} desmos={past?past.desmos:desmos} onDesmos={past?()=>{}:setDesmos} problemLatex={undefined}
+     scratch={past?past.scratch:scratch} onScratch={past?()=>{}:setScratch} scratchKey={past?`past-${view}-${past.version}`:`${view}-${run.version}`} typedLabel={q.typed?.label} answerLocked={run.checked} onDesmosCalc={c=>{calcRef.current=c;setCalcState(c?'ready':'failed');setCalcGen(n=>n+1)}}
+     onDesmosGraphTap={canTap&&reviewing===null?tapCrossing:undefined} onAnswerKey={keyIn} onCheck={check} canCheck={equation&&(graphPhase||run.stage==='desmos')?checkReady:firstStep?answered:ready} rule={types[view-1].rule} keypadOffNote={grid||nlOn?'This problem is graphed: tap points on the grid. Need to calculate? Use the Desmos tab.':undefined}
      save={<div className="eoc-save"><h3>Your progress</h3><p className="eoc-save-name" data-no-translate>{user?.name}</p><p data-no-translate>{user?.email}</p>
       <dl><div><dt>Types passed</dt><dd>{`${passed}/${typeCount}`}</dd></div><div><dt>Due</dt><dd>{dueLabel}</dd></div></dl>
       <p className="eoc-muted">{cloud?'Every answer is saved to your teacher’s secure database. Sign in with the same school account on any device to continue.':'Your work is saved only on this device for 7 days and is not sent to your teacher.'}</p>
