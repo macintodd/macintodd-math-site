@@ -1,3 +1,9 @@
+## ACT Training Day 1 (beta) · December 18, 2026
+
+- Teacher request: lesson-based ACT prep widgets ("Training Days") with a warm-up and ACT-interface practice; Skills 1–5 and 6–10 stay unchanged. New `/apps/beta/act-training-1` (Lesson 1, linear equations in context), shared engine `src/app/apps/beta/act-training/`, generator `src/lib/act-training-day1.ts`, Spanish `src/lib/act-training-spanish.ts` (hooked into `beta-spanish.ts`). Details: `docs/act-training.md`.
+- Registered in practice-apps (ACT category, beta only, not listed) with a card preview. Local-only; no MathBoard bridge or Firebase.
+- Validation: typecheck, lint, check:content, production build, test-act-training (2,736 questions), test-act-training-browser at 1180×820 and 768×1024, test-app-directory, test-app-previews, test-beta-spanish. Desmos could not load in the sandbox (network); the window itself was dragged and resized.
+
 ## 1st Semester Extra Practice (beta) · December 17, 2026
 
 ## Semester 1 Extra Practice equation graphs
