@@ -1,6 +1,6 @@
 # PreACT Practice Lab · Skills 1–5 (Beta)
 
-Look (December 16, 2026): first of the PreACT "March Madness" review widgets, one per group of five PreACT questions (this is Round 1). Shared look in `src/app/apps/beta/act-review/`: EOC-style scoreboard strip, tap-to-jump skill buttons whose three blue stars become a big gold star, answers under the question, folder tabs Desmos / Scratch paper / Save, CORRECT stamp, gold-star banner and shape bursts. The language buttons sit in the title row.
+Look (December 16, 2026): first of the PreACT "March Madness" review widgets, one per group of five PreACT questions (this is Round 1). Shared look in `src/app/apps/beta/act-review/`: EOC-style scoreboard strip, tap-to-jump skill buttons whose three blue stars become a big gold star, answers under the question, folder tabs Desmos / Scratch paper / Hoop Shot / Save (December 17: each correct answer earns a Hoop Shot; see docs/hoop-shot.md), CORRECT stamp, gold-star banner and shape bursts. The language buttons sit in the title row.
 
 Route `/apps/beta/preact-five`, ACT category metadata, Beta/All visibility only. This is a prototype of five parallel question types, not a copy of the supplied assessment. No source scans, test wording or original diagrams are published.
 

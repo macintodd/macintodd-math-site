@@ -200,6 +200,7 @@ let HC = 0, CR = 6;                                      // center circle x and 
 let XC = 16, WALLZ = -28, ZN = 40;
 function resize() {
   const r = cv.getBoundingClientRect(); DPR = Math.min(2, window.devicePixelRatio || 1);
+  if (r.width < 2 || r.height < 2) return; // hidden widget tab: keep the last size until the court is shown again
   W = r.width; H = r.height; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   S = Math.min(W / 28, H / (VH + BAND)); FLOOR = Math.max(H - 7 * S, Math.min(H - BAND * S, (VH + 0.6) * S)); XL = VW - W / S; XC = VW - W / (2 * S);
   ZN = CAM_D * (1 - CAM_H * S / (H - FLOOR + CAM_H * S)) / ZK + 1; // depth at the bottom edge
@@ -231,7 +232,7 @@ function buildBg() {
   }
   b.globalAlpha = 1;
   for (let i = 0; i < 40; i++) { b.fillStyle = `rgba(255,255,230,${0.2 + rnd() * 0.5})`; b.beginPath(); b.arc(rnd() * W, crowdBot * (0.1 + rnd() * 0.8), 0.6 + rnd() * 1.4, 0, 7); b.fill(); }
-  g = b.createRadialGradient(W * 0.6, -wallY * 0.2, 10, W * 0.6, -wallY * 0.2, wallY * 1.3); g.addColorStop(0, 'rgba(255,240,200,.28)'); g.addColorStop(1, 'rgba(255,240,200,0)');
+  g = b.createRadialGradient(W * 0.6, -wallY * 0.2, 10, W * 0.6, -wallY * 0.2, Math.max(20, wallY * 1.3)); g.addColorStop(0, 'rgba(255,240,200,.28)'); g.addColorStop(1, 'rgba(255,240,200,0)');
   b.fillStyle = g; b.fillRect(0, 0, W, wallY);
   // ad boards along the far wall
   b.fillStyle = '#10162e'; b.fillRect(0, crowdBot, W, wallH);
@@ -479,8 +480,9 @@ cv.addEventListener('pointerup', e => {
 
 // ---------- drawing ----------
 function draw() {
+  if (!bgCanvas) return; // not sized yet (hidden widget tab)
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  if (bgCanvas) ctx.drawImage(bgCanvas, 0, 0, W, H); else { ctx.fillStyle = '#111'; ctx.fillRect(0, 0, W, H); }
+  ctx.drawImage(bgCanvas, 0, 0, W, H);
   // track on the right edge the hoop slides along
   const tX = sx(BOARD_X + BOARD_W + 0.35);
   ctx.fillStyle = '#3c4250'; ctx.fillRect(tX, sy(VH), S * 0.35, FLOOR - sy(VH));

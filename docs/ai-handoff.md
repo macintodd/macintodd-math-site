@@ -18,6 +18,16 @@
 - Shared code touched without behavior change: `eocGenerator` export in `src/lib/eoc-a2-review.ts`; optional `keypadOffNote` and `onDesmosCalc` props in the EOC review's `Tools.tsx`.
 - Validation: typecheck, lint, check:content, new `scripts/test-s1-extra-practice.mjs` (19,200 problems + report), test-app-directory, test-app-previews, test-scorecards, test-eoc-a2-review, production build (passes on retry after the known SecurityFatalError). Playwright with a mocked backend: sign-in, type 1 three in a row with the Desmos check (by-hand path; desmos.com is blocked in the cloud session), a miss, type 21 prove-it line, type 26 wrong vertex arrow, type 5 number line, type 17 points, type 30 vertex miss, phone width without overflow, teacher report. `test-widget-cards` fails identically on main (pre-existing). Live Firebase and Google sign-in not testable here.
 
+## Hoop Shot tab in PreACT Skills 1–5 and 6–10 · December 17, 2026
+
+- Teacher asked for the basketball game inside both ACT widgets so students get a shot after each correct answer.
+- Shared `src/app/apps/beta/act-review/HoopShotPanel.tsx`: a Hoop Shot folder tab (Desmos / Scratch paper / Hoop Shot / Save) holding the `?embed=1` game in an iframe that stays mounted, so its scoreboard keeps counting. Messages are same-origin only; an award sent before the game loads is queued.
+- Every correct answer: CORRECT stamp first, then after 1.3 s the widget switches to the Hoop Shot tab, the question steps aside so the court gets the full width (zones 4–5 fit on an iPad) and the shot clock starts. After the shot (make, miss or shot clock) and its 2.3 s splash, the widget returns to the question and the student's previous tab. Tapping another tab during a shot ends the full-width view; an unused shot runs out on the shot clock.
+- Game points are not part of the grade or the saved progress, and nothing is uploaded. The game's text stays English in Español mode (tab name "Hoop Shot" kept as a name).
+- Game fixes for widget use (`public/games/hoop-shot/index.html`): skip resizing/drawing while the tab is hidden (zero size), and clamp one background glow radius that went negative at very short heights.
+- Validation: typecheck, lint (2 existing warnings), check:content, all 57 CI test steps, production build; scripts/test-preact-five-browser.cjs now checks a shot is awarded after each correct answer (passes with the Desmos step skipped, Desmos is blocked in the cloud sandbox); Playwright 1024×768 and 390×844 (Spanish) shot walkthroughs for 1–5 and a 1024×768 award check for 6–10, no page errors, no horizontal overflow.
+- Deployment: branch `claude/project-thread-2k61iy`, PR open for the teacher, not merged.
+
 ## Site checks fixed, PreACT in ACT, Skills 6–10 redesign · December 17, 2026
 
 - Teacher request (Dec 16, 9:21 PM): fix the old point-slope test, publish both PreACT widgets in the ACT section, Hoop Shot in Games (done by the Hoop Shot thread, PR #5), redo 6–10 like 1–5 and publish.
