@@ -1,5 +1,11 @@
 ## 1st Semester Extra Practice (beta) · December 17, 2026
 
+## Semester 1 Extra Practice guest access
+
+- The student start screen now offers Practice as guest. It opens without waiting for Firebase, uses the usual practice flow, and keeps guest progress in a separate browser-only save. Guest activity never appears in the teacher report. Google sign-in remains available.
+- Verified TSX compilation and exercised guest entry, answer grading and browser-only saving with a mocked UI and no Firebase backend. Feature commit: `f7f29a8`.
+
+
 - Teacher request: make-up widget for students with 50–59% in semester 1, due January 8, 2027. New `/apps/beta/s1-extra-practice` + teacher report `/teacher`. Details, rules and setup steps: `docs/s1-extra-practice.md`.
 - 30 types in teaching order, locked order, 3 in a row with no hint and no Desmos hint, no Streak Savers, keyholes on each type button, same-type popups. "Prove it" steps (touch grid, touch number line, Desmos side check on 1–3) added at the teacher's request so answers alone are not enough.
 - Google sign-in in card-clash-ccb27 (Realtime Database). Teacher-approved exception to the no-names rule for dps61 accounts only; other accounts save on the device. New rules in `docs/apcalc-survey.rules.json` (`extraPractice`, `extraPracticeTeachers`): **teacher must publish them, enable the Google provider, and add their uid to `extraPracticeTeachers`**.
