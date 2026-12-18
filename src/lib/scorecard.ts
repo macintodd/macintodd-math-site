@@ -17,6 +17,7 @@ const skills:Record<string,string>={
  'beta/ap-precalc-tower-climb':'Review AP Precalculus 1.1–1.12 by topic: rates of change, polynomial and rational functions, and transformations.',
  'beta/ap-precalc-eoc-review':'Review every AP Precalculus semester 1 final concept: polynomial and rational functions, zeros, asymptotes, end behavior, transformations and rates of change.',
  'beta/precalc-final-review':'Review every precalculus semester 1 final concept: lines, piecewise functions, domain, rate of change, parent functions, transformations, compositions and inverses.',
+ 'beta/s1-extra-practice':'Show you can do the fundamentals of every semester 1 topic: equations, inequalities, absolute value, functions, lines, transformations and parabolas.',
  'beta/eoc-algebra-2-review':'Review every semester 1 final concept: equations, inequalities, absolute value, formulas, lines, functions, transformations and parabolas.',
  'beta/rational-test-review':'Analyze rational functions (Topics 1.7–1.11): asymptotes, holes, zeros, limits from graphs and algebra, rate of change and sign-chart inequalities.',
  'beta/unit-1b-day-2-test-practice':'Write linear equations from slopes, graphs and points, and use a linear cost model.',

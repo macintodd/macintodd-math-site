@@ -116,6 +116,119 @@
           }
         }
       }
+    },
+    "extraPracticeTeachers": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
+      }
+    },
+    "extraPractice": {
+      "$term": {
+        ".read": "auth != null && root.child('extraPracticeTeachers').child(auth.uid).val() === true",
+        ".write": "auth != null && root.child('extraPracticeTeachers').child(auth.uid).val() === true",
+        "students": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.email.matches(/^[^@ ]+@dps61\\.(net|org)$/i)",
+            ".validate": "newData.hasChildren(['name','email','startedAt','updatedAt','current','seed'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 120"
+            },
+            "email": {
+              ".validate": "newData.val() === auth.token.email"
+            },
+            "startedAt": {
+              ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+            },
+            "updatedAt": {
+              ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+            },
+            "finishedAt": {
+              ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+            },
+            "current": {
+              ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 31 && newData.val() % 1 === 0"
+            },
+            "seed": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4294967296"
+            },
+            "reflections": {
+              "confidence": {
+                ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5"
+              },
+              "difficulty": {
+                ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5"
+              },
+              "$other": {
+                ".validate": false
+              }
+            },
+            "types": {
+              "$n": {
+                ".validate": "$n.matches(/^([1-9]|[12][0-9]|30)$/) && newData.hasChildren(['tries','correct','helped','missed','hints','dhints','run','best'])",
+                "tries": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000 && newData.val() % 1 === 0"
+                },
+                "correct": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000 && newData.val() % 1 === 0"
+                },
+                "helped": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000 && newData.val() % 1 === 0"
+                },
+                "missed": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000 && newData.val() % 1 === 0"
+                },
+                "hints": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000 && newData.val() % 1 === 0"
+                },
+                "dhints": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000 && newData.val() % 1 === 0"
+                },
+                "run": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000 && newData.val() % 1 === 0"
+                },
+                "best": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000 && newData.val() % 1 === 0"
+                },
+                "triesToPass": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000 && newData.val() % 1 === 0"
+                },
+                "passedAt": {
+                  ".validate": "newData.isNumber() && (newData.val() === data.val() || (newData.val() <= now && newData.val() >= now - 600000 && newData.parent().child('best').val() >= 3))"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "sessions": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            "$sid": {
+              ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.email.matches(/^[^@ ]+@dps61\\.(net|org)$/i)",
+              ".validate": "newData.hasChildren(['start','last'])",
+              "start": {
+                ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+              },
+              "last": {
+                ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+              },
+              "end": {
+                ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
