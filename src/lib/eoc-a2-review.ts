@@ -15,7 +15,9 @@ export type RuleId='inequality'|'lines'|'parallel'|'absolute'|'literal'|'functio
 export type Question={n:number;id:string;prompt:string;givens:string[];graph?:GraphSpec;table?:Table;choices:Choice[];answer:number;
  typed?:{value:number;label:string;unit?:string};hints:string[];solution:string[];desmos?:string[];rule:RuleId
  /** Steps for checking or solving with Desmos (none for questions 3 and 4). */
- desmosHints?:string[]}
+ desmosHints?:string[]
+ /** Graphs and crossings for the absolute-value equation. */
+ equationGraph?:{lhsTex:string;rhsTex:string;intersections:PlanePoint[]}}
 
 export const eocTitle='EOC 1st Semester Algebra 2 Review 2026'
 export const eocSlug='beta/eoc-algebra-2-review'
@@ -225,7 +227,8 @@ function q9(r:Rng):Omit<Question,'n'|'id'>{
  const a=pick(r,[1,2,3]),b=nonzero(r,-6,6),c=nonzero(r,-9,9),mode=pick(r,['two','two','none','one'] as const),m=int(r,1,8)
  const d=mode==='two'?m+c:mode==='none'?c-m:c
  const v=(num:number)=>fracTex(num,a),pairText=(p:number,q:number)=>{const [s,t]=[p/a,q/a].sort((x,y)=>x-y);return `$x = ${fracTex(Math.round(s*a),a)}, ${fracTex(Math.round(t*a),a)}$`}
- const lhs=`${absTex(`${term(a)}${signed(b)}`)}${signed(c)} = ${d}`
+ const left=`${absTex(`${term(a)}${signed(b)}`)}${signed(c)}`
+ const lhs=`${left} = ${d}`
  const T=(t:string):Choice=>({text:t})
  let list:Choice[]
  if(mode==='two')list=[T(pairText(m-b,-m-b)),T(pairText(m+b,-m+b)),T(`$x = ${v(m-b)}$ only`),T('No solution')]
@@ -233,6 +236,7 @@ function q9(r:Rng):Omit<Question,'n'|'id'>{
  else list=[T(`$x = ${v(-b)}$`),T(pairText(-b,b)),T('No solution'),T('All real numbers')]
  const {choices,answer}=place(r,list)
  return {prompt:`Solve: $${lhs}$`,givens:[],choices,answer,rule:'absolute',
+  equationGraph:{lhsTex:left,rhsTex:String(d),intersections:(mode==='none'?[]:mode==='one'?[-b/a]:[(m-b)/a,(-m-b)/a]).map(x=>({x,y:d}))},
   desmosHints:[`Type the equation into Desmos exactly as written: $${lhs}$. Use the $|a|$ key for the absolute value bars.`,'Look at what Desmos draws, and read where each line crosses the x-axis. Those x-values are the solutions. If Desmos draws nothing, think about what that means.'],
   hints:[`Isolate the absolute value first: ${c>0?'subtract':'add'} ${Math.abs(c)} on both sides.`,'An absolute value can never be negative. If it equals a positive number, write two equations (positive and negative). If it equals 0, there is one equation.'],
   solution:[`$${absTex(`${term(a)}${signed(b)}`)} = ${d-c}$`,

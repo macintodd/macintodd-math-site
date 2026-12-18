@@ -1,5 +1,11 @@
 ## 1st Semester Extra Practice (beta) · December 17, 2026
 
+## Semester 1 Extra Practice equation graphs
+
+- Types 1–3, 10 and 11 now verify solving an equation by graphing both sides in Desmos and selecting the crossings, including no-intersection cases. If Desmos fails to load, use scratch work and enter the solution x-values. The formula rearrangement and inequality tasks retain their own proof steps.
+- Verified 1,500 generated graph cases and transpiled all changed modules.
+
+
 ## Semester 1 Extra Practice guest access
 
 - The student start screen now offers Practice as guest. It opens without waiting for Firebase, uses the usual practice flow, and keeps guest progress in a separate browser-only save. Guest activity never appears in the teacher report. Google sign-in remains available.
