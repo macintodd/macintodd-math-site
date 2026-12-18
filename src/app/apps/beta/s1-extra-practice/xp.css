@@ -90,3 +90,14 @@
 
 /* Teacher accounts see every type unlocked. */
 .xp-teacher-note{display:block;font-size:.8rem;font-weight:700;color:#9a4b12}
+
+/* Solve by graphing: the big idea after tapping an intersection, and the graph ticks on problems 2–3. */
+.xp-big-idea{margin:.8rem 0;padding:.7rem .9rem;border:2px dashed #c8912e;border-radius:12px;background:#fff7e3}
+.xp-big-idea p{margin:0 0 .5rem}
+.xp-graph-ticks{list-style:none;padding:0;margin:.4rem 0;display:flex;gap:1.2rem;flex-wrap:wrap}
+.xp-graph-ticks li{font-weight:700;color:#5a6577}
+.xp-graph-ticks li.xp-done{color:#1d6b3a}
+/* Looking back at an earlier problem of the same type. */
+.xp-earlier{padding:4px 10px}
+.xp-review{border-style:dashed}
+.xp-review-count{margin-left:auto;font-weight:700;color:#5a6577}

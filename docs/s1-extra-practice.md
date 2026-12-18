@@ -18,13 +18,15 @@ Teacher request: make students do the work, so an answer alone (for example from
 
 | Types | Step |
 |---|---|
-| 1–3, 10–11 | Solve first, then graph each side as a separate y equation in Desmos. Tap each crossing, or choose No intersection. When Desmos fails to load, enter the solution x-values from scratch work. |
+| 1–3, 10–11 | Help fades across the 3 in a row (teacher request, Dec 18). Problem 1 (0 keys): solve, then graph each side as its own y equation, tap each crossing (or No intersection), read a "big idea" note and type the x-coordinate of each crossing. Problem 2 (1 key): prompt says "Solve by graphing and finding the point of intersection": graph and tap first, then answer. Problem 3 (2 keys, or a passed type): "Solve by graphing": graph both sides (Open Desmos button, no tap), then answer. When Desmos fails to load, problem 1 takes the x-values from scratch work and problems 2–3 skip the graph step. |
 | 5, 6, 8, 9, 12, 13 | After choosing, graph the answer on a touch number line (dots open/closed, shading). |
 | 17 | After typing the slope, plot both points. |
 | 18, 21, 22, 23 | Plot 2 points on the line. |
 | 19, 20, 27, 29 | The answer itself is plotted (lines: 2 points; absolute value/quadratic: vertex + a point each side). |
 | 26 | After choosing the description, plot g(x): vertex + a point each side. |
 | 30 | After typing the answer, plot the vertex. |
+
+**Earlier problem:** every checked problem's question, answer, Desmos state and scratch strokes are kept on the device (local-progress key `<slug>.<uid>.earlier`, last 3 per type, never sent to Firebase). The "◀ Earlier problem" button shows them read-only so students can see how they graphed it.
 
 When a curve's vertex is missed, an arrow points to the correct vertex. Intersection taps are checked by comparing a graph tap with the expected crossing in screen coordinates using the Desmos API. The teacher was told none of this makes AI use impossible.
 
