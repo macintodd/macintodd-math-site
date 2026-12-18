@@ -64,9 +64,11 @@ export default function Practice(){
  const sessionId=useRef<string|null>(null),caret=useRef<{s:number;e:number}|null>(null),top=useRef<HTMLDivElement>(null),lastTouch=useRef(0)
 
  const guestChosen=useRef(false)
+ /** Teacher accounts (extraPracticeTeachers in Firebase) can open every type to review it. */
+ const [teacher,setTeacher]=useState(false)
  const isGuest=user?.uid===guestUser.uid
  const cloud=!!user?.district
- const open=rec?firstOpen(rec):1,passed=passedCount(rec),allDone=passed===typeCount
+ const open=teacher?typeCount:rec?firstOpen(rec):1,passed=passedCount(rec),allDone=passed===typeCount
  const stat:TypeStat=rec?.types[view]??freshStat(),run=runs[view]??freshRun(stat.tries)
  const q=scene==='practice'&&rec?xpQuestion(view,rec.seed,run.version):null
 
@@ -110,6 +112,7 @@ export default function Practice(){
    if(u.district){r=await b.load(u.uid);sessionId.current=await b.startSession(u.uid);lastTouch.current=Date.now()}
    else r=loadProgress<StudentRecord>(localKey(u.uid))?.data??null
    const fresh=r??newRecord(u,b.now());fresh.types??={}
+   setTeacher(u.district?await b.isTeacher(u.uid):false)
    setUser(u);setRec(fresh);setView(Math.min(firstOpen(fresh),typeCount));setRuns({});setSave(u.district?'saved':'device');setScene('practice')
   }catch{setConnectError('Your saved work could not be loaded. Check the internet connection and try again.')}
   finally{setBusy(false)}
@@ -118,7 +121,7 @@ export default function Practice(){
   if(busy)return
   guestChosen.current=true
   const record=loadProgress<StudentRecord>(localKey(guestUser.uid))?.data??newRecord(guestUser,Date.now())
-  setUser(guestUser);setRec(record);setView(Math.min(firstOpen(record),typeCount));setRuns({});setSave('device');setScene('practice')
+  setTeacher(false);setUser(guestUser);setRec(record);setView(Math.min(firstOpen(record),typeCount));setRuns({});setSave('device');setScene('practice')
  }
  async function signIn(){
   if(!backend||busy)return
@@ -126,7 +129,7 @@ export default function Practice(){
   try{const u=await backend.signIn();setBusy(false);await enter(backend,u)}
   catch(e){setBusy(false);const code=(e as {code?:string})?.code??'';setConnectError(code.includes('popup-closed')||code.includes('cancelled')?'Sign-in was closed before it finished. Try again.':code.includes('popup-blocked')?'The browser blocked the sign-in window. Allow pop-ups for this site, then try again.':'Google sign-in did not work. If your school account is blocked, tell your teacher.')}
  }
- async function signOut(){touch(true);sessionId.current=null;try{if(!isGuest)await backend?.signOut()}catch{}setUser(null);setRec(null);setRuns({});setScene('signin')}
+ async function signOut(){touch(true);sessionId.current=null;try{if(!isGuest)await backend?.signOut()}catch{}setUser(null);setTeacher(false);setRec(null);setRuns({});setScene('signin')}
 
  function persist(next:StudentRecord,passedType?:number){
   if(!user)return
@@ -233,7 +236,7 @@ export default function Practice(){
 
  const header=<header className="eoc-header">
   <div><Link href="/apps/beta" className="eoc-back">← Beta apps</Link><p className="eoc-eyebrow">ALGEBRA 2 · SEMESTER 1 · DUE {dueLabel.toUpperCase()}</p><div className="eoc-title-row"><h1>{xpTitle}</h1><Information open={infoOpen} onOpenChange={setInfoOpen}/></div></div>
-  {user&&scene!=='signin'&&<div className="eoc-identity"><strong data-no-translate>{user.name}</strong><span data-no-translate>{user.email}</span>
+  {user&&scene!=='signin'&&<div className="eoc-identity"><strong data-no-translate>{user.name}</strong><span data-no-translate>{user.email}</span>{teacher&&<span className="xp-teacher-note">Teacher: all types unlocked</span>}
    <span className={`xp-save xp-save-${save}`} role="status">{save==='saving'?'Saving…':save==='saved'?'Saved to your teacher ✓':save==='error'?'Not saved. Check the internet; it will try again on your next answer.':save==='device'?'Saved on this device only':''}</span></div>}
  </header>
 

@@ -87,3 +87,6 @@
 .xp-nl-bar .xp-on{background:linear-gradient(180deg,#e6efff,#c9dbf6);border-color:var(--eoc-navy)}
 .xp-nl-note{font-weight:600;color:#1f5fa8}
 .xp-plot-want{fill:#1f5fa8}
+
+/* Teacher accounts see every type unlocked. */
+.xp-teacher-note{display:block;font-size:.8rem;font-weight:700;color:#9a4b12}
