@@ -3,7 +3,7 @@
 ## Semester 1 Extra Practice equation graphs
 
 - Types 1–3, 10 and 11 now verify solving an equation by graphing both sides in Desmos and selecting the crossings, including no-intersection cases. If Desmos fails to load, use scratch work and enter the solution x-values. The formula rearrangement and inequality tasks retain their own proof steps.
-- Verified 1,500 generated graph cases and transpiled all changed modules.
+- Verified 1,500 generated graph cases and transpiled all changed modules. On production, entered both sides of a Type 1 equation in Desmos, selected the crossing and verified the answer earned the first key.
 
 
 ## Semester 1 Extra Practice guest access
