@@ -3,7 +3,7 @@
 ## Semester 1 Extra Practice guest access
 
 - The student start screen now offers Practice as guest. It opens without waiting for Firebase, uses the usual practice flow, and keeps guest progress in a separate browser-only save. Guest activity never appears in the teacher report. Google sign-in remains available.
-- Verified TSX compilation and exercised guest entry, answer grading and browser-only saving with a mocked UI and no Firebase backend. Feature commit: `f7f29a8`.
+- Verified TSX compilation and exercised guest entry, answer grading and browser-only saving with a mocked UI and no Firebase backend. Feature commit: `f7f29a8`. Verified on the production site that the guest button opens Type 1 without Google sign-in.
 
 
 - Teacher request: make-up widget for students with 50–59% in semester 1, due January 8, 2027. New `/apps/beta/s1-extra-practice` + teacher report `/teacher`. Details, rules and setup steps: `docs/s1-extra-practice.md`.
