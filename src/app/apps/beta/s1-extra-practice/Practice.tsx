@@ -27,6 +27,7 @@ type Toast={text:string;kind:'key'|'miss'|'help'|'pass';at:number}
 type SaveState='idle'|'saving'|'saved'|'error'|'device'
 const freshRun=(version:number):Run=>({version,selected:-1,typed:'',pts:[],checked:false,right:false,hints:0,dhints:0})
 const localKey=(uid:string)=>`${xpSlug}.${uid}`
+const guestUser: XpUser = {uid:'guest',name:'Guest',email:'',district:false}
 const HEARTBEAT=60_000
 
 function newRecord(user:XpUser,now:number):StudentRecord{return {name:user.name.slice(0,120),email:user.email,startedAt:now,updatedAt:now,current:1,seed:Math.floor(Math.random()*2**31),types:{}}}
@@ -62,13 +63,15 @@ export default function Practice(){
  const calcRef=useRef<Calc|null>(null),helpers=useRef(new Map<string,{numericValue?:number}>()),fieldRefs={typed:useRef<HTMLInputElement>(null),left:useRef<HTMLInputElement>(null),right:useRef<HTMLInputElement>(null)}
  const sessionId=useRef<string|null>(null),caret=useRef<{s:number;e:number}|null>(null),top=useRef<HTMLDivElement>(null),lastTouch=useRef(0)
 
+ const guestChosen=useRef(false)
+ const isGuest=user?.uid===guestUser.uid
  const cloud=!!user?.district
  const open=rec?firstOpen(rec):1,passed=passedCount(rec),allDone=passed===typeCount
  const stat:TypeStat=rec?.types[view]??freshStat(),run=runs[view]??freshRun(stat.tries)
  const q=scene==='practice'&&rec?xpQuestion(view,rec.seed,run.version):null
 
  // Connect on load; a Google sign-in from earlier in this tab is picked up.
- useEffect(()=>{let live=true;connectXp().then(b=>{if(!live)return;setBackend(b);const u=b.user();if(u)void enter(b,u)}).catch(()=>live&&setConnectError('The sign-in service could not load. Check the internet connection and reload the page.'));return()=>{live=false}
+ useEffect(()=>{let live=true;connectXp().then(b=>{if(!live)return;setBackend(b);const u=b.user();if(u&&!guestChosen.current)void enter(b,u)}).catch(()=>live&&setConnectError('The sign-in service could not load. Check the internet connection and reload the page.'));return()=>{live=false}
  },[])
  const xs=q?.check&&run.stage==='desmos'?parseTyped(run.typed):null
  // Desmos check: read what the student typed in Desmos (twice a second) and look for each side with their x substituted.
@@ -102,13 +105,19 @@ export default function Practice(){
   }catch{setConnectError('Your saved work could not be loaded. Check the internet connection and try again.')}
   finally{setBusy(false)}
  }
+ function practiceAsGuest(){
+  if(busy)return
+  guestChosen.current=true
+  const record=loadProgress<StudentRecord>(localKey(guestUser.uid))?.data??newRecord(guestUser,Date.now())
+  setUser(guestUser);setRec(record);setView(Math.min(firstOpen(record),typeCount));setRuns({});setSave('device');setScene('practice')
+ }
  async function signIn(){
   if(!backend||busy)return
   setBusy(true);setConnectError('')
   try{const u=await backend.signIn();setBusy(false);await enter(backend,u)}
   catch(e){setBusy(false);const code=(e as {code?:string})?.code??'';setConnectError(code.includes('popup-closed')||code.includes('cancelled')?'Sign-in was closed before it finished. Try again.':code.includes('popup-blocked')?'The browser blocked the sign-in window. Allow pop-ups for this site, then try again.':'Google sign-in did not work. If your school account is blocked, tell your teacher.')}
  }
- async function signOut(){touch(true);sessionId.current=null;try{await backend?.signOut()}catch{}setUser(null);setRec(null);setRuns({});setScene('signin')}
+ async function signOut(){touch(true);sessionId.current=null;try{if(!isGuest)await backend?.signOut()}catch{}setUser(null);setRec(null);setRuns({});setScene('signin')}
 
  function persist(next:StudentRecord,passedType?:number){
   if(!user)return
@@ -140,13 +149,13 @@ export default function Practice(){
 
  function check(){if(firstStep&&!run.checked){if(answered){if(q?.typed&&parseTyped(run.typed)===null){setRun({note:'Type your answer as a number, like -3 or 5/2.'});return}setRun({stage:'prove',pts:[],nl:blankLine(),note:''});setTab('scratch')}return}if(q?.check&&run.stage!=='desmos'){startCheck();return}if(q?.check){finishCheck();return}grade()}
  function grade(){
-  if(!q||!rec||!backend||(!ready&&!q.check))return
+  if(!q||!rec||(!ready&&!q.check))return
   const base=q.plot?plotCorrect(q.plot,run.pts):q.typed?typedCorrect(q,run.typed)
    :run.selected===q.answer
   const proved=(!q.prove||plotCorrect(q.prove,run.pts))&&(!q.proveLine||lineCorrect(q.proveLine.answer,run.nl??blankLine()))
   const right=base&&proved
   const helped=run.hints+run.dhints>0,own=right&&!helped,already=typeof stat.passedAt==='number',nextRun=own?stat.run+1:0,nowPass=!already&&nextRun>=passRun
-  const now=backend.now()
+  const now=cloud?(backend?.now()??Date.now()):Date.now()
   const next:TypeStat={...stat,tries:stat.tries+1,correct:stat.correct+(own?1:0),helped:stat.helped+(right&&helped?1:0),missed:stat.missed+(right?0:1),hints:stat.hints+run.hints,dhints:stat.dhints+run.dhints,run:nextRun,best:Math.max(stat.best,nextRun),...(nowPass?{passedAt:now,triesToPass:stat.tries+1}:{})}
   const types={...rec.types,[view]:next},nextOpen=firstOpen({types}),record:StudentRecord={...rec,types,current:nowPass?Math.min(nextOpen,typeCount):view,updatedAt:now}
   setRec(record);setRun({checked:true,right});persist(record,nowPass?view:undefined);touch()
@@ -188,7 +197,7 @@ export default function Practice(){
   const results={title:'Results by type',legend:'★ = passed (3 correct in a row, no help) · tries = problems answered to pass · red ! = more than 7 tries',
    cells:types.map((t,i)=>{const s=rec.types[i+1]??freshStat(),ok=typeof s.passedAt==='number',tries=ok?s.triesToPass??s.tries:s.tries;return {n:i+1,label:t.title,practiced:s.tries>0,gold:ok,blue:Math.min(s.run,passRun),tries,flag:tries>7}})}
   return <div className="eoc-report"><CompletionFlow key={finishedAt} timing={{startedAt:rec.startedAt,endedAt:finishedAt}} slug={xpSlug} name={user.name} hour="" completedAt={finishedAt} score={`${passed}/${typeCount} types passed`} stats={stats} results={results} reflectionsSideBySide
-   details={[xpDescription,cloud?'Your results are saved to your teacher’s secure database under your school Google account.':'This Google account is not a school account, so nothing was sent to your teacher. Turn in this completion record.']}
+   details={[xpDescription,cloud?'Your results are saved to your teacher’s secure database under your school Google account.':'Your progress is saved on this device only. No results were sent to your teacher.']}
    beforeRecord={async r=>{const done={...rec,finishedAt:allDone?(rec.finishedAt??backend?.now()??Date.now()):rec.finishedAt,reflections:{confidence:r.confidence,difficulty:r.difficulty}};setRec(done);persist(done);return []}}
    onReturn={()=>setScene('practice')} onImageSaved={()=>{if(!cloud&&allDone)clearProgress(localKey(user.uid))}}/></div>
  }
@@ -204,6 +213,8 @@ export default function Practice(){
    <div className="xp-signin">
     <p className="xp-purpose">{xpDescription}</p>
     <button type="button" className="xp-google" onClick={signIn} disabled={!backend||busy}><GoogleMark/><span>{busy?'Signing in…':backend?'Sign in with Google':'Loading sign-in…'}</span></button>
+    <button type="button" className="eoc-btn" onClick={practiceAsGuest} disabled={busy}>Practice as guest</button>
+    <p className="eoc-muted">Guest progress stays in this browser. It does not appear in the teacher report.</p>
     {connectError&&<p role="alert" className="eoc-error">{connectError}</p>}
     <p className="eoc-muted">Use your school Google account (@dps61.net or @dps61.org) so your work is saved for your teacher and you can continue on any device. Other Google accounts work too, but save only on this device and send nothing to your teacher.</p>
    </div>
@@ -288,8 +299,8 @@ export default function Practice(){
      onAnswerKey={keyIn} onCheck={check} canCheck={q.check&&run.stage==='desmos'?checkReady:firstStep?answered:ready} rule={types[view-1].rule} keypadOffNote={grid||nlOn?'This problem is graphed: tap points on the grid. Need to calculate? Use the Desmos tab.':undefined}
      save={<div className="eoc-save"><h3>Your progress</h3><p className="eoc-save-name" data-no-translate>{user?.name}</p><p data-no-translate>{user?.email}</p>
       <dl><div><dt>Types passed</dt><dd>{`${passed}/${typeCount}`}</dd></div><div><dt>Due</dt><dd>{dueLabel}</dd></div></dl>
-      <p className="eoc-muted">{cloud?'Every answer is saved to your teacher’s secure database. Sign in with the same school account on any device to continue.':'This is not a school account: your work is saved only on this device for 7 days and is not sent to your teacher.'}</p>
-      <button type="button" className="eoc-btn" onClick={signOut}>Sign out</button>
+      <p className="eoc-muted">{cloud?'Every answer is saved to your teacher’s secure database. Sign in with the same school account on any device to continue.':'Your work is saved only on this device for 7 days and is not sent to your teacher.'}</p>
+      <button type="button" className="eoc-btn" onClick={signOut}>{isGuest?'Exit guest practice':'Sign out'}</button>
       {allDone&&<button type="button" className="eoc-btn eoc-btn-go" onClick={report}>Get my completion record</button>}</div>}/>
    </div>
   </>}
