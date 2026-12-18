@@ -18,21 +18,23 @@ const icons:Record<ToolTab,ReactNode>={
 }
 
 /* ---------- Desmos (stays mounted while other tabs are open) ---------- */
-type Calc={destroy:()=>void;resize:()=>void;getState:()=>unknown;setState:(s:unknown)=>void;setExpressions:(e:{id:string;latex:string}[])=>void;setBlank:()=>void;setMathBounds:(b:{left:number;right:number;bottom:number;top:number})=>void;observeEvent:(n:string,fn:(n:string,e:{isUserInitiated?:boolean})=>void)=>void}
+/** The parts of the Desmos calculator API used here. */
+export type Calc={getExpressions:()=>{id:string;latex?:string;type?:string}[];HelperExpression:(e:{latex:string})=>{numericValue?:number;observe:(name:string,fn:()=>void)=>void};destroy:()=>void;resize:()=>void;getState:()=>unknown;setState:(s:unknown)=>void;setExpressions:(e:{id:string;latex:string}[])=>void;setBlank:()=>void;setMathBounds:(b:{left:number;right:number;bottom:number;top:number})=>void;observeEvent:(n:string,fn:(n:string,e:{isUserInitiated?:boolean})=>void)=>void}
 let loading:Promise<void>|null=null
 function loadDesmos(){if(window.Desmos)return Promise.resolve();if(!loading)loading=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=desmosScript;s.async=true;s.onload=()=>window.Desmos?resolve():reject(Error());s.onerror=()=>{loading=null;s.remove();reject(Error())};document.head.append(s)});return loading}
-function DesmosTool({saved,revision,readOnly,problem,onChange,visible}:{saved:unknown;revision:number;readOnly:boolean;problem?:string[];onChange:(state:unknown)=>void;visible:boolean}){
- const el=useRef<HTMLDivElement>(null),calc=useRef<Calc|null>(null),initial=useRef(saved),change=useRef(onChange),[status,setStatus]=useState<'loading'|'ready'|'failed'>('loading'),[attempt,setAttempt]=useState(0)
+function DesmosTool({saved,revision,readOnly,problem,onChange,visible,onCalc}:{saved:unknown;revision:number;readOnly:boolean;problem?:string[];onChange:(state:unknown)=>void;visible:boolean;onCalc?:(calc:Calc|null)=>void}){
+ const el=useRef<HTMLDivElement>(null),calc=useRef<Calc|null>(null),initial=useRef(saved),change=useRef(onChange),reportCalc=useRef(onCalc),[status,setStatus]=useState<'loading'|'ready'|'failed'>('loading'),[attempt,setAttempt]=useState(0)
  const mountKey=readOnly?0:revision
  useEffect(()=>{change.current=onChange},[onChange])
+ useEffect(()=>{reportCalc.current=onCalc},[onCalc])
  useEffect(()=>{initial.current=saved},[saved])
  useEffect(()=>{let active=true,resize:ResizeObserver|undefined
   loadDesmos().then(()=>{if(!active||!el.current||!window.Desmos)return
    const c=window.Desmos.GraphingCalculator(el.current,{expressions:true,keypad:true,fontSize:16,settingsMenu:false,lockViewport:readOnly}) as unknown as Calc
    calc.current=c;if(initial.current)c.setState(initial.current);else c.setMathBounds({left:-10,right:10,bottom:-10,top:10})
    c.observeEvent('change',(_,e)=>{if(e.isUserInitiated&&!readOnly)change.current(c.getState())})
-   resize=new ResizeObserver(()=>c.resize());resize.observe(el.current);setStatus('ready')
-  }).catch(()=>active&&setStatus('failed'))
+   resize=new ResizeObserver(()=>c.resize());resize.observe(el.current);setStatus('ready');reportCalc.current?.(c)
+  }).catch(()=>{if(active){setStatus('failed');reportCalc.current?.(null)}})
   return()=>{active=false;resize?.disconnect();calc.current?.destroy();calc.current=null}},[attempt,mountKey,readOnly])
  useEffect(()=>{if(readOnly&&saved&&calc.current)calc.current.setState(saved)},[readOnly,saved])
  useEffect(()=>{if(visible)calc.current?.resize()},[visible])
@@ -53,10 +55,10 @@ const keyName:Record<string,string>={'⌫':'Backspace','←':'Move cursor left',
 /** Keys never take focus (pointerdown is cancelled), so the answer box keeps its cursor and the iPad keyboard stays hidden.
  *  Multiple-choice questions show the same keypad, switched off: there is nothing to type, and Desmos does any arithmetic. */
 const keep=(e:{preventDefault:()=>void})=>e.preventDefault()
-function Keypad({typedLabel,answerLocked,onAnswerKey,onCheck,canCheck,readOnly:viewOnly}:{typedLabel?:string;answerLocked:boolean;onAnswerKey:(k:string)=>void;onCheck:()=>void;canCheck:boolean;readOnly:boolean}){
+function Keypad({typedLabel,answerLocked,onAnswerKey,onCheck,canCheck,readOnly:viewOnly,offNote}:{typedLabel?:string;answerLocked:boolean;onAnswerKey:(k:string)=>void;onCheck:()=>void;canCheck:boolean;readOnly:boolean;offNote?:string}){
  const choices=!typedLabel,readOnly=viewOnly||choices||answerLocked
  return <div className={`eoc-keypad eoc-answer-keypad ${choices?'eoc-keypad-off':''}`}>
-  <p className="eoc-keypad-note">{choices?'This question has answer choices: tap one on the left. Need to calculate? Use the Desmos tab.':answerLocked?'Answer checked. Tap New problem to keep going.':'Typing into your answer box. Tap the box to move the cursor.'}</p>
+  <p className="eoc-keypad-note">{choices?offNote??'This question has answer choices: tap one on the left. Need to calculate? Use the Desmos tab.':answerLocked?'Answer checked. Tap New problem to keep going.':'Typing into your answer box. Tap the box to move the cursor.'}</p>
   <div className="eoc-keys eoc-keys-answer">{answerKeys.flat().map(k=><button key={k} type="button" disabled={readOnly} onPointerDown={keep} onMouseDown={keep} className={`eoc-key ${/[0-9.]/.test(k)?'eoc-key-num':'eoc-key-op'}`} aria-label={keyName[k]??k} onClick={()=>onAnswerKey(k)}>{k}</button>)}</div>
   <div className="eoc-key-row"><button type="button" className="eoc-btn" disabled={readOnly} onPointerDown={keep} onMouseDown={keep} onClick={()=>onAnswerKey('clear')}>Clear</button><button type="button" className="eoc-btn eoc-btn-go eoc-btn-big" disabled={readOnly||!canCheck} onPointerDown={keep} onMouseDown={keep} onClick={onCheck}>Check answer</button></div>
   {!choices&&<p className="eoc-muted">Fractions are fine: type -3/4 as − 3 / 4.</p>}
@@ -88,16 +90,20 @@ export type ToolProps={tab:ToolTab;onTab:(tab:ToolTab)=>void;readOnly:boolean;re
  desmos:unknown;onDesmos:(s:unknown)=>void;problemLatex?:string[]
  scratch:ScratchStroke[];onScratch:(s:ScratchStroke[])=>void;scratchKey:string
  typedLabel?:string;answerLocked:boolean;onAnswerKey:(k:string)=>void;onCheck:()=>void;canCheck:boolean
- rule:RuleId;save:ReactNode}
+ rule:RuleId;save:ReactNode
+ /** Keypad message when there is nothing to type (default: answer choices). */
+ keypadOffNote?:string
+ /** Receives the live Desmos calculator once it loads (null if it failed), for widgets that read what students typed. */
+ onDesmosCalc?:(calc:Calc|null)=>void}
 export default function Tools(p:ToolProps){
  return <section className="eoc-tools" aria-label="Your tools">
   <div className="eoc-tabs" role="tablist" aria-label="Tools">{toolTabs.map(t=><button key={t} type="button" role="tab" id={`eoc-tab-${t}`} aria-controls={`eoc-panel-${t}`} aria-selected={p.tab===t} tabIndex={p.tab===t?0:-1} className={`eoc-tab eoc-tab-${t}`} onClick={()=>p.onTab(t)}
    onKeyDown={e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=toolTabs.indexOf(t),n=toolTabs[(i+(e.key==='ArrowRight'?1:toolTabs.length-1))%toolTabs.length];p.onTab(n);document.getElementById(`eoc-tab-${n}`)?.focus()}}>
    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{icons[t]}</svg><span>{tabNames[t]}</span></button>)}</div>
   <div className={`eoc-tab-panel eoc-panel-${p.tab}`}>
-   <div role="tabpanel" id="eoc-panel-desmos" aria-labelledby="eoc-tab-desmos" hidden={p.tab!=='desmos'}><DesmosTool saved={p.desmos} revision={p.revision} readOnly={p.readOnly} problem={p.problemLatex} onChange={p.onDesmos} visible={p.tab==='desmos'}/></div>
+   <div role="tabpanel" id="eoc-panel-desmos" aria-labelledby="eoc-tab-desmos" hidden={p.tab!=='desmos'}><DesmosTool saved={p.desmos} revision={p.revision} readOnly={p.readOnly} problem={p.problemLatex} onChange={p.onDesmos} visible={p.tab==='desmos'} onCalc={p.onDesmosCalc}/></div>
    <div role="tabpanel" id="eoc-panel-scratch" aria-labelledby="eoc-tab-scratch" hidden={p.tab!=='scratch'}><ScratchPad key={p.scratchKey} height={420} strokes={p.scratch} onStrokesChange={p.onScratch} readOnly={p.readOnly}/></div>
-   <div role="tabpanel" id="eoc-panel-keypad" aria-labelledby="eoc-tab-keypad" hidden={p.tab!=='keypad'}><Keypad typedLabel={p.typedLabel} answerLocked={p.answerLocked} onAnswerKey={p.onAnswerKey} onCheck={p.onCheck} canCheck={p.canCheck} readOnly={p.readOnly}/></div>
+   <div role="tabpanel" id="eoc-panel-keypad" aria-labelledby="eoc-tab-keypad" hidden={p.tab!=='keypad'}><Keypad typedLabel={p.typedLabel} answerLocked={p.answerLocked} onAnswerKey={p.onAnswerKey} onCheck={p.onCheck} canCheck={p.canCheck} readOnly={p.readOnly} offNote={p.keypadOffNote}/></div>
    <div role="tabpanel" id="eoc-panel-rules" aria-labelledby="eoc-tab-rules" hidden={p.tab!=='rules'}>{p.tab==='rules'&&<Rules focus={p.rule}/>}</div>
    <div role="tabpanel" id="eoc-panel-save" aria-labelledby="eoc-tab-save" hidden={p.tab!=='save'}>{p.save}</div>
   </div>

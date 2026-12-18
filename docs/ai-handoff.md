@@ -1,3 +1,11 @@
+## 1st Semester Extra Practice (beta) · December 17, 2026
+
+- Teacher request: make-up widget for students with 50–59% in semester 1, due January 8, 2027. New `/apps/beta/s1-extra-practice` + teacher report `/teacher`. Details, rules and setup steps: `docs/s1-extra-practice.md`.
+- 30 types in teaching order, locked order, 3 in a row with no hint and no Desmos hint, no Streak Savers, keyholes on each type button, same-type popups. "Prove it" steps (touch grid, touch number line, Desmos side check on 1–3) added at the teacher's request so answers alone are not enough.
+- Google sign-in in card-clash-ccb27 (Realtime Database). Teacher-approved exception to the no-names rule for dps61 accounts only; other accounts save on the device. New rules in `docs/apcalc-survey.rules.json` (`extraPractice`, `extraPracticeTeachers`): **teacher must publish them, enable the Google provider, and add their uid to `extraPracticeTeachers`**.
+- Shared code touched without behavior change: `eocGenerator` export in `src/lib/eoc-a2-review.ts`; optional `keypadOffNote` and `onDesmosCalc` props in the EOC review's `Tools.tsx`.
+- Validation: typecheck, lint, check:content, new `scripts/test-s1-extra-practice.mjs` (19,200 problems + report), test-app-directory, test-app-previews, test-scorecards, test-eoc-a2-review, production build (passes on retry after the known SecurityFatalError). Playwright with a mocked backend: sign-in, type 1 three in a row with the Desmos check (by-hand path; desmos.com is blocked in the cloud session), a miss, type 21 prove-it line, type 26 wrong vertex arrow, type 5 number line, type 17 points, type 30 vertex miss, phone width without overflow, teacher report. `test-widget-cards` fails identically on main (pre-existing). Live Firebase and Google sign-in not testable here.
+
 ## Hoop Shot tab in PreACT Skills 1–5 and 6–10 · December 17, 2026
 
 - Teacher asked for the basketball game inside both ACT widgets so students get a shot after each correct answer.

@@ -444,6 +444,8 @@ function q22(r:Rng):Omit<Question,'n'|'id'>{
 }
 
 const generators=[q1,q2,q3,q4,q5,q6,q7,q8,q9,q10,q11,q12,q13,q14,q15,q16,q17,q18,q19,q20,q21,q22]
+/** One review generator (1–22), for other widgets that reuse a concept (1st Semester Extra Practice). */
+export const eocGenerator=(n:number)=>generators[n-1]
 /** Deterministic: the same seed, question number and version always give the same problem. */
 export function reviewQuestion(n:number,seed:number,version:number):Question{
  const r=seededRng(((seed>>>0)^Math.imul(n,0x9E3779B1)^Math.imul(version+1,0x85EBCA6B))>>>0)
