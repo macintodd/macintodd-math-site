@@ -265,6 +265,15 @@ export default function Practice(){
   caret.current={s:at,e:at};if(next!==v)setRun({[key]:next,...(run.stage==='desmos'?{noCrossings:false}:{})})
   requestAnimationFrame(()=>{const box=fieldRefs[f].current;if(!box)return;box.focus({preventScroll:true});box.setSelectionRange(at,at)})
  }
+ /** Teacher demo: put one type back to a fresh start (0 keys, not passed) so it plays exactly like a student's first visit. */
+ function resetType(){
+  if(!teacher||!rec||!user)return
+  const types={...rec.types};delete types[view]
+  const record={...rec,types,updatedAt:Date.now()};setRec(record);persist(record)
+  const kept={...history};delete kept[view];setHistory(kept);saveProgress(historyKey(user.uid),kept)
+  setReviewing(null);setFound({left:false,right:false});setField('typed');caret.current=null;setRuns(r=>({...r,[view]:freshRun(0)}));setScratch([]);setStamp('')
+  setToast({kind:'help',at:Date.now(),text:`Type ${view} reset. It now plays like a student's first try.`})
+ }
  function report(){setFinishedAt(Date.now());setScene('report')}
 
  const header=<header className="eoc-header">
@@ -336,7 +345,8 @@ export default function Practice(){
     :<section className="eoc-paper eoc-problem" aria-labelledby="xp-prompt">
      <div className="eoc-problem-head"><span className="eoc-qnum" data-no-translate>{view}</span><span className="eoc-chip">{types[view-1].title}</span>
       <span className="eoc-run xp-run" aria-label={passedHere?'Passed':`${Math.min(stat.run,passRun)} of 3 in a row`}>{passedHere?'Passed ✓':<>{[0,1,2].map(k=><Keyhole key={k} filled={stat.run>k}/>)}<small>{`${Math.min(stat.run,passRun)} of 3`}</small></>}</span>
-      {pasts.length>0&&<button type="button" className="eoc-btn eoc-btn-small xp-earlier" onClick={()=>{setReviewing(0);setTab('desmos')}}>◀ Earlier problem</button>}</div>
+      {pasts.length>0&&<button type="button" className="eoc-btn eoc-btn-small xp-earlier" onClick={()=>{setReviewing(0);setTab('desmos')}}>◀ Earlier problem</button>}
+      {teacher&&(stat.tries>0||passedHere)&&<button type="button" className="eoc-btn eoc-btn-small xp-earlier" onClick={resetType} title="Teacher only">↺ Reset this type</button>}</div>
      <h2 id="xp-prompt">{(graphFirst?q.prompt.replace(/^Solve:/,level===1?'Solve by graphing and finding the point of intersection:':'Solve by graphing:'):q.prompt).split('\n').map((line,i)=><span key={i} className="eoc-line"><RichText text={line}/></span>)}</h2>
      {q.graph&&<div className="eoc-figure"><Graph spec={q.graph}/></div>}
      {q.table&&<div className="eoc-table-wrap"><table className="eoc-table"><tbody>{q.table.rowLabels.map((label,r)=><tr key={label}><th scope="row">{label}</th>{q.table!.columns[r].map((v,c)=><td key={c} data-no-translate>{v}</td>)}</tr>)}</tbody></table></div>}
