@@ -36,25 +36,27 @@ export function TeacherBar({show,onSignOut}:{show:(s:string)=>ReactNode;onSignOu
    <button type="button" className="act-teacher-btn" disabled title="Coming with the league scoreboard">{show('Scores')}</button>
    <button type="button" className="act-teacher-btn act-teacher-out" onClick={onSignOut}>{show('Teacher sign out')}</button>
   </div>
-  {pad&&<FloatingWindow title={show('Teacher scratch pad')} onClose={()=>setPad(false)} start={{x:60,y:120,w:560,h:420}}>{h=><TeacherPad height={h}/>}</FloatingWindow>}
+  {pad&&<FloatingWindow title={show('Teacher scratch pad')} onClose={()=>setPad(false)} start={{x:60,y:120,w:560,h:420}}>{(w,h)=><TeacherPad width={w} height={h}/>}</FloatingWindow>}
   {go&&<FloatingWindow title={show('Go words')} onClose={()=>setGo(false)} start={{x:120,y:160,w:620,h:380}}>{()=><GoWordPanel compact/>}</FloatingWindow>}
  </>
 }
 
-function TeacherPad({height}:{height:number}){
+/** Two ink colors and smoothed handwriting (perfect-freehand). The drawing area matches the window, so resizing never stretches the writing. */
+const teacherColors=['#16334c','#c62828']
+function TeacherPad({width,height}:{width:number;height:number}){
  const [strokes,setStrokes]=useState<ScratchStroke[]>([])
- return <ScratchPad height={Math.max(160,height)} strokes={strokes} onStrokesChange={setStrokes}/>
+ return <ScratchPad width={Math.max(200,Math.round(width))} height={Math.max(140,Math.round(height))} smooth colors={teacherColors} strokes={strokes} onStrokesChange={setStrokes}/>
 }
 
 /** A window over the widget: drag it by its title bar, resize it from the corner. Notes are not saved. */
-function FloatingWindow({title,onClose,start,children}:{title:ReactNode;onClose:()=>void;start:{x:number;y:number;w:number;h:number};children:(bodyHeight:number)=>ReactNode}){
+function FloatingWindow({title,onClose,start,children}:{title:ReactNode;onClose:()=>void;start:{x:number;y:number;w:number;h:number};children:(bodyWidth:number,bodyHeight:number)=>ReactNode}){
  const [box,setBox]=useState(start),drag=useRef<{dx:number;dy:number}|null>(null),size=useRef<{x:number;y:number;w:number;h:number}|null>(null)
  const clamp=(b:typeof box)=>({w:Math.max(300,Math.min(b.w,window.innerWidth-16)),h:Math.max(220,Math.min(b.h,window.innerHeight-16)),x:Math.max(8-b.w+80,Math.min(b.x,window.innerWidth-80)),y:Math.max(8,Math.min(b.y,window.innerHeight-48))})
  function move(e:React.PointerEvent){if(drag.current)setBox(b=>clamp({...b,x:e.clientX-drag.current!.dx,y:e.clientY-drag.current!.dy}));if(size.current)setBox(b=>clamp({...b,w:size.current!.w+e.clientX-size.current!.x,h:size.current!.h+e.clientY-size.current!.y}))}
  function end(){drag.current=null;size.current=null}
  return <div className="act-float" style={{left:box.x,top:box.y,width:box.w,height:box.h}} role="dialog" aria-label={typeof title==='string'?title:undefined} onPointerMove={move} onPointerUp={end} onPointerCancel={end}>
   <div className="act-float-head" onPointerDown={e=>{if((e.target as HTMLElement).closest('button'))return;(e.currentTarget.parentElement as HTMLElement).setPointerCapture(e.pointerId);drag.current={dx:e.clientX-box.x,dy:e.clientY-box.y}}}><span>{title}</span><button type="button" aria-label="Close" onClick={onClose}>×</button></div>
-  <div className="act-float-body">{children(box.h-56)}</div>
+  <div className="act-float-body">{children(box.w-16,box.h-130)}</div>
   <div className="act-float-resize" aria-hidden="true" onPointerDown={e=>{e.stopPropagation();(e.currentTarget.parentElement as HTMLElement).setPointerCapture(e.pointerId);size.current={x:e.clientX,y:e.clientY,w:box.w,h:box.h}}}/>
  </div>
 }

@@ -1,3 +1,10 @@
+## Teacher scratch pad colors and smoothed handwriting · December 19, 2026
+
+- Teacher request: two colors on the teacher scratch pad and smoother finger handwriting.
+- `ScratchPad` (shared by 37 widgets) gained opt-in props only: `smooth` (perfect-freehand 1.2.3, MIT, renders the stored raw points as a smooth tapered ink outline; saved strokes and mirrored displays unchanged), `colors` (pen color buttons; strokes keep `color`), `width` (drawing area width, default 504). Widgets that do not pass them are unchanged.
+- Teacher pad: navy and red pens, smoothing, drawing area matches the floating window so resizing no longer stretches writing. ACT Skills 1–5 and 6–10 student scratch paper: smoothing on.
+- Validation: typecheck, lint, check:content, all CI test steps, production build; Playwright drawing in both colors and resizing the window.
+
 ## Shooting time rules, teacher version, MathBoard bridge for PreACT 1–5 and 6–10 · December 19, 2026
 
 - Teacher rules replace "one shot per correct answer" (same PR #7, not yet published): each correct answer in a row banks 20 s on that skill (shown beside the stars), three in a row (gold star) gives 60 s of open shooting with no shot clock. A card offers Shoot now / Go for bonus; the 4th and 5th correct in a row add 5 s each (max 70 s, the round starts by itself at 70). A miss before gold resets the bank with the streak; a miss in the bonus keeps the time earned. A skill with time ready shows a bouncing ball on its button. Rules and card in `src/app/apps/beta/act-review/hoop.tsx` (shared with future Training Days).

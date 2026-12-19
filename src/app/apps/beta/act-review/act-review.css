@@ -275,3 +275,12 @@
 .act-app .a2l-go-word strong{font:900 clamp(44px,8vw,96px)/1 'Plus Jakarta Sans',sans-serif;letter-spacing:.06em;color:#0f3460}
 .act-app .a2l-go-label{font:700 18px 'Plus Jakarta Sans',sans-serif;color:#5a6878}
 .act-app .a2l-go-wait{font-size:18px;color:#5a6878}
+/* Teacher scratch pad: two pen colors */
+.act-app .scratch-color{display:inline-flex;align-items:center;gap:6px}
+.act-app .scratch-color span{width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px #0005}
+.act-float .scratch-pad .slope-small{display:none}
+.act-float .scratch-surface{aspect-ratio:auto;height:auto;width:100%}
+.act-float .scratch-tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.act-float .scratch-tools button{min-height:44px;padding:6px 12px;font-size:14px;border:1.5px solid var(--act-ink);border-radius:10px 7px 11px 8px;background:#fff;box-shadow:0 2px 0 var(--act-ink);cursor:pointer}
+.act-float .scratch-tools button[aria-pressed=true]{background:var(--act-navy);color:#fff}
+.act-float .scratch-surface{border:2px solid var(--act-ink);border-radius:8px;background:#fff;touch-action:none}
