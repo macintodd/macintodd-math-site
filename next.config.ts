@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
     return [
       { source: '/__/auth/:path*', destination: 'https://card-clash-ccb27.firebaseapp.com/__/auth/:path*' },
       { source: '/__/firebase/:path*', destination: 'https://card-clash-ccb27.firebaseapp.com/__/firebase/:path*' },
+      { source: '/shop', destination: '/shop/index.html' },
     ]
   },
   async headers() {

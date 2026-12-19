@@ -5,6 +5,13 @@
 - Required teacher step BEFORE publishing: add `https://macintodd.net/__/auth/handler` (and the www version if used) to the OAuth web client's Authorized redirect URIs in Google Cloud (project card-clash-ccb27). Without it Google shows redirect_uri_mismatch on every device.
 - Validation: typecheck, lint, test-s1-extra-practice, production build; local `next start` proxies `/__/auth/handler` to firebaseapp.com (the sandbox cannot resolve that host, so the real round trip is untested).
 
+## Christmas shopping list at /shop · December 19, 2026
+
+- Teacher request: Peanut Butter Blossoms ingredient checklist (Sally's Baking Addiction recipe, 24 cookies) at macintodd.net/shop with a Christmas theme and a candy cane whose stripes move like a barber pole. Not a student widget; not linked from site navigation.
+- One self-contained page, `public/shop/index.html` (site fonts, checkboxes saved on the device in localStorage under one key, progress bar, Clear checks, snow and stripe animation stopped under reduced motion). `next.config.ts` gained a rewrite `/shop` → `/shop/index.html`.
+- Validation: typecheck, production build, `next start` smoke (`/shop` 200), Playwright at 1024 and 390 wide (no page errors, checks and count work, stripe transform animates).
+- Deployment: published to main at the teacher's request ("Publish when done").
+
 ## Next.js security update · December 19, 2026
 
 - Teacher asked to investigate the Next.js security warning. Next 16.4.2 was in 7 advisories fixed after 16.4.4 (use cache leaks, Edge-runtime cookie header, image-optimizer SVG bypass, self-hosted response injection). This site uses none of use cache, unstable_cache, Edge runtime or next/image, so real exposure was low.

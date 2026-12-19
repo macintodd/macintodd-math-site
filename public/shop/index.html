@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peanut Butter Blossoms · Shopping List · Macintodd</title>
+<style>
+@font-face{font-family:Caveat;src:url(/fonts/caveat-700.ttf) format("truetype");font-weight:700;font-display:swap}
+@font-face{font-family:Newsreader;src:url(/fonts/newsreader-600.ttf) format("truetype");font-weight:600;font-display:swap}
+@font-face{font-family:"Plus Jakarta Sans";src:url(/fonts/plus-jakarta-sans-500.ttf) format("truetype");font-weight:500;font-display:swap}
+:root{--red:#b3122e;--deep:#7a0c1f;--green:#1f5e3b;--cream:#fff8ec;--ink:#2b1d16;--gold:#d9a521}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);
+ background:radial-gradient(circle at 20% 10%,#2c7a4f 0,#174a30 45%,#0f3322 100%);display:flex;justify-content:center;padding:28px 16px 48px;overflow-x:hidden}
+.snow{position:fixed;inset:0;pointer-events:none;background-image:
+ radial-gradient(2px 2px at 20px 30px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 140px 80px,#fff 50%,transparent 51%),
+ radial-gradient(3px 3px at 90px 160px,#ffffffcc 50%,transparent 51%),radial-gradient(2px 2px at 200px 120px,#fff 50%,transparent 51%);
+ background-size:240px 200px;animation:fall 14s linear infinite;opacity:.55}
+@keyframes fall{to{background-position:0 200px,0 200px,0 200px,0 200px}}
+.card{position:relative;width:min(640px,100%);background:var(--cream);border-radius:22px;padding:30px 30px 26px;
+ box-shadow:0 18px 50px #0007;border:6px solid transparent;
+ background-image:linear-gradient(var(--cream),var(--cream)),repeating-linear-gradient(45deg,var(--red) 0 14px,#fff 14px 28px);
+ background-origin:border-box;background-clip:padding-box,border-box}
+header{display:flex;align-items:center;gap:18px}
+.cane{flex:0 0 auto;width:110px;height:165px}
+.eyebrow{font-family:Caveat,cursive;font-size:1.55rem;color:var(--green);margin:0}
+h1{font-family:Newsreader,Georgia,serif;font-size:clamp(1.8rem,5vw,2.5rem);line-height:1.05;margin:2px 0 4px;color:var(--deep)}
+.sub{margin:0;font-size:.95rem;color:#5a4637}
+.progress{margin:22px 0 10px;display:flex;align-items:center;gap:12px;font-weight:600;color:var(--green)}
+.bar{flex:1;height:12px;border-radius:99px;background:#e9dcc6;overflow:hidden}
+.bar span{display:block;height:100%;width:0;border-radius:99px;transition:width .35s;
+ background:repeating-linear-gradient(45deg,var(--red) 0 8px,#fff 8px 16px)}
+ul{list-style:none;padding:0;margin:0}
+li label{display:flex;align-items:center;gap:14px;padding:13px 12px;border-bottom:2px dashed #e4d3b8;cursor:pointer;border-radius:10px;font-size:1.08rem}
+li label:hover{background:#fbefd9}
+input[type=checkbox]{appearance:none;flex:0 0 auto;width:28px;height:28px;border:3px solid var(--red);border-radius:8px;background:#fff;display:grid;place-content:center;cursor:pointer}
+input[type=checkbox]::after{content:"";width:12px;height:7px;border:solid #fff;border-width:0 0 3.5px 3.5px;transform:rotate(-45deg) translate(1px,-1px);opacity:0}
+input[type=checkbox]:checked{background:var(--green);border-color:var(--green)}
+input[type=checkbox]:checked::after{opacity:1}
+input[type=checkbox]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+li label>span{display:flex;align-items:baseline;gap:.6em;flex:1}.amt{flex:0 0 4.6em;font-weight:600;color:var(--deep)}.nm{flex:1}
+.note{display:block;font-size:.82rem;color:#7b6552}
+li input:checked ~ span .nm,li input:checked ~ span .amt{text-decoration:line-through;text-decoration-color:var(--red);opacity:.55}
+.done{display:none;margin:18px 0 0;text-align:center;font-family:Caveat,cursive;font-size:1.8rem;color:var(--green)}
+.done.show{display:block}
+footer{margin-top:20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:.85rem;color:#7b6552}
+button{font:inherit;font-weight:600;border:2px solid var(--red);color:var(--red);background:#fff;border-radius:99px;padding:7px 16px;cursor:pointer}
+button:hover{background:var(--red);color:#fff}
+a{color:var(--green)}
+@media (max-width:460px){.card{padding:22px 16px}.cane{width:64px;height:96px}header{gap:10px}}
+@media (prefers-reduced-motion:reduce){.snow,.stripes{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="snow" aria-hidden="true"></div>
+<main class="card">
+ <header>
+  <svg class="cane" viewBox="0 0 120 180" aria-hidden="true">
+   <defs>
+    <mask id="caneMask" maskUnits="userSpaceOnUse" x="0" y="0" width="120" height="180">
+     <path d="M38 168 V58 A27 27 0 0 1 92 58 V74" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"/>
+    </mask>
+   </defs>
+   <path d="M38 168 V58 A27 27 0 0 1 92 58 V74" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"/>
+   <g mask="url(#caneMask)">
+    <g class="stripes">
+     <!-- diagonal red bands; the group slides down by one band period and loops, like a barber pole -->
+     <g transform="rotate(-35 60 90)">
+      <rect x="-80" y="-140" width="280" height="12" fill="#c8102e"/><rect x="-80" y="-112" width="280" height="12" fill="#c8102e"/>
+      <rect x="-80" y="-84" width="280" height="12" fill="#c8102e"/><rect x="-80" y="-56" width="280" height="12" fill="#c8102e"/>
+      <rect x="-80" y="-28" width="280" height="12" fill="#c8102e"/><rect x="-80" y="0" width="280" height="12" fill="#c8102e"/>
+      <rect x="-80" y="28" width="280" height="12" fill="#c8102e"/><rect x="-80" y="56" width="280" height="12" fill="#c8102e"/>
+      <rect x="-80" y="84" width="280" height="12" fill="#c8102e"/><rect x="-80" y="112" width="280" height="12" fill="#c8102e"/>
+      <rect x="-80" y="140" width="280" height="12" fill="#c8102e"/><rect x="-80" y="168" width="280" height="12" fill="#c8102e"/>
+      <rect x="-80" y="196" width="280" height="12" fill="#c8102e"/><rect x="-80" y="224" width="280" height="12" fill="#c8102e"/>
+      <rect x="-80" y="252" width="280" height="12" fill="#c8102e"/><rect x="-80" y="280" width="280" height="12" fill="#c8102e"/>
+      <rect x="-80" y="308" width="280" height="12" fill="#c8102e"/>
+     </g>
+    </g>
+   </g>
+   <path d="M33 160 V60" stroke="#ffffff99" stroke-width="4" stroke-linecap="round" fill="none"/>
+  </svg>
+  <div>
+   <p class="eyebrow">Christmas baking list</p>
+   <h1>Peanut Butter Blossoms</h1>
+   <p class="sub">Makes 24 cookies · Tap each item as it goes in the cart</p>
+  </div>
+ </header>
+
+ <div class="progress"><span id="count">0 of 10</span><div class="bar"><span id="fill"></span></div></div>
+
+ <ul id="list">
+  <li><label><input type="checkbox" data-k="flour"><span><span class="amt">1¼ cups</span><span class="nm">All-purpose flour</span></span></label></li>
+  <li><label><input type="checkbox" data-k="soda"><span><span class="amt">½ tsp</span><span class="nm">Baking soda</span></span></label></li>
+  <li><label><input type="checkbox" data-k="salt"><span><span class="amt">¼ tsp</span><span class="nm">Salt</span></span></label></li>
+  <li><label><input type="checkbox" data-k="butter"><span><span class="amt">½ cup</span><span class="nm">Unsalted butter <span class="note">1 stick, softened</span></span></span></label></li>
+  <li><label><input type="checkbox" data-k="brown"><span><span class="amt">½ cup</span><span class="nm">Packed brown sugar</span></span></label></li>
+  <li><label><input type="checkbox" data-k="sugar"><span><span class="amt">¾ cup</span><span class="nm">Granulated sugar <span class="note">¼ cup for the dough, ½ cup for rolling</span></span></span></label></li>
+  <li><label><input type="checkbox" data-k="egg"><span><span class="amt">1</span><span class="nm">Large egg</span></span></label></li>
+  <li><label><input type="checkbox" data-k="pb"><span><span class="amt">¾ cup</span><span class="nm">Creamy peanut butter <span class="note">Jif or Skippy, not natural</span></span></span></label></li>
+  <li><label><input type="checkbox" data-k="vanilla"><span><span class="amt">1 tsp</span><span class="nm">Vanilla extract</span></span></label></li>
+  <li><label><input type="checkbox" data-k="kisses"><span><span class="amt">24</span><span class="nm">Chocolate kisses</span></span></label></li>
+ </ul>
+
+ <p class="done" id="done">Everything's in the cart. Merry Christmas! 🎄</p>
+
+ <footer>
+  <span>Recipe: <a href="https://sallysbakingaddiction.com/classic-peanut-butter-blossoms/" target="_blank" rel="noopener">Sally's Baking Addiction</a></span>
+  <button type="button" id="reset">Clear checks</button>
+ </footer>
+</main>
+<style>
+.stripes{animation:pole 1.6s linear infinite}
+/* band period along the rotated axis is 28; moving 28/cos(35deg) straight down lines it back up seamlessly */
+@keyframes pole{from{transform:translateY(-34.18px)}to{transform:translateY(0)}}
+</style>
+<script>
+(function(){
+ var KEY='macintodd-pb-blossoms-list';
+ var boxes=[].slice.call(document.querySelectorAll('#list input'));
+ var saved={};
+ try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){saved={}}
+ function update(){
+  var n=0,state={};
+  boxes.forEach(function(b){if(b.checked){n++;state[b.dataset.k]=1}});
+  document.getElementById('count').textContent=n+' of '+boxes.length;
+  document.getElementById('fill').style.width=(n/boxes.length*100)+'%';
+  document.getElementById('done').classList.toggle('show',n===boxes.length);
+  try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+ }
+ boxes.forEach(function(b){b.checked=!!saved[b.dataset.k];b.addEventListener('change',update)});
+ document.getElementById('reset').addEventListener('click',function(){boxes.forEach(function(b){b.checked=false});update()});
+ update();
+})();
+</script>
+</body>
+</html>
