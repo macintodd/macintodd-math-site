@@ -6,6 +6,20 @@
 - Teacher camera (Dec 19): camera button beside the stars, teacher mode only (`CameraButton` in act-review/TeacherTools.tsx). It copies the question's graphs (`.act-figure svg`, `svg.act-figure`, `.act-choice svg`, labeled A–D) into an SVG image and opens the teacher pad with it as the background (window event `act-teacher-snapshot`). Shows "No graph on this question" otherwise.
 - Validation: typecheck, lint, check:content, all CI test steps, production build; Playwright drawing in both colors and resizing the window.
 
+## ACT Training Day 1 lesson redesign (beta) · December 19, 2026
+
+- Teacher feedback: the warm-up page had too much going on and months are too abstract. Day 1 now opens with "The Playbook": tank slides (what are you finding, starting amount, rate with a volume-vs-time graph), Spot the parts (3 in a row), a 1-minute Hoop Shot round, build the equation with three animated tank examples, two guided problems, Skill Practice (teacher word from `/apps/beta/act-training-1/teacher`, 10 questions, 70%), a second round, then the unchanged ACT practice screen. Title and i button removed from the student page. Details in `docs/act-training.md`.
+- Hoop Shot game: new `hoopshot-practice` / `hoopshot-reset` messages (docs/hoop-shot.md).
+- Validation: typecheck, lint (0 errors), check:content, production build, test-act-training, test-beta-spanish, test-app-directory, test-app-previews, both browser walkthroughs (lesson walkthrough includes both 1-minute rounds and iPad portrait overflow).
+- Deferred: live class scores, teacher slide monitor, teacher help highlighting (need the league/server step).
+
+## ACT Training Day 1 (beta) · December 18, 2026
+
+- Teacher request: lesson-based ACT prep widgets ("Training Days") with a warm-up and ACT-interface practice; Skills 1–5 and 6–10 stay unchanged. New `/apps/beta/act-training-1` (Lesson 1, linear equations in context), shared engine `src/app/apps/beta/act-training/`, generator `src/lib/act-training-day1.ts`, Spanish `src/lib/act-training-spanish.ts` (hooked into `beta-spanish.ts`). Details: `docs/act-training.md`.
+- Dec 19: Scratch paper tab added to the pop-out Desmos window (teacher request; not part of the real ACT, may be removed in later days).
+- Registered in practice-apps (ACT category, beta only, not listed) with a card preview. Local-only; no MathBoard bridge or Firebase.
+- Validation: typecheck, lint, check:content, production build, test-act-training (2,736 questions), test-act-training-browser at 1180×820 and 768×1024, test-app-directory, test-app-previews, test-beta-spanish. Desmos could not load in the sandbox (network); the window itself was dragged and resized.
+
 ## Shooting time rules, teacher version, MathBoard bridge for PreACT 1–5 and 6–10 · December 19, 2026
 
 - Teacher rules replace "one shot per correct answer" (same PR #7, not yet published): each correct answer in a row banks 20 s on that skill (shown beside the stars), three in a row (gold star) gives 60 s of open shooting with no shot clock. A card offers Shoot now / Go for bonus; the 4th and 5th correct in a row add 5 s each (max 70 s, the round starts by itself at 70). A miss before gold resets the bank with the streak; a miss in the bonus keeps the time earned. A skill with time ready shows a bouncing ball on its button. Rules and card in `src/app/apps/beta/act-review/hoop.tsx` (shared with future Training Days).
