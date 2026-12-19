@@ -133,7 +133,7 @@ function ac() {
   if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.8; master.connect(AC.destination);
     noise = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } catch (e) { AC = null } }
   if (AC && AC.state === 'suspended') AC.resume();
-  if (LIVE_CROWD && AC && !SND._amb) setTimeout(() => SND.ambient(), 0);
+  if (LIVE_CROWD && AC && !CROWD.timer) setTimeout(() => SND.ambient(), 0);
   return AC;
 }
 function env(g, t, a, peak, dec) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); }
@@ -154,16 +154,81 @@ const SND = {
   floor(v) { const k = Math.min(1, v / 25); if (k < 0.05) return; tone('sine', 120, 0.6 * k, 0.003, 0.16, 0, 55); nz('lowpass', 500, 0.7, 0.25 * k, 0.002, 0.08); },
   buzzer() { tone('sawtooth', 196, 0.18, 0.01, 0.9); tone('square', 233, 0.1, 0.01, 0.9); },
   tick() { tone('sine', 1250, 0.12, 0.002, 0.06); },
-  cheer(k) { nz('bandpass', 1100, 0.5, 0.25 * k, 0.25, 1.6); nz('bandpass', 2400, 0.8, 0.12 * k, 0.3, 1.3); for (let i = 0; i < 18 * k; i++) nz('highpass', 1800, 0.7, 0.07, 0.002, 0.03, 0.1 + Math.random() * 1.3); },
-  aww() { nz('bandpass', 750, 3, 0.3, 0.2, 1.1, 0, 380); nz('bandpass', 1100, 3, 0.12, 0.2, 1.0, 0, 600); },
-  ambient() { // low, steady crowd murmur under everything
-    if (SND._amb || !ac()) return; const s = AC.createBufferSource(); s.buffer = noise; s.loop = true;
-    const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 650; f.Q.value = 0.7; const g = AC.createGain(); g.gain.value = muted ? 0 : 0.045;
-    s.connect(f).connect(g).connect(master); s.start(); SND._amb = g;
+  cheer(k) { if (LIVE_CROWD) return crowdCheer(k); nz('bandpass', 1100, 0.5, 0.25 * k, 0.25, 1.6); nz('bandpass', 2400, 0.8, 0.12 * k, 0.3, 1.3); for (let i = 0; i < 18 * k; i++) nz('highpass', 1800, 0.7, 0.07, 0.002, 0.03, 0.1 + Math.random() * 1.3); },
+  aww() { if (LIVE_CROWD) return crowdAww(); nz('bandpass', 750, 3, 0.3, 0.2, 1.1, 0, 380); nz('bandpass', 1100, 3, 0.12, 0.2, 1.0, 0, 600); },
+  ambient() { // live crowd: babble of synthesized voices that swells and fades (stand-alone game only)
+    if (CROWD.timer || !LIVE_CROWD || !ac()) return; crowdOut(); CROWD.timer = setInterval(murmurTick, 110);
   },
+  gasp() { if (LIVE_CROWD) crowdGasp(); },
   pop() { tone('triangle', 660, 0.12, 0.005, 0.08, 0, 990); },
   say(text) { if (muted || !('speechSynthesis' in window)) return; try { const u = new SpeechSynthesisUtterance(text); u.rate = 0.55; u.pitch = 0.6; u.volume = 0.8; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
 };
+
+// ---------- crowd voices (stand-alone game) ----------
+// Each "voice" is a buzzing oscillator shaped by three vowel formant filters, so the crowd sounds like people, not static.
+const VOW = { a: [800, 1150, 2900], e: [480, 1700, 2600], i: [320, 2300, 3000], o: [480, 820, 2800], u: [340, 720, 2500], aw: [620, 900, 2450], uh: [620, 1200, 2550] };
+const VKEYS = Object.keys(VOW);
+const CROWD = { bus: null, gaspBus: null, timer: 0, swell: 0.6, target: 0.6, hold: 0 };
+const rr = (a, b) => a + Math.random() * (b - a), pickv = a => a[Math.floor(Math.random() * a.length)];
+function crowdOut() {
+  if (!CROWD.bus) { CROWD.bus = AC.createGain(); CROWD.bus.gain.value = muted ? 0 : 1; const c = AC.createDynamicsCompressor(); c.threshold.value = -18; c.ratio.value = 4; CROWD.bus.connect(c).connect(master); }
+  return CROWD.bus;
+}
+function voice(o, dest) {
+  const t = o.t, d = o.dur, G = o.g, sh = o.sh || 1, att = o.att || 0.05, rel = o.rel || Math.min(0.3, d * 0.4);
+  const os = AC.createOscillator(); os.type = 'sawtooth'; os.frequency.setValueAtTime(o.f0, t); os.frequency.linearRampToValueAtTime(o.f1 || o.f0, t + d);
+  const lfo = AC.createOscillator(); lfo.frequency.value = rr(4, 7); const lg = AC.createGain(); lg.gain.value = o.f0 * rr(0.01, 0.03); lfo.connect(lg).connect(os.frequency);
+  const out = AC.createGain(); out.gain.setValueAtTime(0.0001, t); out.gain.exponentialRampToValueAtTime(G, t + att); out.gain.setValueAtTime(G, t + Math.max(att, d - rel)); out.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  const v0 = VOW[o.v0], v1 = VOW[o.v1 || o.v0];
+  [1, 0.55, 0.28].forEach((w, k) => {
+    const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = [7, 11, 18][k];
+    bp.frequency.setValueAtTime(v0[k] * sh, t); bp.frequency.linearRampToValueAtTime(v1[k] * sh, t + d);
+    const fg = AC.createGain(); fg.gain.value = w; os.connect(bp).connect(fg).connect(out);
+  });
+  let node = out; if (AC.createStereoPanner) { const p = AC.createStereoPanner(); p.pan.value = o.pan || 0; out.connect(p); node = p; }
+  node.connect(dest || crowdOut());
+  os.start(t); lfo.start(t); os.stop(t + d + 0.05); lfo.stop(t + d + 0.05);
+}
+function person() { const hi = Math.random() < 0.55; return { f0: hi ? rr(185, 300) : rr(100, 165), sh: hi ? rr(1.1, 1.22) : rr(0.95, 1.05), pan: rr(-0.9, 0.9) }; }
+function noiseTo(dest, type, f, q, peak, a, dec, delay = 0, f2) {
+  const t = AC.currentTime + delay, s = AC.createBufferSource(); s.buffer = noise; const fl = AC.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + a + dec); fl.Q.value = q;
+  const g = AC.createGain(); env(g, t, a, peak, dec); s.connect(fl).connect(g).connect(dest); s.start(t, Math.random() * 1.5); s.stop(t + a + dec + 0.05);
+}
+function clap(delay, k) { noiseTo(crowdOut(), 'bandpass', rr(1200, 2600), 1.2, 0.12 * k, 0.002, rr(0.03, 0.06), delay); }
+function murmurTick() { // background chatter: short random syllables; overall level drifts up and down
+  if (!AC || muted || document.hidden || AC.state !== 'running') return;
+  if ((CROWD.hold -= 0.11) <= 0) { CROWD.target = rr(0.25, 1.1); CROWD.hold = rr(1.5, 5); }
+  CROWD.swell += (CROWD.target - CROWD.swell) * 0.04;
+  const lvl = CROWD.swell * (0.7 + crowd.E * 0.8), t = AC.currentTime;
+  let n = lvl * 2.6; while (n > 0) { if (n >= 1 || Math.random() < n) { const p = person(), d = rr(0.12, 0.5);
+    voice({ t: t + rr(0, 0.11), dur: d, f0: p.f0, f1: p.f0 * rr(0.8, 1.2), v0: pickv(VKEYS), v1: pickv(VKEYS), g: rr(0.05, 0.11) * lvl, sh: p.sh, pan: p.pan, att: 0.03, rel: d * 0.4 }); } n--; }
+  if (Math.random() < 0.012 * lvl) { const p = person(), d = rr(0.5, 0.9); voice({ t, dur: d, f0: p.f0 * 1.3, f1: p.f0 * 1.9, v0: 'u', v1: 'o', g: 0.12, sh: p.sh, pan: p.pan, att: 0.06 }); } // a "woooo!"
+  if (Math.random() < 0.05 * lvl) clap(0, 0.5);
+}
+function crowdGasp() { // collective "ohhh" that builds while the ball is in the air
+  if (muted || !ac()) return; crowdOut(); if (CROWD.gaspBus) CROWD.gaspBus.gain.setTargetAtTime(0.0001, AC.currentTime, 0.05);
+  const g = AC.createGain(); g.connect(CROWD.bus); CROWD.gaspBus = g; const t = AC.currentTime;
+  noiseTo(g, 'bandpass', 1400, 0.8, 0.14, 0.22, 0.45, 0, 2600); // the sharp intake of breath
+  for (let i = 0; i < 24; i++) { const p = person(), st = rr(0.12, 0.4);
+    voice({ t: t + st, dur: rr(2, 2.8), f0: p.f0, f1: p.f0 * rr(1.15, 1.4), v0: pickv(['o', 'uh', 'o']), v1: 'o', g: rr(0.035, 0.06), sh: p.sh, pan: p.pan, att: rr(0.3, 0.6), rel: 0.3 }, g); }
+  CROWD.target = Math.max(CROWD.target, 0.8);
+}
+function endGasp() { if (CROWD.gaspBus) { const g = CROWD.gaspBus.gain; g.cancelScheduledValues(AC.currentTime); g.setTargetAtTime(0.0001, AC.currentTime, 0.06); CROWD.gaspBus = null; } }
+function crowdCheer(k) { // loud cheering: yells, "woo"s, clapping
+  if (muted || !ac()) return; endGasp(); const t = AC.currentTime;
+  for (let i = 0; i < 36 * k; i++) { const p = person(), d = rr(1.4, 2.8);
+    voice({ t: t + rr(0, 0.3), dur: d, f0: p.f0 * rr(1.25, 1.55), f1: p.f0 * rr(1, 1.4), v0: pickv(['a', 'e', 'aw', 'a', 'i']), v1: pickv(['a', 'aw', 'uh']), g: rr(0.06, 0.1), sh: p.sh, pan: p.pan, att: rr(0.04, 0.15), rel: rr(0.4, 0.9) }); }
+  for (let i = 0; i < 8 * k; i++) { const p = person(), d = rr(0.5, 0.9); voice({ t: t + rr(0.3, 1.8), dur: d, f0: p.f0 * 1.4, f1: p.f0 * 2, v0: 'u', v1: 'o', g: 0.12, sh: p.sh, pan: p.pan, att: 0.05 }); }
+  for (let i = 0; i < 70 * k; i++) clap(rr(0.15, 3), 1);
+  noiseTo(crowdOut(), 'bandpass', 1100, 0.5, 0.16 * k, 0.15, 2.4);
+  CROWD.target = 1.1; CROWD.swell = Math.max(CROWD.swell, 0.9); CROWD.hold = 3;
+}
+function crowdAww() { // falling "awwww"
+  if (muted || !ac()) return; endGasp(); const t = AC.currentTime;
+  for (let i = 0; i < 28; i++) { const p = person(), d = rr(1.2, 1.8);
+    voice({ t: t + rr(0, 0.18), dur: d, f0: p.f0 * rr(1.15, 1.3), f1: p.f0 * rr(0.6, 0.75), v0: 'a', v1: pickv(['aw', 'o']), g: rr(0.07, 0.11), sh: p.sh, pan: p.pan, att: 0.08, rel: 0.5 }); }
+  CROWD.target = 0.4; CROWD.hold = 3;
+}
 
 // ---------- net (verlet strings hung from the rim) ----------
 const NS = 7, NR = 6, NET_H = 1.45;
@@ -507,7 +572,7 @@ function launch(tx, ty) {
   const v = velFor(tx, ty); ball.vx = v.vx; ball.vy = v.vy;
   ball.spin = -6 - Math.abs(ball.vx) * 0.25; ball.live = true;
   shot = { pts: line3.pts, rim: false, board: false, scored: false, below: false, t: 0, done: false, scoreT: 0, maxRimV: 0 };
-  st.mode = 'flight'; st.att++; if (st.round) st.round.att++; setHint(''); SND.pop();
+  st.mode = 'flight'; st.att++; if (st.round) st.round.att++; setHint(''); SND.pop(); SND.gasp();
 }
 
 function finish(kind) {
@@ -716,13 +781,13 @@ $('bEarn').onclick = () => awardShot(1);
 $('bPrac').onclick = e => { st.practice = !st.practice; e.target.textContent = 'Practice mode: ' + (st.practice ? 'on' : 'off'); e.target.className = st.practice ? 'on' : 'alt'; if (st.practice && st.mode === 'waiting') enterPlace(); if (!st.practice && st.mode === 'place') { st.clock = CFG.shotClock; } };
 $('bMove').onclick = e => { hoop.moving = !hoop.moving; e.target.textContent = 'Hoop moving: ' + (hoop.moving ? 'on' : 'off'); };
 $('bDots').onclick = e => { showDots = !showDots; e.target.textContent = 'Aim dots: ' + (showDots ? 'on' : 'off'); e.target.className = showDots ? 'on' : 'alt'; };
-$('bMute').onclick = e => { muted = !muted; e.target.textContent = 'Sound: ' + (muted ? 'off' : 'on'); if (SND._amb) SND._amb.gain.value = muted ? 0 : 0.045; };
+$('bMute').onclick = e => { muted = !muted; e.target.textContent = 'Sound: ' + (muted ? 'off' : 'on'); if (CROWD.bus) CROWD.bus.gain.value = muted ? 0 : 1; };
 $('fanName').addEventListener('input', e => setName(e.target.value));
 if (fanName) { setName(fanName); $('fanName').value = fanName; }
 $('bNew').onclick = () => { Object.assign(st, { pts: 0, made: 0, att: 0, streak: 0, banked: 0 }); enterWaiting(); };
 
 // hooks for the review widget later
-window.HoopShot = { awardShot, startRound, setName, getStats: () => ({ points: st.pts, made: st.made, attempts: st.att, streak: st.streak, bestStreak: st.bestStreak, best }), config: CFG, _test: { st, ball, hoop, place, placeFloor, launch, aimAt, buildEmblem, get shot() { return shot } } };
+window.HoopShot = { awardShot, startRound, setName, getStats: () => ({ points: st.pts, made: st.made, attempts: st.att, streak: st.streak, bestStreak: st.bestStreak, best }), config: CFG, _test: { st, SND, ball, hoop, place, placeFloor, launch, aimAt, buildEmblem, get shot() { return shot } } };
 window.addEventListener('message', e => {
   const d = e.data; if (!d || typeof d.type !== 'string') return;
   if (d.type === 'hoopshot-award') awardShot(d.shots || 1);
