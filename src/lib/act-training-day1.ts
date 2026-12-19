@@ -8,9 +8,9 @@ export const day1Eyebrow='ACT TRAINING CAMP · DAY 1'
 export const day1Skill='Write and solve linear equations, inequalities and functions from word problems.'
 export const day1Types=['Predict a value','Choose the model','First time it reaches a goal','What the numbers mean','Solve in context','Budget inequality']
 export const day1Info=[
- {label:'Skills',value:'Six question types from ACT Lesson 1: predict a value, choose the model, first time a goal is reached, what the numbers mean, solve in context and budget inequalities.'},
- {label:'Scoring',value:'Gold stars out of 6. Three correct in a row on a question type earns its permanent gold star. A miss resets only that type’s run.'},
- {label:'Special features',value:'Worked-example warm-up, then practice on an ACT-style test screen with Review, Bookmark, answer eliminator, a timer and a Desmos window you can drag and resize.'}
+ {label:'Skills',value:'The Playbook: four steps for linear word problems (what you are finding, starting amount, rate, build the equation) taught with a fruit punch tank and a volume-vs-time graph; then six ACT question types: predict a value, choose the model, first time a goal is reached, what the numbers mean, solve in context and budget inequalities.'},
+ {label:'Scoring',value:'Spot the parts: 3 in a row (a highlight hint does not count). Skill Practice: 10 questions, 70% to pass, new set if not. ACT practice: gold stars out of 6, three correct in a row per type.'},
+ {label:'Special features',value:'Two 1-minute basketball rounds (after spotting the parts and after passing Skill Practice), the teacher Skill Practice word, and an ACT-style test screen with Review, Bookmark, eliminator, timer and a Desmos/scratch paper window you can drag and resize.'}
 ]
 
 export type Choice={math?:string;text?:string}

@@ -18,6 +18,14 @@ export function actTrainingTemplate(text:string):string|null{
  return null
 }
 export const actTrainingSpanish=`
+Start the Playbook	Empezar el libro de jugadas
+Learn the four steps with a tank, spot the parts, earn basketball rounds, pass Skill Practice, then practice on a screen that looks like the real ACT.	Aprende los cuatro pasos con un tanque, encuentra las partes, gana rondas de básquetbol, pasa la práctica de destrezas y luego practica en una pantalla como la del ACT real.
+Find it. Start it. Rate it. Build it.	Encuéntralo. Empiézalo. Mide la razón. Ármalo.
+Skip to ACT practice	Ir a la práctica ACT
+What you are finding	Lo que buscas
+starting amount	cantidad inicial
+rate	razón
+how many	cuántos
 ACT Training Day 1 · Linear Equations in Context	Día de entrenamiento ACT 1 · Ecuaciones lineales en contexto
 ACT TRAINING CAMP · DAY 1	CAMPAMENTO DE ENTRENAMIENTO ACT · DÍA 1
 ACT PREP	PREPARACIÓN ACT

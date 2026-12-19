@@ -9,9 +9,8 @@ p.on('pageerror',e=>errors.push(e.message))
 await p.goto(base+'/apps/beta/act-training-1');await p.getByRole('button',{name:'English',exact:true}).click().catch(()=>{})
 await p.getByLabel('First name').fill('Test');await p.getByLabel('Last name').fill('Student');await p.getByLabel('Class hour').selectOption('3')
 await p.screenshot({path:shots+'/act1-welcome.png'})
-await p.getByRole('button',{name:'Start Warm-Up',exact:true}).click()
-for(let e=0;e<3;e++){for(let s=0;s<3;s++)await p.getByRole('button',{name:'Show next step',exact:true}).click();if(e===2)await p.screenshot({path:shots+'/act1-warmup.png'});if(e<2)await p.getByRole('button',{name:'Next example',exact:true}).click()}
-await p.getByRole('button',{name:'Start ACT practice',exact:true}).click()
+// The lesson is tested in test-act-training-lesson-browser.mjs; go straight to the ACT screen here.
+await p.getByRole('button',{name:'Skip to practice',exact:true}).click()
 const saved=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('macintodd.progress.beta/act-training-1')).data)
 await p.waitForSelector('.acttest-card')
 await p.screenshot({path:shots+'/act1-practice.png'})
