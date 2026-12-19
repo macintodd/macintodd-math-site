@@ -1,4 +1,6 @@
 export const preactSpanish=`
+Teacher sign-in works on macintodd.net. This address is not approved for Google sign-in.\tEl acceso docente funciona en macintodd.net. Esta dirección no está aprobada para el inicio de sesión con Google.
+The browser blocked the sign-in window. Allow pop-ups for this site and try again.\tEl navegador bloqueó la ventana de inicio de sesión. Permite las ventanas emergentes para este sitio e inténtalo de nuevo.
 60 seconds of shooting earned!\t¡Ganaste 60 segundos de tiros!
 One more correct in a row adds 5 more seconds (up to 70).\tUna respuesta correcta más seguida añade 5 segundos más (hasta 70).
 Shoot now, or go for a bonus: each correct answer in a row adds 5 seconds, up to 70.\tTira ahora o busca un bono: cada respuesta correcta seguida añade 5 segundos, hasta 70.

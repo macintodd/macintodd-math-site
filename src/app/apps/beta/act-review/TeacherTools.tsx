@@ -19,7 +19,7 @@ export function useTeacher(){
   setBusy(true);setMessage('')
   try{const b=await connectXp(),u=await b.signIn(),ok=u.district&&await b.isTeacher(u.uid)
    if(ok){try{sessionStorage.setItem(flag,'1')}catch{}setTeacher(true)}else{await b.signOut();setMessage('That Google account is not set up as a teacher account.')}}
-  catch(e){const code=(e as {code?:string})?.code??'';setMessage(code.includes('popup-closed')||code.includes('cancelled')?'Sign-in was closed before it finished.':'Teacher sign-in did not work. Check the connection and try again.')}
+  catch(e){const code=(e as {code?:string})?.code??'';setMessage(code.includes('popup-closed')||code.includes('cancelled')?'Sign-in was closed before it finished.':code.includes('unauthorized-domain')?'Teacher sign-in works on macintodd.net. This address is not approved for Google sign-in.':code.includes('popup-blocked')?'The browser blocked the sign-in window. Allow pop-ups for this site and try again.':`Teacher sign-in did not work. Check the connection and try again.${code?` (${code})`:''}`)}
   setBusy(false)
  }
  async function signOut(){try{sessionStorage.removeItem(flag);await (await connectXp()).signOut()}catch{}setTeacher(false)}
