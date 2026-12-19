@@ -606,7 +606,13 @@ $('bNew').onclick = () => { Object.assign(st, { pts: 0, made: 0, att: 0, streak:
 
 // hooks for the review widget later
 window.HoopShot = { awardShot, getStats: () => ({ points: st.pts, made: st.made, attempts: st.att, streak: st.streak, bestStreak: st.bestStreak, best }), config: CFG, _test: { st, ball, hoop, place, placeFloor, launch, aimAt, buildEmblem, get shot() { return shot } } };
-window.addEventListener('message', e => { if (e.data && e.data.type === 'hoopshot-award') awardShot(e.data.shots || 1); });
+window.addEventListener('message', e => {
+  const d = e.data; if (!d || typeof d.type !== 'string') return;
+  if (d.type === 'hoopshot-award') awardShot(d.shots || 1);
+  // timed free-shooting round (ACT Training Days): no shot clock, unlimited balls while on
+  if (d.type === 'hoopshot-practice') { st.practice = !!d.on; if (st.practice && st.mode === 'waiting') enterPlace(); if (!st.practice && (st.mode === 'place' || st.mode === 'aim')) enterWaiting(); }
+  if (d.type === 'hoopshot-reset') { Object.assign(st, { pts: 0, made: 0, att: 0, streak: 0, banked: 0 }); enterWaiting(); }
+});
 
 const ro = new ResizeObserver(resize); ro.observe(cv);
 if (EMBED) { hoop.moving = false; muted = false; st.practice = false; }
