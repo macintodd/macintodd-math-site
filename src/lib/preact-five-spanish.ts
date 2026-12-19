@@ -1,4 +1,23 @@
 export const preactSpanish=`
+60 seconds of shooting earned!\t¡Ganaste 60 segundos de tiros!
+One more correct in a row adds 5 more seconds (up to 70).\tUna respuesta correcta más seguida añade 5 segundos más (hasta 70).
+Shoot now, or go for a bonus: each correct answer in a row adds 5 seconds, up to 70.\tTira ahora o busca un bono: cada respuesta correcta seguida añade 5 segundos, hasta 70.
+The bonus run ended. You keep the time you earned.\tLa racha de bono terminó. Conservas el tiempo que ganaste.
+Maximum bonus. Time to shoot!\tBono máximo. ¡A tirar!
+Shoot now\tTira ahora
+Go for bonus\tBusca el bono
+Shooting round\tRonda de tiros
+made\tencestados
+Get 3 in a row to earn 60 seconds of shooting\tLogra 3 seguidas para ganar 60 segundos de tiros
+Scratch pad\tBloc de notas
+Go words\tPalabras de inicio
+Scores\tPuntuaciones
+Teacher sign out\tCerrar sesión de docente
+Teacher scratch pad\tBloc del docente
+Teacher sign-in\tAcceso docente
+That Google account is not set up as a teacher account.\tEsa cuenta de Google no está configurada como cuenta docente.
+Sign-in was closed before it finished.\tEl inicio de sesión se cerró antes de terminar.
+Teacher sign-in did not work. Check the connection and try again.\tEl acceso docente no funcionó. Revisa la conexión e inténtalo de nuevo.
 PreACT Practice Lab · Skills 1–5\tLaboratorio PreACT · Habilidades 1–5
 PREACT MARCH MADNESS · ROUND 1\tLOCURA DE MARZO PREACT · RONDA 1
 3 blue stars in a row = 1 gold star.\t3 estrellas azules seguidas = 1 estrella dorada.
@@ -74,6 +93,7 @@ New versions after misses, free navigation, worked feedback, scratch paper, real
 export function preactTemplate(text:string):string|null{
  let m=text.match(/^The distance stays at (\d+) metres from (\d+) to (\d+) minutes\.$/);if(m)return `La distancia permanece en ${m[1]} metros desde el minuto ${m[2]} hasta el ${m[3]}.`
  m=text.match(/^(\d+) orange items out of (\d+) total items\.$/);if(m)return `${m[1]} objetos naranjas de ${m[2]} objetos en total.`
+ m=text.match(/^Bonus! (\d+) seconds of shooting\.$/);if(m)return `¡Bono! ${m[1]} segundos de tiros.`
  m=text.match(/^Swish! Your first gold star, skill (\d+)\.$/);if(m)return `¡Adentro! Tu primera estrella dorada, habilidad ${m[1]}.`
  m=text.match(/^Nothing but net! Gold star on skill (\d+)\.$/);if(m)return `¡Limpia, sin tocar el aro! Estrella dorada en la habilidad ${m[1]}.`
  if(text.startsWith('Collect the variable terms on the left:'))return text.replace('Collect the variable terms on the left:','Agrupa los términos con variable a la izquierda:')

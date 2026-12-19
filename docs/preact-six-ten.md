@@ -10,7 +10,7 @@ Route `/apps/beta/preact-six-ten`, ACT category metadata (Algebra 2 and Precalcu
 
 Question generation: `src/lib/preact-six-ten.ts`, deterministic topic/version/session seed, 19 modes, four distinct choices. Graph choices keep each picture paired with its inequality or r description when answers are shuffled. Figures: `src/app/apps/beta/preact-six-ten/Figure.tsx` (equal-unit −6..6 grid, shading clipped to the window, 0–10 scatter axes, diameter circle with labels at sector midpoints).
 
-Look (December 17, 2026): Round 2 of the PreACT March Madness widgets, same look as Skills 1–5 (`src/app/apps/beta/act-review/`): scoreboard strip, tap-to-jump skill buttons 6–10 whose three blue stars become a big gold star, answers (or four graph cards) under the question, folder tabs Desmos / Scratch paper / Hoop Shot / Save (each correct answer earns a Hoop Shot), CORRECT stamp, banners and bursts. Listed in the ACT category.
+Look (December 17, 2026): Round 2 of the PreACT March Madness widgets, same look as Skills 1–5 (`src/app/apps/beta/act-review/`): scoreboard strip, tap-to-jump skill buttons 6–10 whose three blue stars become a big gold star, answers (or four graph cards) under the question, folder tabs Desmos / Scratch paper / Hoop Shot / Save (60 s of shooting at each gold star, bonus to 70 s; teacher tools; MathBoard bridge, same as Skills 1–5), CORRECT stamp, banners and bursts. Listed in the ACT category.
 
 Scoring, saving and completion are the same as PreACT Skills 1–5: per-skill streaks (blue stars, gold at 3 is permanent), unlimited replacements, local-only 7-day save with Stop & resume later, CompletionFlow with two reflections and a named local image. No MathBoard reporting (not requested).
 
