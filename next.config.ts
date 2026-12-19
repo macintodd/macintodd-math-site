@@ -8,6 +8,11 @@ const nextConfig: NextConfig = {
       { source: '/progress', destination: '/', permanent: false },
     ]
   },
+  async rewrites() {
+    return [
+      { source: '/shop', destination: '/shop/index.html' },
+    ]
+  },
   async headers() {
     return [
       { source: '/:path*', headers: [
