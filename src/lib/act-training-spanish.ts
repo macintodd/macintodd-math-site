@@ -15,9 +15,73 @@ export function actTrainingTemplate(text:string):string|null{
  m=text.match(/^Step (\d) of (\d)$/);if(m)return `Paso ${m[1]} de ${m[2]}`
  m=text.match(/^Nothing but net! Gold star on question type (\d+)\.$/);if(m)return `¡Limpia, sin tocar el aro! Estrella dorada en el tipo de pregunta ${m[1]}.`
  m=text.match(/^Swish! Your first gold star, question type (\d+)\.$/);if(m)return `¡Adentro! Tu primera estrella dorada, tipo de pregunta ${m[1]}.`
+ m=text.match(/^(Fill at )?(\d+) (gallons|gal\/min)$/);if(m)return `${m[1]?'Llenar a ':''}${m[2]} ${m[3]==='gallons'?'galones':'gal/min'}`
+ m=text.match(/^Example (\d+)$/);if(m)return `Ejemplo ${m[1]}`
+ m=text.match(/^Start at (\d+) gallons\. (Fill|Drain) at (\d+) gal\/min\.$/);if(m)return `Empieza con ${m[1]} galones. ${m[2]==='Fill'?'Llena':'Vacía'} a ${m[3]} gal/min.`
  return null
 }
 export const actTrainingSpanish=`
+The Problem (Defense)	El problema (la defensa)
+Trying to keep you from scoring	Intenta impedir que anotes
+Slide	Diapositiva
+Read the problem. Beat the defense.	Lee el problema. Supera la defensa.
+Start the lesson	Comenzar la lección
+Explore the tank, then apply what you learn to ACT practice.	Explora el tanque y luego aplica lo aprendido en la práctica del ACT.
+Join class room	Unirse a la sala de clase
+Class room code (optional)	Código de la sala de clase (opcional)
+1. What are we measuring?	1. ¿Qué medimos?
+Drink in the tank, in gallons.	Bebida en el tanque, en galones.
+2. Find the starting amount.	2. Identifica la cantidad inicial.
+Also called the initial amount, base fee, flat fee or base price. It is the y-intercept when the input starts at zero.	También se llama valor inicial, tarifa fija o precio base. Es la intersección con el eje y cuando la entrada es cero.
+Empty tank	Tanque vacío
+Empty means 0 gallons at minute 0. Other clues: starts at zero, starts at ground level, no starting fee.	Vacío significa 0 galones en el minuto 0. Otras pistas: empieza en cero, empieza a nivel del suelo o no cobra tarifa inicial.
+Next: watch the rate	Siguiente: observa la tasa
+1. Name the amount and its units.  2. Find the starting amount.	1. Identifica la cantidad y sus unidades. 2. Identifica la cantidad inicial.
+3. How fast does it change?	3. ¿Qué tan rápido cambia?
+Rate of change is the slope. Look for “per”: gallons per minute, dollars per item, dollars per hour or feet per second.	La tasa de cambio es la pendiente. Busca «por»: galones por minuto, dólares por artículo, dólares por hora o pies por segundo.
+Start at 0 gallons. Try each fill rate.	Empieza con 0 galones. Prueba cada tasa de llenado.
+Each dot marks one whole minute. Which line rises fastest?	Cada punto marca un minuto entero. ¿Qué recta sube más rápido?
+Try two together	Practiquemos dos juntos
+What are we measuring? Where does it start? How fast does it change?	¿Qué medimos? ¿Cuál es la cantidad inicial? ¿Qué tan rápido cambia?
+What amount are we tracking?	¿Qué cantidad estamos midiendo?
+What is the starting amount?	¿Cuál es la cantidad inicial?
+What is the rate of change?	¿Cuál es la tasa de cambio?
+What units measure the amount we are tracking?	¿En qué unidades medimos la cantidad?
+Highlight a clue	Resaltar una pista
+Look at the clue and compare it with the answer.	Compara la pista con la respuesta.
+Correct in a row:	Correctas seguidas:
+Ready for Skill Practice?	¿Listo para practicar?
+Practice code	Código de práctica
+Open Quick Practice	Abrir la práctica rápida
+Quick Practice	Práctica rápida
+Enter the code from your teacher. Get at least 7 out of 10 and build a streak of 3 to earn basketball practice.	Escribe el código de tu maestro. Logra al menos 7 de 10 y 3 correctas seguidas para jugar baloncesto.
+Check the code on the teacher screen.	Verifica el código en la pantalla del maestro.
+This code is not open yet. Check the teacher screen and try again.	Este código aún no está abierto. Revisa la pantalla del maestro y vuelve a intentarlo.
+Join your teacher’s class room to use the practice code.	Únete a la sala de clase de tu maestro para usar el código de práctica.
+Go to independent ACT practice	Ir a la práctica independiente del ACT
+You met the 70% goal.	Alcanzaste la meta del 70 %.
+Repeat the skill with a fresh set. Aim for at least 7 out of 10.	Repite la práctica con preguntas nuevas. Intenta lograr al menos 7 de 10.
+Try a new set of 10	Probar 10 preguntas nuevas
+Build a streak of 3	Lograr 3 correctas seguidas
+Play the one-minute basketball round	Jugar un minuto de baloncesto
+Basketball Practice	Práctica de baloncesto
+Live court	Cancha en directo
+No other players on court right now.	No hay otros jugadores en la cancha en este momento.
+Tap the floor to place the ball. Drag to aim and lift to shoot.	Toca el piso para colocar el balón. Arrastra para apuntar y suelta para lanzar.
+Start one-minute round	Iniciar la ronda de un minuto
+Round complete. You can stay to watch the live scores.	Ronda terminada. Puedes quedarte a ver los resultados en directo.
+Next: build the equation	Siguiente: construye la ecuación
+1. Name the quantity and its units.  2. Find the start.  3. Find the rate.	1. Identifica la cantidad y sus unidades. 2. Identifica el inicio. 3. Identifica la tasa.
+4. Build the equation.	4. Construye la ecuación.
+Amount now = starting amount + (rate × time)	Cantidad actual = cantidad inicial + (tasa × tiempo)
+Use a negative rate when the tank drains. Here, t is the number of minutes.	Usa una tasa negativa cuando el tanque se vacía. Aquí, t es el número de minutos.
+Use the dotted lines to read when the tank reaches 50, 75 or 100 gallons.	Usa las líneas punteadas para leer cuándo el tanque alcanza 50, 75 o 100 galones.
+Continue to ACT practice	Continuar a la práctica del ACT
+Back to the tank lesson	Volver a la lección del tanque
+See result	Ver resultado
+Live classroom connection is unavailable. You can keep working on the lesson.	La conexión con la sala no está disponible. Puedes seguir con la lección.
+The live court feed is unavailable.	La transmisión de la cancha no está disponible.
+Live attendance is unavailable.	La lista de asistencia no está disponible.
 ACT Training Day 1 · Linear Equations in Context	Día de entrenamiento ACT 1 · Ecuaciones lineales en contexto
 ACT TRAINING CAMP · DAY 1	CAMPAMENTO DE ENTRENAMIENTO ACT · DÍA 1
 ACT PREP	PREPARACIÓN ACT

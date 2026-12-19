@@ -1,5 +1,71 @@
 {
   "rules": {
+    "actTrainingRooms": {
+      "$room": {
+        ".read": "auth != null && root.child('extraPracticeTeachers').child(auth.uid).val() === true && data.child('owner').val() === auth.uid",
+        ".write": "auth != null && root.child('extraPracticeTeachers').child(auth.uid).val() === true && $room.matches(/^[A-Z2-9]{8}$/) && ((!data.exists() && newData.child('owner').val() === auth.uid) || (data.child('owner').val() === auth.uid && (!newData.exists() || newData.child('owner').val() === auth.uid)))",
+        ".validate": "newData.hasChildren(['owner','open','expires'])",
+        "owner": {
+          ".validate": "newData.isString() && (!data.exists() || newData.val() === data.val())"
+        },
+        "open": {
+          ".read": "auth != null && root.child('actTrainingRooms').child($room).child('open').val() === true && root.child('actTrainingRooms').child($room).child('expires').val() > now",
+          ".validate": "newData.val() === true"
+        },
+        "expires": {
+          ".validate": "newData.isNumber() && (data.exists() ? newData.val() === data.val() : newData.val() > now && newData.val() <= now + 7500000)"
+        },
+        "unlock": {
+          "$word": {
+            ".read": "auth != null && root.child('actTrainingRooms').child($room).child('open').val() === true && root.child('actTrainingRooms').child($room).child('expires').val() > now && root.child('actTrainingRooms').child($room).child('roster').child(auth.uid).exists() && data.val() === true",
+            ".validate": "$word.matches(/^[A-Z2-9]{8}$/) && newData.val() === true"
+          }
+        },
+        "roster": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('actTrainingRooms').child($room).child('open').val() === true && root.child('actTrainingRooms').child($room).child('expires').val() > now",
+            ".validate": "newData.hasChildren(['name','slide','seen'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+            },
+            "slide": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 24"
+            },
+            "seen": {
+              ".validate": "newData.isNumber() && newData.val() == now"
+            },
+            "$other": {
+              ".validate": "false"
+            }
+          }
+        },
+        "court": {
+          ".read": "auth != null && root.child('actTrainingRooms').child($room).child('open').val() === true && root.child('actTrainingRooms').child($room).child('expires').val() > now && root.child('actTrainingRooms').child($room).child('roster').child(auth.uid).exists()",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('actTrainingRooms').child($room).child('open').val() === true && root.child('actTrainingRooms').child($room).child('expires').val() > now && root.child('actTrainingRooms').child($room).child('roster').child(auth.uid).exists()",
+            ".validate": "newData.hasChildren(['alias','score','active','seen'])",
+            "alias": {
+              ".validate": "newData.val() === auth.uid"
+            },
+            "score": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500 && newData.val() % 1 === 0"
+            },
+            "active": {
+              ".validate": "newData.isBoolean()"
+            },
+            "seen": {
+              ".validate": "newData.isNumber() && newData.val() == now"
+            },
+            "$other": {
+              ".validate": "false"
+            }
+          }
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    },
     ".read": false,
     ".write": false,
     "cardClashRounds": {

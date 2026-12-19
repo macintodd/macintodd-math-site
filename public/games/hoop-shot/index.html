@@ -73,6 +73,8 @@ body.embed .led svg{height:22px}body.embed .big .led svg{height:30px}body.embed 
 <script>
 {
 const EMBED = /[?&]embed=1/.test(location.search); // review-widget version: hoop always still, sound always on, no test buttons
+const TRAINING = new URLSearchParams(location.search).get('training') === '1';
+let trainingUntil = 0;
 if (EMBED) document.body.classList.add('embed');
 // ---------- settings (feet, seconds) ----------
 const CFG = { shotClock: 10, hoopPeriod: 5.5, hoopMin: 7, hoopMax: 11.5, threeDist: 22, splashTime: 2.3,
@@ -351,7 +353,7 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 function setHint(t) { const h = $('hint'); h.textContent = t; h.style.opacity = t ? 1 : 0; }
 function enterPlace() { st.mode = 'place'; st.clock = CFG.shotClock; st.lastTick = 99; st.aim = null; ball.live = false; ball.shown = false; setHint('Tap the court to place the ball'); }
 function enterWaiting() { st.mode = 'waiting'; ball.live = false; ball.shown = false; setHint('Answer a question to earn a shot'); }
-function next() { if (st.practice) enterPlace(); else if (st.banked > 0) { st.banked--; enterPlace(); } else enterWaiting(); }
+function next() { if (TRAINING && Date.now() >= trainingUntil) { enterWaiting(); return; } if (st.practice) enterPlace(); else if (st.banked > 0) { st.banked--; enterPlace(); } else enterWaiting(); }
 
 function awardShot(n = 1) { // called by the review widget when a question is answered right
   ac();
@@ -606,7 +608,18 @@ $('bNew').onclick = () => { Object.assign(st, { pts: 0, made: 0, att: 0, streak:
 
 // hooks for the review widget later
 window.HoopShot = { awardShot, getStats: () => ({ points: st.pts, made: st.made, attempts: st.att, streak: st.streak, bestStreak: st.bestStreak, best }), config: CFG, _test: { st, ball, hoop, place, placeFloor, launch, aimAt, buildEmblem, get shot() { return shot } } };
-window.addEventListener('message', e => { if (e.data && e.data.type === 'hoopshot-award') awardShot(e.data.shots || 1); });
+window.addEventListener('message', e => {
+  if (TRAINING) {
+    if (e.origin !== location.origin || e.source !== parent || e.data?.type !== 'hoopshot-training-start' || trainingUntil) return;
+    if (!Number.isFinite(e.data.until) || e.data.until <= Date.now() || e.data.until > Date.now() + 61000) return;
+    trainingUntil = e.data.until;
+    st.practice = true;
+    enterPlace();
+    setTimeout(() => { st.practice = false; if (st.mode !== 'flight') enterWaiting(); }, trainingUntil - Date.now());
+    return;
+  }
+  if (e.data?.type === 'hoopshot-award') awardShot(e.data.shots || 1);
+});
 
 const ro = new ResizeObserver(resize); ro.observe(cv);
 if (EMBED) { hoop.moving = false; muted = false; st.practice = false; }
