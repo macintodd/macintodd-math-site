@@ -1,3 +1,9 @@
+## Live crowd in PreACT Skills 1–5 and 6–10 · December 19, 2026
+
+- Teacher request: the stand-alone Hoop Shot crowd (animated fans, GO <NAME>! signs, crowd voices) inside the PreACT widgets.
+- Game: `LIVE_CROWD = !EMBED || &crowd=1`; new `hoopshot-quiet` message pauses the background chatter. `HoopShotPanel` loads `?embed=1&crowd=1`, posts the first name (`fanName`) and quiet-while-hidden. Training Days unchanged.
+- Validation: typecheck, lint, check:content, all CI test steps, production build; Playwright on both widgets (name and quiet messages arrive, GO JORDAN! signs render).
+
 ## Teacher scratch pad colors and smoothed handwriting · December 19, 2026
 
 - Teacher request: two colors on the teacher scratch pad and smoother finger handwriting.

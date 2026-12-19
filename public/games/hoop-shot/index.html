@@ -77,7 +77,8 @@ body.embed .led svg{height:22px}body.embed .big .led svg{height:30px}body.embed 
 {
 const EMBED = /[?&]embed=1/.test(location.search); // review-widget version: hoop always still, sound always on, no test buttons
 if (EMBED) document.body.classList.add('embed');
-const LIVE_CROWD = !EMBED; // animated fans + crowd murmur: stand-alone game only until the ACT widgets switch over
+const LIVE_CROWD = !EMBED || /[?&]crowd=1/.test(location.search); // animated fans + crowd voices: stand-alone game, and widgets that ask with &crowd=1 (PreACT 1–5, 6–10)
+let quiet = false; // widget tab hidden: background chatter pauses (postMessage hoopshot-quiet)
 // ---------- settings (feet, seconds) ----------
 const CFG = { shotClock: 10, hoopPeriod: 5.5, hoopMin: 7, hoopMax: 11.5, threeDist: 22, splashTime: 2.3,
   zones: [8, 15, 22, 29, 33],                    // arcs 1-5 (ft from the rim); arc 3 is the 3-point line. Points = zone (min 1)
@@ -196,7 +197,7 @@ function noiseTo(dest, type, f, q, peak, a, dec, delay = 0, f2) {
 }
 function clap(delay, k) { noiseTo(crowdOut(), 'bandpass', rr(1200, 2600), 1.2, 0.12 * k, 0.002, rr(0.03, 0.06), delay); }
 function murmurTick() { // background chatter: short random syllables; overall level drifts up and down
-  if (!AC || muted || document.hidden || AC.state !== 'running') return;
+  if (!AC || muted || quiet || document.hidden || AC.state !== 'running') return;
   if ((CROWD.hold -= 0.11) <= 0) { CROWD.target = rr(0.25, 1.1); CROWD.hold = rr(1.5, 5); }
   CROWD.swell += (CROWD.target - CROWD.swell) * 0.04;
   const lvl = CROWD.swell * (0.7 + crowd.E * 0.8), t = AC.currentTime;
@@ -795,6 +796,7 @@ window.addEventListener('message', e => {
   // free shooting (ACT Training Days): no shot clock, unlimited balls while on; the widget keeps its own timer
   if (d.type === 'hoopshot-practice') { st.practice = !!d.on; if (st.practice && st.mode === 'waiting') enterPlace(); if (!st.practice && (st.mode === 'place' || st.mode === 'aim')) enterWaiting(); }
   if (d.type === 'hoopshot-name') setName(d.name);
+  if (d.type === 'hoopshot-quiet') quiet = !!d.on;
   if (d.type === 'hoopshot-reset') { Object.assign(st, { pts: 0, made: 0, att: 0, streak: 0, banked: 0 }); enterWaiting(); }
 });
 
