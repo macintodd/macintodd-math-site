@@ -4,7 +4,7 @@
 
 - Based on the original ACT Training preview branch. Student route `/apps/beta/act-training-1`, teacher route `/apps/beta/act-training-1/teacher`. Tank intro, two guided questions, code-gated Quick Practice, timed Hoop Shot and worked tank equations precede the six-type practice.
 - Classroom code, named teacher-only roster and alias-only live court feed use the new `actTrainingRooms` Realtime Database rule subtree. The rules are prepared, not published. Use the teacher route’s numbered slides to review without Firebase.
-- TypeScript and targeted lint passed. Existing 2,736-question ACT generator suite passed. Headless Chrome exercised tank amounts, cumulative graph dots, worked equation, clue, a perfect ten-question set, one-minute reward timer and iPad widths. Live Firebase still needs a separate cross-device check.
+- TypeScript and targeted lint passed. Existing 2,736-question ACT generator suite passed. Headless Chrome exercised tank amounts, cumulative graph dots, worked equation, clue, a perfect ten-question set, one-minute reward timer and iPad widths. The updated student browser walkthrough also passed through the tank, both guided checks and the original ACT tools, stars, report and resume. Live Firebase still needs a separate cross-device check.
 
 
 - Teacher request: lesson-based ACT prep widgets ("Training Days") with a warm-up and ACT-interface practice; Skills 1–5 and 6–10 stay unchanged. New `/apps/beta/act-training-1` (Lesson 1, linear equations in context), shared engine `src/app/apps/beta/act-training/`, generator `src/lib/act-training-day1.ts`, Spanish `src/lib/act-training-spanish.ts` (hooked into `beta-spanish.ts`). Details: `docs/act-training.md`.

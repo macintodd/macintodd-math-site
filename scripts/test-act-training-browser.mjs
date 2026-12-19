@@ -4,14 +4,29 @@ import {createRequire} from 'node:module'
 import {day1Question} from '../src/lib/act-training-day1.ts'
 const require=createRequire(import.meta.url),{chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright')
 const base=process.env.BASE_URL||'http://localhost:3024',shots=process.env.SHOTS||'/tmp'
-const b=await chromium.launch(),p=await b.newPage({viewport:{width:1180,height:820},hasTouch:true}),errors=[]
+const b=await chromium.launch(process.env.CHROME_BINARY?{executablePath:process.env.CHROME_BINARY}:{}),p=await b.newPage({viewport:{width:1180,height:820},hasTouch:true}),errors=[]
 p.on('pageerror',e=>errors.push(e.message))
 await p.goto(base+'/apps/beta/act-training-1');await p.getByRole('button',{name:'English',exact:true}).click().catch(()=>{})
 await p.getByLabel('First name').fill('Test');await p.getByLabel('Last name').fill('Student');await p.getByLabel('Class hour').selectOption('3')
 await p.screenshot({path:shots+'/act1-welcome.png'})
-await p.getByRole('button',{name:'Start Warm-Up',exact:true}).click()
-for(let e=0;e<3;e++){for(let s=0;s<3;s++)await p.getByRole('button',{name:'Show next step',exact:true}).click();if(e===2)await p.screenshot({path:shots+'/act1-warmup.png'});if(e<2)await p.getByRole('button',{name:'Next example',exact:true}).click()}
-await p.getByRole('button',{name:'Start ACT practice',exact:true}).click()
+const button=name=>p.getByRole('button',{name,exact:true})
+await button('Start the lesson').click()
+assert.equal(await p.getByRole('heading',{name:'ACT Training Day 1 · Linear Equations in Context'}).count(),0)
+assert.equal(await button('Next: watch the rate').isEnabled(),false)
+for(const label of ['100 gallons','30 gallons','Empty tank'])await button(label).click()
+await button('Next: watch the rate').click()
+for(const rate of [10,20,50])await button(`Fill at ${rate} gal/min`).click()
+await button('Try two together').click()
+for(let i=0;i<2;i++){
+ await p.locator('.day1-choices button').first().click()
+ await button('Highlight a clue').click()
+ assert.ok(await p.locator('mark').isVisible())
+ await button('Check answer').click()
+ await button('Next').click()
+}
+await p.getByRole('heading',{name:'Ready for Skill Practice?'}).waitFor()
+assert.equal(await button('Play the one-minute basketball round').count(),0)
+await button('Go to independent ACT practice').click()
 const saved=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('macintodd.progress.beta/act-training-1')).data)
 await p.waitForSelector('.acttest-card')
 await p.screenshot({path:shots+'/act1-practice.png'})
