@@ -25,6 +25,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 .splash.miss .t{color:#bfe3ff;text-shadow:0 4px 0 #24507a,0 8px 18px rgba(0,0,0,.6);-webkit-text-stroke:2px #0d2236}
 .splash.air .t{color:#e9b8ff;text-shadow:0 4px 0 #5b2380,0 8px 18px rgba(0,0,0,.6);-webkit-text-stroke:2px #2b0b3d}
 .splash.show{animation:pop 2.3s ease forwards}
+.splash.quick.show,.splash.quick.air.show .t{animation-duration:1.2s}
 .splash.air.show .t{animation:wob 2.3s ease}
 @keyframes pop{0%{opacity:0;transform:scale(.4) rotate(-6deg)}12%{opacity:1;transform:scale(1.12) rotate(2deg)}20%{transform:scale(1) rotate(0)}82%{opacity:1}100%{opacity:0;transform:scale(1.05)}}
 @keyframes wob{0%,100%{transform:none}25%{transform:skewX(-10deg)}50%{transform:skewX(10deg) scaleX(1.1)}75%{transform:skewX(-6deg)}}
@@ -50,7 +51,7 @@ body.embed .led svg{height:22px}body.embed .big .led svg{height:30px}body.embed 
     <div class="cell"><div class="lbl">POINTS</div><div class="led" id="dPts"></div></div>
     <div class="cell"><div class="lbl">MADE</div><div class="led" id="dMade"></div></div>
     <div class="cell"><div class="lbl">SHOTS</div><div class="led" id="dAtt"></div></div>
-    <div class="cell big"><div class="lbl">SHOT CLOCK</div><div class="led" id="dClock"></div></div>
+    <div class="cell big"><div class="lbl" id="clockLbl">SHOT CLOCK</div><div class="led" id="dClock"></div></div>
     <div class="cell"><div class="lbl">STREAK</div><div class="led" id="dStreak"></div></div>
     <div class="cell"><div class="lbl">BANKED</div><div class="led" id="dBank"></div></div>
     <div class="cell"><div class="lbl">BEST GAME</div><div class="led" id="dBest"></div></div>
@@ -91,7 +92,7 @@ let W = 0, H = 0, DPR = 1, S = 20, FLOOR = 0, XL = 0, bgCanvas = null;
 const hoop = { y: 10, vy: 0, phase: Math.asin(0.75 / 2.25), moving: false }; // starts at a 10 ft rim, still
 const ball = { x: 4, y: 5, vx: 0, vy: 0, ang: 0, spin: 0, live: false, shown: false };
 const st = { mode: 'waiting', practice: false, banked: 0, clock: CFG.shotClock, pts: 0, made: 0, att: 0, streak: 0, bestStreak: 0, aim: null, ptr: null, lastTick: 99 };
-let shot = null, splashTimer = 0, particles = [], muted = false, showDots = true;
+let shot = null, splashTimer = 0, ROUND_SPLASH = 1.2, particles = [], muted = false, showDots = true;
 const DOT_DT = 0.06; // seconds between aiming dots
 let best = 0; try { best = +localStorage.getItem('hoopshot.best') || 0 } catch (e) {}
 
@@ -111,7 +112,7 @@ const pad = (n, k) => String(Math.max(0, Math.min(10 ** k - 1, Math.floor(n)))).
 const $ = id => document.getElementById(id);
 let lastSB = '';
 function drawBoard() {
-  const clockStr = (st.practice || st.mode === 'waiting') ? '--' : pad(Math.ceil(st.clock), 2);
+  const clockStr = st.round ? pad(Math.ceil(st.round.left), 2) : (st.practice || st.mode === 'waiting') ? '--' : pad(Math.ceil(st.clock), 2);
   const key = [st.pts, st.made, st.att, clockStr, st.streak, st.banked, best, st.practice].join('|');
   if (key === lastSB) return; lastSB = key;
   $('dPts').innerHTML = seven(pad(st.pts, 3), '#ffb21e');
@@ -200,6 +201,7 @@ let HC = 0, CR = 6;                                      // center circle x and 
 let XC = 16, WALLZ = -28, ZN = 40;
 function resize() {
   const r = cv.getBoundingClientRect(); DPR = Math.min(2, window.devicePixelRatio || 1);
+  if (r.width < 2 || r.height < 2) return; // hidden widget tab: keep the last size until the court is shown again
   W = r.width; H = r.height; cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   S = Math.min(W / 28, H / (VH + BAND)); FLOOR = Math.max(H - 7 * S, Math.min(H - BAND * S, (VH + 0.6) * S)); XL = VW - W / S; XC = VW - W / (2 * S);
   ZN = CAM_D * (1 - CAM_H * S / (H - FLOOR + CAM_H * S)) / ZK + 1; // depth at the bottom edge
@@ -231,7 +233,7 @@ function buildBg() {
   }
   b.globalAlpha = 1;
   for (let i = 0; i < 40; i++) { b.fillStyle = `rgba(255,255,230,${0.2 + rnd() * 0.5})`; b.beginPath(); b.arc(rnd() * W, crowdBot * (0.1 + rnd() * 0.8), 0.6 + rnd() * 1.4, 0, 7); b.fill(); }
-  g = b.createRadialGradient(W * 0.6, -wallY * 0.2, 10, W * 0.6, -wallY * 0.2, wallY * 1.3); g.addColorStop(0, 'rgba(255,240,200,.28)'); g.addColorStop(1, 'rgba(255,240,200,0)');
+  g = b.createRadialGradient(W * 0.6, -wallY * 0.2, 10, W * 0.6, -wallY * 0.2, Math.max(20, wallY * 1.3)); g.addColorStop(0, 'rgba(255,240,200,.28)'); g.addColorStop(1, 'rgba(255,240,200,0)');
   b.fillStyle = g; b.fillRect(0, 0, W, wallY);
   // ad boards along the far wall
   b.fillStyle = '#10162e'; b.fillRect(0, crowdBot, W, wallH);
@@ -349,9 +351,21 @@ const PHRASES = {
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
 function setHint(t) { const h = $('hint'); h.textContent = t; h.style.opacity = t ? 1 : 0; }
-function enterPlace() { st.mode = 'place'; st.clock = CFG.shotClock; st.lastTick = 99; st.aim = null; ball.live = false; ball.shown = false; setHint('Tap the court to place the ball'); }
-function enterWaiting() { st.mode = 'waiting'; ball.live = false; ball.shown = false; setHint('Answer a question to earn a shot'); }
-function next() { if (st.practice) enterPlace(); else if (st.banked > 0) { st.banked--; enterPlace(); } else enterWaiting(); }
+function enterPlace() { st.mode = 'place'; st.clock = CFG.shotClock; st.lastTick = 99; st.aim = null; ball.live = false; ball.shown = false; setHint(st.round ? 'Make as many as you can! Tap the court' : 'Tap the court to place the ball'); }
+function enterWaiting() { st.mode = 'waiting'; ball.live = false; ball.shown = false; setHint(EMBED ? 'Get 3 in a row to earn 60 seconds of shooting' : 'Answer a question to earn a shot'); }
+// Timed round (review widgets): open shooting for `sec` seconds, no shot clock; the widget gets 'hoopshot-round-end' with the round's makes.
+function startRound(sec = 60) {
+  ac(); st.round = { left: Math.max(1, Math.min(300, +sec || 60)), total: 0, made: 0, pts: 0, att: 0 }; st.round.total = st.round.left;
+  $('clockLbl').textContent = 'TIME'; lastSB = ''; splashTimer = 0; $('splash').className = 'splash';
+  if (st.mode !== 'flight') enterPlace();
+}
+function endRound() {
+  const r = st.round; if (!r) return; st.round = null; $('clockLbl').textContent = 'SHOT CLOCK'; lastSB = '';
+  st.mode = 'result'; ball.live = false; ball.shown = false; setHint('');
+  SND.buzzer(); showSplash('TIME!', `${r.made} made  \u2022  ${r.pts} point${r.pts === 1 ? '' : 's'}`, ''); splashTimer = CFG.splashTime;
+  try { parent.postMessage({ type: 'hoopshot-round-end', made: r.made, points: r.pts, attempts: r.att, seconds: r.total, total: st.pts }, '*'); } catch (e) {}
+}
+function next() { if (st.round) { if (st.round.left > 0) enterPlace(); else endRound(); return; } if (st.practice) enterPlace(); else if (st.banked > 0) { st.banked--; enterPlace(); } else enterWaiting(); }
 
 function awardShot(n = 1) { // called by the review widget when a question is answered right
   ac();
@@ -395,7 +409,7 @@ function launch(tx, ty) {
   const v = velFor(tx, ty); ball.vx = v.vx; ball.vy = v.vy;
   ball.spin = -6 - Math.abs(ball.vx) * 0.25; ball.live = true;
   shot = { pts: line3.pts, rim: false, board: false, scored: false, below: false, t: 0, done: false, scoreT: 0, maxRimV: 0 };
-  st.mode = 'flight'; st.att++; setHint(''); SND.pop();
+  st.mode = 'flight'; st.att++; if (st.round) st.round.att++; setHint(''); SND.pop();
 }
 
 function finish(kind) {
@@ -404,7 +418,7 @@ function finish(kind) {
   if (kind === 'clock') {
     st.att++; st.streak = 0; title = 'SHOT CLOCK VIOLATION!'; sub = pick(PHRASES.clock); cls = 'miss'; SND.buzzer(); SND.aww();
   } else if (made) {
-    st.pts += shot.pts; st.made++; st.streak++; st.bestStreak = Math.max(st.bestStreak, st.streak);
+    st.pts += shot.pts; st.made++; if (st.round) { st.round.made++; st.round.pts += shot.pts; } st.streak++; st.bestStreak = Math.max(st.bestStreak, st.streak);
     if (!shot.rim && !shot.board) title = pick(shot.pts >= 4 ? PHRASES.deep : shot.pts === 3 && Math.random() < 0.5 ? PHRASES.three : PHRASES.swish);
     else if (shot.board && !shot.rim) title = pick(PHRASES.bank);
     else title = pick(shot.pts >= 4 ? PHRASES.deep : shot.pts === 3 && Math.random() < 0.4 ? PHRASES.three : PHRASES.roll);
@@ -419,9 +433,9 @@ function finish(kind) {
     if (shot.pts === 3 && Math.random() < 0.35 && cls !== 'air') sub = 'Pros miss about 2 of every 3 threes. Keep shooting.';
   }
   if (st.pts > best) { best = st.pts; try { localStorage.setItem('hoopshot.best', best) } catch (e) {} }
-  showSplash(title, sub, cls);
-  try { parent.postMessage({ type: 'hoopshot-result', made, points: made ? shot.pts : 0, kind, total: st.pts }, '*'); } catch (e) {}
-  splashTimer = CFG.splashTime;
+  showSplash(title, sub, cls + (st.round ? ' quick' : ''));
+  try { parent.postMessage({ type: 'hoopshot-result', made, points: made ? shot.pts : 0, kind, total: st.pts, round: st.round ? { left: st.round.left, made: st.round.made, points: st.round.pts } : null }, '*'); } catch (e) {}
+  splashTimer = st.round ? ROUND_SPLASH : CFG.splashTime;
 }
 function showSplash(t, s, cls) { const el = $('splash'); el.className = 'splash ' + cls; $('spT').textContent = t; $('spS').textContent = s; void el.offsetWidth; el.classList.add('show'); }
 
@@ -479,8 +493,9 @@ cv.addEventListener('pointerup', e => {
 
 // ---------- drawing ----------
 function draw() {
+  if (!bgCanvas) return; // not sized yet (hidden widget tab)
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  if (bgCanvas) ctx.drawImage(bgCanvas, 0, 0, W, H); else { ctx.fillStyle = '#111'; ctx.fillRect(0, 0, W, H); }
+  ctx.drawImage(bgCanvas, 0, 0, W, H);
   // track on the right edge the hoop slides along
   const tX = sx(BOARD_X + BOARD_W + 0.35);
   ctx.fillStyle = '#3c4250'; ctx.fillRect(tX, sy(VH), S * 0.35, FLOOR - sy(VH));
@@ -585,7 +600,8 @@ function frame(now) {
   for (const p of particles) { p.vy -= 20 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; p.life -= dt; }
   particles = particles.filter(p => p.life > 0);
   // shot clock
-  if (!st.practice && (st.mode === 'place' || st.mode === 'aim')) {
+  if (st.round && st.round.left > 0) { st.round.left = Math.max(0, st.round.left - dt); if (st.round.left === 0 && (st.mode === 'place' || st.mode === 'aim')) endRound(); }
+  if (!st.round && !st.practice && (st.mode === 'place' || st.mode === 'aim')) {
     st.clock -= dt; const c = Math.ceil(st.clock);
     if (c <= 3 && c < st.lastTick && c > 0) { SND.tick(); st.lastTick = c; }
     if (st.clock <= 0) { st.clock = 0; shot = { pts: 0, done: false, scored: false }; st.mode = 'result'; ball.shown = false; setHint(''); finish('clock'); }
@@ -605,8 +621,8 @@ $('bMute').onclick = e => { muted = !muted; e.target.textContent = 'Sound: ' + (
 $('bNew').onclick = () => { Object.assign(st, { pts: 0, made: 0, att: 0, streak: 0, banked: 0 }); enterWaiting(); };
 
 // hooks for the review widget later
-window.HoopShot = { awardShot, getStats: () => ({ points: st.pts, made: st.made, attempts: st.att, streak: st.streak, bestStreak: st.bestStreak, best }), config: CFG, _test: { st, ball, hoop, place, placeFloor, launch, aimAt, buildEmblem, get shot() { return shot } } };
-window.addEventListener('message', e => { if (e.data && e.data.type === 'hoopshot-award') awardShot(e.data.shots || 1); });
+window.HoopShot = { awardShot, startRound, getStats: () => ({ points: st.pts, made: st.made, attempts: st.att, streak: st.streak, bestStreak: st.bestStreak, best }), config: CFG, _test: { st, ball, hoop, place, placeFloor, launch, aimAt, buildEmblem, get shot() { return shot } } };
+window.addEventListener('message', e => { if (!e.data) return; if (e.data.type === 'hoopshot-award') awardShot(e.data.shots || 1); if (e.data.type === 'hoopshot-round') startRound(e.data.seconds); });
 
 const ro = new ResizeObserver(resize); ro.observe(cv);
 if (EMBED) { hoop.moving = false; muted = false; st.practice = false; }
