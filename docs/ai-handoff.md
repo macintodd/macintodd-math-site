@@ -1,3 +1,10 @@
+## Teacher Google sign-in on phones · December 19, 2026
+
+- Teacher report: iPhone Chrome showed "Unable to save initial state… sessionStorage is inaccessible" on card-clash-ccb27.firebaseapp.com when signing in as teacher (PreACT 31–36; same code in all March Madness widgets and the Extra Practice). Cause: mobile browsers partition storage for the cross-site firebaseapp.com sign-in page.
+- Fix (Firebase redirect best practices, option 3): next.config.ts rewrites `/__/auth/*` and `/__/firebase/*` to card-clash-ccb27.firebaseapp.com; `connectXp` uses the page's own host as authDomain on macintodd.net only (previews/localhost unchanged).
+- Required teacher step BEFORE publishing: add `https://macintodd.net/__/auth/handler` (and the www version if used) to the OAuth web client's Authorized redirect URIs in Google Cloud (project card-clash-ccb27). Without it Google shows redirect_uri_mismatch on every device.
+- Validation: typecheck, lint, test-s1-extra-practice, production build; local `next start` proxies `/__/auth/handler` to firebaseapp.com (the sandbox cannot resolve that host, so the real round trip is untested).
+
 ## Next.js security update · December 19, 2026
 
 - Teacher asked to investigate the Next.js security warning. Next 16.4.2 was in 7 advisories fixed after 16.4.4 (use cache leaks, Edge-runtime cookie header, image-optimizer SVG bypass, self-hosted response injection). This site uses none of use cache, unstable_cache, Edge runtime or next/image, so real exposure was low.
