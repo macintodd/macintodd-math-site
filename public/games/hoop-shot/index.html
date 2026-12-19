@@ -77,6 +77,7 @@ body.embed .led svg{height:22px}body.embed .big .led svg{height:30px}body.embed 
 {
 const EMBED = /[?&]embed=1/.test(location.search); // review-widget version: hoop always still, sound always on, no test buttons
 if (EMBED) document.body.classList.add('embed');
+const LIVE_CROWD = !EMBED; // animated fans + crowd murmur: stand-alone game only until the ACT widgets switch over
 // ---------- settings (feet, seconds) ----------
 const CFG = { shotClock: 10, hoopPeriod: 5.5, hoopMin: 7, hoopMax: 11.5, threeDist: 22, splashTime: 2.3,
   zones: [8, 15, 22, 29, 33],                    // arcs 1-5 (ft from the rim); arc 3 is the 3-point line. Points = zone (min 1)
@@ -132,7 +133,7 @@ function ac() {
   if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.8; master.connect(AC.destination);
     noise = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } catch (e) { AC = null } }
   if (AC && AC.state === 'suspended') AC.resume();
-  if (AC && !SND._amb) setTimeout(() => SND.ambient(), 0);
+  if (LIVE_CROWD && AC && !SND._amb) setTimeout(() => SND.ambient(), 0);
   return AC;
 }
 function env(g, t, a, peak, dec) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec); }
@@ -231,7 +232,19 @@ function buildBg() {
   const rnd = mulberry(7);
   const cols = ['#e05a4f', '#f2c14e', '#5aa9e6', '#e8e8e8', '#7bd389', '#c77dff', '#ff9f68', '#3d405b', SCHOOL.primary, SCHOOL.secondary];
   const wallH = S * 1.1, crowdBot = wallY - wallH;
-  buildCrowd(crowdBot);
+  if (LIVE_CROWD) buildCrowd(crowdBot);
+  else { // review-widget (embed) version keeps the original still crowd for now
+    for (let row = 0; row < 8; row++) {
+      const y = crowdBot * (0.12 + row * 0.11), sz = S * (0.28 + row * 0.035);
+      for (let x = -sz; x < W + sz; x += sz * 1.15) {
+        b.globalAlpha = 0.18 + row * 0.05; b.fillStyle = cols[Math.floor(rnd() * cols.length)];
+        b.beginPath(); b.arc(x + rnd() * sz * 0.4, y + rnd() * sz * 0.3, sz * 0.42, 0, 7); b.fill();
+        b.fillRect(x - sz * 0.45, y + sz * 0.35, sz * 0.9, sz * 0.7);
+      }
+    }
+    b.globalAlpha = 1;
+    for (let i = 0; i < 40; i++) { b.fillStyle = `rgba(255,255,230,${0.2 + rnd() * 0.5})`; b.beginPath(); b.arc(rnd() * W, crowdBot * (0.1 + rnd() * 0.8), 0.6 + rnd() * 1.4, 0, 7); b.fill(); }
+  }
   g = b.createRadialGradient(W * 0.6, -wallY * 0.2, 10, W * 0.6, -wallY * 0.2, Math.max(20, wallY * 1.3)); g.addColorStop(0, 'rgba(255,240,200,.28)'); g.addColorStop(1, 'rgba(255,240,200,0)');
   b.fillStyle = g; b.fillRect(0, 0, W, wallY);
   // ad boards along the far wall
@@ -409,6 +422,7 @@ function drawCrowd(t) {
   for (const f of crowd.flashes) { x.fillStyle = `rgba(255,255,240,${Math.min(1, f.life * 2)})`; x.beginPath(); x.arc(f.x, f.y, 1.5 + f.life * 3, 0, 7); x.fill(); }
 }
 function stepCrowd(dt, now) {
+  if (!crowd.cv) return;
   crowd.E += (0.15 - crowd.E) * Math.min(1, dt * 0.45); crowd.aww = Math.max(0, crowd.aww - dt);
   for (const f of crowd.flashes) f.life -= dt; crowd.flashes = crowd.flashes.filter(f => f.life > 0);
   if (Math.random() < dt * 0.6) crowd.flashes.push({ x: Math.random() * W, y: Math.random() * crowd.bot * 0.9, life: 0.2 + Math.random() * 0.3 });
