@@ -290,3 +290,5 @@
 .act-camera svg{width:24px;height:24px;fill:none;stroke:var(--act-navy);stroke-width:1.9;stroke-linejoin:round}
 .act-camera:active{transform:translateY(2px);box-shadow:0 1px 0 var(--act-navy)}
 .act-camera-note{position:absolute;top:50px;right:0;white-space:nowrap;padding:4px 8px;font-size:13px;background:#fff7d6;border:1.5px solid #c9a84e;border-radius:8px;z-index:5}
+/* PreACT rounds 3+: long answers (two-line systems) take a full row each */
+.act-choices.act-choices-wide{grid-template-columns:1fr}

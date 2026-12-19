@@ -49,6 +49,11 @@ jobs:
       - run: node --experimental-strip-types scripts/test-scorecards.mjs
       - run: node --experimental-strip-types scripts/test-skill-goals.mjs
       - run: node --experimental-strip-types scripts/test-app-directory.mjs
+      - run: node --experimental-strip-types scripts/test-preact-11-15.mjs
+      - run: node --experimental-strip-types scripts/test-preact-16-20.mjs
+      - run: node --experimental-strip-types scripts/test-preact-21-25.mjs
+      - run: node --experimental-strip-types scripts/test-preact-26-30.mjs
+      - run: node --experimental-strip-types scripts/test-preact-31-36.mjs
       - run: node --experimental-strip-types scripts/test-app-previews.mjs
       - run: node --experimental-strip-types scripts/test-rigid-skills.mjs
       - run: node --experimental-strip-types scripts/test-rigid-skills-flow.mjs

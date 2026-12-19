@@ -33,9 +33,9 @@ export function useActBridge<S>({state,read,snapshot,apply}:{state:S;read:(incom
 
 export const isObj=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v)
 /** customState.state from an incoming MathBoard snapshot, if it looks like this app's state. */
-export function incomingState(incoming:unknown,app:string):Record<string,unknown>|null{
+export function incomingState(incoming:unknown,app:string,skills=5):Record<string,unknown>|null{
  if(!isObj(incoming)||incoming.app!==app||!isObj(incoming.customState))return null
  const s=incoming.customState.state
- if(!isObj(s)||!['welcome','practice','report'].includes(String(s.scene))||!isObj(s.topics)||!isObj(s.identity)||typeof s.current!=='number'||!Number.isInteger(s.current)||s.current<0||s.current>4)return null
+ if(!isObj(s)||!['welcome','practice','report'].includes(String(s.scene))||!isObj(s.topics)||!isObj(s.identity)||typeof s.current!=='number'||!Number.isInteger(s.current)||s.current<0||s.current>=skills)return null
  return s
 }

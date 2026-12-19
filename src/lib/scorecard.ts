@@ -2,6 +2,11 @@ import {skillGoals,skillTitles,type RigidSkill} from './rigid-skills.ts'
 import {practiceApps} from '@/content/practice-apps'
 export const reportColors={activity:'#174d8c',student:'#653d91',score:'#087366',text:'#111111',muted:'#425466',paper:'#ffffff'}
 const skills:Record<string,string>={
+ 'beta/preact-11-15':'Use the diagonals of a parallelogram, read where a graph increases, count overlapping groups, spot irrational numbers and find the probability of a second pick.',
+ 'beta/preact-16-20':'Simplify rational expressions, add square roots, solve radical equations, find powers of i and write a system of inequalities.',
+ 'beta/preact-21-25':'Find a total time from two rates, place the vertex of an equilateral triangle, update a mean, recognize the graph of a function and set up right-triangle trigonometry.',
+ 'beta/preact-26-30':'Find angles with isosceles triangles and bisectors, raise a product to a fraction power, translate a parent graph, find the area of a border and use common multiples.',
+ 'beta/preact-31-36':'Use congruent polygons, find the sum of the solutions of an equation, relate a sphere to the cube around it, interpret an exponential model, compose functions and divide polynomials.',
  'beta/preact-six-ten':'Find midpoints and endpoints, locate quadrants, find angles formed by diameters, match linear inequalities to their graphs and recognize correlation in scatterplots.',
  'beta/preact-five':'Interpret graphs, find simple probabilities, solve linear inequalities, evaluate exponential expressions and identify domains and ranges from plotted points.',
  'beta/transformation-intercept':'Write translations of quadratic and absolute-value functions to place their vertex at a specified point.',
