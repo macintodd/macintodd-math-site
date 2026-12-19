@@ -15,7 +15,7 @@ function inkOutline(path:string){
   for(let i=0;i<outline.length;i++){const [x0,y0]=outline[i],[x1,y1]=outline[(i+1)%outline.length];d+=` ${f(x0)} ${f(y0)} ${f((x0+x1)/2)} ${f((y0+y1)/2)}`}
   return d+' Z'
 }
-export default function ScratchPad({height=504,width=504,smooth=false,colors,strokes:sharedStrokes,onStrokesChange,onStrokeEnd,syncContent,initialStrokes,initialImage=null,initialErase=false,readOnly=false,onStrokesCommit,onToolChange}:{height?:number;width?:number;smooth?:boolean;colors?:string[];strokes?:ScratchStroke[];onStrokesChange?:(strokes:ScratchStroke[])=>void;onStrokeEnd?:(dataURL:string)=>void;syncContent?:string|null;initialStrokes?:ScratchStroke[];initialImage?:string|null;initialErase?:boolean;readOnly?:boolean;onStrokesCommit?:(strokes:ScratchStroke[],background:string|null)=>void;onToolChange?:(erase:boolean)=>void}){
+export default function ScratchPad({height=504,width=504,smooth=false,colors,backgroundFit='stretch',strokes:sharedStrokes,onStrokesChange,onStrokeEnd,syncContent,initialStrokes,initialImage=null,initialErase=false,readOnly=false,onStrokesCommit,onToolChange}:{height?:number;width?:number;smooth?:boolean;colors?:string[];backgroundFit?:'stretch'|'contain';strokes?:ScratchStroke[];onStrokesChange?:(strokes:ScratchStroke[])=>void;onStrokeEnd?:(dataURL:string)=>void;syncContent?:string|null;initialStrokes?:ScratchStroke[];initialImage?:string|null;initialErase?:boolean;readOnly?:boolean;onStrokesCommit?:(strokes:ScratchStroke[],background:string|null)=>void;onToolChange?:(erase:boolean)=>void}){
   const [localStrokes,setLocalStrokes]=useState<ScratchStroke[]>(initialStrokes??[])
   const [background,setBackground]=useState(initialImage)
   const strokes=sharedStrokes??localStrokes
@@ -57,7 +57,7 @@ export default function ScratchPad({height=504,width=504,smooth=false,colors,str
       onPointerMove={event=>{if(pointer.current?.pointer!==event.pointerId)return;event.preventDefault();const p=point(event),id=pointer.current.stroke;if(p)updateStrokes(strokes.map(stroke=>stroke.id===id?{...stroke,path:`${stroke.path} L ${p}`}:stroke))}}
       onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}>
       <rect width={width} height={height} fill="white"/>
-      {(syncContent??background)&&<image href={syncContent??background??undefined} x="0" y="0" width={width} height={height} preserveAspectRatio="none"/>}
+      {(syncContent??background)&&<image href={syncContent??background??undefined} x="0" y="0" width={width} height={height} preserveAspectRatio={backgroundFit==='contain'?'xMidYMid meet':'none'}/>}
       {syncContent===undefined&&strokes.map(stroke=>smooth&&!stroke.erase?<path key={stroke.id} d={inkOutline(stroke.path)} fill={stroke.color??ink} pointerEvents="none"/>:<path key={stroke.id} d={stroke.path} fill="none" stroke={stroke.erase?'white':stroke.color??ink} strokeWidth={stroke.erase?20:2.5} strokeLinecap="round" strokeLinejoin="round" pointerEvents="none"/>)}
     </svg>
     <p className="slope-small">Use a finger or Apple Pencil. Scratch work stays on this device and clears for the next problem.</p>

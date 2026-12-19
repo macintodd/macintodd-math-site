@@ -14,7 +14,7 @@ import {Basketball,BlueStar,GoldStar} from '../act-review/ActMarks'
 import HoopShotPanel,{gameTabIcon,type HoopShotHandle,type HoopShotRoundEnd} from '../act-review/HoopShotPanel'
 import {HoopCard,bankLabel,hoopAfterCheck,hoopSeconds,normalizeHoop,type HoopLive,type HoopRound} from '../act-review/hoop'
 import {useActBridge,incomingState} from '../act-review/bridge'
-import {TeacherBar,useTeacher} from '../act-review/TeacherTools'
+import {CameraButton,TeacherBar,useTeacher} from '../act-review/TeacherTools'
 import Calculator from './Calculator'
 import Graph from './Graph'
 const slug='beta/preact-five'
@@ -108,7 +108,7 @@ export default function Lab(){
    <div className={`act-workspace ${(shooting||readOnly&&!!s.hoopLive)&&s.tab==='game'?'act-shooting':''}`}>
     <section className="act-paper act-problem" ref={questionTop} aria-labelledby="act-prompt">
      <div className="act-problem-head"><span className="act-qnum" data-no-translate>{s.current+1}</span><span className="act-chip">{show(preactSkills[s.current])}</span><span className="act-version">{show('Version')} {stat.version+1}</span>
-      <span className="act-run" aria-label={secured?t('Gold star earned.'):`${run} / 3`}>{secured?<><GoldStar/>{show('Gold!')}</>:[0,1,2].map(k=><BlueStar key={k} on={stat.streak>k}/>)}</span>{bankLabel(stat)&&<span className="act-bank" data-no-translate><Basketball/>{bankLabel(stat)}</span>}</div>
+      <span className="act-run" aria-label={secured?t('Gold star earned.'):`${run} / 3`}>{secured?<><GoldStar/>{show('Gold!')}</>:[0,1,2].map(k=><BlueStar key={k} on={stat.streak>k}/>)}</span>{bankLabel(stat)&&<span className="act-bank" data-no-translate><Basketball/>{bankLabel(stat)}</span>}{teacherMode.teacher&&!readOnly&&<CameraButton show={show}/>}</div>
      <h2 id="act-prompt">{show(q.prompt)}</h2>
      {q.collection&&<div className="act-collection"><strong>{show('Collection contents')}</strong>{q.collection.groups.map(g=><p key={g.label}><span className="act-token" style={{background:g.color}} aria-hidden="true"/> <b data-no-translate>{g.count}</b> {show(g.label+' '+q.collection!.object+'s')}</p>)}</div>}
      {q.counts&&<div className="act-collection"><p><span className="act-token" style={{background:tokenColors.orange}} aria-hidden="true"/> <b data-no-translate>{q.counts[0]}</b> {show('orange items')}</p><p><span className="act-token" style={{background:tokenColors.teal}} aria-hidden="true"/> <b data-no-translate>{q.counts[1]}</b> {show('teal items')}</p></div>}

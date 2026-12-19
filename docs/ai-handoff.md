@@ -3,6 +3,7 @@
 - Teacher request: two colors on the teacher scratch pad and smoother finger handwriting.
 - `ScratchPad` (shared by 37 widgets) gained opt-in props only: `smooth` (perfect-freehand 1.2.3, MIT, renders the stored raw points as a smooth tapered ink outline; saved strokes and mirrored displays unchanged), `colors` (pen color buttons; strokes keep `color`), `width` (drawing area width, default 504). Widgets that do not pass them are unchanged.
 - Teacher pad: navy and red pens, smoothing, drawing area matches the floating window so resizing no longer stretches writing. ACT Skills 1–5 and 6–10 student scratch paper: smoothing on.
+- Teacher camera (Dec 19): camera button beside the stars, teacher mode only (`CameraButton` in act-review/TeacherTools.tsx). It copies the question's graphs (`.act-figure svg`, `svg.act-figure`, `.act-choice svg`, labeled A–D) into an SVG image and opens the teacher pad with it as the background (window event `act-teacher-snapshot`). Shows "No graph on this question" otherwise.
 - Validation: typecheck, lint, check:content, all CI test steps, production build; Playwright drawing in both colors and resizing the window.
 
 ## Shooting time rules, teacher version, MathBoard bridge for PreACT 1–5 and 6–10 · December 19, 2026

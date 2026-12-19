@@ -14,7 +14,7 @@ import {Basketball,BlueStar,GoldStar} from '../act-review/ActMarks'
 import HoopShotPanel,{gameTabIcon,type HoopShotHandle,type HoopShotRoundEnd} from '../act-review/HoopShotPanel'
 import {HoopCard,bankLabel,hoopAfterCheck,hoopSeconds,normalizeHoop,type HoopLive,type HoopRound} from '../act-review/hoop'
 import {useActBridge,incomingState} from '../act-review/bridge'
-import {TeacherBar,useTeacher} from '../act-review/TeacherTools'
+import {CameraButton,TeacherBar,useTeacher} from '../act-review/TeacherTools'
 import Calculator from '../preact-five/Calculator'
 import Figure,{InequalityGraph,ScatterGraph} from './Figure'
 /** PreACT Practice Lab · Skills 6–10 (Round 2): same March Madness look and rules as Skills 1–5. Device-only; no uploads. */
@@ -110,7 +110,7 @@ export default function Lab(){
    <div className={`act-workspace ${(shooting||readOnly&&!!s.hoopLive)&&s.tab==='game'?'act-shooting':''}`}>
     <section className="act-paper act-problem" ref={questionTop} aria-labelledby="act-prompt">
      <div className="act-problem-head"><span className="act-qnum" data-no-translate>{s.current+first}</span><span className="act-chip">{show(preactSixSkills[s.current])}</span><span className="act-version">{show('Version')} {stat.version+1}</span>
-      <span className="act-run" aria-label={secured?t('Gold star earned.'):`${run} / 3`}>{secured?<><GoldStar/>{show('Gold!')}</>:[0,1,2].map(k=><BlueStar key={k} on={stat.streak>k}/>)}</span>{bankLabel(stat)&&<span className="act-bank" data-no-translate><Basketball/>{bankLabel(stat)}</span>}</div>
+      <span className="act-run" aria-label={secured?t('Gold star earned.'):`${run} / 3`}>{secured?<><GoldStar/>{show('Gold!')}</>:[0,1,2].map(k=><BlueStar key={k} on={stat.streak>k}/>)}</span>{bankLabel(stat)&&<span className="act-bank" data-no-translate><Basketball/>{bankLabel(stat)}</span>}{teacherMode.teacher&&!readOnly&&<CameraButton show={show}/>}</div>
      <h2 id="act-prompt"><Rich value={show(q.prompt)}/></h2>
      {q.givens.map((g,i)=><div className="act-given" key={i}><Formula display>{g}</Formula></div>)}
      {q.figure&&<div className="act-figure"><Figure figure={q.figure}/></div>}
