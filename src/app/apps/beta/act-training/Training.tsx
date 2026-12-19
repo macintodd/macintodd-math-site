@@ -10,23 +10,24 @@ import {clearProgress,loadProgress,saveProgress} from '@/lib/local-progress'
 import type {Choice,Step,TrainingQuestion} from '@/lib/act-training-day1'
 import {CorrectStamp,geometricBurst} from '../eoc-algebra-2-review/Celebrate'
 import {Basketball,BlueStar,GoldStar} from '../act-review/ActMarks'
-import DesmosWindow,{type CalcBox,clampBox,defaultCalcBox} from './DesmosWindow'
+import DesmosWindow,{type CalcBox,type ToolTab,clampBox,defaultCalcBox} from './DesmosWindow'
+import type {ScratchStroke} from '../../graph-linear/ScratchPad'
 
 /** One ACT Training Day: March Madness welcome and worked-example warm-up, then practice on an ACT-style test screen.
  *  Each question type has its own three-in-a-row streak; three blue stars become a permanent gold star. Local-only. */
 export type Warmup={story:string;examples:{question:string;steps:{title:string;text?:string;math?:string}[]}[];rules:string[]}
 export type DayConfig={slug:string;day:number;title:string;eyebrow:string;skill:string;catchphrase:string;types:string[];info:{label:string;value:string}[];warmup:Warmup;question:(type:number,version:number,seed:number)=>TrainingQuestion;minutes:number}
 type Attempt={question:string;selected:string;correct:string;right:boolean;at:number}
-type Topic={version:number;selected:number;checked:boolean;streak:number;best:number;correct:number;missed:number;crossed:number[];history:Attempt[]}
+type Topic={version:number;selected:number;checked:boolean;streak:number;best:number;correct:number;missed:number;crossed:number[];history:Attempt[];strokes?:ScratchStroke[]}
 const blank=():Topic=>({version:0,selected:-1,checked:false,streak:0,best:0,correct:0,missed:0,crossed:[],history:[]})
-type State={identity:{first:string;last:string;hour:string};scene:'welcome'|'warmup'|'practice'|'report';warm:{example:number;step:number};seed:number;current:number;topics:Record<number,Topic>;bookmarks:number[];tool:'pointer'|'eliminate';calcOpen:boolean;calcBox:CalcBox|null;graph?:unknown;timerHidden:boolean;practiceStarted:number;started:number;ended:number}
+type State={identity:{first:string;last:string;hour:string};scene:'welcome'|'warmup'|'practice'|'report';warm:{example:number;step:number};seed:number;current:number;topics:Record<number,Topic>;bookmarks:number[];tool:'pointer'|'eliminate';calcOpen:boolean;calcTab?:ToolTab;calcBox:CalcBox|null;graph?:unknown;timerHidden:boolean;practiceStarted:number;started:number;ended:number}
 const fresh=():State=>({identity:{first:'',last:'',hour:''},scene:'welcome',warm:{example:0,step:1},seed:1,current:0,topics:{},bookmarks:[],tool:'pointer',calcOpen:false,calcBox:null,timerHidden:false,practiceStarted:0,started:0,ended:0})
 const plain=(c:Choice)=>c.text??(c.math??'').replace(/\\\$/g,'$').replace(/\{,\}/g,',').replace(/\\le/g,'≤').replace(/\\ge/g,'≥').replace(/\\/g,'')
 const clock=(ms:number)=>{const s=Math.max(0,Math.ceil(ms/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
 
 function ChoiceBody({c}:{c:Choice}){return c.math!==undefined?<Formula>{c.math}</Formula>:<span>{c.text}</span>}
 function StepLine({s}:{s:Step}){return s.math!==undefined?<div className="acttest-math"><Formula display>{s.math}</Formula></div>:<p>{s.text}</p>}
-const Icon={left:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>,right:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>,list:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.5M3.5 12h.5M3.5 18h.5"/></svg>,bookmark:(on:boolean)=><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-5-6 5z" fill={on?'currentColor':'none'}/></svg>,pointer:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l12 10-5.5 1L15 21l-2.5 1-2.6-6.8L6 19z" fill="currentColor"/></svg>,calc:<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 6h8v3H8zM8 12.5h1M11.5 12.5h1M15 12.5h1M8 15.5h1M11.5 15.5h1M15 15.5h1M8 18.5h1M11.5 18.5h1M15 18.5h1"/></svg>,cross:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>,person:<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4.2" fill="currentColor"/><path d="M3.5 21c.8-5 4.2-7.5 8.5-7.5s7.7 2.5 8.5 7.5z" fill="currentColor"/></svg>}
+const Icon={left:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>,right:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>,list:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.5M3.5 12h.5M3.5 18h.5"/></svg>,bookmark:(on:boolean)=><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-5-6 5z" fill={on?'currentColor':'none'}/></svg>,pointer:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l12 10-5.5 1L15 21l-2.5 1-2.6-6.8L6 19z" fill="currentColor"/></svg>,calc:<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 6h8v3H8zM8 12.5h1M11.5 12.5h1M15 12.5h1M8 15.5h1M11.5 15.5h1M15 15.5h1M8 18.5h1M11.5 18.5h1M15 18.5h1"/></svg>,cross:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>,pencil:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16l-1 4zM14 7l3 3"/></svg>,person:<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4.2" fill="currentColor"/><path d="M3.5 21c.8-5 4.2-7.5 8.5-7.5s7.7 2.5 8.5 7.5z" fill="currentColor"/></svg>}
 
 export default function Training({config}:{config:DayConfig}){
  const {slug,types,warmup}=config,count=types.length
@@ -51,7 +52,7 @@ export default function Training({config}:{config:DayConfig}){
   setStamp(q.id);setPop(n)
   if(newGold){const total=gold+1;window.setTimeout(()=>geometricBurst(document.querySelector('.acttest-progress'),total===count?60:30),80);setBanner({at,text:total===count?`Training Day ${config.day} champion! All ${count===6?'six':count} gold stars.`:total===1?`Swish! Your first gold star, question type ${n}.`:`Nothing but net! Gold star on question type ${n}.`})}
  }
- function replacement(){updateTopic({version:stat.version+1,selected:-1,checked:false,crossed:[]});cardTop.current?.scrollIntoView({block:'nearest'})}
+ function replacement(){updateTopic({version:stat.version+1,selected:-1,checked:false,crossed:[],strokes:[]});cardTop.current?.scrollIntoView({block:'nearest'})}
  function go(current:number){if(current<0||current>=count)return;setPop(null);setS(old=>({...old,current}));setDialog(null)}
  function stop(){if(!saveProgress(slug,s)){setNotice('This browser could not save progress. Keep this page open until you finish.');setConfirm(null);return}setSaved(s);setS(old=>({...old,scene:'welcome'}));setConfirm(null);setDialog(null);setNotice('Progress saved on this iPad. Resume within 7 days.')}
  function resume(){const d=loadProgress<State>(slug);setConfirm(null);if(!d){setSaved(null);setNotice('The saved progress has expired. Start a new practice.');return}cleared.current=false;setS({...d.data,calcBox:d.data.calcBox&&clampBox(d.data.calcBox,window.innerWidth,window.innerHeight)});setSaved(null);setNotice('')}
@@ -86,7 +87,8 @@ export default function Training({config}:{config:DayConfig}){
     <button type="button" className="acttest-tbtn" aria-pressed={marked} onClick={()=>setS(old=>({...old,bookmarks:marked?old.bookmarks.filter(b=>b!==old.current):[...old.bookmarks,old.current]}))}>{Icon.bookmark(marked)} {show(marked?'Bookmarked':'Bookmark')}</button>
     <div className="acttest-tools" role="group" aria-label="Tools">
      <button type="button" aria-pressed={s.tool==='pointer'} aria-label={t('Pointer')} onClick={()=>setS(old=>({...old,tool:'pointer'}))}>{Icon.pointer}</button>
-     <button type="button" aria-pressed={s.calcOpen} aria-label={t('Calculator')} onClick={()=>setS(old=>({...old,calcOpen:!old.calcOpen,calcBox:old.calcBox??defaultCalcBox()}))}>{Icon.calc}</button>
+     <button type="button" aria-pressed={s.calcOpen&&(s.calcTab??'desmos')==='desmos'} aria-label={t('Calculator')} onClick={()=>setS(old=>({...old,calcOpen:!(old.calcOpen&&(old.calcTab??'desmos')==='desmos'),calcTab:'desmos',calcBox:old.calcBox??defaultCalcBox()}))}>{Icon.calc}</button>
+     <button type="button" aria-pressed={s.calcOpen&&s.calcTab==='scratch'} aria-label={t('Scratch paper')} onClick={()=>setS(old=>({...old,calcOpen:!(old.calcOpen&&old.calcTab==='scratch'),calcTab:'scratch',calcBox:old.calcBox??defaultCalcBox()}))}>{Icon.pencil}</button>
      <button type="button" aria-pressed={s.tool==='eliminate'} aria-label={t('Answer eliminator')} onClick={()=>setS(old=>({...old,tool:old.tool==='eliminate'?'pointer':'eliminate'}))}>{Icon.cross}</button>
     </div>
     <div className="acttest-right">
@@ -115,7 +117,7 @@ export default function Training({config}:{config:DayConfig}){
      <div className="act-actions"><button type="button" className="act-btn act-btn-go" onClick={replacement}>{show(right?'Next question':'Try a new question')}</button>{secured&&s.current<count-1&&<button type="button" className="act-btn" onClick={()=>go(s.current+1)}>{show('Next question type')}</button>}</div></section>}
    </article>
    {gold===count&&<div className="act-all-done"><strong><Basketball/>{show('Six question types. All gold stars!')}</strong><button type="button" className="act-btn act-btn-go" onClick={report}>{show('Get my completion record')}</button></div>}
-   {s.calcOpen&&s.calcBox&&<DesmosWindow box={s.calcBox} onBox={setBox} saved={s.graph} onGraph={setGraph} onClose={()=>setS(old=>({...old,calcOpen:false}))}/>}
+   {s.calcOpen&&s.calcBox&&<DesmosWindow box={s.calcBox} onBox={setBox} saved={s.graph} onGraph={setGraph} onClose={()=>setS(old=>({...old,calcOpen:false}))} tab={s.calcTab??'desmos'} onTab={calcTab=>setS(old=>({...old,calcTab}))} scratchKey={q.id} strokes={stat.strokes??[]} onStrokes={strokes=>updateTopic({strokes})}/>}
   </section>}
   {s.scene==='report'&&<CompletionFlow slug={slug} name={name} hour={s.identity.hour} completedAt={s.ended} timing={{startedAt:s.started,endedAt:s.ended}} score={`${gold}/${count} ${t('gold stars')}`} stats={[{label:'Number correct',value:totalCorrect},{label:'Misses',value:misses},{label:'Question types mastered',value:`${gold}/${count}`}]} headline={[gold===count?'All six question types secured.':'Progress record — more practice is available.']} details={all.flatMap((a,i)=>[`${i+1}. ${t(types[i])} · ${t('Best')}: ${a.best}/3 · ${t('Correct')}: ${a.correct} · ${t('Misses')}: ${a.missed}`,...a.history.map((h,n)=>`${n+1}. ${t(h.right?'Correct':'Missed')} · ${t('Your answer')}: ${h.selected} · ${t('Correct answer')}: ${h.correct} · ${new Date(h.at).toLocaleString()}`)])} onReturn={()=>setS(old=>({...old,scene:'practice'}))} onImageSaved={()=>{if(gold===count){cleared.current=true;clearProgress(slug)}}}/>}
   {notice&&<p className="act-notice" role="alert">{show(notice)}</p>}

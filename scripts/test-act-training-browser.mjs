@@ -46,6 +46,15 @@ const grip=await p.locator('.acttest-calc-size').boundingBox();await p.mouse.mov
 const sized=await p.locator('.acttest-calc').boundingBox();assert.ok(sized.width>moved.width+40,'resized')
 await p.waitForTimeout(1500);await p.screenshot({path:shots+'/act1-desmos.png'})
 await p.getByRole('button',{name:'Close calculator'}).click()
+// Scratch paper tab: draw, save per question, flip back to Desmos
+await p.getByRole('button',{name:'Scratch paper'}).first().click();await p.waitForSelector('.acttest-scratch .scratch-surface')
+const pad=await p.locator('.acttest-scratch .scratch-surface').boundingBox()
+await p.mouse.move(pad.x+40,pad.y+40);await p.mouse.down();await p.mouse.move(pad.x+160,pad.y+90,{steps:8});await p.mouse.move(pad.x+220,pad.y+50,{steps:6});await p.mouse.up();await p.waitForTimeout(300)
+st=await saved();assert.ok((st.topics[st.current].strokes??[]).length>=1,'scratch stroke saved')
+await p.screenshot({path:shots+'/act1-scratch.png'})
+await p.getByRole('tab',{name:'Desmos'}).click();assert.equal(await p.locator('#acttest-panel-desmos').isHidden(),false)
+await p.getByRole('tab',{name:'Scratch paper'}).click();assert.ok(await p.locator('.acttest-scratch path').count()>=1,'stroke still shown')
+await p.getByRole('button',{name:'Close calculator'}).click()
 // Spanish
 await p.getByRole('button',{name:'Español',exact:true}).click();await p.waitForTimeout(400);await p.screenshot({path:shots+'/act1-spanish.png'})
 assert.ok(/Sea|¿|Escribe|Revisar/.test(await p.locator('.acttest-screen').innerText()))

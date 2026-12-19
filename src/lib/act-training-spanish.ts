@@ -79,6 +79,8 @@ Show timer	Mostrar el reloj
 Time is up. Keep practicing if you like.	Se acabó el tiempo. Sigue practicando si quieres.
 Progress and save	Progreso y guardar
 Desmos Graphing Calculator	Calculadora gráfica Desmos
+Scratch paper	Papel de borrador
+Desmos	Desmos
 Close calculator	Cerrar la calculadora
 Drag to move the calculator	Arrastra para mover la calculadora
 Drag to resize the calculator	Arrastra para cambiar el tamaño de la calculadora
