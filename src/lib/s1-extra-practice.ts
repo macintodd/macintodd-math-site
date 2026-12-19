@@ -7,8 +7,8 @@ import {eocGenerator,fracTex,seededRng,type Choice,type GraphSpec,type Question 
 
 export type PlotTarget={kind:'points';pts:{x:number;y:number}[]}|{kind:'line';m:number;b:number}|{kind:'vline';x:number}|{kind:'abs'|'quad';a:number;h:number;k:number}
 export type Plot={target:PlotTarget;need:number;range:number;instructions:string}
-/** Desmos check for equations: after typing x, the student types each side into Desmos with their x substituted, then reports both values. */
-export type SideCheck={lhsTex:string;rhsTex:string;lhs:(x:number)=>number;rhs:(x:number)=>number;rhsHasX:boolean}
+/** The two sides to graph and their complete set of crossings. */
+export type SideCheck={lhsTex:string;rhsTex:string;lhs:(x:number)=>number;rhs:(x:number)=>number;rhsHasX:boolean;intersections:Pt[]}
 /** prove: after choosing an answer, the student graphs it on the touch grid; credit needs both parts right. */
 export type LineShade='none'|'left'|'right'|'between'|'outside'
 export type LineAnswer={points:{x:number;closed:boolean}[];shade:LineShade}
@@ -112,7 +112,7 @@ const T=(text:string):Choice=>({text})
 const t1:Gen=r=>{
  const a=pick(r,[2,3,4,5,6,-2,-3,-4,-5]),x=nonzero(r,-9,9),b=nonzero(r,-12,12),c=a*x+b,lhs=`${term(a)}${signed(b)}`
  return {prompt:`Solve: $${lhs} = ${c}$`,givens:[],choices:[],answer:-1,typed:{value:x,label:'x ='},rule:'literal',desmos:[`y=${lhs}`,`y=${c}`],
-  check:{lhsTex:lhs,rhsTex:String(c),lhs:v=>a*v+b,rhs:()=>c,rhsHasX:false},
+  check:{lhsTex:lhs,rhsTex:String(c),lhs:v=>a*v+b,rhs:()=>c,rhsHasX:false,intersections:[{x,y:c}]},
   desmosHints:[`Graph the left side: $y = ${lhs}$. Graph the right side: $y = ${c}$.`,'Tap the point where the two graphs cross. Its x-value is the answer.'],
   hints:[`Undo the $${signed(b).trim()}$ first: ${b>0?'subtract':'add'} ${Math.abs(b)} on both sides.`,`Then divide both sides by $${a}$.`],
   solution:[`$${term(a)} = ${c-b}$`,`$x = \\frac{${c-b}}{${a}} = ${x}$`]}
@@ -122,7 +122,7 @@ const t2:Gen=r=>{
  let a=0,q=0;do{a=pick(r,[2,3,4,5,-2,-3]);q=nonzero(r,-4,5)}while(a+q===0)
  const p=nonzero(r,-6,6),x=nonzero(r,-8,8),c=a*(x+p)+q*x,lhs=`${a}(${shiftX(-p)})${signedX(q)}`
  return {prompt:`Solve: $${lhs} = ${c}$`,givens:[],choices:[],answer:-1,typed:{value:x,label:'x ='},rule:'literal',desmos:[`y=${lhs}`,`y=${c}`],
-  check:{lhsTex:lhs,rhsTex:String(c),lhs:v=>a*(v+p)+q*v,rhs:()=>c,rhsHasX:false},
+  check:{lhsTex:lhs,rhsTex:String(c),lhs:v=>a*(v+p)+q*v,rhs:()=>c,rhsHasX:false,intersections:[{x,y:c}]},
   desmosHints:[`Graph $y = ${lhs}$ and $y = ${c}$.`,'Tap the point where they cross. Its x-value is the answer.'],
   hints:[`Distribute the $${a}$: $${term(a)}${signed(a*p)}${signedX(q)}$.`,`Combine the x terms: $${term(a+q)}${signed(a*p)} = ${c}$. Then solve the two-step equation.`],
   solution:[`$${term(a)}${signed(a*p)}${signedX(q)} = ${c}$`,`$${term(a+q)}${signed(a*p)} = ${c}$`,`$${term(a+q)} = ${c-a*p}$`,`$x = ${x}$`]}
@@ -132,7 +132,7 @@ const t3:Gen=r=>{
  let a=0,c=0;do{a=nonzero(r,-7,9);c=nonzero(r,-7,9)}while(a===c||Math.abs(a-c)>9)
  const x=nonzero(r,-9,9),b=int(r,-15,15),d=a*x+b-c*x,lhs=`${term(a)}${signed(b)}`,rhs=`${term(c)}${signed(d)}`
  return {prompt:`Solve: $${lhs} = ${rhs}$`,givens:[],choices:[],answer:-1,typed:{value:x,label:'x ='},rule:'literal',desmos:[`y=${lhs}`,`y=${rhs}`],
-  check:{lhsTex:lhs,rhsTex:rhs,lhs:v=>a*v+b,rhs:v=>c*v+d,rhsHasX:true},
+  check:{lhsTex:lhs,rhsTex:rhs,lhs:v=>a*v+b,rhs:v=>c*v+d,rhsHasX:true,intersections:[{x,y:a*x+b}]},
   desmosHints:[`Graph each side as its own line: $y = ${lhs}$ and $y = ${rhs}$.`,'Tap the point where the lines cross. Its x-value is the answer.'],
   hints:[`Get the x terms on one side: ${c>0?'subtract':'add'} $${term(Math.abs(c))}$ on both sides.`,`Then get the numbers on the other side and divide by $${a-c}$.`],
   solution:[`$${term(a-c)}${signed(b)} = ${d}$`,`$${term(a-c)} = ${d-b}$`,`$x = ${x}$`]}
@@ -220,12 +220,16 @@ const t10:Gen=r=>{
  const {choices,answer}=place(r,[T(pairs(x1,x2)),T(pairs(-x1,-x2)),T(`$x = ${x1}$ only`),T(pairs((-b+c)/a,(-b-c)/a)),T('No solution')])
  return {prompt:`Solve: $${absTex(inner)} = ${c}$`,givens:[],choices,answer,rule:'absolute',desmos:[`y=\\left|${inner}\\right|`,`y=${c}`],
   desmosHints:[`Graph $y = ${absTex(inner)}$ and $y = ${c}$. Use the $|a|$ key for the bars.`,'Tap each point where they cross. The x-values are the two answers.'],
+  check:{lhsTex:absTex(inner),rhsTex:String(c),lhs:x=>Math.abs(a*x-b),rhs:()=>c,rhsHasX:false,intersections:[{x:x1,y:c},{x:x2,y:c}]},
   proveLine:{answer:{points:[{x:x1,closed:true},{x:x2,closed:true}],shade:'none'},instructions:'**Prove it:** put a closed dot on the number line at each solution. No shading: an equation has just these points.'},
   hints:['Write two equations: the inside equals the number, or the inside equals the **negative** of the number.',`$${inner} = ${c}$ or $${inner} = -${c}$`],
   solution:[`$${inner} = ${c}$ → $x = ${x1}$`,`$${inner} = -${c}$ → $x = ${x2}$`]}
 }
 /** 11. Isolate first (reuses EOC question 9: two solutions, one, or none) */
-const t11:Gen=r=>eocGenerator(9)(r)
+const t11:Gen=r=>{
+ const question=eocGenerator(9)(r)
+ return {...question,desmosHints:['Graph the left and right sides as separate y equations.','Read the x-value at every crossing. If the graphs never meet, there is no solution.']}
+}
 /** 12–13. |x − c| op d, "and" (less than) or "or" (greater than) */
 function absIneq(r:Rng,and:boolean){
  const a=pick(r,[1,1,2]);let lo=0,hi=0,b=0;do{lo=int(r,-8,4);hi=lo+pick(r,[2,4,6,8]);b=a*(lo+hi)/2}while(b===0||hi>9)
@@ -481,4 +485,13 @@ export function desmosFinds(check:SideCheck,xs:number,exprs:DesmosExpr[]){
  const R=exprs.filter(e=>sideTyped(e,xs,check.rhs(xs)))
  const both=L.some(l=>R.some(r=>r.id!==l.id))
  return {left:L.length>0,right:R.length>0&&(both||L.length===0)}
+}
+
+
+/** Recognize the two displayed equations without evaluating student-supplied code. */
+export function equationGraphsFound(graph:Pick<SideCheck,'lhsTex'|'rhsTex'>,expressions:{id:string;latex?:string;hidden?:boolean}[]){
+ const normalize=(latex:string)=>latex.replace(/\\(?:left|right|cdot|times)|[\s*]/g,'').replace(/−/g,'-')
+ const matches=(side:string)=>expressions.filter(e=>!e.hidden&&normalize(e.latex??'')===normalize('y='+side))
+ const left=matches(graph.lhsTex),right=matches(graph.rhsTex)
+ return {left:left.length>0,right:right.some(r=>left.length===0||left.some(l=>l.id!==r.id))}
 }

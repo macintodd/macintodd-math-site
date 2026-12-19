@@ -19,11 +19,12 @@ const icons:Record<ToolTab,ReactNode>={
 
 /* ---------- Desmos (stays mounted while other tabs are open) ---------- */
 /** The parts of the Desmos calculator API used here. */
-export type Calc={getExpressions:()=>{id:string;latex?:string;type?:string}[];HelperExpression:(e:{latex:string})=>{numericValue?:number;observe:(name:string,fn:()=>void)=>void};destroy:()=>void;resize:()=>void;getState:()=>unknown;setState:(s:unknown)=>void;setExpressions:(e:{id:string;latex:string}[])=>void;setBlank:()=>void;setMathBounds:(b:{left:number;right:number;bottom:number;top:number})=>void;observeEvent:(n:string,fn:(n:string,e:{isUserInitiated?:boolean})=>void)=>void}
+export type Calc={mathToPixels:(p:{x:number;y:number})=>{x:number;y:number};graphpaperBounds:{pixelCoordinates:{top:number;bottom:number;left:number;right:number}};getExpressions:()=>{id:string;latex?:string;type?:string;hidden?:boolean}[];HelperExpression:(e:{latex:string})=>{numericValue?:number;observe:(name:string,fn:()=>void)=>void};destroy:()=>void;resize:()=>void;getState:()=>unknown;setState:(s:unknown)=>void;setExpressions:(e:{id:string;latex:string}[])=>void;setBlank:()=>void;setMathBounds:(b:{left:number;right:number;bottom:number;top:number})=>void;observeEvent:(n:string,fn:(n:string,e:{isUserInitiated?:boolean})=>void)=>void}
 let loading:Promise<void>|null=null
 function loadDesmos(){if(window.Desmos)return Promise.resolve();if(!loading)loading=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=desmosScript;s.async=true;s.onload=()=>window.Desmos?resolve():reject(Error());s.onerror=()=>{loading=null;s.remove();reject(Error())};document.head.append(s)});return loading}
-function DesmosTool({saved,revision,readOnly,problem,onChange,visible,onCalc}:{saved:unknown;revision:number;readOnly:boolean;problem?:string[];onChange:(state:unknown)=>void;visible:boolean;onCalc?:(calc:Calc|null)=>void}){
+function DesmosTool({saved,revision,readOnly,problem,onChange,visible,onCalc,onGraphTap}:{saved:unknown;revision:number;readOnly:boolean;problem?:string[];onChange:(state:unknown)=>void;visible:boolean;onCalc?:(calc:Calc|null)=>void;onGraphTap?:(calc:Calc,p:{x:number;y:number})=>void}){
  const el=useRef<HTMLDivElement>(null),calc=useRef<Calc|null>(null),initial=useRef(saved),change=useRef(onChange),reportCalc=useRef(onCalc),[status,setStatus]=useState<'loading'|'ready'|'failed'>('loading'),[attempt,setAttempt]=useState(0)
+ const graphPress=useRef<{id:number;x:number;y:number}|null>(null)
  const mountKey=readOnly?0:revision
  useEffect(()=>{change.current=onChange},[onChange])
  useEffect(()=>{reportCalc.current=onCalc},[onCalc])
@@ -45,7 +46,17 @@ function DesmosTool({saved,revision,readOnly,problem,onChange,visible,onCalc}:{s
   </div>
   {status==='loading'&&<p role="status" className="eoc-muted">Loading Desmos…</p>}
   {status==='failed'&&<div role="alert" className="eoc-muted"><p>Desmos could not load. Your questions, scratch paper and keypad still work.</p><button type="button" className="eoc-btn" onClick={()=>{setStatus('loading');setAttempt(n=>n+1)}}>Retry Desmos</button></div>}
-  <div ref={el} className="eoc-desmos-calc" data-no-translate aria-label="Desmos graphing calculator" style={readOnly?{pointerEvents:'none'}:undefined}/>
+  <div ref={el} onPointerDownCapture={onGraphTap?event=>{
+   graphPress.current=event.isPrimary&&event.button===0?{id:event.pointerId,x:event.clientX,y:event.clientY}:null
+  }:undefined} onPointerCancelCapture={()=>{graphPress.current=null}} onPointerUpCapture={onGraphTap?event=>{
+   const press=graphPress.current
+   graphPress.current=null
+   const c=calc.current
+   if(!c||!press||press.id!==event.pointerId||Math.hypot(press.x-event.clientX,press.y-event.clientY)>10)return
+   const box=event.currentTarget.getBoundingClientRect(),x=event.clientX-box.left,y=event.clientY-box.top
+   const b=c.graphpaperBounds.pixelCoordinates
+   if(x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom)onGraphTap(c,{x,y})
+  }:undefined} className="eoc-desmos-calc" data-no-translate aria-label="Desmos graphing calculator" style={readOnly?{pointerEvents:'none'}:undefined}/>
  </div>
 }
 
@@ -94,14 +105,15 @@ export type ToolProps={tab:ToolTab;onTab:(tab:ToolTab)=>void;readOnly:boolean;re
  /** Keypad message when there is nothing to type (default: answer choices). */
  keypadOffNote?:string
  /** Receives the live Desmos calculator once it loads (null if it failed), for widgets that read what students typed. */
- onDesmosCalc?:(calc:Calc|null)=>void}
+ onDesmosCalc?:(calc:Calc|null)=>void
+ onDesmosGraphTap?:(calc:Calc,p:{x:number;y:number})=>void}
 export default function Tools(p:ToolProps){
  return <section className="eoc-tools" aria-label="Your tools">
   <div className="eoc-tabs" role="tablist" aria-label="Tools">{toolTabs.map(t=><button key={t} type="button" role="tab" id={`eoc-tab-${t}`} aria-controls={`eoc-panel-${t}`} aria-selected={p.tab===t} tabIndex={p.tab===t?0:-1} className={`eoc-tab eoc-tab-${t}`} onClick={()=>p.onTab(t)}
    onKeyDown={e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=toolTabs.indexOf(t),n=toolTabs[(i+(e.key==='ArrowRight'?1:toolTabs.length-1))%toolTabs.length];p.onTab(n);document.getElementById(`eoc-tab-${n}`)?.focus()}}>
    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">{icons[t]}</svg><span>{tabNames[t]}</span></button>)}</div>
   <div className={`eoc-tab-panel eoc-panel-${p.tab}`}>
-   <div role="tabpanel" id="eoc-panel-desmos" aria-labelledby="eoc-tab-desmos" hidden={p.tab!=='desmos'}><DesmosTool saved={p.desmos} revision={p.revision} readOnly={p.readOnly} problem={p.problemLatex} onChange={p.onDesmos} visible={p.tab==='desmos'} onCalc={p.onDesmosCalc}/></div>
+   <div role="tabpanel" id="eoc-panel-desmos" aria-labelledby="eoc-tab-desmos" hidden={p.tab!=='desmos'}><DesmosTool saved={p.desmos} revision={p.revision} readOnly={p.readOnly} problem={p.problemLatex} onChange={p.onDesmos} visible={p.tab==='desmos'} onCalc={p.onDesmosCalc} onGraphTap={p.onDesmosGraphTap}/></div>
    <div role="tabpanel" id="eoc-panel-scratch" aria-labelledby="eoc-tab-scratch" hidden={p.tab!=='scratch'}><ScratchPad key={p.scratchKey} height={420} strokes={p.scratch} onStrokesChange={p.onScratch} readOnly={p.readOnly}/></div>
    <div role="tabpanel" id="eoc-panel-keypad" aria-labelledby="eoc-tab-keypad" hidden={p.tab!=='keypad'}><Keypad typedLabel={p.typedLabel} answerLocked={p.answerLocked} onAnswerKey={p.onAnswerKey} onCheck={p.onCheck} canCheck={p.canCheck} readOnly={p.readOnly} offNote={p.keypadOffNote}/></div>
    <div role="tabpanel" id="eoc-panel-rules" aria-labelledby="eoc-tab-rules" hidden={p.tab!=='rules'}>{p.tab==='rules'&&<Rules focus={p.rule}/>}</div>
