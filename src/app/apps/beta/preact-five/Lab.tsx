@@ -14,7 +14,7 @@ import {Basketball,BlueStar,GoldStar} from '../act-review/ActMarks'
 import HoopShotPanel,{gameTabIcon,type HoopShotHandle,type HoopShotRoundEnd} from '../act-review/HoopShotPanel'
 import {HoopCard,bankLabel,hoopAfterCheck,hoopSeconds,normalizeHoop,type HoopLive,type HoopRound} from '../act-review/hoop'
 import {useActBridge,incomingState} from '../act-review/bridge'
-import {TeacherBar,useTeacher} from '../act-review/TeacherTools'
+import {CameraButton,TeacherBar,useTeacher} from '../act-review/TeacherTools'
 import Calculator from './Calculator'
 import Graph from './Graph'
 const slug='beta/preact-five'
@@ -108,7 +108,7 @@ export default function Lab(){
    <div className={`act-workspace ${(shooting||readOnly&&!!s.hoopLive)&&s.tab==='game'?'act-shooting':''}`}>
     <section className="act-paper act-problem" ref={questionTop} aria-labelledby="act-prompt">
      <div className="act-problem-head"><span className="act-qnum" data-no-translate>{s.current+1}</span><span className="act-chip">{show(preactSkills[s.current])}</span><span className="act-version">{show('Version')} {stat.version+1}</span>
-      <span className="act-run" aria-label={secured?t('Gold star earned.'):`${run} / 3`}>{secured?<><GoldStar/>{show('Gold!')}</>:[0,1,2].map(k=><BlueStar key={k} on={stat.streak>k}/>)}</span>{bankLabel(stat)&&<span className="act-bank" data-no-translate><Basketball/>{bankLabel(stat)}</span>}</div>
+      <span className="act-run" aria-label={secured?t('Gold star earned.'):`${run} / 3`}>{secured?<><GoldStar/>{show('Gold!')}</>:[0,1,2].map(k=><BlueStar key={k} on={stat.streak>k}/>)}</span>{bankLabel(stat)&&<span className="act-bank" data-no-translate><Basketball/>{bankLabel(stat)}</span>}{teacherMode.teacher&&!readOnly&&<CameraButton show={show}/>}</div>
      <h2 id="act-prompt">{show(q.prompt)}</h2>
      {q.collection&&<div className="act-collection"><strong>{show('Collection contents')}</strong>{q.collection.groups.map(g=><p key={g.label}><span className="act-token" style={{background:g.color}} aria-hidden="true"/> <b data-no-translate>{g.count}</b> {show(g.label+' '+q.collection!.object+'s')}</p>)}</div>}
      {q.counts&&<div className="act-collection"><p><span className="act-token" style={{background:tokenColors.orange}} aria-hidden="true"/> <b data-no-translate>{q.counts[0]}</b> {show('orange items')}</p><p><span className="act-token" style={{background:tokenColors.teal}} aria-hidden="true"/> <b data-no-translate>{q.counts[1]}</b> {show('teal items')}</p></div>}
@@ -124,7 +124,7 @@ export default function Lab(){
     </section>
     <section className="act-tools" aria-label="Tools">
      <div className="act-tabs" role="tablist">{(['desmos','scratch','game','save'] as const).map(tab=><button key={tab} type="button" role="tab" id={'tab-'+tab} className={`act-tab act-tab-${tab}`} aria-selected={s.tab===tab} aria-controls={'panel-'+tab} onClick={()=>{if(tab!=='game'){setShooting(false);tabBeforeShot.current=null}setS(old=>({...old,tab}))}}>{tabIcons[tab]}{show({scratch:'Scratch paper',desmos:'Desmos',game:'Hoop Shot',save:'Save'}[tab])}</button>)}</div>
-     <section className="act-tab-panel" role="tabpanel" id="panel-scratch" aria-labelledby="tab-scratch" hidden={s.tab!=='scratch'}><ScratchPad key={q.id} height={420} strokes={stat.strokes} onStrokesChange={strokes=>updateTopic({strokes})} readOnly={readOnly}/></section>
+     <section className="act-tab-panel" role="tabpanel" id="panel-scratch" aria-labelledby="tab-scratch" hidden={s.tab!=='scratch'}><ScratchPad key={q.id} height={420} smooth strokes={stat.strokes} onStrokesChange={strokes=>updateTopic({strokes})} readOnly={readOnly}/></section>
      {s.tab==='desmos'&&<section className="act-tab-panel" role="tabpanel" id="panel-desmos" aria-labelledby="tab-desmos"><Calculator key={q.id} saved={stat.graph} onChange={graph=>updateTopic({graph})}/></section>}
      <HoopShotPanel ref={hoop} hidden={s.tab!=='game'} readOnly={readOnly} live={s.hoopLive} onShot={onShot} onRoundEnd={roundEnd} show={show}/>
      <section className="act-tab-panel act-save" role="tabpanel" id="panel-save" aria-labelledby="tab-save" hidden={s.tab!=='save'}><h3>{show('Your progress')}</h3><p className="act-save-name" data-no-translate>{name}</p><p className="act-muted">{show('Class hour')} <span data-no-translate>{s.identity.hour}</span></p><dl><div><dt>{show('Gold stars')}</dt><dd data-no-translate>{gold}/5</dd></div><div><dt>{show('Number correct')}</dt><dd data-no-translate>{totalCorrect}</dd></div><div><dt>{show('Misses')}</dt><dd data-no-translate>{misses}</dd></div></dl><p>{show('Every skill has its own streak. You may move freely between them.')}</p><button type="button" className="act-btn act-btn-go" onClick={()=>setConfirm('stop')}>{show('Stop & resume later')}</button><button type="button" className="act-btn" onClick={report}>{show('View progress record')}</button></section>

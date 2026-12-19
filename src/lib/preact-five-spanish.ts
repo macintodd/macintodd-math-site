@@ -1,4 +1,5 @@
 export const preactSpanish=`
+No graph on this question\tEsta pregunta no tiene gráfica
 Teacher sign-in works on macintodd.net. This address is not approved for Google sign-in.\tEl acceso docente funciona en macintodd.net. Esta dirección no está aprobada para el inicio de sesión con Google.
 The browser blocked the sign-in window. Allow pop-ups for this site and try again.\tEl navegador bloqueó la ventana de inicio de sesión. Permite las ventanas emergentes para este sitio e inténtalo de nuevo.
 60 seconds of shooting earned!\t¡Ganaste 60 segundos de tiros!
