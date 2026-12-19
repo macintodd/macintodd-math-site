@@ -12,6 +12,16 @@
 - Registered in practice-apps (ACT category, beta only, not listed) with a card preview. Local-only; no MathBoard bridge or Firebase.
 - Validation: typecheck, lint, check:content, production build, test-act-training (2,736 questions), test-act-training-browser at 1180×820 and 768×1024, test-app-directory, test-app-previews, test-beta-spanish. Desmos could not load in the sandbox (network); the window itself was dragged and resized.
 
+## Shooting time rules, teacher version, MathBoard bridge for PreACT 1–5 and 6–10 · December 19, 2026
+
+- Teacher rules replace "one shot per correct answer" (same PR #7, not yet published): each correct answer in a row banks 20 s on that skill (shown beside the stars), three in a row (gold star) gives 60 s of open shooting with no shot clock. A card offers Shoot now / Go for bonus; the 4th and 5th correct in a row add 5 s each (max 70 s, the round starts by itself at 70). A miss before gold resets the bank with the streak; a miss in the bonus keeps the time earned. A skill with time ready shows a bouncing ball on its button. Rules and card in `src/app/apps/beta/act-review/hoop.tsx` (shared with future Training Days).
+- Game (`public/games/hoop-shot/index.html`): new timed round, `postMessage({type:'hoopshot-round',seconds})` or `HoopShot.startRound(s)`. Scoreboard shows TIME, splashes are shorter during a round, `hoopshot-round-end` {made, points, attempts, seconds} at the end. One-shot `hoopshot-award` still works.
+- Saved state: per-skill `hoop`/`hoopBonus`/`hoopBonusOver`, `hoopLive` (round on the court) and `hoopRounds` (finished rounds). Saves with gold and no hoop state get their 60 s; a round cut off by a reload or slide restore is given back. Shooting points are not graded.
+- Teacher version: "Teacher sign-in" link on the start screen. Google sign-in through the Extra Practice Firebase (card-clash-ccb27); only district accounts with `extraPracticeTeachers/<uid>=true` get the buttons beside the i: floating movable/resizable Scratch pad (not saved), Go words (the A2 GoWordPanel in a floating window), Scores (disabled until the league scoreboard exists), Teacher sign out. Sign-in lasts for the tab; students never load Firebase. `src/app/apps/beta/act-review/TeacherTools.tsx`.
+- MathBoard: both routes added to `lessonBridgeBootstrap`; shared hook `act-review/bridge.ts` (no publish on load/restore, 50 ms coalescing, flush on pointer release and pagehide). Snapshot score = gold/5, isComplete at 5, extraData (gold, correct, misses, current skill, shooting rounds/makes/points), customState {state, liveView}. `?mathboardDisplay=1` is read-only (inert) and mirrors answer picks, live scratch strokes (now controlled `onStrokesChange`), Desmos state (Calculator applies incoming state), tabs and the shooting round's live score (the game canvas itself is not mirrored).
+- Validation: typecheck, lint (2 existing warnings), check:content, all CI test steps, production build; browser test updated (passes with the Desmos step skipped); Playwright walkthroughs: banking 20/40 s, card, bonus to 65 s, Shoot now → 65 s round, shot, TIME, back to the question; teacher sign-in with a mocked backend, scratch pad and go words windows; publishState captured and applied to a `?mathboardDisplay=1` page (same question, read-only, live stroke); 6–10 round start and publish.
+- Not tested here: real Google teacher sign-in (needs the teacher's account) and real MathBoard app/second display.
+
 ## 1st Semester Extra Practice (beta) · December 17, 2026
 
 ## Semester 1 Extra Practice equation graphs
@@ -31,6 +41,16 @@
 - Google sign-in in card-clash-ccb27 (Realtime Database). Teacher-approved exception to the no-names rule for dps61 accounts only; other accounts save on the device. New rules in `docs/apcalc-survey.rules.json` (`extraPractice`, `extraPracticeTeachers`): **teacher must publish them, enable the Google provider, and add their uid to `extraPracticeTeachers`**.
 - Shared code touched without behavior change: `eocGenerator` export in `src/lib/eoc-a2-review.ts`; optional `keypadOffNote` and `onDesmosCalc` props in the EOC review's `Tools.tsx`.
 - Validation: typecheck, lint, check:content, new `scripts/test-s1-extra-practice.mjs` (19,200 problems + report), test-app-directory, test-app-previews, test-scorecards, test-eoc-a2-review, production build (passes on retry after the known SecurityFatalError). Playwright with a mocked backend: sign-in, type 1 three in a row with the Desmos check (by-hand path; desmos.com is blocked in the cloud session), a miss, type 21 prove-it line, type 26 wrong vertex arrow, type 5 number line, type 17 points, type 30 vertex miss, phone width without overflow, teacher report. `test-widget-cards` fails identically on main (pre-existing). Live Firebase and Google sign-in not testable here.
+
+## Hoop Shot tab in PreACT Skills 1–5 and 6–10 · December 17, 2026
+
+- Teacher asked for the basketball game inside both ACT widgets so students get a shot after each correct answer.
+- Shared `src/app/apps/beta/act-review/HoopShotPanel.tsx`: a Hoop Shot folder tab (Desmos / Scratch paper / Hoop Shot / Save) holding the `?embed=1` game in an iframe that stays mounted, so its scoreboard keeps counting. Messages are same-origin only; an award sent before the game loads is queued.
+- Every correct answer: CORRECT stamp first, then after 1.3 s the widget switches to the Hoop Shot tab, the question steps aside so the court gets the full width (zones 4–5 fit on an iPad) and the shot clock starts. After the shot (make, miss or shot clock) and its 2.3 s splash, the widget returns to the question and the student's previous tab. Tapping another tab during a shot ends the full-width view; an unused shot runs out on the shot clock.
+- Game points are not part of the grade or the saved progress, and nothing is uploaded. The game's text stays English in Español mode (tab name "Hoop Shot" kept as a name).
+- Game fixes for widget use (`public/games/hoop-shot/index.html`): skip resizing/drawing while the tab is hidden (zero size), and clamp one background glow radius that went negative at very short heights.
+- Validation: typecheck, lint (2 existing warnings), check:content, all 57 CI test steps, production build; scripts/test-preact-five-browser.cjs now checks a shot is awarded after each correct answer (passes with the Desmos step skipped, Desmos is blocked in the cloud sandbox); Playwright 1024×768 and 390×844 (Spanish) shot walkthroughs for 1–5 and a 1024×768 award check for 6–10, no page errors, no horizontal overflow.
+- Deployment: branch `claude/project-thread-2k61iy`, PR open for the teacher, not merged.
 
 ## Site checks fixed, PreACT in ACT, Skills 6–10 redesign · December 17, 2026
 
