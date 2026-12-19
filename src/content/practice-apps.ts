@@ -1,6 +1,11 @@
 import {preactTitle,preactInfo} from '../lib/preact-five.ts'
 import {hoopTitle,hoopInfo} from '../lib/hoop-shot.ts'
 import {preactSixTitle,preactSixInfo} from '../lib/preact-six-ten.ts'
+import {round3Title,round3Info} from '../lib/preact-11-15.ts'
+import {round4Title,round4Info} from '../lib/preact-16-20.ts'
+import {round5Title,round5Info} from '../lib/preact-21-25.ts'
+import {round6Title,round6Info} from '../lib/preact-26-30.ts'
+import {round7Title,round7Info} from '../lib/preact-31-36.ts'
 import {day1Title,day1Info} from '../lib/act-training-day1.ts'
 import {interceptTitle,interceptInfo} from '../lib/transformation-intercept.ts'
 import {studioTitle,studioInfo} from '../lib/transformation-studio-info.ts'
@@ -46,6 +51,11 @@ export const practiceApps:PracticeApp[]=[
  {slug:'beta/hoop-shot',listed:true,title:hoopTitle,description:hoopInfo.map(b=>`${b.label}: ${b.value}`).join(' '),descriptionBullets:hoopInfo,category:'Games',courses:['algebra-2','precalculus'],lessons:[],note:'Beta · basketball reward game prototype · tap the floor, tap the top of the arc · zones 1–5 · shot clock · MacArthur Generals court'},
  {slug:'beta/preact-five',listed:true,title:preactTitle,description:preactInfo.map(b=>`${b.label}: ${b.value}`).join(' '),descriptionBullets:preactInfo,category:'ACT',courses:['algebra-2','precalculus'],lessons:[],note:'Beta · five original question types · three-in-a-row gold stars · Internet required for Desmos'},
  {slug:'beta/preact-six-ten',listed:true,title:preactSixTitle,description:preactSixInfo.map(b=>`${b.label}: ${b.value}`).join(' '),descriptionBullets:preactSixInfo,category:'ACT',courses:['algebra-2','precalculus'],lessons:[],note:'Beta · PreACT questions 6–10 · five original question types · three-in-a-row gold stars · Internet required for Desmos'},
+ {slug:'beta/preact-11-15',listed:true,title:round3Title,description:round3Info.map(b=>`${b.label}: ${b.value}`).join(' '),descriptionBullets:round3Info,category:'ACT',courses:['algebra-2','precalculus'],lessons:[],note:'Beta · PreACT questions 11–15 · five original question types · three-in-a-row gold stars · Internet required for Desmos'},
+ {slug:'beta/preact-16-20',listed:true,title:round4Title,description:round4Info.map(b=>`${b.label}: ${b.value}`).join(' '),descriptionBullets:round4Info,category:'ACT',courses:['algebra-2','precalculus'],lessons:[],note:'Beta · PreACT questions 16–20 · five original question types · three-in-a-row gold stars · Internet required for Desmos'},
+ {slug:'beta/preact-21-25',listed:true,title:round5Title,description:round5Info.map(b=>`${b.label}: ${b.value}`).join(' '),descriptionBullets:round5Info,category:'ACT',courses:['algebra-2','precalculus'],lessons:[],note:'Beta · PreACT questions 21–25 · five original question types · three-in-a-row gold stars · Internet required for Desmos'},
+ {slug:'beta/preact-26-30',listed:true,title:round6Title,description:round6Info.map(b=>`${b.label}: ${b.value}`).join(' '),descriptionBullets:round6Info,category:'ACT',courses:['algebra-2','precalculus'],lessons:[],note:'Beta · PreACT questions 26–30 · five original question types · three-in-a-row gold stars · Internet required for Desmos'},
+ {slug:'beta/preact-31-36',listed:true,title:round7Title,description:round7Info.map(b=>`${b.label}: ${b.value}`).join(' '),descriptionBullets:round7Info,category:'ACT',courses:['algebra-2','precalculus'],lessons:[],note:'Beta · PreACT questions 31–36 · six original question types · three-in-a-row gold stars · Internet required for Desmos'},
  {slug:'beta/act-training-1',title:day1Title,description:day1Info.map(b=>`${b.label}: ${b.value}`).join(' '),descriptionBullets:day1Info,category:'ACT',courses:['algebra-2','precalculus'],lessons:[],note:'Beta · ACT Training Day 1 (Lesson 1) · worked-example warm-up · ACT-style test screen · six question types · three-in-a-row gold stars · Internet required for Desmos'},
  {slug:'beta/transformation-intercept',title:interceptTitle,description:interceptInfo.map(b=>`${b.label}: ${b.value}`).join(' '),descriptionBullets:interceptInfo,category:'Games',courses:['algebra-2','precalculus'],lessons:[],note:'Beta · ten falling targets · translations · three speeds'},
  {slug:'beta/transformation-studio',title:studioTitle,description:studioInfo.map(b=>`${b.label}: ${b.value}`).join(' '),descriptionBullets:studioInfo,category:'Transformations',courses:['algebra-2','precalculus'],lessons:[],note:'Beta · four freely accessible skills + a final challenge · Internet required for Desmos · seven-day resume'},

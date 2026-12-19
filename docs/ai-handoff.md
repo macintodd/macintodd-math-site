@@ -1,3 +1,11 @@
+## PreACT Practice Lab Skills 11–36 (Rounds 3–7, beta) · December 19, 2026
+
+- Teacher request: more PreACT practice sets in the current format, problems similar to (not copies of) PreACT questions 11–36.
+- New routes `/apps/beta/preact-11-15`, `preact-16-20`, `preact-21-25`, `preact-26-30`, `preact-31-36` (Round 7 has six skills). Generic engine `act-review/RoundLab.tsx`; Skills 1–5 and 6–10 untouched. `bridge.ts` `incomingState` takes the skill count. Details in docs/preact-rounds.md.
+- Registered in practice-apps (ACT, listed), scorecard, AppPreview, app-directory test, MathBoard lesson-bridge regex; five new answer-checking tests added to site-checks.yml.
+- Validation: typecheck, lint, check:content, all CI test steps, production build; Playwright screenshots of every skill and the feedback screen in all five rounds (English and Spanish), no console errors.
+- Status: PR open, not merged (teacher previews first).
+
 ## Live crowd in PreACT Skills 1–5 and 6–10 · December 19, 2026
 
 - Teacher request: the stand-alone Hoop Shot crowd (animated fans, GO <NAME>! signs, crowd voices) inside the PreACT widgets.
