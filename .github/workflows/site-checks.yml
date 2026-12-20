@@ -54,6 +54,8 @@ jobs:
       - run: node --experimental-strip-types scripts/test-preact-21-25.mjs
       - run: node --experimental-strip-types scripts/test-preact-26-30.mjs
       - run: node --experimental-strip-types scripts/test-preact-31-36.mjs
+      - run: node --experimental-strip-types scripts/test-act-training.mjs
+      - run: node --experimental-strip-types scripts/test-act-training-day2.mjs
       - run: node --experimental-strip-types scripts/test-app-previews.mjs
       - run: node --experimental-strip-types scripts/test-rigid-skills.mjs
       - run: node --experimental-strip-types scripts/test-rigid-skills-flow.mjs

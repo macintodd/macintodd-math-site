@@ -1,3 +1,11 @@
+## ACT Training Day 2 and the Playbook engine · December 20, 2026
+
+- Teacher request (Dec 19 evening): build the remaining Training Days in order, publish each when complete; be creative with the Playbook for students who missed the material two or three times; interesting visuals; make a bigger deal of the problems students solve.
+- New shared engine `src/app/apps/beta/act-training/Playbook.tsx` (+ `src/lib/act-playbook.ts`, `act-training/DayTeacher.tsx`, `pb-` styles): Tonight's Defense scouting jumbotron, concept slides with animated scenes, Spot it 3 in a row, basketball rounds, Beat the Defense (You vs Defense scoreboard, Game 1 = the scouted problem, Game 2 = rematch), Skill Practice word (widget 100 + day), ACT practice. Day 1 is unchanged.
+- Day 2 · Systems of Linear Equations at `/apps/beta/act-training-2` (+ `/teacher`): "Two Clues" with a basketball box score (23 baskets, 52 points), the Swap, where the clues cross, Stack and Subtract; six ACT question types. Registered in practice-apps (ACT category, beta, not listed) with a card preview. Details: docs/act-training.md.
+- Validation: all 65 site-checks steps (lint, content, every test, production build) including the new `test-act-training-day2.mjs` and the Day 1 test (both now in CI); `DAY=2 scripts/test-act-playbook-browser.mjs` walkthrough on `next dev` (every slide, both basketball rounds, Skill Practice word, ACT answer, Spanish, iPad portrait, no console errors).
+- No student data leaves the device (same local-progress save as Day 1). No MathBoard bridge (same as Day 1).
+
 ## Teacher Google sign-in on phones · December 19, 2026
 
 - Teacher report: iPhone Chrome showed "Unable to save initial state… sessionStorage is inaccessible" on card-clash-ccb27.firebaseapp.com when signing in as teacher (PreACT 31–36; same code in all March Madness widgets and the Extra Practice). Cause: mobile browsers partition storage for the cross-site firebaseapp.com sign-in page.
