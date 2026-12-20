@@ -1,3 +1,8 @@
+## ACT Training Day 8 · December 20, 2026
+
+- Day 7 (PR 23) published (merged aa8226c). Day 8 · Coordinate Geometry at `/apps/beta/act-training-8` (+ `/teacher`, go word widget 108) on the shared Playbook engine: court map distance (15 ft), pass target midpoint, passing lanes, circle equation, area on the grid; six ACT question types. Registered in practice-apps (ACT, beta, not listed) with a card preview. All eight Training Days are now built.
+- Validation: all site-checks steps including new `test-act-training-day8.mjs` (in CI); `DAY=8 scripts/test-act-playbook-browser.mjs` walkthrough.
+
 ## ACT Training Day 7 · December 20, 2026
 
 - Day 6 (PR 22) published (merged 763ddad). Day 7 · Geometry at `/apps/beta/act-training-7` (+ `/teacher`, go word widget 107) on the shared Playbook engine: drill box diagonal (20 ft), angle rules, squares on the sides, center circle, shadows, cooler volume; six ACT question types. Registered in practice-apps (ACT, beta, not listed) with a card preview.
