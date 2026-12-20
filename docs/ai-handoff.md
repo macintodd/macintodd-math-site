@@ -1,3 +1,8 @@
+## ACT Training Day 4 · December 20, 2026
+
+- Day 3 (PR 19) published (merged f45d137). Day 4 · Ratios, Rates and Proportions at `/apps/beta/act-training-4` (+ `/teacher`, go word widget 104) on the shared Playbook engine: team drink mix 2 : 3 (color = ratio), better buy, ratio table cooler, proportion with matching labels, gallons → cups; six ACT question types. Registered in practice-apps (ACT, beta, not listed) with a card preview. New `pb-prop`/`pb-chain` styles in act-training.css.
+- Validation: all site-checks steps including new `test-act-training-day4.mjs` (in CI); `DAY=4 scripts/test-act-playbook-browser.mjs` walkthrough.
+
 ## ACT Training Day 3 · December 20, 2026
 
 - Day 2 (PR 18) published (merged e7c030b). Day 3 · Slope and Intercept at `/apps/beta/act-training-3` (+ `/teacher`, go word widget 103) on the shared Playbook engine: phone battery B = 96 − 8h, the slope staircase, gaming/texting/charging lines, meanings with units, the three disguises; six ACT question types. Registered in practice-apps (ACT, beta, not listed) with a card preview. Details: docs/act-training.md.
