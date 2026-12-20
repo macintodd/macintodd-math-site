@@ -1,3 +1,8 @@
+## ACT Training Day 3 · December 20, 2026
+
+- Day 2 (PR 18) published (merged e7c030b). Day 3 · Slope and Intercept at `/apps/beta/act-training-3` (+ `/teacher`, go word widget 103) on the shared Playbook engine: phone battery B = 96 − 8h, the slope staircase, gaming/texting/charging lines, meanings with units, the three disguises; six ACT question types. Registered in practice-apps (ACT, beta, not listed) with a card preview. Details: docs/act-training.md.
+- Validation: all site-checks steps (lint, content, every test, production build) including new `test-act-training-day3.mjs` (in CI); `DAY=3 scripts/test-act-playbook-browser.mjs` walkthrough (every slide, both basketball rounds, Skill Practice, ACT answer, Spanish, iPad portrait, no console errors).
+
 ## ACT Training Day 2 and the Playbook engine · December 20, 2026
 
 - Teacher request (Dec 19 evening): build the remaining Training Days in order, publish each when complete; be creative with the Playbook for students who missed the material two or three times; interesting visuals; make a bigger deal of the problems students solve.
