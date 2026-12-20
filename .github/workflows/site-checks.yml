@@ -60,6 +60,7 @@ jobs:
       - run: node --experimental-strip-types scripts/test-act-training-day4.mjs
       - run: node --experimental-strip-types scripts/test-act-training-day5.mjs
       - run: node --experimental-strip-types scripts/test-act-training-day6.mjs
+      - run: node --experimental-strip-types scripts/test-act-training-day7.mjs
       - run: node --experimental-strip-types scripts/test-app-previews.mjs
       - run: node --experimental-strip-types scripts/test-rigid-skills.mjs
       - run: node --experimental-strip-types scripts/test-rigid-skills-flow.mjs

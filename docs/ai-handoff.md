@@ -1,3 +1,8 @@
+## ACT Training Day 7 · December 20, 2026
+
+- Day 6 (PR 22) published (merged 763ddad). Day 7 · Geometry at `/apps/beta/act-training-7` (+ `/teacher`, go word widget 107) on the shared Playbook engine: drill box diagonal (20 ft), angle rules, squares on the sides, center circle, shadows, cooler volume; six ACT question types. Registered in practice-apps (ACT, beta, not listed) with a card preview.
+- Validation: all site-checks steps including new `test-act-training-day7.mjs` (in CI); `DAY=7 scripts/test-act-playbook-browser.mjs` walkthrough.
+
 ## ACT Training Day 6 · December 20, 2026
 
 - Day 5 (PR 21) published (merged d4efb09). Day 6 · Data, Statistics and Tables at `/apps/beta/act-training-6` (+ `/teacher`, go word widget 106) on the shared Playbook engine: guard's stat sheet (game 6 needs 20 to average 15), graph scale, leveling stacks, median and an outlier, shot chart table, crowd line graph; six ACT question types. Registered in practice-apps (ACT, beta, not listed) with a card preview.
