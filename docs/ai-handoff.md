@@ -1,3 +1,8 @@
+## ACT Training Day 6 · December 20, 2026
+
+- Day 5 (PR 21) published (merged d4efb09). Day 6 · Data, Statistics and Tables at `/apps/beta/act-training-6` (+ `/teacher`, go word widget 106) on the shared Playbook engine: guard's stat sheet (game 6 needs 20 to average 15), graph scale, leveling stacks, median and an outlier, shot chart table, crowd line graph; six ACT question types. Registered in practice-apps (ACT, beta, not listed) with a card preview.
+- Validation: all site-checks steps including new `test-act-training-day6.mjs` (in CI); `DAY=6 scripts/test-act-playbook-browser.mjs` walkthrough.
+
 ## ACT Training Day 5 · December 20, 2026
 
 - Day 4 (PR 20) published (merged bbb7a75). Day 5 · Linear, Exponential and Quadratic Models at `/apps/beta/act-training-5` (+ `/teacher`, go word widget 105) on the shared Playbook engine: doubling highlight clip vs +500-a-day clip, percent as a multiplier, the shot arc and second differences, reading V = 50(2)ᵈ, the three tells; six ACT question types. Registered in practice-apps (ACT, beta, not listed) with a card preview.
