@@ -56,3 +56,11 @@ Teacher request (Dec 19): build the other Training Days in order, publish each w
 - Drills (`src/lib/act-training-day4-lesson.ts`): five contexts (drink, paint, free throws, trail map, math club); kinds order, unit rate, scale factor, scale either part, part of a total, correct proportion.
 - ACT practice types (`src/lib/act-training-day4.ts`): better buy, solve a proportion, part-to-whole ratio (ratios in lowest terms), convert units (two-step chains), scale drawings and maps, distance-rate-time (realistic speeds).
 - Tests: `scripts/test-act-training-day4.mjs` (3,456 questions recomputed from the prompts, 2,093 drills, Spanish; in CI), `DAY=4 scripts/test-act-playbook-browser.mjs`.
+
+## Day 5 · Linear, Exponential and Quadratic Models (`/apps/beta/act-training-5`)
+
+- Lesson 8 topic (linear, quadratic and exponential models). Playbook "Add or Multiply?", anchored in a dunk highlight clip with 50 views that doubles every day (day 6 → 3,200 views). Steps: 1 linear adds the same amount, 2 exponential multiplies by the same number (grow r% → ×(1 + r), lose r% → ×(1 − r)), 3 quadratic goes up and down like a shot (second differences are equal), 4 read the model.
+- Scenes (`act-training-5/Scenes.tsx`): scouting phone; **the views race** (Video A +500 a day from 1,000 vs Video B ×2 a day from 50; B passes A on day 7); percent as a multiplier (savings ×1.10, car value ×0.80); **the shot arc** (heights 6, 13, 18, 21, 22, … differences +7, +5, +3, … second differences −2, peak 22 ft); reading V = 50(2)ᵈ and doubling to day 6; the three tells (table, story, equation).
+- Drills (`src/lib/act-training-day5-lesson.ts`): six contexts (doubling clip, tripling bacteria, savings growth %, car value loss %, clip gaining views, team fund); kinds which model (story), which model (table, including quadratic), start, change each step, expression, value after n steps.
+- ACT practice types (`src/lib/act-training-day5.ts`): which equation fits the table (exactly one fits), meaning of a growth factor, write the exponential model from a percent story, doubling and halving time, the peak of a shot (vertex time or height), when a doubling plan passes a linear plan.
+- Tests: `scripts/test-act-training-day5.mjs` (3,456 questions recomputed from the prompts, 1,794 drills, Spanish; in CI), `DAY=5 scripts/test-act-playbook-browser.mjs`.

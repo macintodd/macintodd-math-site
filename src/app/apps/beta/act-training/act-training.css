@@ -327,3 +327,6 @@
 .pb-prop-trap span{text-decoration:none;display:inline-block;margin-left:6px;color:#8796a8}
 .pb-chain-chip{background:#13294b;color:#fff;border-radius:10px;padding:8px 12px;font-size:22px}
 .pb-cancel{text-decoration:line-through;text-decoration-color:#c0392b;text-decoration-thickness:3px}
+/* Day 5: tiny svg labels and the model line */
+.pb-svg-tiny{font:700 12px var(--site-font)}
+.pb-model{margin:0;font:800 46px var(--site-font);color:#13294b}.pb-model span{border-radius:6px;padding:0 4px;transition:background .3s}.pb-model sup{font-size:26px}
