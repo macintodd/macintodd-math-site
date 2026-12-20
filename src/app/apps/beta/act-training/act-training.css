@@ -310,3 +310,20 @@
 .pb-pts{font-size:24px!important}
 .pb-table{border-collapse:collapse;font:700 20px var(--site-font);color:#13294b}
 .pb-table th,.pb-table td{border:2px solid #c7cfd8;padding:4px 14px;text-align:center}.pb-table th{background:#eef3f8}
+/* Day 4: proportion and unit-conversion scenes */
+.pb-prop,.pb-chain{display:grid;gap:14px;align-content:start;padding:22px;min-height:320px;background:#fff;border-radius:12px;font-family:var(--site-font);color:#13294b}
+.pb-prop-row,.pb-chain-row{position:relative;display:flex;flex-wrap:nowrap;align-items:center;gap:14px;font:800 34px var(--site-font)}
+.pb-frac{display:inline-grid;text-align:center;font:800 34px var(--site-font);line-height:1.15}
+.pb-frac>span{padding:2px 10px}.pb-frac>span:first-child{border-bottom:4px solid #13294b}
+.pb-frac i{font-style:normal;font-size:16px;color:#4b5b6e;white-space:nowrap}
+.pb-x{color:#e06a26}
+.pb-prop-labels{display:grid;gap:22px;font:700 15px var(--site-font);color:#1f5fc4}
+.pb-prop-eq{position:relative;display:inline-flex;align-items:center;gap:40px}
+.pb-cross{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.85}
+.pb-chain-row{font-size:24px}.pb-chain-row .pb-frac{font-size:26px}.pb-chain-chip{white-space:nowrap}
+.pb-prop-line,.pb-chain p{margin:0;font:800 24px var(--site-font)}
+.pb-prop-win{color:#1f9d55}
+.pb-prop-trap{margin:8px 0 0;font:700 18px var(--site-font);color:#c0392b;text-decoration:line-through}
+.pb-prop-trap span{text-decoration:none;display:inline-block;margin-left:6px;color:#8796a8}
+.pb-chain-chip{background:#13294b;color:#fff;border-radius:10px;padding:8px 12px;font-size:22px}
+.pb-cancel{text-decoration:line-through;text-decoration-color:#c0392b;text-decoration-thickness:3px}
