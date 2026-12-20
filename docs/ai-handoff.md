@@ -1,3 +1,8 @@
+## ACT Training Day 5 · December 20, 2026
+
+- Day 4 (PR 20) published (merged bbb7a75). Day 5 · Linear, Exponential and Quadratic Models at `/apps/beta/act-training-5` (+ `/teacher`, go word widget 105) on the shared Playbook engine: doubling highlight clip vs +500-a-day clip, percent as a multiplier, the shot arc and second differences, reading V = 50(2)ᵈ, the three tells; six ACT question types. Registered in practice-apps (ACT, beta, not listed) with a card preview.
+- Validation: all site-checks steps including new `test-act-training-day5.mjs` (in CI); `DAY=5 scripts/test-act-playbook-browser.mjs` walkthrough.
+
 ## ACT Training Day 4 · December 20, 2026
 
 - Day 3 (PR 19) published (merged f45d137). Day 4 · Ratios, Rates and Proportions at `/apps/beta/act-training-4` (+ `/teacher`, go word widget 104) on the shared Playbook engine: team drink mix 2 : 3 (color = ratio), better buy, ratio table cooler, proportion with matching labels, gallons → cups; six ACT question types. Registered in practice-apps (ACT, beta, not listed) with a card preview. New `pb-prop`/`pb-chain` styles in act-training.css.
