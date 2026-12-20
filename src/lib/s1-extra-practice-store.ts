@@ -34,13 +34,17 @@ type XpWindow=Window&{__xpMock?:XpBackend}
 let pending:Promise<XpBackend>|null=null
 const userOf=(u:{uid:string;displayName:string|null;email:string|null;emailVerified:boolean}|null):XpUser|null=>u?{uid:u.uid,name:u.displayName??u.email??'',email:u.email??'',district:u.emailVerified&&districtEmail(u.email)}:null
 
+/** On macintodd.net, sign-in pages are served from our own domain (next.config.ts rewrites /__/auth), so phone browsers
+ * that block cross-site storage can finish Google sign-in. Other hosts (previews, localhost) keep firebaseapp.com. */
+function ownAuthDomain(){const h=window.location.hostname;return h==='macintodd.net'||h==='www.macintodd.net'?h:null}
+
 /** Connects once per page. Google sign-in lasts only while this tab is open (shared iPads). */
 export function connectXp():Promise<XpBackend>{
  const mock=(window as XpWindow).__xpMock;if(mock)return Promise.resolve(mock)
  pending??=(async()=>{
   const base='https://www.gstatic.com/firebasejs/13.3.0/',configUrl='/cardclash/js/firebase-config.js'
   const [app,auth,db,config]=await Promise.all([import(/* webpackIgnore: true */ base+'firebase-app.js'),import(/* webpackIgnore: true */ base+'firebase-auth.js'),import(/* webpackIgnore: true */ base+'firebase-database.js'),import(/* webpackIgnore: true */ configUrl)])
-  const instance=app.getApps().find((a:{name:string})=>a.name==='s1-extra-practice')??app.initializeApp(config.firebaseConfig,'s1-extra-practice'),a=auth.getAuth(instance)
+  const instance=app.getApps().find((a:{name:string})=>a.name==='s1-extra-practice')??app.initializeApp({...config.firebaseConfig,authDomain:ownAuthDomain()??config.firebaseConfig.authDomain},'s1-extra-practice'),a=auth.getAuth(instance)
   await auth.setPersistence(a,auth.browserSessionPersistence);await a.authStateReady?.()
   const database=db.getDatabase(instance);let offset=0
   db.onValue(db.ref(database,'.info/serverTimeOffset'),(s:{val:()=>number|null})=>{offset=s.val()||0})

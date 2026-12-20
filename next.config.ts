@@ -8,8 +8,13 @@ const nextConfig: NextConfig = {
       { source: '/progress', destination: '/', permanent: false },
     ]
   },
+  // Google sign-in on phones (Dec 19, 2026): mobile browsers block the firebaseapp.com sign-in page from reaching its
+  // storage ("Unable to save initial state"). Serving Firebase's auth pages from our own domain fixes that (Firebase's
+  // redirect best practices, option 3). s1-extra-practice-store.ts uses this domain as authDomain on macintodd.net.
   async rewrites() {
     return [
+      { source: '/__/auth/:path*', destination: 'https://card-clash-ccb27.firebaseapp.com/__/auth/:path*' },
+      { source: '/__/firebase/:path*', destination: 'https://card-clash-ccb27.firebaseapp.com/__/firebase/:path*' },
       { source: '/shop', destination: '/shop/index.html' },
     ]
   },

@@ -1,3 +1,10 @@
+## Teacher Google sign-in on phones · December 19, 2026
+
+- Teacher report: iPhone Chrome showed "Unable to save initial state… sessionStorage is inaccessible" on card-clash-ccb27.firebaseapp.com when signing in as teacher (PreACT 31–36; same code in all March Madness widgets and the Extra Practice). Cause: mobile browsers partition storage for the cross-site firebaseapp.com sign-in page.
+- Fix (Firebase redirect best practices, option 3): next.config.ts rewrites `/__/auth/*` and `/__/firebase/*` to card-clash-ccb27.firebaseapp.com; `connectXp` uses the page's own host as authDomain on macintodd.net only (previews/localhost unchanged).
+- Required teacher step BEFORE publishing: add `https://macintodd.net/__/auth/handler` (and the www version if used) to the OAuth web client's Authorized redirect URIs in Google Cloud (project card-clash-ccb27). Without it Google shows redirect_uri_mismatch on every device.
+- Validation: typecheck, lint, test-s1-extra-practice, production build; local `next start` proxies `/__/auth/handler` to firebaseapp.com (the sandbox cannot resolve that host, so the real round trip is untested).
+
 ## Christmas shopping list at /shop · December 19, 2026
 
 - Teacher request: Peanut Butter Blossoms ingredient checklist (Sally's Baking Addiction recipe, 24 cookies) at macintodd.net/shop with a Christmas theme and a candy cane whose stripes move like a barber pole. Not a student widget; not linked from site navigation.
