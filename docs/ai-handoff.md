@@ -1,3 +1,17 @@
+## Tap & Add update · December 21, 2026
+
+- Teacher request: green touch points on the larger number, and its first point blinks. Counting now starts on the larger number wherever it sits (top when equal), then counts on the smaller; number line hops green (larger) / orange (smaller). Reduced motion shows a still dark-green start dot. Published with PR 25.
+- Validation: typecheck, lint, test-tap-add, production build, Playwright check (4 + 3 and 3 + 7).
+
+## Tap & Add (early addition demo) · December 21, 2026
+
+- New beta demonstration at `/apps/beta/tap-add` (teacher request): young learners add two one-digit numbers by tapping the touch points on oversized digits (1–5 single points; 6–9 use ringed double points tapped twice), counting on from the top number to the bottom one. A number line tab follows every tap (blue hops for the top number, orange dashed hops for the bottom, braces under each part, a frog marker). Tapping the answer box (or finishing the count) opens the Keypad tab (big 0–9, erase, Check). CORRECT stamp + geometric burst from the EOC review; spoken counting with a Say numbers toggle (Web Speech API, on by default).
+- Reward tab: each correct sum earns one part. Build a Monster Truck (7 slots) or decorate My Room (8 slots), three choices per slot; empty slots are dashed outlines; filled slots can be changed for free; finished builds animate and can be restarted. Parts, builds, level and sound stay on the device via `local-progress` (7 days); no names, nothing uploaded.
+- Controls: 1 to 5 / 1 to 9 number sizes, Pick numbers steppers (defaults to 4 + 3), Count again, New problem, keyboard digits/Backspace/Enter.
+- MathBoard: demonstration, no score fields (Pattern 3). Native bridge via `act-review/bridge.ts` publishes `customState.state` for mirroring; path added to the lesson-bridge bootstrap; `?mathboardDisplay=1` is read-only.
+- Files: `src/app/apps/beta/tap-add/` (TapAdd, Digits, NumberLine, Builder, tap-add.css; reuses EOC review.css and Celebrate), `src/lib/tap-add.ts`, card in practice-apps (Arithmetic foundations, demonstration, beta only, not listed) with an AppPreview, docs/tap-add.md.
+- Validation: typecheck, lint (only the two older EOC warnings), check:content, test-app-directory, test-mathboard, new `scripts/test-tap-add.mjs` (in CI), production build; Playwright walkthrough at iPad landscape (4 + 3 and 9 + 8 counts, keypad check, truck and room builds, no console errors).
+
 ## ACT Training Day 8 · December 20, 2026
 
 - Day 7 (PR 23) published (merged aa8226c). Day 8 · Coordinate Geometry at `/apps/beta/act-training-8` (+ `/teacher`, go word widget 108) on the shared Playbook engine: court map distance (15 ft), pass target midpoint, passing lanes, circle equation, area on the grid; six ACT question types. Registered in practice-apps (ACT, beta, not listed) with a card preview. All eight Training Days are now built.

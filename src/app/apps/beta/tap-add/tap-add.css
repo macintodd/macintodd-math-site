@@ -1,0 +1,148 @@
+/* Tap & Add — widget-local styles on top of the EOC review notebook look (review.css). Big, bright, touch-first for young kids. */
+.ta-app{--ta-top:#1f9d55;--ta-bottom:#f07c1f;max-width:1360px}
+.ta-header{align-items:center}
+.ta-stats{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ta-parts-stat{display:inline-flex;align-items:center;gap:4px}
+.ta-gear{width:26px;height:26px;vertical-align:-6px;flex:none}
+.ta-sound svg{width:22px;height:22px}
+.eoc-app .ta-on{border-color:var(--eoc-navy);background:linear-gradient(180deg,#f4f8ff 0%,#d4e2f6 100%);box-shadow:0 4px 0 var(--eoc-navy),0 0 0 3px #f0a33a66}
+
+.ta-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:start}
+.ta-sheet{padding:14px 18px 18px}
+.ta-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.ta-level{display:inline-flex}
+.ta-picker{display:flex;flex-wrap:wrap;gap:18px;margin:6px 0;padding:8px 12px;background:#fffbe9;border:1.5px dashed #c9a84e;border-radius:12px}
+.ta-stepper{display:flex;align-items:center;gap:8px;font-weight:600}
+.ta-stepper .eoc-key{width:52px}
+.ta-stepper strong{min-width:28px;text-align:center;font:600 34px/1 'Newsreader',serif;color:var(--eoc-navy)}
+
+.ta-prompt{margin:6px 0 0;min-height:40px;font:700 clamp(26px,2.6vw,34px)/1.15 'Caveat',cursive;color:var(--eoc-copper)}
+.ta-prompt-right{color:#16713e}
+.ta-prompt-wrong{color:#a12a1c}
+
+.ta-problem{position:relative;display:flex;justify-content:center;gap:10px}
+.ta-count-bubble{position:absolute;left:0;top:6px;display:flex;flex-direction:column;align-items:center;width:96px;padding:8px 4px;background:#fff;border:2.5px solid var(--eoc-navy);border-radius:50% 46% 52% 48%/48% 52% 46% 50%;box-shadow:0 4px 0 var(--eoc-navy)}
+.ta-count-bubble span{font:700 20px/1 'Caveat',cursive;color:#6b5a3e}
+.ta-count-bubble strong{font:700 54px/1 'Newsreader',serif;color:var(--eoc-navy)}
+.ta-bump{animation:ta-bump .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes ta-bump{0%{transform:scale(1.6)}100%{transform:scale(1)}}
+.ta-stack{display:flex;flex-direction:column;align-items:flex-end}
+.ta-row{display:flex;align-items:center}
+.ta-plus{width:70px;text-align:center;font:700 92px/1 'Plus Jakarta Sans',sans-serif;color:var(--eoc-navy)}
+
+.ta-digit{display:block;height:clamp(140px,22vh,250px);width:auto;aspect-ratio:116/152;touch-action:manipulation;cursor:default;-webkit-tap-highlight-color:transparent;user-select:none}
+.ta-digit-active{cursor:pointer}
+.ta-digit-shadow{fill:none;stroke:#2b3d5522;stroke-width:19;stroke-linecap:round;stroke-linejoin:round;transform:translate(3px,4px)}
+.ta-digit-stroke{fill:none;stroke:#7d93b3;stroke-width:17;stroke-linecap:round;stroke-linejoin:round;transition:stroke .3s}
+.ta-digit-active .ta-digit-stroke{stroke:var(--eoc-navy)}
+.ta-digit-done .ta-digit-stroke{stroke:#9cb4d4}
+
+.ta-dot{fill:#fff;stroke:#1b2430;stroke-width:3}
+.ta-digit-active .ta-point:not(.ta-point-done) .ta-dot{fill:#ffd23f;animation:ta-glow 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ta-glow{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+/* Larger number: green touch points; its first point blinks until it is tapped. */
+.ta-digit-big .ta-point:not(.ta-point-hit) .ta-dot,.ta-digit-big.ta-digit-active .ta-point:not(.ta-point-done) .ta-dot{fill:#7ddc9a;stroke:#14532d}
+.ta-digit-big .ta-ring{stroke:#14532d}
+.ta-digit-big.ta-digit-active .ta-point:not(.ta-point-start):not(.ta-point-done) .ta-dot{animation:none}
+.ta-digit.ta-digit-active .ta-point.ta-point-start .ta-dot{fill:#1f9d55;stroke:#0b3d1f;animation:ta-blink-dot .8s steps(1) infinite}
+@keyframes ta-blink-dot{0%{fill:#1f9d55;transform:scale(1.45)}50%{fill:#fff;transform:scale(1)}}
+.ta-point-start .ta-ring{stroke:#1f9d55;stroke-width:3.5;stroke-dasharray:none}
+.ta-ring{fill:none;stroke:#1b2430;stroke-width:2.5;stroke-dasharray:4 3}
+.ta-ring-on{stroke-dasharray:none;stroke-width:3.5}
+.ta-digit-big .ta-point-hit .ta-dot{fill:var(--ta-top);stroke:#14532d}
+.ta-digit-big .ta-ring-on{stroke:var(--ta-top)}
+.ta-digit-small .ta-point-hit .ta-dot{fill:var(--ta-bottom);stroke:#8a4208}
+.ta-digit-small .ta-ring-on{stroke:var(--ta-bottom)}
+.ta-point-hit .ta-dot{r:11px}
+.ta-count{font:800 13px 'Plus Jakarta Sans',sans-serif;fill:#fff;pointer-events:none}
+.ta-count-small{font:700 13px 'Plus Jakarta Sans',sans-serif;fill:var(--eoc-navy);paint-order:stroke;stroke:#fffcf3;stroke-width:3px;pointer-events:none}
+.ta-wiggle{animation:ta-wiggle .5s ease}
+@keyframes ta-wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-4deg)}40%{transform:rotate(4deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
+
+.ta-bar{align-self:stretch;height:8px;margin:2px 0 10px 10px;background:var(--eoc-navy);border-radius:5px 3px 6px 4px}
+.ta-answer-row{position:relative;display:flex;justify-content:flex-end;width:100%}
+.ta-answer{min-width:150px;height:100px;padding:0 18px;font:700 88px/1 'Newsreader',serif;color:var(--eoc-navy);cursor:pointer;
+ background:repeating-linear-gradient(180deg,#fff 0 52px,#dbe7f3 52px 54px),#fff;border:3px solid var(--eoc-ink);border-radius:14px 10px 15px 11px;box-shadow:inset 0 3px 5px #0001,0 4px 0 #2b3d5533;touch-action:manipulation}
+.ta-answer:focus-visible{outline:3px solid #f0a33a;outline-offset:3px}
+.ta-answer-wrong{border-color:#a12a1c;background-color:#fdeceb;animation:ta-wiggle .45s}
+.ta-answer-right{border-color:#1d7a46;box-shadow:0 0 0 4px #9fd8b1}
+.ta-caret{display:inline-block;width:5px;height:70px;background:var(--eoc-navy);vertical-align:middle;animation:ta-blink 1s steps(1) infinite}
+@keyframes ta-blink{50%{opacity:0}}
+.ta-answer-row .eoc-stamp svg{width:min(100%,330px)}
+.ta-answer-row{gap:12px;align-items:center}
+.ta-actions{display:flex;flex-direction:column;align-items:stretch;gap:2px}
+
+/* Right side */
+.ta-tools{position:sticky;top:8px}
+.ta-panel{min-height:470px}
+.ta-badge{display:inline-grid;place-items:center;min-width:24px;height:24px;margin-left:4px;padding:0 5px;font:800 14px/1 'Plus Jakarta Sans',sans-serif;color:#5a3a00;background:#f6c343;border:1.5px solid #8a5a00;border-radius:12px}
+.ta-h2{margin:2px 0 6px;font:600 24px 'Newsreader',serif;color:var(--eoc-navy)}
+.ta-line{display:block;width:100%;height:auto;background:#fff;border:2px solid #c9b996;border-radius:12px 9px 13px 10px}
+.ta-line-compact{margin-bottom:12px}
+.ta-line-axis{stroke:#1b2430;stroke-width:3;fill:none;stroke-linecap:round}
+.ta-line-tick{stroke:#1b2430;stroke-width:2.5}
+.ta-line-tick-on{stroke:#e0a019;stroke-width:5}
+.ta-line-num{font:600 20px 'Plus Jakarta Sans',sans-serif;fill:#3d4b5c}
+.ta-line-compact .ta-line-num{font-size:18px}
+.ta-line-num-top{fill:var(--ta-top);font-weight:800}
+.ta-line-num-on{fill:#b06f00;font-weight:800;font-size:26px}
+.ta-hop{fill:none;stroke-width:4;stroke-linecap:round}
+.ta-hop-top{stroke:var(--ta-top)}
+.ta-hop-bottom{stroke:var(--ta-bottom);stroke-dasharray:9 5}
+.ta-hop-new{animation:ta-draw .45s ease-out}
+@keyframes ta-draw{from{opacity:0;stroke-width:9}to{opacity:1}}
+.ta-bug{transition:transform .38s cubic-bezier(.3,1.5,.5,1)}
+.ta-brace path{fill:none;stroke-width:3;stroke-linecap:round}
+.ta-brace text{font:700 26px 'Caveat',cursive}
+.ta-brace-top path{stroke:var(--ta-top)}.ta-brace-top text{fill:var(--ta-top)}
+.ta-brace-bottom path{stroke:var(--ta-bottom)}.ta-brace-bottom text{fill:#b85a10}
+.ta-legend{margin:10px 2px 0;font-size:17px}
+.ta-key-top{font-weight:800;color:var(--ta-top)}
+.ta-key-bottom{font-weight:800;color:#b85a10}
+
+.ta-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:400px;margin:0 auto}
+.ta-key{min-height:72px;font-size:34px}
+.ta-key-check{font-size:22px;color:var(--eoc-fern);background:linear-gradient(180deg,#f2faf3 0%,#cfe6d6 100%);border-color:var(--eoc-fern);box-shadow:0 4px 0 var(--eoc-fern)}
+.ta-key:disabled{opacity:.45}
+
+/* Builder */
+.ta-build-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.ta-project-pick{display:flex}
+.ta-parts{margin:0;font-size:18px;display:flex;align-items:center;gap:6px}
+.ta-parts strong{font:700 30px/1 'Newsreader',serif;color:#9a6a00}
+.ta-art-wrap{position:relative;margin:8px 0 4px}
+.ta-art{display:block;width:100%;height:auto;max-height:min(300px,36vh);border:2px solid #6c5a3f;border-radius:12px 9px 13px 10px;background:#fff}
+.ta-art-done .ta-truck{animation:ta-drive 1.6s ease-in-out infinite}
+.ta-art-done .ta-wheel{animation:ta-spin 1s linear infinite}
+.ta-art-done .ta-pet{animation:ta-hop 1.2s ease-in-out infinite}
+@keyframes ta-drive{0%,100%{transform:translate(0,0)}25%{transform:translate(4px,-6px)}50%{transform:translate(0,0)}75%{transform:translate(-4px,-3px)}}
+@keyframes ta-spin{to{transform:rotate(360deg)}}
+@keyframes ta-hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.ta-done-note{position:absolute;left:50%;top:8px;transform:translateX(-50%) rotate(-2deg);margin:0;padding:4px 16px;white-space:nowrap;font:700 26px/1.1 'Caveat',cursive;color:#5a3a00;background:linear-gradient(180deg,#fff3c4,#f6c343);border:2px solid #8a5a00;border-radius:var(--eoc-sketch);box-shadow:0 4px 0 #8a5a00}
+.ta-build-hint{margin:4px 0 8px}
+.ta-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ta-slot{padding:6px 8px;background:#fff;border:1.5px dashed #c9b996;border-radius:10px 7px 11px 8px}
+.ta-slot-filled{border-style:solid;border-color:#8fb89c;background:#f4fbf6}
+.ta-slot-label{display:block;font:700 20px/1.1 'Caveat',cursive;color:var(--eoc-copper)}
+.ta-slot-choices{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+.ta-choice{min-height:44px;padding:4px 10px;font:600 14px/1.1 'Plus Jakarta Sans',sans-serif;color:var(--eoc-navy);cursor:pointer;background:linear-gradient(180deg,#fff,#f3e8cf);border:2px solid var(--eoc-ink);border-radius:12px 9px 13px 10px;box-shadow:0 3px 0 var(--eoc-ink);touch-action:manipulation}
+.ta-choice:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--eoc-ink)}
+.ta-choice:disabled{opacity:.4;cursor:not-allowed}
+
+@media (max-width:980px){
+ .ta-workspace{grid-template-columns:1fr}
+ .ta-tools{position:static}
+ .ta-panel{min-height:0}
+}
+@media (max-width:600px){
+ .ta-count-bubble{position:static;width:80px;align-self:flex-start}
+ .ta-problem{flex-direction:column;align-items:center}
+ .ta-plus{width:48px;font-size:64px}
+ .ta-digit{height:200px;min-height:0}
+ .ta-slots{grid-template-columns:1fr}
+ .ta-done-note{font-size:20px;white-space:normal;width:86%;text-align:center}
+}
+@media (prefers-reduced-motion:reduce){
+ .ta-bump,.ta-wiggle,.ta-answer-wrong,.ta-hop-new,.ta-art-done .ta-truck,.ta-art-done .ta-wheel,.ta-art-done .ta-pet,.ta-caret,.ta-digit-active .ta-point:not(.ta-point-done) .ta-dot,.ta-point-start .ta-dot{animation:none!important}
+ .ta-bug{transition:none}
+}
