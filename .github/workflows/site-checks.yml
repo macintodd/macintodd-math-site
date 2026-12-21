@@ -35,6 +35,7 @@ jobs:
       - run: npm run test:graph-line
       - run: npm run test:standard-form
       - run: node --experimental-strip-types scripts/test-tap-add.mjs
+      - run: node --experimental-strip-types scripts/test-family-game-room.mjs
       - run: node --experimental-strip-types scripts/test-standard-slope.mjs
       - run: node --experimental-strip-types scripts/test-multiplication.mjs
       - run: node --experimental-strip-types scripts/test-multiplication-flow.mjs

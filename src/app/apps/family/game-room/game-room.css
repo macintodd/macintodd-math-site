@@ -1,0 +1,131 @@
+/* Family Game Room — widget-local styles on top of the EOC notebook look (review.css). Big, touch-first. */
+.gr-app{max-width:1360px}
+.gr-header{align-items:center}
+.gr-me{display:flex;align-items:center;gap:10px}
+.gr-me strong{display:block;font:700 26px/1 'Caveat',cursive;color:var(--eoc-navy)}
+.gr-link{background:none;border:0;padding:4px 0;color:var(--eoc-blue);text-decoration:underline;font:500 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.gr-avatar{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;color:#fff;font-weight:800;border:2px solid #fff;box-shadow:0 0 0 2px var(--eoc-ink)}
+.gr-faded{opacity:.35;filter:grayscale(1)}
+.gr-practice-note{margin:0 0 10px;padding:6px 12px;border:1.5px dashed #c9a84e;border-radius:10px;background:#fffbe9;font-size:14px;color:#6b5a3e}
+.eoc-app .eoc-btn.gr-big-btn{min-height:60px;font-size:20px;padding:12px 28px}
+.eoc-app h2{font:600 26px/1.15 'Newsreader',Georgia,serif;color:var(--eoc-navy);margin:0 0 8px}
+.eoc-app h3{font:600 19px 'Newsreader',Georgia,serif;color:var(--eoc-navy);margin:14px 0 6px}
+
+/* Pick / verify */
+.gr-pick{max-width:1000px;margin:10px auto}
+.gr-pick-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-top:12px}
+.gr-pick-btn{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px;background:#fff;border:2px solid var(--eoc-ink);border-radius:18px 12px 16px 11px/12px 16px 11px 18px;box-shadow:0 4px 0 var(--eoc-ink);font:700 19px 'Plus Jakarta Sans',sans-serif;color:var(--eoc-navy);cursor:pointer;touch-action:manipulation}
+.gr-pick-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--eoc-ink)}
+.gr-verify{max-width:520px;margin:30px auto;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.gr-verify h2{font-size:38px}
+.gr-notme{font-size:15px}
+
+/* Lobby */
+.gr-lobby{display:grid;grid-template-columns:260px minmax(0,1fr) 340px;gap:18px;align-items:start}
+.gr-people{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.gr-people li{display:flex;align-items:center;gap:10px}
+.gr-people strong{display:block;font-size:16px;color:var(--eoc-navy)}
+.gr-people div span{display:block;font-size:13px;color:#5a6b7c}
+.gr-scores{margin:0;padding-left:20px;font-size:14px}
+.gr-scores li{margin:6px 0}
+.gr-scores li span{display:block;color:#5a6b7c;font-size:12px}
+.gr-game-card{display:flex;gap:16px;align-items:center;width:100%;margin:10px 0;padding:16px;text-align:left;background:linear-gradient(180deg,#f2faf3 0%,#d9eedf 100%);border:2.5px solid var(--eoc-fern);border-radius:18px 12px 16px 11px/12px 16px 11px 18px;box-shadow:0 5px 0 var(--eoc-fern);cursor:pointer;touch-action:manipulation;font-family:inherit;color:inherit}
+.gr-game-card:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 var(--eoc-fern)}
+.gr-game-card:disabled{background:#f3efe6;border-color:#b8ad98;box-shadow:0 4px 0 #b8ad98;cursor:default;opacity:.75}
+.gr-game-emoji{font-size:54px;line-height:1}
+.gr-game-text strong{display:block;font:600 24px 'Newsreader',serif;color:var(--eoc-navy)}
+.gr-game-text span{display:block;font-size:15px;margin-top:2px}
+.gr-game-text em{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:12px;background:#f6c343;font-style:normal;font-weight:700;color:#5b3a00;animation:gr-pulse 1.6s ease-in-out infinite}
+@keyframes gr-pulse{50%{transform:scale(1.05)}}
+
+/* Chat */
+.gr-chat{display:flex;flex-direction:column}
+.gr-chat-list{list-style:none;margin:0;padding:4px;height:330px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;background:#fff8;border-radius:10px}
+.gr-chat-list li{display:flex;gap:8px;align-items:flex-start}
+.gr-chat-list li div{background:#fff;border:1.5px solid #d6c9ad;border-radius:12px;padding:4px 10px;max-width:85%}
+.gr-chat-list li.gr-mine{flex-direction:row-reverse}
+.gr-chat-list li.gr-mine div{background:#e6f0fb;border-color:#a9c3e4}
+.gr-chat-list strong{font-size:12px;color:#5a6b7c}
+.gr-chat-list p{margin:0;font-size:16px;overflow-wrap:anywhere}
+.gr-quick{display:flex;gap:6px;margin:8px 0}
+.gr-quick button{font-size:24px;background:#fff;border:1.5px solid #d6c9ad;border-radius:10px;width:44px;height:44px;cursor:pointer}
+.gr-chat-form{display:flex;gap:6px;align-items:center;margin-top:6px}
+.gr-chat-form input{flex:1;min-width:0;min-height:46px;padding:8px 12px;font-size:16px;border:2px solid var(--eoc-ink);border-radius:12px;background:#fff}
+
+/* Waiting slide */
+.gr-waiting{max-width:720px;margin:20px auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.gr-waiting-game{margin:0;font:700 30px 'Caveat',cursive;color:var(--eoc-copper)}
+.gr-waiting h2{font-size:40px}
+.gr-countdown{font:600 96px/1 'Newsreader',serif;color:var(--eoc-navy);font-variant-numeric:tabular-nums}
+.gr-countdown-low{color:#c2410c}
+.gr-waiting-people{list-style:none;padding:0;margin:10px 0;display:flex;flex-wrap:wrap;gap:18px;justify-content:center}
+.gr-waiting-people li{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:700;animation:gr-pop .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes gr-pop{0%{transform:scale(.3)}100%{transform:scale(1)}}
+.gr-waiting-buttons{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+
+/* Game */
+.gr-game{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.gr-map-wrap{position:relative}
+.gr-map{display:block;width:100%;height:auto;border-radius:24px;box-shadow:4px 6px 0 #2b3d5518,0 10px 24px #5a3c0a1f;user-select:none;-webkit-user-select:none}
+.gr-zone-label{font:700 21px 'Caveat',cursive;fill:#5b4326;text-anchor:middle;pointer-events:none}
+.gr-building-label{font:700 15px 'Plus Jakarta Sans',sans-serif;fill:#4a3520;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#fffbe9;stroke-width:4px}
+.gr-gate-label{font:800 13px 'Plus Jakarta Sans',sans-serif;fill:#fff;text-anchor:middle;letter-spacing:.08em;pointer-events:none}
+.gr-item{cursor:pointer;outline:none}
+.gr-item-hit{fill:#ffffff40;stroke:#ffffff00;stroke-width:3;transition:fill .15s}
+.gr-item:hover .gr-item-hit,.gr-item:focus-visible .gr-item-hit{fill:#ffffffa0;stroke:#f0a33a}
+.gr-item-emoji{font-size:40px;text-anchor:middle;pointer-events:none}
+.gr-item[aria-disabled] {cursor:default}
+.gr-item-wrong .gr-item-emoji{opacity:.4}
+.gr-item-x{stroke:#c0392b;stroke-width:6;stroke-linecap:round;pointer-events:none}
+.gr-item-found .gr-item-hit{fill:#fff6c8;stroke:#e5a50a;stroke-width:6;animation:gr-ring 1s ease-in-out infinite}
+.gr-item-chosen .gr-item-hit{fill:#e6f0fbcc;stroke:#2f6fc0;stroke-width:5}
+@keyframes gr-ring{50%{stroke-width:10}}
+.gr-side{display:flex;flex-direction:column;gap:8px}
+.gr-side-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.gr-roster{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.gr-roster li{display:flex;align-items:center;gap:4px;padding:2px 8px 2px 2px;border-radius:20px;background:#fff;border:1.5px solid #d6c9ad;font-size:13px}
+.gr-roster li.gr-is-spy{border-color:var(--eoc-copper);background:#fff1e0}
+.gr-roster strong{font-size:16px;color:var(--eoc-navy)}
+.eoc-app .eoc-btn.gr-sound{min-height:42px;padding:4px 10px;margin:0;font-size:20px}
+.gr-round{margin:0;font:700 14px 'Plus Jakarta Sans';letter-spacing:.1em;text-transform:uppercase;color:var(--eoc-copper)}
+.gr-hint{margin:0;font-size:17px}
+.gr-secret{display:flex;align-items:center;gap:12px;padding:8px 12px;background:#e6f0fb;border:2px solid #a9c3e4;border-radius:14px;font-size:17px}
+.gr-secret-emoji{font-size:64px;line-height:1}
+.gr-secret-small .gr-secret-emoji{font-size:36px}
+.gr-clue-choices{display:flex;flex-direction:column}
+.eoc-app .eoc-btn.gr-clue-btn{justify-content:flex-start;text-align:left;margin:4px 0}
+.gr-bubble{position:relative;padding:12px 16px;background:#fff;border:2.5px solid var(--eoc-navy);border-radius:22px 18px 22px 6px;box-shadow:0 4px 0 var(--eoc-navy)}
+.gr-bubble p{margin:0 0 4px;font:700 26px/1.15 'Caveat',cursive;color:var(--eoc-navy)}
+.gr-bubble-more{color:var(--eoc-copper)}
+.gr-more-clues{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.gr-more-clues button,.gr-q-row button,.gr-answer-btns button{min-height:40px;padding:6px 10px;background:#fff;border:1.5px solid var(--eoc-ink);border-radius:10px;font:600 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer;touch-action:manipulation}
+.gr-q-row button:disabled{opacity:.4}
+.gr-questions summary{cursor:pointer;font-weight:700;color:var(--eoc-navy);padding:4px 0}
+.gr-q-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:4px 0}
+.gr-q-row>span{width:100%;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#5a6b7c}
+.gr-qa{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:220px;overflow-y:auto}
+.gr-qa li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 8px;background:#fff8;border-radius:8px;font-size:15px}
+.gr-qa em{font-style:normal;font-weight:800;white-space:nowrap}
+.gr-yes{color:#16713e}.gr-no{color:#a12a1c}.gr-wait{color:#8a7a5e;font-weight:500!important}
+.gr-answer-btns{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.gr-answer-btns small{color:#5a6b7c}
+.gr-done{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.gr-done p{margin:0;font-size:18px}
+.gr-alone{padding:8px 12px;background:#fff1e0;border:1.5px dashed var(--eoc-copper);border-radius:12px}
+.gr-alone p{margin:0 0 4px}
+.eoc-app .eoc-btn.gr-leave{align-self:flex-start;margin-top:8px}
+.gr-solo-score{display:flex;align-items:center;gap:8px;margin:0;font-size:18px}
+.gr-solo-score strong{font:600 30px 'Newsreader',serif;color:var(--eoc-navy)}
+
+/* iPad portrait and phones */
+@media (max-width:1100px){
+ .gr-lobby{grid-template-columns:240px minmax(0,1fr)}
+ .gr-chat{grid-column:1 / -1}
+ .gr-game{grid-template-columns:minmax(0,1fr) 300px}
+}
+@media (max-width:800px){
+ .gr-lobby,.gr-game{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+ .gr-game-text em,.gr-item-found .gr-item-hit,.gr-waiting-people li{animation:none}
+}

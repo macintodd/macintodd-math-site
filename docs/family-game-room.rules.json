@@ -1,0 +1,29 @@
+{
+  "rules": {
+    "familyGameRoom": {
+      ".read": "auth != null",
+      "presence": {
+        "$player": {
+          ".write": "auth != null",
+          ".validate": "newData.hasChildren(['at', 'where'])"
+        }
+      },
+      "chat": {
+        "$message": {
+          ".write": "auth != null && !data.exists()",
+          ".validate": "newData.hasChildren(['from', 'text', 'at']) && newData.child('text').isString() && newData.child('text').val().length <= 200"
+        }
+      },
+      "games": {".write": "auth != null"},
+      "rooms": {".write": "auth != null"},
+      "scores": {
+        "$player": {
+          "$field": {
+            ".write": "auth != null",
+            ".validate": "newData.isNumber()"
+          }
+        }
+      }
+    }
+  }
+}
