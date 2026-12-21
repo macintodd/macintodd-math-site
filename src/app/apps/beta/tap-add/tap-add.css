@@ -1,5 +1,5 @@
 /* Tap & Add — widget-local styles on top of the EOC review notebook look (review.css). Big, bright, touch-first for young kids. */
-.ta-app{--ta-top:#2f6fc0;--ta-bottom:#f07c1f;max-width:1360px}
+.ta-app{--ta-top:#1f9d55;--ta-bottom:#f07c1f;max-width:1360px}
 .ta-header{align-items:center}
 .ta-stats{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .ta-parts-stat{display:inline-flex;align-items:center;gap:4px}
@@ -36,16 +36,23 @@
 .ta-digit-stroke{fill:none;stroke:#7d93b3;stroke-width:17;stroke-linecap:round;stroke-linejoin:round;transition:stroke .3s}
 .ta-digit-active .ta-digit-stroke{stroke:var(--eoc-navy)}
 .ta-digit-done .ta-digit-stroke{stroke:#9cb4d4}
-svg[aria-label^="Bottom"].ta-digit-active .ta-digit-stroke{stroke:#2b3d55}
+
 .ta-dot{fill:#fff;stroke:#1b2430;stroke-width:3}
 .ta-digit-active .ta-point:not(.ta-point-done) .ta-dot{fill:#ffd23f;animation:ta-glow 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes ta-glow{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+/* Larger number: green touch points; its first point blinks until it is tapped. */
+.ta-digit-big .ta-point:not(.ta-point-hit) .ta-dot,.ta-digit-big.ta-digit-active .ta-point:not(.ta-point-done) .ta-dot{fill:#7ddc9a;stroke:#14532d}
+.ta-digit-big .ta-ring{stroke:#14532d}
+.ta-digit-big.ta-digit-active .ta-point:not(.ta-point-start):not(.ta-point-done) .ta-dot{animation:none}
+.ta-digit.ta-digit-active .ta-point.ta-point-start .ta-dot{fill:#1f9d55;stroke:#0b3d1f;animation:ta-blink-dot .8s steps(1) infinite}
+@keyframes ta-blink-dot{0%{fill:#1f9d55;transform:scale(1.45)}50%{fill:#fff;transform:scale(1)}}
+.ta-point-start .ta-ring{stroke:#1f9d55;stroke-width:3.5;stroke-dasharray:none}
 .ta-ring{fill:none;stroke:#1b2430;stroke-width:2.5;stroke-dasharray:4 3}
 .ta-ring-on{stroke-dasharray:none;stroke-width:3.5}
-svg[aria-label^="Top"] .ta-point-hit .ta-dot{fill:var(--ta-top);stroke:#163f78}
-svg[aria-label^="Top"] .ta-ring-on{stroke:var(--ta-top)}
-svg[aria-label^="Bottom"] .ta-point-hit .ta-dot{fill:var(--ta-bottom);stroke:#8a4208}
-svg[aria-label^="Bottom"] .ta-ring-on{stroke:var(--ta-bottom)}
+.ta-digit-big .ta-point-hit .ta-dot{fill:var(--ta-top);stroke:#14532d}
+.ta-digit-big .ta-ring-on{stroke:var(--ta-top)}
+.ta-digit-small .ta-point-hit .ta-dot{fill:var(--ta-bottom);stroke:#8a4208}
+.ta-digit-small .ta-ring-on{stroke:var(--ta-bottom)}
 .ta-point-hit .ta-dot{r:11px}
 .ta-count{font:800 13px 'Plus Jakarta Sans',sans-serif;fill:#fff;pointer-events:none}
 .ta-count-small{font:700 13px 'Plus Jakarta Sans',sans-serif;fill:var(--eoc-navy);paint-order:stroke;stroke:#fffcf3;stroke-width:3px;pointer-events:none}
@@ -136,6 +143,6 @@ svg[aria-label^="Bottom"] .ta-ring-on{stroke:var(--ta-bottom)}
  .ta-done-note{font-size:20px;white-space:normal;width:86%;text-align:center}
 }
 @media (prefers-reduced-motion:reduce){
- .ta-bump,.ta-wiggle,.ta-answer-wrong,.ta-hop-new,.ta-art-done .ta-truck,.ta-art-done .ta-wheel,.ta-art-done .ta-pet,.ta-caret,.ta-digit-active .ta-point:not(.ta-point-done) .ta-dot{animation:none}
+ .ta-bump,.ta-wiggle,.ta-answer-wrong,.ta-hop-new,.ta-art-done .ta-truck,.ta-art-done .ta-wheel,.ta-art-done .ta-pet,.ta-caret,.ta-digit-active .ta-point:not(.ta-point-done) .ta-dot,.ta-point-start .ta-dot{animation:none!important}
  .ta-bug{transition:none}
 }

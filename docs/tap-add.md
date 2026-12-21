@@ -4,8 +4,8 @@
 
 ## How it works
 - Two oversized digits stacked like written addition. Each digit has touch points drawn on its own shape (`src/lib/tap-add.ts`). Digits 1–5 have one point per unit. Digits 6–9 use ringed double points that are tapped twice: 6 = 3 double, 7 = 3 double + 1 single, 8 = 4 double, 9 = 4 double + 1 single.
-- The student taps every point on the top number first (tapping the bottom early wiggles the top and says "Count the top number first"), then keeps counting on the bottom number. Each tap shows its count on the dot and in the Count bubble, and is spoken when Say numbers is on.
-- Number line tab: one hop per tap, blue for the top number, orange dashed for the bottom number, with braces showing each part. 0–10 when the sum is 10 or less, otherwise 0–20.
+- Teacher update (Dec 21): the student starts on the LARGER number, whichever position it is in (top when equal). Its touch points are green and its first point blinks until tapped. Tapping the smaller number early wiggles the larger one and says "Start on the bigger number". Then the student counts on the smaller number. Each tap shows its count on the dot and in the Count bubble, and is spoken when Say numbers is on.
+- Number line tab: one hop per tap, green for the larger number, orange dashed for the smaller number, with braces showing each part. 0–10 when the sum is 10 or less, otherwise 0–20.
 - When the count is finished (or the answer box is tapped) the Keypad tab opens. The keypad types into the answer box (no iPad keyboard). Check → CORRECT stamp, burst, +1 part; a wrong answer asks the student to count again.
 
 ## Rewards

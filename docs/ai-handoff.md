@@ -1,3 +1,8 @@
+## Tap & Add update · December 21, 2026
+
+- Teacher request: green touch points on the larger number, and its first point blinks. Counting now starts on the larger number wherever it sits (top when equal), then counts on the smaller; number line hops green (larger) / orange (smaller). Reduced motion shows a still dark-green start dot. Published with PR 25.
+- Validation: typecheck, lint, test-tap-add, production build, Playwright check (4 + 3 and 3 + 7).
+
 ## Tap & Add (early addition demo) · December 21, 2026
 
 - New beta demonstration at `/apps/beta/tap-add` (teacher request): young learners add two one-digit numbers by tapping the touch points on oversized digits (1–5 single points; 6–9 use ringed double points tapped twice), counting on from the top number to the bottom one. A number line tab follows every tap (blue hops for the top number, orange dashed hops for the bottom, braces under each part, a frog marker). Tapping the answer box (or finishing the count) opens the Keypad tab (big 0–9, erase, Check). CORRECT stamp + geometric burst from the EOC review; spoken counting with a Say numbers toggle (Web Speech API, on by default).

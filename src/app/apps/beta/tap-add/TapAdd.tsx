@@ -41,8 +41,10 @@ export default function TapAdd(){
  useEffect(()=>{if(!loaded.current||readOnly)return;saveProgress<Saved>(SLUG,{level:s.level,correct:s.correct,parts:s.parts,project:s.project,builds:s.builds,sound:s.sound})},[s.level,s.correct,s.parts,s.project,s.builds,s.sound,readOnly])
  useEffect(()=>{const d=dialogRef.current;if(!d)return;if(s.infoOpen&&!d.open)d.showModal();if(!s.infoOpen&&d.open)d.close()},[s.infoOpen])
 
- const topTaps=tapsFor(s.top),total=topTaps+tapsFor(s.bottom),count=s.taps.length,sum=s.top+s.bottom
- const countedTop=count>=topTaps,allCounted=count>=total,finished=s.result==='right'
+ // Start on the larger number (green dots), then count on the smaller one. Equal numbers start on the top.
+ const firstSide:'t'|'b'=s.top>=s.bottom?'t':'b',big=Math.max(s.top,s.bottom),small=Math.min(s.top,s.bottom)
+ const firstTaps=tapsFor(big),total=firstTaps+tapsFor(small),count=s.taps.length,sum=s.top+s.bottom
+ const countedFirst=count>=firstTaps,allCounted=count>=total,finished=s.result==='right'
 
  function tap(side:'t'|'b',i:number){
   if(finished)return
@@ -51,7 +53,7 @@ export default function TapAdd(){
   say(String(n),s.sound)
   if(n===total)setTimeout(()=>setS(p=>p.taps.length===total&&p.result==='none'?{...p,tab:'keys'}:p),700)
  }
- function blocked(){setNudge(k=>k+1);say('Count the top number first',s.sound)}
+ function blocked(){setNudge(k=>k+1);say(`Start on the bigger number, the ${big}`,s.sound)}
  function type(d:string){if(finished)return;setS(p=>({...p,answer:(p.answer+d).slice(0,2),result:'none'}))}
  function back(){if(finished)return;setS(p=>({...p,answer:p.answer.slice(0,-1),result:'none'}))}
  function check(){
@@ -83,9 +85,9 @@ export default function TapAdd(){
 
  const prompt=finished?`Correct! ${s.top} + ${s.bottom} = ${sum}`
   :s.result==='wrong'?'Not yet. Tap Count again and count every dot.'
-  :count===0?`Tap each dot on the ${s.top} and count out loud.`
-  :!countedTop?`Keep tapping the ${s.top}!`
-  :!allCounted?`Now keep counting on the ${s.bottom}!`
+  :count===0?`Start on the bigger number, the ${big}. Tap the blinking dot!`
+  :!countedFirst?`Keep tapping the green dots on the ${big}!`
+  :!allCounted?`Now keep counting on the ${small}!`
   :'What number did you stop on? Type it in the box.'
  const def=projects[s.project],buildDone=def.slots.every(x=>s.builds[s.project][x.id]!==undefined)
 
@@ -129,8 +131,9 @@ export default function TapAdd(){
     <div className="ta-problem">
      <div className="ta-count-bubble" aria-label={`Count: ${count}`}><span>Count</span><strong key={count} className={count?'ta-bump':''}>{count}</strong></div>
      <div className="ta-stack">
-      <div className="ta-row"><span className="ta-plus" aria-hidden="true"/><div key={`t${nudge}`} className={nudge?'ta-wiggle':''}><BigDigit n={s.top} side="t" taps={s.taps} active={!countedTop} done={countedTop} onTap={i=>tap('t',i)} onBlocked={()=>{}} label={`Top number ${s.top}`}/></div></div>
-      <div className="ta-row"><span className="ta-plus" aria-hidden="true">+</span><BigDigit n={s.bottom} side="b" taps={s.taps} active={countedTop&&!allCounted} done={allCounted} onTap={i=>tap('b',i)} onBlocked={blocked} label={`Bottom number ${s.bottom}`}/></div>
+      {(['t','b'] as const).map(side=>{const n=side==='t'?s.top:s.bottom,isFirst=side===firstSide
+       const digit=<BigDigit n={n} side={side} taps={s.taps} big={isFirst} active={isFirst?!countedFirst:countedFirst&&!allCounted} done={isFirst?countedFirst:allCounted} onTap={i=>tap(side,i)} onBlocked={isFirst?()=>{}:blocked} label={`${side==='t'?'Top':'Bottom'} number ${n}${isFirst?', the bigger number':''}`}/>
+       return <div key={side} className="ta-row"><span className="ta-plus" aria-hidden="true">{side==='b'?'+':''}</span>{isFirst?<div key={`w${nudge}`} className={nudge?'ta-wiggle':''}>{digit}</div>:digit}</div>})}
       <div className="ta-bar" aria-hidden="true"/>
       <div className="ta-answer-row eoc-answer-area">
        <div className="ta-actions">
@@ -155,11 +158,11 @@ export default function TapAdd(){
     <div className="eoc-tab-panel ta-panel" role="tabpanel">
      {s.tab==='line'&&<div className="ta-line-tab">
       <h2 className="ta-h2">Hop along the number line</h2>
-      <NumberLine top={s.top} bottom={s.bottom} count={count}/>
-      <p className="ta-legend"><span className="ta-key-top">Blue hops</span> count the {s.top}. <span className="ta-key-bottom">Orange hops</span> count on the {s.bottom}.</p>
+      <NumberLine first={big} second={small} count={count}/>
+      <p className="ta-legend"><span className="ta-key-top">Green hops</span> count the {big}. <span className="ta-key-bottom">Orange hops</span> count on the {small}.</p>
      </div>}
      {s.tab==='keys'&&<div className="ta-keys-tab">
-      <NumberLine top={s.top} bottom={s.bottom} count={count} compact/>
+      <NumberLine first={big} second={small} count={count} compact/>
       <div className="ta-keypad" role="group" aria-label="Number keys">
        {[1,2,3,4,5,6,7,8,9].map(d=><button key={d} type="button" className="eoc-key eoc-key-num ta-key" onClick={()=>type(String(d))} disabled={finished}>{d}</button>)}
        <button type="button" className="eoc-key eoc-key-op ta-key" onClick={back} disabled={finished} aria-label="Erase">⌫</button>

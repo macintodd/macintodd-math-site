@@ -1,6 +1,6 @@
 'use client'
-/** Number line that follows the count: one hop per tap, top-number hops in blue (solid), bottom-number hops in orange (dashed). */
-export function NumberLine({top,bottom,count,compact=false}:{top:number;bottom:number;count:number;compact?:boolean}){
+/** Number line that follows the count: one hop per tap, larger-number hops in green (solid), smaller-number hops in orange (dashed). */
+export function NumberLine({first:top,second:bottom,count,compact=false}:{first:number;second:number;count:number;compact?:boolean}){
  const max=top+bottom<=10?10:20,W=640,L=34,R=W-34,y=compact?70:110,step=(R-L)/max,x=(k:number)=>L+k*step
  const hops=Array.from({length:count},(_,k)=>k+1)
  const h=compact?112:190

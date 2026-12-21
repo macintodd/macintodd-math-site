@@ -6,7 +6,7 @@ export type Tap={s:'t'|'b';i:number;n:number}
 
 /** One oversized digit with its touch points. Taps are hit-tested to the nearest point that still needs a tap,
  *  so a small finger near a point counts even if it misses the dot itself. */
-export function BigDigit({n,side,taps,active,done,onTap,onBlocked,label}:{n:number;side:'t'|'b';taps:Tap[];active:boolean;done:boolean;onTap:(i:number)=>void;onBlocked:()=>void;label:string}){
+export function BigDigit({n,side,taps,big,active,done,onTap,onBlocked,label}:{n:number;side:'t'|'b';taps:Tap[];big:boolean;active:boolean;done:boolean;onTap:(i:number)=>void;onBlocked:()=>void;label:string}){
  const ref=useRef<SVGSVGElement>(null),shape=digitShapes[n]
  const mine=taps.filter(t=>t.s===side)
  const used=(i:number)=>mine.filter(t=>t.i===i)
@@ -21,12 +21,12 @@ export function BigDigit({n,side,taps,active,done,onTap,onBlocked,label}:{n:numb
   if(!active){onBlocked();return}
   onTap(best)
  }
- return <svg ref={ref} className={`ta-digit ${active?'ta-digit-active':''} ${done?'ta-digit-done':''}`} viewBox="-8 -6 116 152" role="img" aria-label={label} onPointerDown={down}>
+ return <svg ref={ref} className={`ta-digit ${big?'ta-digit-big':'ta-digit-small'} ${active?'ta-digit-active':''} ${done?'ta-digit-done':''}`} viewBox="-8 -6 116 152" role="img" aria-label={label} onPointerDown={down}>
   <path d={shape.path} className="ta-digit-shadow"/>
   <path d={shape.path} className="ta-digit-stroke"/>
   {shape.points.map((pt,i)=>{
    const hits=used(i),left=need(i)
-   return <g key={i} className={`ta-point ${left===0?'ta-point-done':''} ${hits.length?'ta-point-hit':''}`} transform={`translate(${pt.x} ${pt.y})`}>
+   return <g key={i} className={`ta-point ${left===0?'ta-point-done':''} ${hits.length?'ta-point-hit':''} ${big&&active&&i===0&&mine.length===0?'ta-point-start':''}`} transform={`translate(${pt.x} ${pt.y})`}>
     {pt.double&&<circle r="13.5" className={`ta-ring ${hits.length===2?'ta-ring-on':''}`}/>}
     <circle r={pt.double?7.5:9} className="ta-dot"/>
     {hits.length>0&&<text className="ta-count" y="0.5" dominantBaseline="middle" textAnchor="middle">{hits[hits.length-1].n}</text>}
