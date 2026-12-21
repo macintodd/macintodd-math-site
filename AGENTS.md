@@ -1,5 +1,7 @@
 # MacIntodd Math maintenance
 
+**Family widgets** (just-for-fun games for the teacher's young nieces and nephews, kept separate from school work): read [docs/READ-THIS-FIRST.md](docs/READ-THIS-FIRST.md) first. Most classroom rules below do not apply to them.
+
 ## Required reading for webwidget work
 
 Before creating, modifying, reviewing, or testing any webwidget, read [the MathBoard Web Widget Design Guidelines](docs/webwidget-Design-Guidelines.md) in full. This includes widgets under `src/app/apps/`, standalone widgets, and shared widget, scoring, completion, or MathBoard bridge code elsewhere in the repository. Do not rely on a previous chat's recollection of the guidelines.
