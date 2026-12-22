@@ -15,11 +15,8 @@ A just-for-fun game room for the family (not a classroom widget). December 21, 2
 - `src/lib/family-game-room-sync.ts` — live data. **Online** mode uses a family-only Firebase Realtime Database (config in `src/lib/family-game-room-config.ts`); **practice** mode (config `null`, or `?practice=1`) keeps data in the browser and links tabs on one device.
 - `docs/family-game-room.rules.json` — database rules for the family project (everything under `familyGameRoom/`, signed-in anonymous visitors only).
 
-## Turning on online play (family Firebase project)
-1. console.firebase.google.com → Add project (e.g. `macintodd-family`), Analytics off. Free Spark plan.
-2. Build → Authentication → Get started → Sign-in method → **Anonymous** → Enable.
-3. Build → Realtime Database → Create database (United States), start in locked mode. Rules tab → paste `docs/family-game-room.rules.json` → Publish.
-4. Project settings → Your apps → Web (`</>`) → register → copy the `firebaseConfig` values (must include `databaseURL`) into `familyFirebaseConfig`.
-5. Authentication → Settings → Authorized domains: add `www.macintodd.net` and `macintodd.net`.
-
-The config values are public by design; the rules protect the data. There is no per-person security: anyone who opens the page can choose any name (the teacher's choice).
+## Online play (family Firebase project)
+- Project **macintodd-family** (free Spark plan), set up December 22, 2026 with the Firebase CLI from the Mac mini: Realtime Database `macintodd-family-default-rtdb` (us-central1), rules from `docs/family-game-room.rules.json`, Anonymous sign-in on, web app "Family Game Room" (an unused "Default Web App" also exists).
+- The rules/settings files used to deploy live on the Mac mini in `All AI work/family-game-room-firebase/`. To change rules: edit `docs/family-game-room.rules.json`, copy it there as `database.rules.json`, run `npx firebase-tools deploy --only database --project macintodd-family`.
+- Config is in `src/lib/family-game-room-config.ts` (public by design; the rules protect the data). `?practice=1` forces practice mode for testing.
+- There is no per-person security: anyone who opens the page can choose any name (the teacher's choice).
