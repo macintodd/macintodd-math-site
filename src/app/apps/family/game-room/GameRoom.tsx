@@ -7,17 +7,28 @@ import {
   firstState, newRoomId, type Player, type PresenceMap, type Presence, type ChatMessage, type GameStart,
 } from '@/lib/family-game-room'
 import {IspyTogether, IspySolo} from './Ispy'
+import {MatchTogether, MatchSolo} from './Match'
+import {DrawTogether, DrawSolo} from './Draw'
+import {firstMatchState} from '@/lib/family-match'
+import {newDrawRound} from '@/lib/family-draw'
 
 // The name you picked is remembered in this browser only (no password; anyone can tap "Not me").
 const ME_KEY = 'macintodd.family-game-room.me'
 const readMe = () => {try {return localStorage.getItem(ME_KEY)} catch {return null}}
 const writeMe = (id: string | null) => {try {if (id) localStorage.setItem(ME_KEY, id); else localStorage.removeItem(ME_KEY)} catch {}}
 
-export type View = {kind: 'lobby'} | {kind: 'waiting'; game: string; since: number} | {kind: 'ispy'; room: string} | {kind: 'ispy-solo'}
+export type View = {kind: 'lobby'} | {kind: 'waiting'; game: string; since: number} | {kind: 'play'; game: string; room: string} | {kind: 'solo'; game: string}
 export const games = [
   {id: 'ispy', name: 'I Spy at the Zoo', emoji: '🔎', blurb: 'One person secretly picks an animal or thing on the zoo map. Everyone else asks questions and taps to guess.', ready: true},
-  {id: 'soon', name: 'More games coming', emoji: '🎲', blurb: 'New games will show up here.', ready: false},
+  {id: 'match', name: 'Memory Match', emoji: '🃏', blurb: 'Turn over two cards to find a pair. Find one and you go again! Animals, silly moving pictures, shapes, numbers and letters.', ready: true},
+  {id: 'draw', name: 'Draw & Guess', emoji: '🖍️', blurb: 'One person draws a secret word. Everyone else watches and gets one guess.', ready: true},
 ]
+/** What a new shared game room starts with. */
+function newRoom(game: string, ids: string[], at: number) {
+  if (game === 'match') return {game, roster: ids, state: firstMatchState(ids, at)}
+  if (game === 'draw') return {game, roster: ids, state: newDrawRound(ids, ids[0], 1, [], at)}
+  return {game, roster: ids, state: firstState(ids, at)}
+}
 
 export function Avatar({player, size = 40, faded}: {player: Player; size?: number; faded?: boolean}) {
   return <span className={`gr-avatar${faded ? ' gr-faded' : ''}`} style={{background: player.color, width: size, height: size, fontSize: size * 0.4}} aria-hidden="true">{initials(player.name)}</span>
@@ -85,8 +96,8 @@ function Room({me}: {me: string}) {
   const here: Presence = useMemo(() => {
     const at = 0
     if (view.kind === 'waiting') return {at, where: 'waiting', game: view.game, since: view.since, room: null}
-    if (view.kind === 'ispy') return {at, where: 'playing', game: 'ispy', since: null, room: view.room}
-    if (view.kind === 'ispy-solo') return {at, where: 'playing', game: 'ispy', since: null, room: null}
+    if (view.kind === 'play') return {at, where: 'playing', game: view.game, since: null, room: view.room}
+    if (view.kind === 'solo') return {at, where: 'playing', game: view.game, since: null, room: null}
     return {at, where: 'lobby', game: null, since: null, room: null}
   }, [view])
   useEffect(() => {
@@ -104,9 +115,13 @@ function Room({me}: {me: string}) {
   return <>
     {sync.mode === 'practice' && <p className="gr-practice-note">Practice mode: the online game room isn&apos;t set up yet, so this only connects tabs on this device.</p>}
     {view.kind === 'lobby' && <Lobby sync={sync} me={me} presence={presence} onGame={game => setView({kind: 'waiting', game, since: sync.now()})} />}
-    {view.kind === 'waiting' && <Waiting sync={sync} me={me} presence={presence} game={view.game} since={view.since} onStart={room => setView({kind: 'ispy', room})} onSolo={() => setView({kind: 'ispy-solo'})} onBack={back} />}
-    {view.kind === 'ispy' && <IspyTogether sync={sync} me={me} room={view.room} presence={presence} onLeave={back} onSolo={() => setView({kind: 'ispy-solo'})} />}
-    {view.kind === 'ispy-solo' && <IspySolo sync={sync} me={me} onLeave={back} />}
+    {view.kind === 'waiting' && <Waiting sync={sync} me={me} presence={presence} game={view.game} since={view.since} onStart={room => setView({kind: 'play', game: view.game, room})} onSolo={() => setView({kind: 'solo', game: view.game})} onBack={back} />}
+    {view.kind === 'play' && view.game === 'ispy' && <IspyTogether sync={sync} me={me} room={view.room} presence={presence} onLeave={back} onSolo={() => setView({kind: 'solo', game: 'ispy'})} />}
+    {view.kind === 'play' && view.game === 'match' && <MatchTogether sync={sync} me={me} room={view.room} presence={presence} onLeave={back} />}
+    {view.kind === 'play' && view.game === 'draw' && <DrawTogether sync={sync} me={me} room={view.room} presence={presence} onLeave={back} />}
+    {view.kind === 'solo' && view.game === 'ispy' && <IspySolo sync={sync} me={me} onLeave={back} />}
+    {view.kind === 'solo' && view.game === 'match' && <MatchSolo sync={sync} me={me} onLeave={back} />}
+    {view.kind === 'solo' && view.game === 'draw' && <DrawSolo sync={sync} me={me} onLeave={back} />}
   </>
 }
 
@@ -115,9 +130,10 @@ const whereText = (p: Presence) => p.where === 'waiting' ? `Waiting to play ${ga
 function Lobby({sync, me, presence, onGame}: {sync: FamilySync; me: string; presence: PresenceMap; onGame: (game: string) => void}) {
   const now = useNow(5000)
   const online = onlinePlayers(presence, now)
-  const [scores, setScores] = useState<Record<string, {ispyFinds?: number; ispySolo?: number}>>({})
+  const [scores, setScores] = useState<Record<string, Record<string, number>>>({})
   useEffect(() => sync.watch<typeof scores>('scores', v => setScores(v ?? {})), [sync])
-  const top = players.map(p => ({p, finds: scores[p.id]?.ispyFinds ?? 0, solo: scores[p.id]?.ispySolo ?? 0})).filter(x => x.finds + x.solo > 0).sort((a, b) => b.finds - a.finds || b.solo - a.solo).slice(0, 6)
+  const top = players.map(p => {const s = scores[p.id] ?? {}; return {p, spy: (s.ispyFinds ?? 0) + (s.ispySolo ?? 0), pairs: s.matchPairs ?? 0, draw: s.drawPoints ?? 0}})
+    .map(x => ({...x, total: x.spy + x.pairs + x.draw})).filter(x => x.total > 0).sort((a, b) => b.total - a.total).slice(0, 6)
 
   return <div className="gr-lobby">
     <section className="eoc-paper gr-online">
@@ -130,8 +146,8 @@ function Lobby({sync, me, presence, onGame}: {sync: FamilySync; me: string; pres
       </ul>
       {online.length <= 1 && <p className="eoc-muted">Nobody else is here yet. You can still play solo!</p>}
       {top.length > 0 && <>
-        <h3>I Spy stars</h3>
-        <ol className="gr-scores">{top.map(({p, finds, solo}) => <li key={p.id}><Avatar player={p} size={24} /> {p.name} <span>{finds} found together · {solo} solo</span></li>)}</ol>
+        <h3>Game stars</h3>
+        <ol className="gr-scores">{top.map(({p, spy, pairs, draw}) => <li key={p.id}><Avatar player={p} size={24} /> {p.name} <span>🔎 {spy} · 🃏 {pairs} · 🖍️ {draw}</span></li>)}</ol>
       </>}
     </section>
     <section className="eoc-paper gr-games">
@@ -201,7 +217,7 @@ function Waiting({sync, me, presence, game, since, onStart, onSolo, onBack}: {
     starting.current = true
     const at = sync.now(), room = newRoomId(game, at)
     const ok = await sync.claim<GameStart>(`games/${game}/start`, {room, players: ids, at}, cur => startIsFree(cur, at))
-    if (ok) await sync.set(`rooms/${room}`, {game, roster: ids, state: firstState(ids, at)})
+    if (ok) await sync.set(`rooms/${room}`, newRoom(game, ids, at))
     starting.current = false
   }
   // The host (whoever has waited longest) starts the game automatically when the timer runs out.

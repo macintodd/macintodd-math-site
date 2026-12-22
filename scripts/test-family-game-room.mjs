@@ -70,4 +70,45 @@ for (const k of questionTabs[0].keys) assert.ok(colorSwatch[k], `swatch ${k}`)
 for (const t of questionTabs) for (const k of t.keys) {assert.ok(askText(k).endsWith('?')); assert.ok(shortText(k).length > 0 && shortText(k).length <= 16, `short ${k}`)}
 assert.equal(answerKey('letter:H', horse), true); assert.equal(answerKey('letter:Z', horse), false); assert.equal(answerKey('brown', horse), true)
 assert.ok(!Object.values(tagIcon).includes('🐍'), 'no icon gives away an answer')
+// ---- Memory Match
+const M = await import('../src/lib/family-match.ts')
+for (const set of M.cardSets) for (const [a, b] of set.pairs) {assert.ok(a.label && b.label, set.id)}
+assert.equal(M.cardSets[0].id, 'animals')
+for (const z of M.boardSizes) assert.equal(z.cols * z.rows, z.pairs * 2, z.id)
+assert.deepEqual([1, 2, 3, 4, 6].map(M.defaultSize), ['4x4', '4x4', '4x5', '6x6', '6x6'])
+for (const set of M.cardSets) for (const z of M.boardSizes) if (M.sizeFits(set, z)) {
+  const deck = M.deal(set.id, z.id); assert.equal(deck.length, z.pairs * 2)
+  const counts = {}; for (const c of deck) counts[M.pairOf(c)] = (counts[M.pairOf(c)] ?? 0) + 1
+  assert.ok(Object.values(counts).every(n => n === 2), `pairs ${set.id} ${z.id}`)
+}
+assert.ok(!M.sizeFits(M.setById('numbers'), M.sizeById('6x6')))
+let ms = M.startMatch({...M.firstMatchState(['wyatt', 'emy'], 0), size: '3x4'})
+const pos = {}; ms.deck.forEach((c, i) => (pos[M.pairOf(c)] ??= []).push(i))
+const [[a1, a2], [b1]] = Object.values(pos)
+assert.equal(M.flip(ms, a1, 'emy'), null) // not Emy's turn
+let fr = M.flip(ms, a1, 'wyatt'); assert.equal(fr.outcome, 'first')
+assert.equal(M.flip(fr.state, a1, 'wyatt'), null) // same card twice
+fr = M.flip(fr.state, a2, 'wyatt'); assert.equal(fr.outcome, 'match'); assert.equal(fr.state.turn, 'wyatt'); assert.equal(M.pairsFound(fr.state, 'wyatt'), 1)
+const other = ms.deck.findIndex((c, i) => i !== b1 && M.pairOf(c) !== M.pairOf(ms.deck[b1]) && !fr.state.matched[i])
+let miss = M.flip(M.flip(fr.state, b1, 'wyatt').state, other, 'wyatt'); assert.equal(miss.outcome, 'miss')
+assert.equal(M.flip(miss.state, 0, 'wyatt'), null) // two already up
+const passed = M.passTurn(miss.state, ['wyatt', 'emy'], new Set(['wyatt', 'emy'])); assert.equal(passed.turn, 'emy'); assert.deepEqual(passed.up, [])
+assert.equal(M.passTurn(miss.state, ['wyatt', 'emy'], new Set(['wyatt'])).turn, 'wyatt')
+
+// ---- Draw & Guess
+const D = await import('../src/lib/family-draw.ts')
+assert.equal(new Set(D.drawWords.map(w => w.word)).size, D.drawWords.length)
+assert.deepEqual([1, 2, 3, 4, 6, 13].map(D.choiceCount), [4, 4, 6, 8, 12, 12])
+for (let n = 2; n <= 6; n++) {const c = D.makeChoices('cat', n); assert.equal(c.length, D.choiceCount(n)); assert.ok(c.includes('cat')); assert.equal(new Set(c).size, c.length)}
+const ds = D.newDrawRound(['wyatt', 'emy', 'allie'], 'wyatt', 1, [], 1000)
+assert.equal(ds.choices.length, 6); assert.ok(ds.choices.includes(ds.word))
+const on = new Set(['wyatt', 'emy', 'allie'])
+assert.equal(D.roundOver(ds, {}, ['wyatt', 'emy', 'allie'], on, 2000), false)
+assert.equal(D.roundOver(ds, {emy: {choice: 'x', at: 1}}, ['wyatt', 'emy', 'allie'], on, 2000), false)
+assert.equal(D.roundOver(ds, {emy: {choice: 'x', at: 1}, allie: {choice: ds.word, at: 1}}, ['wyatt', 'emy', 'allie'], on, 2000), true)
+assert.equal(D.roundOver(ds, {}, ['wyatt', 'emy', 'allie'], on, 1000 + D.DRAW_MS), true)
+const pts = D.drawPoints(ds, {emy: {choice: 'x', at: 1}, allie: {choice: ds.word, at: 1}})
+assert.deepEqual(pts.right, ['allie']); assert.deepEqual(pts.points, {allie: 1, wyatt: 1})
+assert.deepEqual(D.drawPoints(ds, {emy: {choice: 'x', at: 1}}).points, {})
+assert.equal(D.nextDrawer(['wyatt', 'emy', 'allie'], 'wyatt', new Set(['wyatt', 'allie'])), 'allie')
 console.log('family game room ok')
