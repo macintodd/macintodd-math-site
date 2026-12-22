@@ -1,0 +1,231 @@
+'use client'
+// Family Game Room: choose who you are, see who's online, chat, and pick a game together.
+import {useEffect, useMemo, useRef, useState} from 'react'
+import {connectFamilySync, type FamilySync} from '@/lib/family-game-room-sync'
+import {
+  players, playerById, initials, onlinePlayers, HEARTBEAT_MS, cleanChat, waitersFor, waitStatus, startIsFree, startIsForMe,
+  firstState, newRoomId, type Player, type PresenceMap, type Presence, type ChatMessage, type GameStart,
+} from '@/lib/family-game-room'
+import {IspyTogether, IspySolo} from './Ispy'
+
+// The name you picked is remembered in this browser only (no password; anyone can tap "Not me").
+const ME_KEY = 'macintodd.family-game-room.me'
+const readMe = () => {try {return localStorage.getItem(ME_KEY)} catch {return null}}
+const writeMe = (id: string | null) => {try {if (id) localStorage.setItem(ME_KEY, id); else localStorage.removeItem(ME_KEY)} catch {}}
+
+export type View = {kind: 'lobby'} | {kind: 'waiting'; game: string; since: number} | {kind: 'ispy'; room: string} | {kind: 'ispy-solo'}
+export const games = [
+  {id: 'ispy', name: 'I Spy at the Zoo', emoji: '🔎', blurb: 'One person secretly picks an animal or thing on the zoo map. Everyone else asks questions and taps to guess.', ready: true},
+  {id: 'soon', name: 'More games coming', emoji: '🎲', blurb: 'New games will show up here.', ready: false},
+]
+
+export function Avatar({player, size = 40, faded}: {player: Player; size?: number; faded?: boolean}) {
+  return <span className={`gr-avatar${faded ? ' gr-faded' : ''}`} style={{background: player.color, width: size, height: size, fontSize: size * 0.4}} aria-hidden="true">{initials(player.name)}</span>
+}
+
+export function useNow(ms = 1000) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {const t = setInterval(() => setNow(Date.now()), ms); return () => clearInterval(t)}, [ms])
+  return now
+}
+
+export default function GameRoom() {
+  const [me, setMe] = useState<string | null>(null)
+  const [stage, setStage] = useState<'loading' | 'pick' | 'verify' | 'room'>('loading')
+  useEffect(() => {
+    const saved = playerById(readMe())
+    queueMicrotask(() => {setMe(saved?.id ?? null); setStage(saved ? 'verify' : 'pick')})
+  }, [])
+  const notMe = () => {writeMe(null); setMe(null); setStage('pick')}
+  const player = playerById(me)
+
+  return <main className="eoc-app gr-app">
+    <header className="eoc-header gr-header">
+      <div>
+        <p className="eoc-eyebrow">FAMILY GAME ROOM</p>
+        <div className="eoc-title-row"><h1>Let&apos;s Play Together</h1></div>
+      </div>
+      {player && stage === 'room' && <div className="gr-me">
+        <Avatar player={player} size={44} />
+        <div><strong>{player.name}</strong><button type="button" className="gr-link" onClick={notMe}>Not me</button></div>
+      </div>}
+    </header>
+    {stage === 'pick' && <PickScreen onPick={id => {writeMe(id); setMe(id); setStage('room')}} />}
+    {stage === 'verify' && player && <section className="eoc-paper gr-verify">
+      <Avatar player={player} size={110} />
+      <h2>Are you {player.name}?</h2>
+      <button type="button" className="eoc-btn eoc-btn-go gr-big-btn" onClick={() => setStage('room')}>Yes, that&apos;s me!</button>
+      <button type="button" className="gr-link gr-notme" onClick={notMe}>Not me</button>
+    </section>}
+    {stage === 'room' && me && <Room me={me} />}
+  </main>
+}
+
+function PickScreen({onPick}: {onPick: (id: string) => void}) {
+  return <section className="eoc-paper gr-pick">
+    <h2>Who are you?</h2>
+    <p className="eoc-muted">Tap your name. This iPad or computer will remember you next time.</p>
+    <div className="gr-pick-grid">
+      {players.map(p => <button key={p.id} type="button" className="gr-pick-btn" onClick={() => onPick(p.id)}>
+        <Avatar player={p} size={56} /><span>{p.name}</span>
+      </button>)}
+    </div>
+  </section>
+}
+
+function Room({me}: {me: string}) {
+  const [sync, setSync] = useState<FamilySync | null>(null)
+  const [error, setError] = useState('')
+  const [view, setView] = useState<View>({kind: 'lobby'})
+  const [presence, setPresence] = useState<PresenceMap>({})
+  useEffect(() => {connectFamilySync().then(setSync, e => setError(String(e?.message ?? e)))}, [])
+  useEffect(() => sync?.watch<PresenceMap>('presence', v => setPresence(v ?? {})), [sync])
+
+  // Heartbeat: tell everyone I'm here and where I am (lobby, waiting for a game, or playing).
+  const here: Presence = useMemo(() => {
+    const at = 0
+    if (view.kind === 'waiting') return {at, where: 'waiting', game: view.game, since: view.since, room: null}
+    if (view.kind === 'ispy') return {at, where: 'playing', game: 'ispy', since: null, room: view.room}
+    if (view.kind === 'ispy-solo') return {at, where: 'playing', game: 'ispy', since: null, room: null}
+    return {at, where: 'lobby', game: null, since: null, room: null}
+  }, [view])
+  useEffect(() => {
+    if (!sync) return
+    const beat = () => {sync.set(`presence/${me}`, {...here, at: sync.now()})}
+    beat()
+    sync.removeOnDisconnect(`presence/${me}`)
+    const t = setInterval(beat, HEARTBEAT_MS)
+    return () => clearInterval(t)
+  }, [sync, me, here])
+
+  if (error) return <p className="eoc-error">Couldn&apos;t connect to the game room ({error}). Check the internet and reload.</p>
+  if (!sync) return <p className="eoc-muted">Connecting…</p>
+  const back = () => setView({kind: 'lobby'})
+  return <>
+    {sync.mode === 'practice' && <p className="gr-practice-note">Practice mode: the online game room isn&apos;t set up yet, so this only connects tabs on this device.</p>}
+    {view.kind === 'lobby' && <Lobby sync={sync} me={me} presence={presence} onGame={game => setView({kind: 'waiting', game, since: sync.now()})} />}
+    {view.kind === 'waiting' && <Waiting sync={sync} me={me} presence={presence} game={view.game} since={view.since} onStart={room => setView({kind: 'ispy', room})} onSolo={() => setView({kind: 'ispy-solo'})} onBack={back} />}
+    {view.kind === 'ispy' && <IspyTogether sync={sync} me={me} room={view.room} presence={presence} onLeave={back} onSolo={() => setView({kind: 'ispy-solo'})} />}
+    {view.kind === 'ispy-solo' && <IspySolo sync={sync} me={me} onLeave={back} />}
+  </>
+}
+
+const whereText = (p: Presence) => p.where === 'waiting' ? `Waiting to play ${games.find(g => g.id === p.game)?.name ?? 'a game'}` : p.where === 'playing' ? (p.room ? 'Playing a game' : 'Playing solo') : 'In the lobby'
+
+function Lobby({sync, me, presence, onGame}: {sync: FamilySync; me: string; presence: PresenceMap; onGame: (game: string) => void}) {
+  const now = useNow(5000)
+  const online = onlinePlayers(presence, now)
+  const [scores, setScores] = useState<Record<string, {ispyFinds?: number; ispySolo?: number}>>({})
+  useEffect(() => sync.watch<typeof scores>('scores', v => setScores(v ?? {})), [sync])
+  const top = players.map(p => ({p, finds: scores[p.id]?.ispyFinds ?? 0, solo: scores[p.id]?.ispySolo ?? 0})).filter(x => x.finds + x.solo > 0).sort((a, b) => b.finds - a.finds || b.solo - a.solo).slice(0, 6)
+
+  return <div className="gr-lobby">
+    <section className="eoc-paper gr-online">
+      <h2>Who&apos;s here</h2>
+      <ul className="gr-people">
+        {online.map(({player, presence: p}) => <li key={player.id}>
+          <Avatar player={player} size={36} />
+          <div><strong>{player.name}{player.id === me ? ' (you)' : ''}</strong><span>{whereText(p)}</span></div>
+        </li>)}
+      </ul>
+      {online.length <= 1 && <p className="eoc-muted">Nobody else is here yet. You can still play solo!</p>}
+      {top.length > 0 && <>
+        <h3>I Spy stars</h3>
+        <ol className="gr-scores">{top.map(({p, finds, solo}) => <li key={p.id}><Avatar player={p} size={24} /> {p.name} <span>{finds} found together · {solo} solo</span></li>)}</ol>
+      </>}
+    </section>
+    <section className="eoc-paper gr-games">
+      <h2>Pick a game</h2>
+      <p className="eoc-muted">To play together, everyone taps the same game.</p>
+      {games.map(g => {
+        const waiting = online.filter(x => x.presence.where === 'waiting' && x.presence.game === g.id)
+        return <button key={g.id} type="button" className="gr-game-card" disabled={!g.ready} onClick={() => onGame(g.id)}>
+          <span className="gr-game-emoji" aria-hidden="true">{g.emoji}</span>
+          <span className="gr-game-text"><strong>{g.name}</strong><span>{g.blurb}</span>
+            {waiting.length > 0 && <em>{waiting.map(w => w.player.name).join(', ')} {waiting.length === 1 ? 'is' : 'are'} waiting!</em>}
+          </span>
+        </button>
+      })}
+    </section>
+    <Chat sync={sync} me={me} />
+  </div>
+}
+
+function Chat({sync, me}: {sync: FamilySync; me: string}) {
+  const [messages, setMessages] = useState<[string, ChatMessage][]>([])
+  const [text, setText] = useState('')
+  const listRef = useRef<HTMLOListElement>(null)
+  useEffect(() => sync.watchLast<ChatMessage>('chat', 60, v => setMessages(Object.entries(v ?? {}).sort(([a], [b]) => a.localeCompare(b)))), [sync])
+  useEffect(() => {const l = listRef.current; if (l) l.scrollTop = l.scrollHeight}, [messages])
+  const send = (raw: string) => {
+    const clean = cleanChat(raw)
+    if (!clean) return
+    sync.push('chat', {from: me, text: clean, at: sync.now()} satisfies ChatMessage)
+    setText('')
+  }
+  return <section className="eoc-paper gr-chat">
+    <h2>Chat</h2>
+    <ol ref={listRef} className="gr-chat-list" aria-live="polite">
+      {messages.length === 0 && <li className="eoc-muted">Say hi to the family!</li>}
+      {messages.map(([key, m]) => {
+        const who = playerById(m.from)
+        return <li key={key} className={m.from === me ? 'gr-mine' : ''}>
+          {who && <Avatar player={who} size={26} />}
+          <div><strong>{who?.name ?? 'Someone'}</strong><p>{m.text}</p></div>
+        </li>
+      })}
+    </ol>
+    <div className="gr-quick">{['👋', '😂', '❤️', '🎉', '👍', '🦁'].map(e => <button key={e} type="button" onClick={() => send(e)} aria-label={`Send ${e}`}>{e}</button>)}</div>
+    <form className="gr-chat-form" onSubmit={e => {e.preventDefault(); send(text)}}>
+      <input value={text} onChange={e => setText(e.target.value)} maxLength={200} placeholder="Type a message" aria-label="Chat message" />
+      <button type="submit" className="eoc-btn eoc-btn-go">Send</button>
+    </form>
+  </section>
+}
+
+function Waiting({sync, me, presence, game, since, onStart, onSolo, onBack}: {
+  sync: FamilySync; me: string; presence: PresenceMap; game: string; since: number
+  onStart: (room: string) => void; onSolo: () => void; onBack: () => void
+}) {
+  const now = useNow(250)
+  const info = games.find(g => g.id === game)!
+  const waiters = waitersFor(game, presence, sync.now())
+  const status = waitStatus(me, since, waiters, sync.now())
+  const [start, setStart] = useState<GameStart | null>(null)
+  useEffect(() => sync.watch<GameStart>(`games/${game}/start`, setStart), [sync, game])
+  useEffect(() => {if (startIsForMe(start, me, since)) onStart(start!.room)}, [start, me, since, onStart])
+
+  const starting = useRef(false)
+  const begin = async (ids: string[]) => {
+    if (starting.current) return
+    starting.current = true
+    const at = sync.now(), room = newRoomId(game, at)
+    const ok = await sync.claim<GameStart>(`games/${game}/start`, {room, players: ids, at}, cur => startIsFree(cur, at))
+    if (ok) await sync.set(`rooms/${room}`, {game, roster: ids, state: firstState(ids, at)})
+    starting.current = false
+  }
+  // The host (whoever has waited longest) starts the game automatically when the timer runs out.
+  const groupIds = status.kind === 'group' ? status.ids.join(',') : ''
+  const autoStart = status.kind === 'group' && status.host === me && now >= status.startsAt
+  useEffect(() => {if (autoStart) begin(groupIds.split(','))})
+
+  const secondsLeft = Math.max(0, Math.ceil(((status.kind === 'alone' ? status.endsAt : status.startsAt) - sync.now()) / 1000))
+  const ids = status.kind === 'group' ? status.ids : [me]
+  return <section className="eoc-paper gr-waiting">
+    <p className="gr-waiting-game"><span aria-hidden="true">{info.emoji}</span> {info.name}</p>
+    <h2>{status.kind === 'alone' ? (status.soloReady ? 'Nobody joined this time' : 'Waiting for players…') : 'Get ready!'}</h2>
+    <div className={`gr-countdown${secondsLeft <= 10 ? ' gr-countdown-low' : ''}`} role="timer" aria-live="off">
+      {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')}
+    </div>
+    <p className="eoc-muted">{status.kind === 'alone' ? 'Ask the family to tap the same game in the lobby.' : 'The game starts when the timer runs out, or tap Start now.'}</p>
+    <ul className="gr-waiting-people">
+      {ids.map(id => {const p = playerById(id); return p && <li key={id}><Avatar player={p} size={48} /><span>{p.name}</span></li>})}
+    </ul>
+    <div className="gr-waiting-buttons">
+      {status.kind === 'group'
+        ? <button type="button" className="eoc-btn eoc-btn-go gr-big-btn" onClick={() => begin(status.ids)}>Start now with {status.ids.length} players</button>
+        : <button type="button" className="eoc-btn eoc-btn-go gr-big-btn" disabled={!status.soloReady} onClick={onSolo}>Play solo</button>}
+      <button type="button" className="eoc-btn" onClick={onBack}>Back to lobby</button>
+    </div>
+  </section>
+}
