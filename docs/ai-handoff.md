@@ -1,3 +1,10 @@
+## Family Game Room · December 22, 2026
+
+- New family widget at `/apps/family/game-room` (PR 27): pick-your-name lobby (remembered per browser, Not me link), who's online, family chat, 1-minute waiting slide with Play solo, and I Spy at the Zoo (original map, together or solo). Notes: `docs/family-game-room.md`.
+- Online data: separate family Firebase project `macintodd-family` (Realtime Database + anonymous sign-in), set up with the Firebase CLI from the Mac mini; rules `docs/family-game-room.rules.json`. Classroom Firebase projects untouched. Live smoke test of the rules passed.
+- Teacher round 2: question buttons in tabs (Color, Kind, Body, Size, ABC) with picture clues and per-question read-aloud, fits iPad landscape with no scrolling; smoother read-aloud (best installed English voice, slower, sentence pauses).
+- Validation: `scripts/test-family-game-room.mjs` (in CI), typecheck, lint, check:content, build; two-tab Playwright game at 1180×820 and 1080×740.
+
 ## Tap & Add update · December 21, 2026
 
 - Teacher request: green touch points on the larger number, and its first point blinks. Counting now starts on the larger number wherever it sits (top when equal), then counts on the smaller; number line hops green (larger) / orange (smaller). Reduced motion shows a still dark-green start dot. Published with PR 25.

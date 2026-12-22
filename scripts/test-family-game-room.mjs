@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {players, zooItems, allTags, tagWords, clueChoices, clueText, spyLine, answerQuestion, waitersFor, waitStatus, startIsFree, startIsForMe, nextSpy, nextRound, firstState, soloRound, cluesShown, onlinePlayers, cleanChat, itemLabel, WAIT_MS} from '../src/lib/family-game-room.ts'
+import {questionTabs, askText, shortText, answerKey, tagIcon, colorSwatch, players, zooItems, allTags, tagWords, clueChoices, clueText, spyLine, answerQuestion, waitersFor, waitStatus, startIsFree, startIsForMe, nextSpy, nextRound, firstState, soloRound, cluesShown, onlinePlayers, cleanChat, itemLabel, WAIT_MS} from '../src/lib/family-game-room.ts'
 
 // The family: 13 people, unique ids.
 assert.equal(players.length, 13)
@@ -62,4 +62,12 @@ assert.deepEqual([0, 1, 2, 3, 4, 9].map(cluesShown), [1, 1, 2, 2, 3, 3])
 // Chat is trimmed and capped.
 assert.equal(cleanChat('  hi   there '), 'hi there')
 assert.equal(cleanChat('x'.repeat(500)).length, 200)
+// Question tabs: Color, Kind, Body, Size, ABC; every tag appears once; colors have swatches; answers match the item.
+assert.deepEqual(questionTabs.map(t => t.label), ['Color', 'Kind', 'Body', 'Size', 'ABC'])
+const tabTags = questionTabs.slice(0, 4).flatMap(t => t.keys)
+assert.deepEqual([...tabTags].sort(), [...allTags].sort())
+for (const k of questionTabs[0].keys) assert.ok(colorSwatch[k], `swatch ${k}`)
+for (const t of questionTabs) for (const k of t.keys) {assert.ok(askText(k).endsWith('?')); assert.ok(shortText(k).length > 0 && shortText(k).length <= 16, `short ${k}`)}
+assert.equal(answerKey('letter:H', horse), true); assert.equal(answerKey('letter:Z', horse), false); assert.equal(answerKey('brown', horse), true)
+assert.ok(!Object.values(tagIcon).includes('🐍'), 'no icon gives away an answer')
 console.log('family game room ok')

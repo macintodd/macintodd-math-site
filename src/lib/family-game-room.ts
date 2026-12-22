@@ -85,7 +85,7 @@ export type Tag =
   | 'tall' | 'small' | 'wheels' | 'ride' | 'cold' | 'water'
 
 /** clue: finishes "I spy with my little eye something that…"; ask: the yes/no question. */
-export const tagWords: Record<Tag, {clue: string; ask: string; group: 'Color' | 'Body' | 'Size' | 'Kind'}> = {
+export const tagWords: Record<Tag, {clue: string; ask: string; group: 'Color' | 'Body' | 'Size' | 'Kind'; short?: string}> = {
   brown: {clue: 'is brown', ask: 'Is it brown?', group: 'Color'},
   gray: {clue: 'is gray', ask: 'Is it gray?', group: 'Color'},
   'black-white': {clue: 'is black and white', ask: 'Is it black and white?', group: 'Color'},
@@ -96,21 +96,21 @@ export const tagWords: Record<Tag, {clue: string; ask: string; group: 'Color' | 
   white: {clue: 'is white', ask: 'Is it white?', group: 'Color'},
   red: {clue: 'is red', ask: 'Is it red?', group: 'Color'},
   blue: {clue: 'is blue', ask: 'Is it blue?', group: 'Color'},
-  animal: {clue: 'is an animal', ask: 'Is it an animal?', group: 'Kind'},
-  food: {clue: 'you can eat', ask: 'Can you eat it?', group: 'Kind'},
-  ride: {clue: 'you can ride', ask: 'Can you ride it?', group: 'Kind'},
-  cold: {clue: 'is cold', ask: 'Is it cold?', group: 'Kind'},
-  water: {clue: 'has water in it', ask: 'Does it have water in it?', group: 'Kind'},
-  wheels: {clue: 'has wheels', ask: 'Does it have wheels?', group: 'Kind'},
-  'four-legs': {clue: 'has four legs', ask: 'Does it have four legs?', group: 'Body'},
-  'two-legs': {clue: 'has two legs', ask: 'Does it have two legs?', group: 'Body'},
-  'no-legs': {clue: 'has no legs', ask: 'Does it have no legs?', group: 'Body'},
-  'can-fly': {clue: 'can fly', ask: 'Can it fly?', group: 'Body'},
-  'can-swim': {clue: 'can swim', ask: 'Can it swim?', group: 'Body'},
-  stripes: {clue: 'has stripes', ask: 'Does it have stripes?', group: 'Body'},
-  spots: {clue: 'has spots', ask: 'Does it have spots?', group: 'Body'},
-  tall: {clue: 'is taller than me', ask: 'Is it taller than me?', group: 'Size'},
-  small: {clue: 'is smaller than me', ask: 'Is it smaller than me?', group: 'Size'},
+  animal: {clue: 'is an animal', ask: 'Is it an animal?', group: 'Kind', short: 'Animal?'},
+  food: {clue: 'you can eat', ask: 'Can you eat it?', group: 'Kind', short: 'Eat it?'},
+  ride: {clue: 'you can ride', ask: 'Can you ride it?', group: 'Kind', short: 'Ride it?'},
+  cold: {clue: 'is cold', ask: 'Is it cold?', group: 'Kind', short: 'Cold?'},
+  water: {clue: 'has water in it', ask: 'Does it have water in it?', group: 'Kind', short: 'Water?'},
+  wheels: {clue: 'has wheels', ask: 'Does it have wheels?', group: 'Kind', short: 'Wheels?'},
+  'four-legs': {clue: 'has four legs', ask: 'Does it have four legs?', group: 'Body', short: '4 legs?'},
+  'two-legs': {clue: 'has two legs', ask: 'Does it have two legs?', group: 'Body', short: '2 legs?'},
+  'no-legs': {clue: 'has no legs', ask: 'Does it have no legs?', group: 'Body', short: 'No legs?'},
+  'can-fly': {clue: 'can fly', ask: 'Can it fly?', group: 'Body', short: 'Fly?'},
+  'can-swim': {clue: 'can swim', ask: 'Can it swim?', group: 'Body', short: 'Swim?'},
+  stripes: {clue: 'has stripes', ask: 'Does it have stripes?', group: 'Body', short: 'Stripes?'},
+  spots: {clue: 'has spots', ask: 'Does it have spots?', group: 'Body', short: 'Spots?'},
+  tall: {clue: 'is taller than me', ask: 'Is it taller than me?', group: 'Size', short: 'Taller than me?'},
+  small: {clue: 'is smaller than me', ask: 'Is it smaller than me?', group: 'Size', short: 'Smaller than me?'},
 }
 export const allTags = Object.keys(tagWords) as Tag[]
 
@@ -181,12 +181,34 @@ export function clueChoices(item: ZooItem, rng = Math.random): Clue[] {
 }
 export const answerQuestion = (tag: Tag, secret: ZooItem) => secret.tags.includes(tag)
 
-/** Question buttons, grouped (Color, Body, Size, Kind). */
-export function questionGroups() {
-  const groups: Record<string, Tag[]> = {}
-  for (const tag of allTags) (groups[tagWords[tag].group] ??= []).push(tag)
-  return groups
+/** A yes/no question: one of the tags, or "letter:H" (Does it start with H?). */
+export type QKey = Tag | `letter:${string}`
+export const isLetterKey = (k: string): k is `letter:${string}` => k.startsWith('letter:')
+/** The short label on a question button (colors show just the color word). */
+export const shortText = (k: QKey) => (isLetterKey(k) ? k.slice(7) : tagWords[k].short ?? tagWords[k].ask.replace(/^Is it |\?$/g, ''))
+export const askText = (k: QKey) => (isLetterKey(k) ? `Does it start with ${k.slice(7)}?` : tagWords[k].ask)
+export const answerKey = (k: QKey, secret: ZooItem) => (isLetterKey(k) ? firstLetter(secret) === k.slice(7) : secret.tags.includes(k))
+/** First letters of everything on the map, A to Z. */
+export const mapLetters = () => [...new Set(zooItems.map(firstLetter))].sort()
+
+/** Picture clues so pre-readers can use the buttons. Colors are shown as the color itself; a few have no safe picture. */
+export const tagIcon: Partial<Record<Tag, string>> = {
+  animal: '🐾', food: '🍽️', cold: '❄️', water: '💧', wheels: '🛞',
+  'four-legs': '🦵', 'two-legs': '🦵', 'no-legs': '🚫', 'can-fly': '🪽', 'can-swim': '🌊',
+  tall: '🧒⬆️', small: '🧒⬇️',
 }
+export const colorSwatch: Partial<Record<Tag, string>> = {
+  brown: '#8a5a2b', gray: '#8c939a', 'black-white': 'linear-gradient(90deg,#111 50%,#fff 50%)', orange: '#f08a1c', yellow: '#f6d32d',
+  green: '#3a9a3a', pink: '#f39cc4', white: '#ffffff', red: '#d7263d', blue: '#2f6fc0',
+}
+/** Question tabs, in the order the teacher asked for (Color, Kind, Body, Size) plus letters. */
+export const questionTabs: {id: string; label: string; keys: QKey[]}[] = [
+  {id: 'color', label: 'Color', keys: allTags.filter(t => tagWords[t].group === 'Color')},
+  {id: 'kind', label: 'Kind', keys: allTags.filter(t => tagWords[t].group === 'Kind')},
+  {id: 'body', label: 'Body', keys: allTags.filter(t => tagWords[t].group === 'Body')},
+  {id: 'size', label: 'Size', keys: allTags.filter(t => tagWords[t].group === 'Size')},
+  {id: 'abc', label: 'ABC', keys: mapLetters().map(l => `letter:${l}` as QKey)},
+]
 
 // ---------- I Spy: playing together ----------
 export type IspyPhase = 'picking' | 'guessing' | 'found' | 'gave-up'
@@ -200,7 +222,7 @@ export type IspyState = {
   at: number
 }
 export type IspyGuess = {by: string; item: string; right: boolean; at: number}
-export type IspyQuestion = {by: string; text: string; tag?: Tag | null; answer?: 'yes' | 'no' | null; at: number}
+export type IspyQuestion = {by: string; text: string; tag?: QKey | null; answer?: 'yes' | 'no' | null; at: number}
 
 export const firstState = (roster: string[], now: number): IspyState =>
   ({round: 1, spy: roster[0], phase: 'picking', secret: null, clues: [], finder: null, at: now})
@@ -218,7 +240,7 @@ export const nextRound = (s: IspyState, roster: string[], online: Set<string>, n
   ({round: s.round + 1, spy: nextSpy(roster, s.spy, online), phase: 'picking', secret: null, clues: [], finder: null, at: now})
 
 // ---------- I Spy: solo (the computer is the spy) ----------
-export type SoloRound = {secret: string; clues: Clue[]; shown: number; wrong: string[]; asked: Tag[]; found: boolean}
+export type SoloRound = {secret: string; clues: Clue[]; shown: number; wrong: string[]; asked: QKey[]; found: boolean}
 export function soloRound(previous: string | null, rng = Math.random): SoloRound {
   const options = zooItems.filter(i => i.id !== previous)
   const item = options[Math.floor(rng() * options.length)]

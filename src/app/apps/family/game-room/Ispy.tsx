@@ -3,41 +3,58 @@
 import {useEffect, useRef, useState} from 'react'
 import type {FamilySync} from '@/lib/family-game-room-sync'
 import {
-  playerById, onlinePlayers, itemById, itemLabel, spyLine, clueChoices, clueText, questionGroups, tagWords, answerQuestion,
+  playerById, onlinePlayers, itemById, itemLabel, spyLine, clueChoices, clueText, questionTabs, tagIcon, colorSwatch, askText, shortText, answerKey, isLetterKey,
   nextRound, soloRound, cluesShown,
-  type IspyState, type IspyGuess, type IspyQuestion, type PresenceMap, type Clue, type Tag, type SoloRound,
+  type IspyState, type IspyGuess, type IspyQuestion, type PresenceMap, type Clue, type QKey, type SoloRound,
 } from '@/lib/family-game-room'
 import {CorrectStamp, geometricBurst} from '../../beta/eoc-algebra-2-review/Celebrate'
 import ZooMap from './ZooMap'
 import {Avatar, useNow} from './GameRoom'
+import {say} from './speech'
 
 const FOUND_PAUSE_MS = 6000
 
-function say(text: string, on: boolean) {
-  if (!on || typeof window === 'undefined' || !('speechSynthesis' in window)) return
-  try {window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 1; u.pitch = 1.1; window.speechSynthesis.speak(u)} catch {}
-}
 
 function SoundButton({on, toggle}: {on: boolean; toggle: () => void}) {
   return <button type="button" className={`eoc-btn gr-sound${on ? ' gr-on' : ''}`} onClick={toggle} aria-pressed={on} aria-label="Read clues out loud">{on ? '🔊' : '🔈'}</button>
 }
 
-function SpyBubble({lines, onSpeak}: {lines: string[]; onSpeak: () => void}) {
+function SpyBubble({lines, onSpeak, tip = true}: {lines: string[]; onSpeak: () => void; tip?: boolean}) {
   return <div className="gr-bubble" aria-live="polite">
-    {lines.map((l, i) => <p key={i}>{i > 0 && <span className="gr-bubble-more">And… </span>}{l}</p>)}
-    <button type="button" className="gr-link" onClick={onSpeak}>Read it to me</button>
+    <div>{lines.map((l, i) => <p key={i}>{i > 0 && <span className="gr-bubble-more">And… </span>}{l}</p>)}{tip && <span className="gr-bubble-tip">Tap the map to guess!</span>}</div>
+    <button type="button" className="gr-speak gr-speak-big" onClick={onSpeak} aria-label="Read it to me">🔊</button>
   </div>
 }
 
-function QuestionButtons({onAsk, asked}: {onAsk: (tag: Tag) => void; asked: Tag[]}) {
-  const groups = questionGroups()
-  return <details className="gr-questions" open>
-    <summary>Ask a question</summary>
-    {Object.entries(groups).map(([name, tags]) => <div key={name} className="gr-q-row">
-      <span>{name}</span>
-      {tags.map(t => <button key={t} type="button" disabled={asked.includes(t)} onClick={() => onAsk(t)}>{tagWords[t].ask}</button>)}
-    </div>)}
-  </details>
+type Answers = Partial<Record<QKey, 'yes' | 'no' | 'pending'>>
+/** Question buttons in tabs (Color, Kind, Body, Size, ABC). Each has a picture clue and its own read-aloud button; the answer shows on the button. */
+function QuestionTabs({answers, onAsk}: {answers: Answers; onAsk: (k: QKey) => void}) {
+  const [tab, setTab] = useState('color')
+  const current = questionTabs.find(t => t.id === tab) ?? questionTabs[0]
+  return <div className="gr-qtabs">
+    <div className="gr-qtab-row" role="tablist" aria-label="Ask a question">
+      {questionTabs.map(t => <button key={t.id} type="button" role="tab" aria-selected={t.id === tab} className={`gr-qtab gr-qtab-${t.id}`} onClick={() => setTab(t.id)}>
+        <span className="gr-qtab-pic" aria-hidden="true">{t.id === 'kind' ? '🐾' : t.id === 'body' ? '🦵' : t.id === 'size' ? '📏' : t.id === 'abc' ? '🔤' : ''}</span>{t.label}
+      </button>)}
+    </div>
+    <div className={`gr-qgrid gr-qgrid-${current.id}`} role="tabpanel">
+      {current.keys.map(k => {
+        const a = answers[k], swatch = isLetterKey(k) ? undefined : colorSwatch[k], icon = isLetterKey(k) ? undefined : tagIcon[k]
+        const word = shortText(k)
+        return <div key={k} className={`gr-q${a ? ` gr-q-${a}` : ''}`}>
+          <button type="button" className="gr-q-ask" disabled={!!a} onClick={() => onAsk(k)} aria-label={askText(k)}
+            style={swatch ? {background: swatch} : undefined} data-dark={swatch && !['white', 'yellow', 'pink'].includes(k) ? '' : undefined}>
+            {icon && <span className="gr-q-icon" aria-hidden="true">{icon}</span>}
+            {k === 'stripes' && <span className="gr-q-swatch gr-stripes" aria-hidden="true" />}
+            {k === 'spots' && <span className="gr-q-swatch gr-spots" aria-hidden="true" />}
+            <span className="gr-q-word">{word}</span>
+            {a && <span className="gr-q-badge" aria-label={a}>{a === 'yes' ? '✅' : a === 'no' ? '❌' : '⏳'}</span>}
+          </button>
+          <button type="button" className="gr-speak" onClick={() => say(askText(k))} aria-label={`Hear: ${askText(k)}`}>🔊</button>
+        </div>
+      })}
+    </div>
+  </div>
 }
 
 // ---------------- Together ----------------
@@ -72,6 +89,17 @@ export function IspyTogether({sync, me, room, presence, onLeave, onSolo}: {
   useEffect(() => {
     const key = `${state?.round}:${lines.length}`
     if (state?.phase === 'guessing' && lines.length && spoken.current !== key) {spoken.current = key; if (!isSpy) say(lines[lines.length - 1], sound)}
+  })
+  // The spy hears each new question; whoever asked hears the answer.
+  const heard = useRef(new Set<string>())
+  useEffect(() => {
+    for (const [key, q] of questions) {
+      const k = `${key}:${q.answer ?? ''}`
+      if (heard.current.has(k)) continue
+      heard.current.add(k)
+      if (!q.answer && isSpy) say(`${playerById(q.by)?.name ?? 'Someone'} asks: ${q.text}`, sound)
+      if (q.answer && q.by === me) say(q.answer === 'yes' ? 'Yes!' : 'No.', sound)
+    }
   })
   // A new round clears the spy's private pick.
   const roundNo = state?.round
@@ -115,7 +143,7 @@ export function IspyTogether({sync, me, room, presence, onLeave, onSolo}: {
   }
   function addClue(clue: Clue) {sync.set(`${base}/state/clues`, [...(state?.clues ?? []), clue])}
   function giveUp() {sync.update({[`${base}/state/phase`]: 'gave-up', [`${base}/state/at`]: sync.now()})}
-  function ask(text: string, tag?: Tag) {
+  function ask(text: string, tag?: QKey) {
     const clean = text.replace(/\s+/g, ' ').trim().slice(0, 120)
     if (!clean) return
     sync.push(`${rBase}/questions`, {by: me, text: clean, tag: tag ?? null, answer: null, at: sync.now()} satisfies IspyQuestion)
@@ -128,7 +156,10 @@ export function IspyTogether({sync, me, room, presence, onLeave, onSolo}: {
   const finder = playerById(state.finder)
   const othersHere = roster.filter(id => id !== me && here.has(id))
   const moreClues = secret ? [...secret.tags, 'letter' as const].filter(c => !state.clues.includes(c)).slice(0, 3) : []
-  const askedTags = questions.map(([, q]) => q.tag).filter((t): t is Tag => !!t)
+  const answers: Answers = {}
+  for (const [, q] of questions) if (q.tag) answers[q.tag] = q.answer ?? 'pending'
+  const pending = questions.filter(([, q]) => !q.answer)
+  const typedQs = questions.filter(([, q]) => !q.tag).slice(-2)
 
   return <div className="gr-game">
     <div className="gr-map-wrap" ref={mapRef}>
@@ -145,7 +176,10 @@ export function IspyTogether({sync, me, room, presence, onLeave, onSolo}: {
             <strong>{data.scores?.[id] ?? 0}</strong>
           </li>})}
         </ul>
-        <SoundButton on={sound} toggle={() => setSound(s => !s)} />
+        <div className="gr-side-tools">
+          <SoundButton on={sound} toggle={() => setSound(s => !s)} />
+          <button type="button" className="eoc-btn gr-leave" onClick={onLeave}>Leave</button>
+        </div>
       </div>
       <p className="gr-round">Round {state.round}</p>
 
@@ -173,31 +207,31 @@ export function IspyTogether({sync, me, room, presence, onLeave, onSolo}: {
       </>)}
 
       {state.phase === 'guessing' && secret && <>
-        <SpyBubble lines={lines} onSpeak={() => say(lines.join(' '), true)} />
+        <SpyBubble lines={lines} tip={!isSpy} onSpeak={() => say(lines.join(' '), true)} />
         {isSpy ? <>
           <div className="gr-secret gr-secret-small"><span className="gr-secret-emoji">{secret.emoji}</span><span>Your secret: <strong>{itemLabel(secret)}</strong></span></div>
           {moreClues.length > 0 && <div className="gr-more-clues"><span>Give another clue:</span>
             {moreClues.map(c => <button key={c} type="button" onClick={() => addClue(c)}>Something that {clueText(c, secret)}</button>)}
           </div>}
-        </> : <p className="gr-hint">Tap the map to guess. Ask questions to get more clues!</p>}
+        </> : null}
 
-        <ol className="gr-qa">
-          {questions.map(([key, q]) => {const who = playerById(q.by); return <li key={key}>
+        {isSpy && pending.length > 0 && <ol className="gr-qa">
+          {pending.map(([key, q]) => {const who = playerById(q.by); return <li key={key}>
             <span><b>{who?.name}:</b> {q.text}</span>
-            {q.answer ? <em className={q.answer === 'yes' ? 'gr-yes' : 'gr-no'}>{q.answer === 'yes' ? 'Yes!' : 'No'}</em>
-              : isSpy ? <span className="gr-answer-btns">
-                <button type="button" onClick={() => answer(key, 'yes')}>Yes</button>
-                <button type="button" onClick={() => answer(key, 'no')}>No</button>
-                {q.tag && <small>(Hint: {answerQuestion(q.tag, secret) ? 'yes' : 'no'})</small>}
-              </span> : <em className="gr-wait">waiting…</em>}
+            <span className="gr-answer-btns">
+              <button type="button" className="gr-yes-btn" onClick={() => answer(key, 'yes')}>Yes</button>
+              <button type="button" className="gr-no-btn" onClick={() => answer(key, 'no')}>No</button>
+              {q.tag && <small>(Hint: {answerKey(q.tag, secret) ? 'yes' : 'no'})</small>}
+            </span>
           </li>})}
-          {guesses.filter(g => !g.right).map((g, i) => <li key={`g${i}`} className="gr-guess-line">
-            <span><b>{playerById(g.by)?.name}</b> guessed {itemById(g.item)?.emoji} {itemById(g.item)?.name}</span><em className="gr-no">Nope</em>
-          </li>)}
-        </ol>
+        </ol>}
         {!isSpy && <>
-          <QuestionButtons asked={askedTags} onAsk={t => ask(tagWords[t].ask, t)} />
-          <form className="gr-chat-form" onSubmit={e => {e.preventDefault(); ask(typed)}}>
+          <QuestionTabs answers={answers} onAsk={k => ask(askText(k), k)} />
+          {typedQs.length > 0 && <ol className="gr-qa">
+            {typedQs.map(([key, q]) => <li key={key}><span><b>{playerById(q.by)?.name}:</b> {q.text}</span>
+              {q.answer ? <em className={q.answer === 'yes' ? 'gr-yes' : 'gr-no'}>{q.answer === 'yes' ? 'Yes!' : 'No'}</em> : <em className="gr-wait">⏳</em>}</li>)}
+          </ol>}
+          <form className="gr-chat-form gr-ask-form" onSubmit={e => {e.preventDefault(); ask(typed)}}>
             <input value={typed} onChange={e => setTyped(e.target.value)} maxLength={120} placeholder="Or type a yes/no question" aria-label="Your question" />
             <button type="submit" className="eoc-btn">Ask</button>
           </form>
@@ -212,7 +246,6 @@ export function IspyTogether({sync, me, room, presence, onLeave, onSolo}: {
         <button type="button" className="eoc-btn eoc-btn-go" onClick={nextRoundNow}>Next round</button>
       </div>}
 
-      <button type="button" className="eoc-btn gr-leave" onClick={onLeave}>Leave game</button>
     </aside>
   </div>
 }
@@ -246,7 +279,12 @@ export function IspySolo({sync, me, onLeave}: {sync: FamilySync; me: string; onL
       say('Not that one. Try again!', sound)
     }
   }
-  const ask = (tag: Tag) => {if (!r.asked.includes(tag)) setR({...r, asked: [...r.asked, tag]})}
+  const ask = (k: QKey) => {
+    if (r.asked.includes(k)) return
+    setR({...r, asked: [...r.asked, k]})
+    say(`${askText(k)} ${answerKey(k, secret) ? 'Yes!' : 'No.'}`, sound)
+  }
+  const answers: Answers = Object.fromEntries(r.asked.map(k => [k, answerKey(k, secret) ? 'yes' : 'no']))
   const player = playerById(me)
 
   return <div className="gr-game">
@@ -257,16 +295,15 @@ export function IspySolo({sync, me, onLeave}: {sync: FamilySync; me: string; onL
     <aside className="eoc-paper gr-side">
       <div className="gr-side-top">
         <p className="gr-solo-score">{player && <Avatar player={player} size={30} />} Found: <strong>{finds}</strong></p>
-        <SoundButton on={sound} toggle={() => setSound(s => !s)} />
+        <div className="gr-side-tools">
+          <SoundButton on={sound} toggle={() => setSound(s => !s)} />
+          <button type="button" className="eoc-btn gr-leave" onClick={onLeave}>Lobby</button>
+        </div>
       </div>
       <p className="gr-round">Solo · the zoo is the spy</p>
       {!r.found ? <>
         <SpyBubble lines={lines} onSpeak={() => say(lines.join(' '), true)} />
-        <p className="gr-hint">Tap the map to guess.{shown < 3 ? ' Every 2 misses gets you another clue.' : ''}</p>
-        <ol className="gr-qa">
-          {r.asked.map(t => <li key={t}><span>{tagWords[t].ask}</span><em className={answerQuestion(t, secret) ? 'gr-yes' : 'gr-no'}>{answerQuestion(t, secret) ? 'Yes!' : 'No'}</em></li>)}
-        </ol>
-        <QuestionButtons asked={r.asked} onAsk={ask} />
+        <QuestionTabs answers={answers} onAsk={ask} />
         {r.wrong.length >= 6 && <button type="button" className="gr-link" onClick={() => {setR({...r, found: true}); setGaveUp(true)}}>Show me the answer</button>}
       </> : <div className="gr-done">
         <span className="gr-secret-emoji">{secret.emoji}</span>
@@ -274,7 +311,6 @@ export function IspySolo({sync, me, onLeave}: {sync: FamilySync; me: string; onL
         <p>It was <strong>{itemLabel(secret)}</strong>{gaveUp ? '.' : r.wrong.length ? ` (${r.wrong.length + 1} guesses)` : ' on the first try!'}</p>
         <button type="button" className="eoc-btn eoc-btn-go" onClick={() => {setR(soloRound(r.secret)); setStamp(0); setGaveUp(false)}}>Play again</button>
       </div>}
-      <button type="button" className="eoc-btn gr-leave" onClick={onLeave}>Back to lobby</button>
     </aside>
   </div>
 }
