@@ -1,3 +1,9 @@
+## Family Game Room: Memory Match and Draw & Guess · December 22, 2026
+
+- I Spy round 2 published (PR 27 merged 2e1b45f; both Vercel deployments succeeded).
+- Added Memory Match (5 card sets, 4 board sizes, per-device card backs, turn-taking with go-again on a match) and Draw & Guess (secret word, 60 s shared timer, one guess each from 2 × players choices, live stroke sync, solo draw-for-fun) to `/apps/family/game-room`. Notes: `docs/family-game-room.md`. No database rule changes needed.
+- Validation: `scripts/test-family-game-room.mjs` (match + draw logic added), typecheck, lint, check:content, build; Playwright two-tab games of all three at 1080×740 and solo runs, no console errors.
+
 ## Family Game Room · December 22, 2026
 
 - New family widget at `/apps/family/game-room` (PR 27): pick-your-name lobby (remembered per browser, Not me link), who's online, family chat, 1-minute waiting slide with Play solo, and I Spy at the Zoo (original map, together or solo). Notes: `docs/family-game-room.md`.
