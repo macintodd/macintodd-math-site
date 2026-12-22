@@ -25,3 +25,10 @@ A just-for-fun game room for the family (not a classroom widget). December 21, 2
 - The rules/settings files used to deploy live on the Mac mini in `All AI work/family-game-room-firebase/`. To change rules: edit `docs/family-game-room.rules.json`, copy it there as `database.rules.json`, run `npx firebase-tools deploy --only database --project macintodd-family`.
 - Config is in `src/lib/family-game-room-config.ts` (public by design; the rules protect the data). `?practice=1` forces practice mode for testing.
 - There is no per-person security: anyone who opens the page can choose any name (the teacher's choice).
+
+## Round 3 (December 22, 2026)
+
+- **Guests:** anyone can tap Guest and gets a color + weather name (Thunder, Lightning, Rain, Cloud, Snow, Rainbow, Tornado, …). Guests show in the online list, play every game, and keep scores like family members. Each tap of Guest makes a new guest.
+- **Waiting screen:** no countdown. Buttons: Start with N players (shows when someone else is waiting), Play solo, Lobby.
+- **How to play:** a short big-letter screen (also read aloud) before each game.
+- **Draw & Guess:** the first player picks a 1 minute, 2 minute, or no timer on the how-to-play screen. With no timer, the round ends when everyone guesses or the drawer taps "Done? Show everyone the answer." The drawing area fills the space left of the side panel; colors and Clear are in the side panel.

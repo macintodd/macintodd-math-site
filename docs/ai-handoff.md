@@ -1,3 +1,11 @@
+## Family Game Room round 3: guests, how-to-play, draw timer · December 22, 2026
+
+- Guest players: a Guest button gives a color + weather name (e.g. "Coral Tornado"). The name is encoded in the id (`guest-<color>-<weather>-<rand>`), so every device can show it with no new database data or rule changes (`guestFromId` in `src/lib/family-game-room.ts`).
+- Waiting screen has no countdown: Start with N players (when 2+), Play solo, Lobby.
+- Big-letter how-to-play splash (`Splash.tsx`, read aloud) before every game; I Spy and Match move on by themselves after 9 s.
+- Draw & Guess: new `intro` room phase where the first player picks 1 min / 2 min / no timer (`timerMs`, 0 = none); drawer can tap "Done? Show everyone the answer"; canvas is now 1000×800 and fills the left column, with tools in the side panel.
+- Validation: test script, typecheck, lint, check:content, build; Playwright two-tab and solo runs at 1080×740, no console errors.
+
 ## Family Game Room: Memory Match and Draw & Guess · December 22, 2026
 
 - I Spy round 2 published (PR 27 merged 2e1b45f; both Vercel deployments succeeded).

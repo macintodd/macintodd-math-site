@@ -3,14 +3,14 @@
 import {useEffect, useMemo, useRef, useState} from 'react'
 import {connectFamilySync, type FamilySync} from '@/lib/family-game-room-sync'
 import {
-  players, playerById, initials, onlinePlayers, HEARTBEAT_MS, cleanChat, waitersFor, waitStatus, startIsFree, startIsForMe,
+  players, playerById, initials, onlinePlayers, HEARTBEAT_MS, cleanChat, waitersFor, waitingIds, startIsFree, startIsForMe, newGuestId,
   firstState, newRoomId, type Player, type PresenceMap, type Presence, type ChatMessage, type GameStart,
 } from '@/lib/family-game-room'
 import {IspyTogether, IspySolo} from './Ispy'
 import {MatchTogether, MatchSolo} from './Match'
 import {DrawTogether, DrawSolo} from './Draw'
 import {firstMatchState} from '@/lib/family-match'
-import {newDrawRound} from '@/lib/family-draw'
+import {firstDrawState} from '@/lib/family-draw'
 
 // The name you picked is remembered in this browser only (no password; anyone can tap "Not me").
 const ME_KEY = 'macintodd.family-game-room.me'
@@ -26,12 +26,12 @@ export const games = [
 /** What a new shared game room starts with. */
 function newRoom(game: string, ids: string[], at: number) {
   if (game === 'match') return {game, roster: ids, state: firstMatchState(ids, at)}
-  if (game === 'draw') return {game, roster: ids, state: newDrawRound(ids, ids[0], 1, [], at)}
+  if (game === 'draw') return {game, roster: ids, state: firstDrawState(ids, at)}
   return {game, roster: ids, state: firstState(ids, at)}
 }
 
 export function Avatar({player, size = 40, faded}: {player: Player; size?: number; faded?: boolean}) {
-  return <span className={`gr-avatar${faded ? ' gr-faded' : ''}`} style={{background: player.color, width: size, height: size, fontSize: size * 0.4}} aria-hidden="true">{initials(player.name)}</span>
+  return <span className={`gr-avatar${faded ? ' gr-faded' : ''}`} style={{background: player.color, width: size, height: size, fontSize: size * 0.4}} aria-hidden="true">{player.emoji ? <span className="gr-avatar-emoji">{player.emoji}</span> : initials(player.name)}</span>
 }
 
 export function useNow(ms = 1000) {
@@ -80,6 +80,9 @@ function PickScreen({onPick}: {onPick: (id: string) => void}) {
       {players.map(p => <button key={p.id} type="button" className="gr-pick-btn" onClick={() => onPick(p.id)}>
         <Avatar player={p} size={56} /><span>{p.name}</span>
       </button>)}
+      <button type="button" className="gr-pick-btn gr-guest-btn" onClick={() => onPick(newGuestId())}>
+        <span className="gr-avatar gr-guest-pic" aria-hidden="true">🌦️</span><span>Guest</span><small>You get a color and a weather name</small>
+      </button>
     </div>
   </section>
 }
@@ -132,7 +135,8 @@ function Lobby({sync, me, presence, onGame}: {sync: FamilySync; me: string; pres
   const online = onlinePlayers(presence, now)
   const [scores, setScores] = useState<Record<string, Record<string, number>>>({})
   useEffect(() => sync.watch<typeof scores>('scores', v => setScores(v ?? {})), [sync])
-  const top = players.map(p => {const s = scores[p.id] ?? {}; return {p, spy: (s.ispyFinds ?? 0) + (s.ispySolo ?? 0), pairs: s.matchPairs ?? 0, draw: s.drawPoints ?? 0}})
+  const known = [...players, ...Object.keys(scores).map(id => playerById(id)).filter((p): p is Player => !!p?.guest)]
+  const top = known.map(p => {const s = scores[p.id] ?? {}; return {p, spy: (s.ispyFinds ?? 0) + (s.ispySolo ?? 0), pairs: s.matchPairs ?? 0, draw: s.drawPoints ?? 0}})
     .map(x => ({...x, total: x.spy + x.pairs + x.draw})).filter(x => x.total > 0).sort((a, b) => b.total - a.total).slice(0, 6)
 
   return <div className="gr-lobby">
@@ -203,45 +207,34 @@ function Waiting({sync, me, presence, game, since, onStart, onSolo, onBack}: {
   sync: FamilySync; me: string; presence: PresenceMap; game: string; since: number
   onStart: (room: string) => void; onSolo: () => void; onBack: () => void
 }) {
-  const now = useNow(250)
+  useNow(1000) // refresh who is here
   const info = games.find(g => g.id === game)!
-  const waiters = waitersFor(game, presence, sync.now())
-  const status = waitStatus(me, since, waiters, sync.now())
+  const ids = waitingIds(me, since, waitersFor(game, presence, sync.now()))
   const [start, setStart] = useState<GameStart | null>(null)
   useEffect(() => sync.watch<GameStart>(`games/${game}/start`, setStart), [sync, game])
   useEffect(() => {if (startIsForMe(start, me, since)) onStart(start!.room)}, [start, me, since, onStart])
 
   const starting = useRef(false)
-  const begin = async (ids: string[]) => {
+  const begin = async (list: string[]) => {
     if (starting.current) return
     starting.current = true
     const at = sync.now(), room = newRoomId(game, at)
-    const ok = await sync.claim<GameStart>(`games/${game}/start`, {room, players: ids, at}, cur => startIsFree(cur, at))
-    if (ok) await sync.set(`rooms/${room}`, newRoom(game, ids, at))
+    const ok = await sync.claim<GameStart>(`games/${game}/start`, {room, players: list, at}, cur => startIsFree(cur, at))
+    if (ok) await sync.set(`rooms/${room}`, newRoom(game, list, at))
     starting.current = false
   }
-  // The host (whoever has waited longest) starts the game automatically when the timer runs out.
-  const groupIds = status.kind === 'group' ? status.ids.join(',') : ''
-  const autoStart = status.kind === 'group' && status.host === me && now >= status.startsAt
-  useEffect(() => {if (autoStart) begin(groupIds.split(','))})
-
-  const secondsLeft = Math.max(0, Math.ceil(((status.kind === 'alone' ? status.endsAt : status.startsAt) - sync.now()) / 1000))
-  const ids = status.kind === 'group' ? status.ids : [me]
+  const together = ids.length >= 2
   return <section className="eoc-paper gr-waiting">
     <p className="gr-waiting-game"><span aria-hidden="true">{info.emoji}</span> {info.name}</p>
-    <h2>{status.kind === 'alone' ? (status.soloReady ? 'Nobody joined this time' : 'Waiting for players…') : 'Get ready!'}</h2>
-    <div className={`gr-countdown${secondsLeft <= 10 ? ' gr-countdown-low' : ''}`} role="timer" aria-live="off">
-      {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')}
-    </div>
-    <p className="eoc-muted">{status.kind === 'alone' ? 'Ask the family to tap the same game in the lobby.' : 'The game starts when the timer runs out, or tap Start now.'}</p>
+    <h2>{together ? 'Ready to play together!' : 'Play now, or wait for family'}</h2>
+    <p className="eoc-muted">{together ? 'Tap Start when everyone is here.' : 'Anyone who taps this game in the lobby shows up here.'}</p>
     <ul className="gr-waiting-people">
-      {ids.map(id => {const p = playerById(id); return p && <li key={id}><Avatar player={p} size={48} /><span>{p.name}</span></li>})}
+      {ids.map(id => {const p = playerById(id); return p && <li key={id}><Avatar player={p} size={56} /><span>{p.name}</span></li>})}
     </ul>
     <div className="gr-waiting-buttons">
-      {status.kind === 'group'
-        ? <button type="button" className="eoc-btn eoc-btn-go gr-big-btn" onClick={() => begin(status.ids)}>Start now with {status.ids.length} players</button>
-        : <button type="button" className="eoc-btn eoc-btn-go gr-big-btn" disabled={!status.soloReady} onClick={onSolo}>Play solo</button>}
-      <button type="button" className="eoc-btn" onClick={onBack}>Back to lobby</button>
+      {together && <button type="button" className="eoc-btn eoc-btn-go gr-big-btn" onClick={() => begin(ids)}>Start with {ids.length} players</button>}
+      <button type="button" className={`eoc-btn gr-big-btn${together ? '' : ' eoc-btn-go'}`} onClick={onSolo}>Play solo</button>
+      <button type="button" className="eoc-btn gr-big-btn" onClick={onBack}>Lobby</button>
     </div>
   </section>
 }
