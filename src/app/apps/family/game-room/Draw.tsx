@@ -4,14 +4,15 @@ import {useEffect, useRef, useState} from 'react'
 import type {FamilySync} from '@/lib/family-game-room-sync'
 import {playerById, onlinePlayers, type PresenceMap} from '@/lib/family-game-room'
 import {
-  DRAW_MS, REVEAL_MS, emojiFor, newDrawRound, nextDrawer, roundOver, drawPoints, pickWord,
+  REVEAL_MS, emojiFor, newDrawRound, nextDrawer, roundOver, drawPoints, pickWord, timerChoices,
   type DrawState, type DrawGuess, type Stroke,
 } from '@/lib/family-draw'
 import {geometricBurst} from '../../beta/eoc-algebra-2-review/Celebrate'
 import {Avatar, useNow} from './GameRoom'
 import {say} from './speech'
+import Splash from './Splash'
 
-const W = 1000, H = 750
+const W = 1000, H = 800 // drawing coordinates (5:4, close to the space beside the side panel on an iPad)
 const palette = ['#222222', '#d7263d', '#f08a1c', '#f6c400', '#2f9a3a', '#2f6fc0', '#7a3fb0', '#8a5a2b', '#f39cc4', '#ffffff']
 const widths = [{w: 6, label: 'Thin'}, {w: 16, label: 'Medium'}, {w: 34, label: 'Thick'}]
 
@@ -60,11 +61,19 @@ function DrawCanvas({strokes, canDraw, color, width, onStroke}: {strokes: Stroke
     onPointerCancel={() => {flush(true); live.current = null}} />
 }
 
-function Timer({endsAt, now}: {endsAt: number; now: number}) {
-  const left = Math.max(0, endsAt - now), secs = Math.ceil(left / 1000)
+function Timer({start, ms, now}: {start: number; ms: number; now: number}) {
+  if (!ms) return <div className="dg-timer dg-no-timer"><span>No timer · draw as long as you like</span></div>
+  const left = Math.max(0, start + ms - now), secs = Math.ceil(left / 1000)
   return <div className={`dg-timer${secs <= 10 ? ' dg-timer-low' : ''}`} role="timer">
-    <div className="dg-timer-bar" style={{width: `${(left / DRAW_MS) * 100}%`}} />
-    <span>⏱ {secs}</span>
+    <div className="dg-timer-bar" style={{width: `${(left / ms) * 100}%`}} />
+    <span>⏱ {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')}</span>
+  </div>
+}
+function TimerPicker({value, onPick, disabled}: {value: number; onPick: (ms: number) => void; disabled?: boolean}) {
+  return <div className="dg-timer-pick" role="group" aria-label="Drawing timer">
+    {timerChoices.map(t => <button key={t.ms} type="button" disabled={disabled} className={`mm-choice${t.ms === value ? ' mm-on' : ''}`} onClick={() => onPick(t.ms)}>
+      <span className="mm-choice-pic">{t.ms === 0 ? '♾️' : '⏱'}</span>{t.label}
+    </button>)}
   </div>
 }
 
@@ -105,16 +114,19 @@ export function DrawTogether({sync, me, room, presence, onLeave}: {sync: FamilyS
     const key = `${state.round}:${state.phase}`
     if (over && busy.current !== key) {
       busy.current = key
-      const {points} = drawPoints(state, guesses)
-      const writes: Record<string, unknown> = {[`rooms/${room}/state/phase`]: 'reveal', [`rooms/${room}/state/at`]: sync.now()}
-      sync.update(writes)
-      for (const [id, n] of Object.entries(points)) {sync.increment(`rooms/${room}/scores/${id}`, n); sync.increment(`scores/${id}/drawPoints`, n)}
+      reveal()
     }
     if (nextDue && busy.current !== key) {
       busy.current = key
-      sync.set(`rooms/${room}/state`, newDrawRound(roster, nextDrawer(roster, state.drawer, here), state.round + 1, state.used, sync.now()))
+      sync.set(`rooms/${room}/state`, newDrawRound(roster, nextDrawer(roster, state.drawer, here), state.round + 1, state.used, sync.now(), state.timerMs))
     }
   })
+  function reveal() {
+    if (!state || state.phase !== 'drawing') return
+    const {points} = drawPoints(state, guesses)
+    sync.update({[`rooms/${room}/state/phase`]: 'reveal', [`rooms/${room}/state/at`]: sync.now()})
+    for (const [id, n] of Object.entries(points)) {sync.increment(`rooms/${room}/scores/${id}`, n); sync.increment(`scores/${id}/drawPoints`, n)}
+  }
   // Cheer when the answer is shown.
   const phase = state?.phase, roundNo = state?.round
   useEffect(() => {
@@ -127,6 +139,17 @@ export function DrawTogether({sync, me, room, presence, onLeave}: {sync: FamilyS
   useEffect(() => {if (phase === 'drawing' && state?.drawer === me) say(`Draw: ${state.word}!`)}, [phase, roundNo]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!data || !state) return <p className="eoc-muted">Getting the crayons…</p>
+  if (state.phase === 'intro') {
+    const host = roster.find(id => here.has(id)) ?? roster[0], isHost = host === me
+    return <div className="mm-wrap">
+      <Splash game="draw" onGo={isHost ? () => sync.set(`rooms/${room}/state`, newDrawRound(roster, nextDrawer(roster, state.drawer, here), 1, [], sync.now(), state.timerMs)) : undefined}
+        waiting={`Waiting for ${playerById(host)?.name} to start…`}>
+        <p className="gr-hint">{isHost ? 'Pick the drawing timer:' : 'Drawing timer:'}</p>
+        <TimerPicker value={state.timerMs} disabled={!isHost} onPick={ms => sync.set(`rooms/${room}/state/timerMs`, ms)} />
+      </Splash>
+      <button type="button" className="eoc-btn" onClick={onLeave}>Leave</button>
+    </div>
+  }
   const rBase = `rooms/${room}/rounds/${state.round}`
   const isDrawer = state.drawer === me, drawer = playerById(state.drawer)
   const myGuess = guesses[me]
@@ -136,9 +159,8 @@ export function DrawTogether({sync, me, room, presence, onLeave}: {sync: FamilyS
 
   return <div className="gr-game dg-game" ref={wrapRef}>
     <div className="dg-stage">
-      {state.phase === 'drawing' && <Timer endsAt={state.at + DRAW_MS} now={tNow} />}
       <DrawCanvas strokes={strokes} canDraw={isDrawer && state.phase === 'drawing'} color={color} width={width} onStroke={addStroke} />
-      {isDrawer && state.phase === 'drawing' && <Tools color={color} setColor={setColor} width={width} setWidth={setWidth} onClear={() => addStroke({c: '', w: 0, p: [], clear: true})} />}
+      {state.phase === 'drawing' && <Timer start={state.at} ms={state.timerMs} now={tNow} />}
     </div>
     <aside className="eoc-paper gr-side dg-side">
       <div className="gr-side-top">
@@ -148,10 +170,14 @@ export function DrawTogether({sync, me, room, presence, onLeave}: {sync: FamilyS
         <button type="button" className="eoc-btn gr-leave" onClick={onLeave}>Leave</button>
       </div>
       <p className="gr-round">Round {state.round}</p>
-      {state.phase === 'drawing' && (isDrawer ? <div className="dg-word">
-        <span className="dg-word-pic">{emojiFor(state.word)}</span>
-        <div><small>Draw this! Shh, it&apos;s a secret.</small><strong>{state.word}</strong></div>
-      </div> : <>
+      {state.phase === 'drawing' && (isDrawer ? <>
+        <div className="dg-word">
+          <span className="dg-word-pic">{emojiFor(state.word)}</span>
+          <div><small>Draw this! Shh, it&apos;s a secret.</small><strong>{state.word}</strong></div>
+        </div>
+        <Tools color={color} setColor={setColor} width={width} setWidth={setWidth} onClear={() => addStroke({c: '', w: 0, p: [], clear: true})} />
+        <button type="button" className="gr-link" onClick={reveal}>Done? Show everyone the answer</button>
+      </> : <>
         <h2>{drawer?.name} is drawing…</h2>
         <p className="gr-hint">{myGuess ? `You picked ${myGuess.choice}. Wait for the others!` : 'What is it? You get one guess!'}</p>
         <div className="dg-choices">
@@ -176,12 +202,14 @@ export function DrawSolo({sync, me, onLeave}: {sync: FamilySync; me: string; onL
   const [used, setUsed] = useState<string[]>([])
   const [strokes, setStrokes] = useState<Stroke[]>([])
   const [startedAt, setStartedAt] = useState(() => Date.now())
+  const [timerMs, setTimerMs] = useState(60_000)
+  const [intro, setIntro] = useState(true)
   const [done, setDone] = useState(false)
   const [color, setColor] = useState(palette[0]), [width, setWidth] = useState(widths[1].w)
   const now = useNow(250)
   const wrapRef = useRef<HTMLDivElement>(null)
-  const timeUp = now - startedAt >= DRAW_MS
-  useEffect(() => {say(`Draw: ${word}!`)}, [word])
+  const timeUp = !intro && timerMs > 0 && now - startedAt >= timerMs
+  useEffect(() => {if (!intro) say(`Draw: ${word}!`)}, [word, intro])
   function finish() {
     setDone(true)
     requestAnimationFrame(() => geometricBurst(wrapRef.current, 24))
@@ -193,19 +221,25 @@ export function DrawSolo({sync, me, onLeave}: {sync: FamilySync; me: string; onL
     setUsed(nextUsed); setWord(pickWord(nextUsed)); setStrokes([]); setDone(false); setStartedAt(Date.now())
   }
   const finished = done || timeUp
+  if (intro) return <div className="mm-wrap">
+    <Splash game="draw-solo" onGo={() => {setIntro(false); setStartedAt(Date.now())}}>
+      <p className="gr-hint">Pick the drawing timer:</p>
+      <TimerPicker value={timerMs} onPick={setTimerMs} />
+    </Splash>
+    <button type="button" className="eoc-btn" onClick={onLeave}>Lobby</button>
+  </div>
   return <div className="gr-game dg-game" ref={wrapRef}>
     <div className="dg-stage">
-      {!finished && <Timer endsAt={startedAt + DRAW_MS} now={now} />}
       <DrawCanvas strokes={strokes} canDraw={!finished} color={color} width={width} onStroke={s => setStrokes(list => [...list, s])} />
-      {!finished && <Tools color={color} setColor={setColor} width={width} setWidth={setWidth} onClear={() => setStrokes(list => [...list, {c: '', w: 0, p: [], clear: true}])} />}
+      {!finished && <Timer start={startedAt} ms={timerMs} now={now} />}
     </div>
     <aside className="eoc-paper gr-side dg-side">
       <div className="gr-side-top"><p className="gr-round">Draw & Guess · solo</p><button type="button" className="eoc-btn gr-leave" onClick={onLeave}>Lobby</button></div>
       <div className="dg-word"><span className="dg-word-pic">{emojiFor(word)}</span><div><small>Draw this!</small><strong>{word}</strong></div></div>
+      {!finished && <Tools color={color} setColor={setColor} width={width} setWidth={setWidth} onClear={() => setStrokes(list => [...list, {c: '', w: 0, p: [], clear: true}])} />}
       {!finished ? <button type="button" className="eoc-btn eoc-btn-go gr-big-btn" onClick={finish}>I&apos;m done!</button>
         : <div className="gr-done"><h2>{done ? 'Great drawing!' : "Time's up!"}</h2>
           <button type="button" className="eoc-btn eoc-btn-go gr-big-btn" onClick={next}>Next word</button></div>}
-      <p className="gr-hint">Play with family to have them guess your drawings!</p>
     </aside>
   </div>
 }

@@ -2,7 +2,7 @@
 // Who can play, who is online, the 1-minute waiting room, and the I Spy zoo game.
 
 // ---------- The family ----------
-export type Player = {id: string; name: string; color: string}
+export type Player = {id: string; name: string; color: string; emoji?: string; guest?: boolean}
 export const players: Player[] = [
   {id: 'wyatt', name: 'Wyatt', color: '#2b6cd8'},
   {id: 'emy', name: 'Emy', color: '#d6458f'},
@@ -18,8 +18,37 @@ export const players: Player[] = [
   {id: 'dad-alex', name: 'Dad Alex', color: '#3f6212'},
   {id: 'aunt-mary-ann', name: 'Aunt Mary Ann', color: '#9a6b00'},
 ]
-export const playerById = (id: string | null | undefined) => players.find(p => p.id === id) ?? null
+// ---------- Guests ----------
+// Anyone can play as a guest. A guest gets a color and a kind of weather ("Purple Lightning").
+// Everything is packed into the id (guest-<color>-<weather>-<random>), so every device can show the name without a lookup.
+export const guestColors: [string, string][] = [
+  ['Red', '#d1373b'], ['Orange', '#e07b1c'], ['Gold', '#b8860b'], ['Green', '#1f8a4c'], ['Teal', '#13908f'], ['Sky', '#2f8fd8'],
+  ['Blue', '#2b4fc7'], ['Purple', '#7a3fb0'], ['Pink', '#d6458f'], ['Silver', '#6b7785'], ['Lime', '#5f9e12'], ['Coral', '#e5604d'],
+]
+export const guestWeather: [string, string][] = [
+  ['Thunder', '🌩️'], ['Lightning', '⚡'], ['Rain', '🌧️'], ['Cloud', '☁️'], ['Snow', '❄️'], ['Rainbow', '🌈'], ['Tornado', '🌪️'], ['Hail', '🧊'],
+  ['Fog', '🌫️'], ['Sunshine', '☀️'], ['Breeze', '🍃'], ['Frost', '🥶'], ['Storm', '⛈️'], ['Drizzle', '🌦️'], ['Blizzard', '🌨️'], ['Comet', '☄️'],
+]
+export function newGuestId(taken: string[] = [], rng = Math.random) {
+  const used = new Set(taken.map(id => guestFromId(id)?.name).filter(Boolean))
+  for (let k = 0; k < 40; k++) {
+    const c = Math.floor(rng() * guestColors.length), w = Math.floor(rng() * guestWeather.length)
+    const id = `guest-${c}-${w}-${rng().toString(36).slice(2, 6)}`
+    if (!used.has(guestFromId(id)!.name)) return id
+  }
+  return `guest-0-0-${rng().toString(36).slice(2, 6)}`
+}
+export function guestFromId(id: string | null | undefined): Player | null {
+  const m = /^guest-(\d+)-(\d+)-[a-z0-9]+$/.exec(id ?? '')
+  if (!m) return null
+  const color = guestColors[Number(m[1])], weather = guestWeather[Number(m[2])]
+  if (!color || !weather) return null
+  return {id: id!, name: `${color[0]} ${weather[0]}`, color: color[1], emoji: weather[1], guest: true}
+}
+export const playerById = (id: string | null | undefined) => players.find(p => p.id === id) ?? guestFromId(id)
 export const initials = (name: string) => name.split(' ').map(w => w[0]).join('').slice(-2).toUpperCase()
+/** The short name shown on small score chips ("Wyatt", "Shawn", "Lightning"). */
+export const shortName = (p: Player) => p.name.split(' ').slice(-1)[0]
 
 // ---------- Who is online ----------
 /** Each open game sends a heartbeat every 10 seconds. Missing for 30 seconds = offline. */
@@ -29,40 +58,30 @@ export type Where = 'lobby' | 'waiting' | 'playing'
 export type Presence = {at: number; where: Where; game?: string | null; since?: number | null; room?: string | null}
 export type PresenceMap = Record<string, Presence | null | undefined>
 
+/** Family members first (in list order), then guests. */
 export function onlinePlayers(map: PresenceMap, now: number) {
-  return players
+  const guests = Object.keys(map).filter(id => guestFromId(id)).sort().map(id => guestFromId(id)!)
+  return [...players, ...guests]
     .map(p => ({player: p, presence: map[p.id]}))
     .filter((x): x is {player: Player; presence: Presence} => !!x.presence && now - x.presence.at < ONLINE_MS)
 }
 
 // ---------- Waiting room ----------
-export const WAIT_MS = 60_000
-/** If someone joins after the minute is up, the game starts 10 seconds after they arrive. */
-export const LATE_JOIN_MS = 10_000
+// No countdown (teacher, Dec 22): the opening slide shows who has joined, with Play solo and Lobby always ready,
+// and a Start button once a second player joins.
 export type Waiter = {id: string; since: number}
 
-/** Everyone online who is on this game's opening slide, earliest first. The earliest is the host. */
+/** Everyone online who is on this game's opening slide, earliest first. */
 export function waitersFor(game: string, map: PresenceMap, now: number): Waiter[] {
   return onlinePlayers(map, now)
     .filter(x => x.presence.where === 'waiting' && x.presence.game === game && typeof x.presence.since === 'number')
     .map(x => ({id: x.player.id, since: x.presence.since as number}))
     .sort((a, b) => a.since - b.since || a.id.localeCompare(b.id))
 }
-
-export type WaitStatus =
-  | {kind: 'alone'; endsAt: number; soloReady: boolean}
-  | {kind: 'group'; startsAt: number; host: string; ids: string[]}
-
-/** What the opening slide should show for me. */
-export function waitStatus(me: string, mySince: number, waiters: Waiter[], now: number): WaitStatus {
-  const ids = waiters.map(w => w.id)
-  if (!ids.includes(me)) waiters = [...waiters, {id: me, since: mySince}].sort((a, b) => a.since - b.since)
-  if (waiters.length < 2) {
-    const endsAt = mySince + WAIT_MS
-    return {kind: 'alone', endsAt, soloReady: now >= endsAt}
-  }
-  const host = waiters[0], latest = Math.max(...waiters.map(w => w.since))
-  return {kind: 'group', startsAt: Math.max(host.since + WAIT_MS, latest + LATE_JOIN_MS), host: host.id, ids: waiters.map(w => w.id)}
+/** Who would play if someone tapped Start now (always includes me). */
+export function waitingIds(me: string, mySince: number, waiters: Waiter[]) {
+  const list = waiters.some(w => w.id === me) ? waiters : [...waiters, {id: me, since: mySince}].sort((a, b) => a.since - b.since)
+  return list.map(w => w.id)
 }
 
 /** A game start is posted at games/{game}/start. A new start may replace an old one after 5 seconds. */

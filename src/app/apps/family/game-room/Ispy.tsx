@@ -11,6 +11,7 @@ import {CorrectStamp, geometricBurst} from '../../beta/eoc-algebra-2-review/Cele
 import ZooMap from './ZooMap'
 import {Avatar, useNow} from './GameRoom'
 import {say} from './speech'
+import Splash from './Splash'
 
 const FOUND_PAUSE_MS = 6000
 
@@ -68,6 +69,7 @@ export function IspyTogether({sync, me, room, presence, onLeave, onSolo}: {
   const [choices, setChoices] = useState<Clue[]>([])
   const [typed, setTyped] = useState('')
   const [sound, setSound] = useState(true)
+  const [intro, setIntro] = useState(true)
   const now = useNow(500)
   const mapRef = useRef<HTMLDivElement>(null)
   useEffect(() => sync.watch<Room>(`rooms/${room}`, setData), [sync, room])
@@ -114,6 +116,7 @@ export function IspyTogether({sync, me, room, presence, onLeave, onSolo}: {
   useEffect(() => {if (due && state) nextRoundNow()})
 
   if (!data || !state) return <p className="eoc-muted">Getting the zoo ready…</p>
+  if (intro) return <div className="mm-wrap"><Splash game="ispy" onGo={() => setIntro(false)} autoMs={9000} /></div>
 
   const base = `rooms/${room}`, rBase = `${base}/rounds/${state.round}`
   function nextRoundNow() {
@@ -257,6 +260,7 @@ export function IspySolo({sync, me, onLeave}: {sync: FamilySync; me: string; onL
   const [sound, setSound] = useState(true)
   const [stamp, setStamp] = useState(0)
   const [gaveUp, setGaveUp] = useState(false)
+  const [intro, setIntro] = useState(true)
   const mapRef = useRef<HTMLDivElement>(null)
   const secret = itemById(r.secret)!
   const shown = r.found ? r.clues.length : cluesShown(r.wrong.length)
@@ -264,7 +268,7 @@ export function IspySolo({sync, me, onLeave}: {sync: FamilySync; me: string; onL
   const spoken = useRef('')
   useEffect(() => {
     const key = `${r.secret}:${shown}`
-    if (!r.found && spoken.current !== key) {spoken.current = key; say(lines[lines.length - 1], sound)}
+    if (!intro && !r.found && spoken.current !== key) {spoken.current = key; say(lines[lines.length - 1], sound)}
   })
 
   function guess(id: string) {
@@ -286,6 +290,7 @@ export function IspySolo({sync, me, onLeave}: {sync: FamilySync; me: string; onL
   }
   const answers: Answers = Object.fromEntries(r.asked.map(k => [k, answerKey(k, secret) ? 'yes' : 'no']))
   const player = playerById(me)
+  if (intro) return <div className="mm-wrap"><Splash game="ispy-solo" onGo={() => setIntro(false)} autoMs={9000} /></div>
 
   return <div className="gr-game">
     <div className="gr-map-wrap" ref={mapRef}>

@@ -10,6 +10,7 @@ import {
 import {geometricBurst} from '../../beta/eoc-algebra-2-review/Celebrate'
 import {Avatar, useNow} from './GameRoom'
 import {say} from './speech'
+import Splash from './Splash'
 
 const BACK_KEY = 'macintodd.family-game-room.card-back'
 function useCardBack() {
@@ -108,6 +109,7 @@ type Room = {game: string; roster: string[]; state: MatchState}
 export function MatchTogether({sync, me, room, presence, onLeave}: {sync: FamilySync; me: string; room: string; presence: PresenceMap; onLeave: () => void}) {
   const [data, setData] = useState<Room | null>(null)
   const [back, setBack] = useCardBack()
+  const [intro, setIntro] = useState(true)
   const now = useNow(500)
   const boardRef = useRef<HTMLDivElement>(null)
   useEffect(() => sync.watch<Room>(`rooms/${room}`, setData), [sync, room])
@@ -123,6 +125,7 @@ export function MatchTogether({sync, me, room, presence, onLeave}: {sync: Family
   useEffect(() => {if (matchedCount) requestAnimationFrame(() => geometricBurst(boardRef.current?.querySelector('.mm-matched:last-of-type') ?? boardRef.current, 14))}, [matchedCount])
 
   if (!data || !state) return <p className="eoc-muted">Shuffling the cards…</p>
+  if (intro) return <div className="mm-wrap"><Splash game="match" onGo={() => setIntro(false)} autoMs={9000} /></div>
   const save = (s: MatchState) => sync.set(`rooms/${room}/state`, s)
   const myTurn = state.turn === me, turnPlayer = playerById(state.turn)
   function onFlip(pos: number) {
@@ -169,6 +172,7 @@ export function MatchTogether({sync, me, room, presence, onLeave}: {sync: Family
 export function MatchSolo({sync, me, onLeave}: {sync: FamilySync; me: string; onLeave: () => void}) {
   const [state, setState] = useState<MatchState>(() => firstMatchState([me], 0))
   const [back, setBack] = useCardBack()
+  const [intro, setIntro] = useState(true)
   const boardRef = useRef<HTMLDivElement>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(() => () => {if (timer.current) clearTimeout(timer.current)}, [])
@@ -183,6 +187,7 @@ export function MatchSolo({sync, me, onLeave}: {sync: FamilySync; me: string; on
     }
     if (r.outcome === 'miss') timer.current = setTimeout(() => setState(s => ({...s, up: []})), MISS_SHOW_MS)
   }
+  if (intro) return <div className="mm-wrap"><Splash game="match-solo" onGo={() => setIntro(false)} autoMs={9000} /></div>
   if (state.phase === 'setup') return <div className="mm-wrap">
     <Setup state={state} canEdit back={back} onBack={setBack} onChange={c => setState(s => ({...s, ...c}))} onStart={() => setState(s => startMatch(s))} onLeave={onLeave} leaveLabel="Lobby" />
   </div>

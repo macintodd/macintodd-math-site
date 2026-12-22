@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {questionTabs, askText, shortText, answerKey, tagIcon, colorSwatch, players, zooItems, allTags, tagWords, clueChoices, clueText, spyLine, answerQuestion, waitersFor, waitStatus, startIsFree, startIsForMe, nextSpy, nextRound, firstState, soloRound, cluesShown, onlinePlayers, cleanChat, itemLabel, WAIT_MS} from '../src/lib/family-game-room.ts'
+import {questionTabs, askText, shortText, answerKey, tagIcon, colorSwatch, players, zooItems, allTags, tagWords, clueChoices, clueText, spyLine, answerQuestion, waitersFor, waitingIds, newGuestId, guestFromId, playerById, guestWeather, startIsFree, startIsForMe, nextSpy, nextRound, firstState, soloRound, cluesShown, onlinePlayers, cleanChat, itemLabel} from '../src/lib/family-game-room.ts'
 
 // The family: 13 people, unique ids.
 assert.equal(players.length, 13)
@@ -30,15 +30,20 @@ assert.deepEqual(onlinePlayers(presence, now).map(x => x.player.id), ['wyatt', '
 const waiters = waitersFor('ispy', presence, now)
 assert.deepEqual(waiters.map(w => w.id), ['wyatt', 'allie']) // Emy's heartbeat is stale
 
-// Waiting room: alone → solo after 60 s; group → host is earliest; late joiner gets 10 s.
-let s = waitStatus('lewis', now, [], now + 59_000)
-assert.equal(s.kind, 'alone'); assert.equal(s.soloReady, false)
-s = waitStatus('lewis', now, [], now + WAIT_MS)
-assert.equal(s.soloReady, true)
-s = waitStatus('allie', now - 10_000, waiters, now)
-assert.equal(s.kind, 'group'); assert.equal(s.host, 'wyatt'); assert.equal(s.startsAt, now - 20_000 + WAIT_MS)
-s = waitStatus('allie', now + 70_000, [{id: 'wyatt', since: now}, {id: 'allie', since: now + 70_000}], now + 70_000)
-assert.equal(s.startsAt, now + 80_000)
+// Waiting room (no countdown): Start lists everyone waiting, always including me.
+assert.deepEqual(waitingIds('allie', now - 10_000, waiters), ['wyatt', 'allie'])
+assert.deepEqual(waitingIds('lewis', now, waiters), ['wyatt', 'allie', 'lewis'])
+assert.deepEqual(waitingIds('lewis', now, []), ['lewis'])
+
+// Guests: a color + weather name, readable by everyone from the id alone.
+const gid = newGuestId()
+const g = guestFromId(gid)
+assert.ok(g && g.guest && /^[A-Z][a-z]+ [A-Z][a-z]+$/.test(g.name), gid)
+assert.equal(playerById(gid)?.name, g.name)
+assert.equal(guestFromId('wyatt'), null)
+assert.ok(guestWeather.length >= 12)
+const gp = {[gid]: {at: now, where: 'lobby'}}
+assert.deepEqual(onlinePlayers(gp, now).map(x => x.player.id), [gid])
 
 // Starting: only one start per 5 seconds; a start sends only listed players who were waiting.
 assert.ok(startIsFree(null, now)); assert.ok(!startIsFree({room: 'r', players: [], at: now - 1000}, now)); assert.ok(startIsFree({room: 'r', players: [], at: now - 6000}, now))
@@ -107,6 +112,15 @@ assert.equal(D.roundOver(ds, {}, ['wyatt', 'emy', 'allie'], on, 2000), false)
 assert.equal(D.roundOver(ds, {emy: {choice: 'x', at: 1}}, ['wyatt', 'emy', 'allie'], on, 2000), false)
 assert.equal(D.roundOver(ds, {emy: {choice: 'x', at: 1}, allie: {choice: ds.word, at: 1}}, ['wyatt', 'emy', 'allie'], on, 2000), true)
 assert.equal(D.roundOver(ds, {}, ['wyatt', 'emy', 'allie'], on, 1000 + D.DRAW_MS), true)
+// Timer choices: 2 minutes, or no timer (round only ends when everyone guessed or the drawer shows the answer).
+const two = D.newDrawRound(['wyatt', 'emy'], 'wyatt', 1, [], 1000, 120_000)
+assert.equal(D.roundOver(two, {}, ['wyatt', 'emy'], on, 1000 + 90_000), false)
+assert.equal(D.roundOver(two, {}, ['wyatt', 'emy'], on, 1000 + 120_000), true)
+const free = D.newDrawRound(['wyatt', 'emy'], 'wyatt', 1, [], 1000, 0)
+assert.equal(D.roundOver(free, {}, ['wyatt', 'emy'], on, 1000 + 3_600_000), false)
+const intro = D.firstDrawState(['wyatt', 'emy', 'allie'], 1000)
+assert.equal(intro.phase, 'intro'); assert.equal(D.nextDrawer(['wyatt', 'emy', 'allie'], intro.drawer, on), 'wyatt')
+assert.equal(D.roundOver(intro, {}, ['wyatt'], on, 1e12), false)
 const pts = D.drawPoints(ds, {emy: {choice: 'x', at: 1}, allie: {choice: ds.word, at: 1}})
 assert.deepEqual(pts.right, ['allie']); assert.deepEqual(pts.points, {allie: 1, wyatt: 1})
 assert.deepEqual(D.drawPoints(ds, {emy: {choice: 'x', at: 1}}).points, {})

@@ -298,3 +298,33 @@
 .mm-setup{padding:12px 16px;gap:8px}
 .mm-setup-top{display:flex;width:100%;justify-content:space-between;align-items:center}
 .dg-canvas,.dg-timer{width:min(100%,calc((100dvh - 340px) * 4 / 3))}
+
+/* ---------- Round 3: guests, how-to-play splash, bigger drawing area ---------- */
+.gr-avatar-emoji{font-size:1.5em;line-height:1}
+.gr-guest-btn{border-style:dashed;background:#f2f7ff}
+.gr-guest-btn small{font-size:12px;font-weight:500;color:#5a6b7c}
+.gr-guest-pic{width:56px;height:56px;font-size:30px;background:#dfe9f7}
+.gr-splash{max-width:900px;width:100%;margin:6px auto;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:18px 24px}
+.gr-splash-title{margin:0;font:700 clamp(34px,4.2vw,48px)/1.1 'Caveat',cursive;color:var(--eoc-copper)}
+.gr-splash-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;text-align:left}
+.gr-splash-steps li{display:flex;align-items:center;gap:16px;font:600 clamp(26px,3.3vw,38px)/1.15 'Newsreader',Georgia,serif;color:var(--eoc-navy)}
+.gr-splash-steps b{flex:none;display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:var(--eoc-gold);border:3px solid var(--eoc-ink);font:800 30px 'Plus Jakarta Sans',sans-serif;color:var(--eoc-ink)}
+.eoc-app .eoc-btn.gr-splash-go{min-height:68px;font-size:24px;padding:12px 40px;margin-top:6px}
+.dg-timer-pick{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.gr-waiting-buttons .gr-big-btn{min-width:170px}
+/* drawing area fills the space beside the side panel */
+.dg-game{grid-template-columns:minmax(0,1fr) 300px;gap:12px}
+.dg-stage{position:relative;align-items:stretch}
+.dg-canvas{width:min(100%,calc((100dvh - 150px) * 1.25));aspect-ratio:5/4;margin:0 auto}
+.dg-stage .dg-timer{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:min(60%,420px);opacity:.92;z-index:2}
+.dg-no-timer{background:#fff8}
+.dg-no-timer span{font-size:14px}
+.dg-side .dg-tools{flex-direction:column;align-items:stretch;gap:8px}
+.dg-side .dg-colors{flex-wrap:wrap;justify-content:center}
+.dg-side .dg-widths{justify-content:center}
+.dg-side .dg-word{padding:8px 10px}
+.dg-side .dg-word-pic{font-size:46px}
+.dg-side .dg-word strong{font-size:28px}
+@media (max-width:1100px){.dg-game{grid-template-columns:minmax(0,1fr) 280px}}
+@media (max-width:800px){.dg-game{grid-template-columns:1fr}}
+.gr-shell:has(.gr-practice-note) .dg-canvas,.eoc-app:has(.gr-practice-note) .dg-canvas{width:min(100%,calc((100dvh - 200px) * 1.25))}
