@@ -13,6 +13,8 @@ export type FamilySync = {
   mode: 'online' | 'practice'
   now(): number
   watch<T>(path: string, cb: (value: T | null) => void): Unsub
+  /** Read once (no live updates). */
+  read<T>(path: string): Promise<T | null>
   /** Only the newest `count` children (for chat). */
   watchLast<T>(path: string, count: number, cb: (value: Record<string, T> | null) => void): Unsub
   set(path: string, value: unknown): Promise<void>
@@ -91,6 +93,7 @@ export function createPracticeSync(): FamilySync {
     mode: 'practice',
     now: () => Date.now(),
     watch: <T,>(path: string, cb: (v: T | null) => void) => watchWith(() => getAt(tree, path) as T | null, cb),
+    read: async <T,>(path: string) => {tree = read(); return getAt(tree, path) as T | null},
     watchLast: <T,>(path: string, count: number, cb: (v: Record<string, T> | null) => void) => watchWith(() => {
       const all = getAt(tree, path) as Record<string, T> | null
       if (!all) return null
@@ -132,6 +135,7 @@ async function createFirebaseSync(config: Record<string, string>): Promise<Famil
     mode: 'online',
     now,
     watch: <T,>(path: string, cb: (v: T | null) => void) => db.onValue(ref(path), (s: Snap) => cb((s.val() as T) ?? null)),
+    read: async <T,>(path: string) => ((await db.get(ref(path))) as Snap).val() as T | null,
     watchLast: <T,>(path: string, count: number, cb: (v: Record<string, T> | null) => void) =>
       db.onValue(db.query(ref(path), db.orderByKey(), db.limitToLast(count)), (s: Snap) => cb((s.val() as Record<string, T>) ?? null)),
     set: (path, value) => db.set(ref(path), value),

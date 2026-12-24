@@ -126,3 +126,16 @@ assert.deepEqual(pts.right, ['allie']); assert.deepEqual(pts.points, {allie: 1, 
 assert.deepEqual(D.drawPoints(ds, {emy: {choice: 'x', at: 1}}).points, {})
 assert.equal(D.nextDrawer(['wyatt', 'emy', 'allie'], 'wyatt', new Set(['wyatt', 'allie'])), 'allie')
 console.log('family game room ok')
+
+// Cleanup: old chat (7 days), finished rooms (12 hours after the last move) and left-behind presence (1 day), with 10 minutes to spare.
+{
+  const {staleData, CHAT_KEEP_MS, ROOM_KEEP_MS, PRESENCE_KEEP_MS, CLEANUP_SLACK_MS} = await import('../src/lib/family-game-room.ts')
+  const t = 10_000_000_000, extra = CLEANUP_SLACK_MS + 1
+  const stale = staleData({
+    chat: {old: {at: t - CHAT_KEEP_MS - extra}, edge: {at: t - CHAT_KEEP_MS - 1}, fresh: {at: t - 1000}, broken: null},
+    rooms: {'ispy-a-b': {state: {at: t - ROOM_KEEP_MS - extra}}, 'draw-a-b': {state: {at: t - 60_000}}, 'match-a-b': {}},
+    presence: {gone: {at: t - PRESENCE_KEEP_MS - extra}, here: {at: t}},
+  }, t)
+  assert.deepEqual(stale, {'chat/old': null, 'rooms/ispy-a-b': null, 'presence/gone': null})
+  assert.deepEqual(staleData({}, t), {})
+}

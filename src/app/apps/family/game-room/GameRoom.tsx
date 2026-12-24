@@ -4,7 +4,7 @@ import {useEffect, useMemo, useRef, useState} from 'react'
 import {connectFamilySync, type FamilySync} from '@/lib/family-game-room-sync'
 import {
   players, playerById, initials, onlinePlayers, HEARTBEAT_MS, cleanChat, waitersFor, waitingIds, startIsFree, startIsForMe, newGuestId,
-  firstState, newRoomId, type Player, type PresenceMap, type Presence, type ChatMessage, type GameStart,
+  firstState, newRoomId, staleData, CLEANUP_EVERY_MS, type Player, type PresenceMap, type Presence, type ChatMessage, type GameStart,
 } from '@/lib/family-game-room'
 import {IspyTogether, IspySolo} from './Ispy'
 import {MatchTogether, MatchSolo} from './Match'
@@ -112,6 +112,8 @@ function Room({me}: {me: string}) {
     return () => clearInterval(t)
   }, [sync, me, here])
 
+  useEffect(() => {if (sync) void cleanUpOldData(sync)}, [sync])
+
   if (error) return <p className="eoc-error">Couldn&apos;t connect to the game room ({error}). Check the internet and reload.</p>
   if (!sync) return <p className="eoc-muted">Connecting…</p>
   const back = () => setView({kind: 'lobby'})
@@ -126,6 +128,21 @@ function Room({me}: {me: string}) {
     {view.kind === 'solo' && view.game === 'match' && <MatchSolo sync={sync} me={me} onLeave={back} />}
     {view.kind === 'solo' && view.game === 'draw' && <DrawSolo sync={sync} me={me} onLeave={back} />}
   </>
+}
+
+/** Delete old chat, finished game rooms and left-behind presence (at most once an hour per device; failures are ignored). */
+async function cleanUpOldData(sync: FamilySync) {
+  const KEY = 'macintodd.family-game-room.cleanup'
+  try {
+    const last = Number(localStorage.getItem(KEY)) || 0
+    if (Date.now() - last < CLEANUP_EVERY_MS) return
+    localStorage.setItem(KEY, String(Date.now()))
+  } catch {}
+  try {
+    const [chat, rooms, presence] = await Promise.all([sync.read<Record<string, ChatMessage>>('chat'), sync.read<Record<string, {state?: {at?: number}}>>('rooms'), sync.read<PresenceMap>('presence')])
+    const stale = staleData({chat, rooms, presence}, sync.now())
+    if (Object.keys(stale).length) await sync.update(stale)
+  } catch {}
 }
 
 const whereText = (p: Presence) => p.where === 'waiting' ? `Waiting to play ${games.find(g => g.id === p.game)?.name ?? 'a game'}` : p.where === 'playing' ? (p.room ? 'Playing a game' : 'Playing solo') : 'In the lobby'

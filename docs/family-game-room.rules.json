@@ -4,18 +4,54 @@
       ".read": "auth != null",
       "presence": {
         "$player": {
-          ".write": "auth != null",
-          ".validate": "newData.hasChildren(['at', 'where'])"
+          ".write": "auth != null && $player.length <= 40",
+          ".validate": "newData.hasChildren(['at', 'where']) && newData.child('at').isNumber()"
         }
       },
       "chat": {
         "$message": {
-          ".write": "auth != null && !data.exists()",
-          ".validate": "newData.hasChildren(['from', 'text', 'at']) && newData.child('text').isString() && newData.child('text').val().length <= 200"
+          ".write": "auth != null && (!data.exists() || (!newData.exists() && data.child('at').val() < now - 604800000))",
+          ".validate": "newData.hasChildren(['from', 'text', 'at']) && newData.child('from').isString() && newData.child('from').val().length <= 40 && newData.child('text').isString() && newData.child('text').val().length <= 200 && newData.child('at').isNumber() && newData.child('at').val() <= now + 300000",
+          "$other": {".validate": "$other === 'from' || $other === 'text' || $other === 'at'"}
         }
       },
-      "games": {".write": "auth != null"},
-      "rooms": {".write": "auth != null"},
+      "games": {
+        "$game": {
+          "start": {
+            ".write": "auth != null && $game.matches(/^[a-z]{1,20}$/)",
+            ".validate": "newData.hasChildren(['room', 'players', 'at']) && newData.child('room').isString() && newData.child('room').val().length <= 60 && newData.child('at').isNumber()",
+            "players": {"$i": {".validate": "newData.isString() && newData.val().length <= 40"}},
+            "$other": {".validate": "$other === 'room' || $other === 'players' || $other === 'at'"}
+          }
+        }
+      },
+      "rooms": {
+        "$room": {
+          ".write": "auth != null && $room.matches(/^[a-z]{1,20}-[0-9a-z]{1,12}-[0-9a-z]{0,8}$/) && (newData.exists() || data.child('state/at').val() < now - 43200000)",
+          ".validate": "newData.hasChildren(['game', 'roster', 'state'])",
+          "game": {".validate": "newData.isString() && newData.val().length <= 20"},
+          "roster": {"$i": {".validate": "newData.isString() && newData.val().length <= 40"}},
+          "state": {".validate": "newData.hasChildren() && newData.child('at').isNumber()"},
+          "scores": {"$player": {".validate": "newData.isNumber()"}},
+          "rounds": {
+            "$round": {
+              "strokes": {
+                "$stroke": {
+                  ".validate": "newData.hasChildren() && (!newData.child('c').exists() || (newData.child('c').isString() && newData.child('c').val().length <= 30)) && (!newData.child('w').exists() || newData.child('w').isNumber())"
+                }
+              },
+              "guesses": {"$guess": {".validate": "newData.hasChildren()"}},
+              "questions": {
+                "$question": {
+                  ".validate": "newData.hasChildren(['by', 'at']) && (!newData.child('text').exists() || (newData.child('text').isString() && newData.child('text').val().length <= 200))"
+                }
+              },
+              "$other": {".validate": false}
+            }
+          },
+          "$other": {".validate": false}
+        }
+      },
       "scores": {
         "$player": {
           "$field": {

@@ -1,3 +1,9 @@
+## Family Game Room cleanup and tighter rules · December 24, 2026
+
+- Teacher asked to fix the two gaps listed in READ-THIS-FIRST: old chat never deleted, and loose `games`/`rooms` rules. The Game Room now deletes old chat (7 days), finished rooms (12 h after last move) and left-behind presence (1 day) when someone visits (once an hour per device). `docs/family-game-room.rules.json` tightened (details in docs/family-game-room.md); READ-THIS-FIRST section 7 updated.
+- Validation: typecheck, eslint on changed files, test-family-game-room (new staleData checks), production build, Playwright practice-mode cleanup check, Firebase emulator rules test (35 checks).
+- Deployment: rules NOT yet deployed to macintodd-family; teacher deploys from the Mac mini.
+
 ## Family Game Room round 3: guests, how-to-play, draw timer · December 22, 2026
 
 - Guest players: a Guest button gives a color + weather name (e.g. "Coral Tornado"). The name is encoded in the id (`guest-<color>-<weather>-<rand>`), so every device can show it with no new database data or rule changes (`guestFromId` in `src/lib/family-game-room.ts`).

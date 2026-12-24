@@ -32,3 +32,10 @@ A just-for-fun game room for the family (not a classroom widget). December 21, 2
 - **Waiting screen:** no countdown. Buttons: Start with N players (shows when someone else is waiting), Play solo, Lobby.
 - **How to play:** a short big-letter screen (also read aloud) before each game.
 - **Draw & Guess:** the first player picks a 1 minute, 2 minute, or no timer on the how-to-play screen. With no timer, the round ends when everyone guesses or the drawer taps "Done? Show everyone the answer." The drawing area fills the space left of the side panel; colors and Clear are in the side panel.
+
+## Cleanup and tighter rules (December 24, 2026)
+
+- **Automatic cleanup:** when someone enters the Game Room (at most once an hour per device), `cleanUpOldData` in `GameRoom.tsx` reads chat, rooms and presence and deletes chat older than 7 days, rooms 12 hours after their last move (`state.at`) and presence older than 1 day (`staleData` in `src/lib/family-game-room.ts`, 10 minutes of slack so clock differences never break a delete). Failures are ignored. New sync method `read(path)`.
+- **Rules** (`docs/family-game-room.rules.json`): chat can't be edited, needs `from`/`text`/`at` only (no extra fields, time no more than 5 minutes ahead), and can be deleted only after 7 days. `games/{game}/start` needs `room`, `players`, `at`. `rooms/{id}` must match the room-id pattern, needs `game`/`roster`/`state` (state has `at`), allows only `scores` and `rounds/{n}/strokes|guesses|questions` besides, and can be deleted only 12 hours after `state.at`. Presence needs a numeric `at`.
+- Checked with the Firebase Realtime Database emulator: 35 allow/deny checks covering every write the three games make (scratch test, not committed). Practice-mode Playwright check: old chat and an old room were removed, recent ones kept.
+- **Deploy:** the new rules must be deployed to `macintodd-family` (see "Online play" above). The page and the rules can go live in either order: until the rules are deployed, the cleanup is simply refused and nothing else changes.
