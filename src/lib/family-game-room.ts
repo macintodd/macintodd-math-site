@@ -97,6 +97,28 @@ export type ChatMessage = {from: string; text: string; at: number}
 export const CHAT_MAX = 200
 export const cleanChat = (text: string) => text.replace(/\s+/g, ' ').trim().slice(0, CHAT_MAX)
 
+// ---------- Cleanup (old data is deleted so the family database stays small) ----------
+// The database rules (docs/family-game-room.rules.json) allow deleting only data at least this old.
+// The page waits a little longer than the rules so a small clock difference never makes a delete fail.
+export const CHAT_KEEP_MS = 7 * 24 * 60 * 60_000 // chat messages: 7 days
+export const ROOM_KEEP_MS = 12 * 60 * 60_000 // game rooms: 12 hours after their last move
+export const PRESENCE_KEEP_MS = 24 * 60 * 60_000 // "who's online" entries left behind: 1 day
+export const CLEANUP_SLACK_MS = 10 * 60_000
+export const CLEANUP_EVERY_MS = 60 * 60_000 // each device checks at most once an hour
+type Dated = {at?: unknown} | null | undefined
+const olderThan = (at: unknown, keep: number, now: number) => typeof at === 'number' && at < now - keep - CLEANUP_SLACK_MS
+/** Paths (relative to familyGameRoom/) to delete, as one {path: null} update. */
+export function staleData(
+  data: {chat?: Record<string, Dated> | null; rooms?: Record<string, {state?: Dated} | null> | null; presence?: Record<string, Dated> | null},
+  now: number,
+): Record<string, null> {
+  const out: Record<string, null> = {}
+  for (const [key, m] of Object.entries(data.chat ?? {})) if (olderThan(m?.at, CHAT_KEEP_MS, now)) out[`chat/${key}`] = null
+  for (const [id, r] of Object.entries(data.rooms ?? {})) if (olderThan(r?.state?.at, ROOM_KEEP_MS, now)) out[`rooms/${id}`] = null
+  for (const [id, p] of Object.entries(data.presence ?? {})) if (olderThan(p?.at, PRESENCE_KEEP_MS, now)) out[`presence/${id}`] = null
+  return out
+}
+
 // ---------- I Spy: what is on the zoo map ----------
 export type Tag =
   | 'brown' | 'gray' | 'black-white' | 'orange' | 'yellow' | 'green' | 'pink' | 'white' | 'red' | 'blue'
