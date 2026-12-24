@@ -13,9 +13,10 @@ The same repository also runs the teacher's Algebra 2, AP Precalculus and ACT cl
 - **Where the code goes:** `src/app/apps/family/<widget-name>/`. The web address is `https://www.macintodd.net/apps/family/<widget-name>`.
 - **Do not** add family widgets to the classroom Practice Apps directory (`src/content/practice-apps.ts`), lesson pages, course pages or `src/content/lessons.ts`. A family hub page can be added later if the teacher asks for one.
 - **Do not change** classroom widgets, shared classroom files or their rules to suit a family widget. If a shared file needs a change, copy the piece you need into the family folder instead, or ask the teacher first.
-- **Ignore** the Algebra 2 / ACT / Precalc rules in `AGENTS.md` (names and class hour on entry screens, five-star reflections, scorecards, go words, Spanish mode, catalog rules). They are for students in class. Family widgets have no names, no grades and no reflections unless the teacher asks.
+- **Ignore** the Algebra 2 / ACT / Precalc rules in `AGENTS.md` (names and class hour on entry screens, five-star reflections, scorecards, go words, Spanish mode, catalog rules). They are for students in class. Family widgets have no grades and no reflections, and use first names or nicknames only (multiplayer), unless the teacher asks.
 - **The rules that still apply:** keep it private (section 6), test before publishing (section 3), and publish only when the teacher says so (section 2).
-- **Model to copy:** Tap & Add (`/apps/beta/tap-add`, files in `src/app/apps/beta/tap-add/`, notes in `docs/tap-add.md`). It was built before this guide existed, so it lives in the beta folder. Leave it where it is unless the teacher asks to move it to `/apps/family/`.
+- **Multiplayer model:** the Family Game Room (`/apps/family/game-room`). See section 7.
+- **Single-player model:** Tap & Add (`/apps/beta/tap-add`, files in `src/app/apps/beta/tap-add/`, notes in `docs/tap-add.md`). It was built before this guide existed, so it lives in the beta folder. Leave it where it is unless the teacher asks to move it to `/apps/family/`.
 
 ## 2. GitHub workflow (how a change goes live)
 
@@ -80,25 +81,53 @@ Design habits the teacher likes (from Tap & Add and the review widgets):
 
 Full reference for the look, stars and the MathBoard bridge: `docs/webwidget-Design-Guidelines.md` (written for classroom widgets; use the design and bridge sections, skip the scoring and catalog rules).
 
-## 6. Privacy and data (Firebase / Firestore)
+## 6. Privacy and data
 
-**Default for family widgets: no server at all.** Save progress only on the device with `local-progress`. No names, no photos, no cookies with personal data, nothing uploaded.
+**Single-player games:** no server. Save progress only on the device with `local-progress`. No full names, no photos, no cookies with personal data, nothing uploaded.
 
-If the teacher asks for something that needs a server (for example a family leaderboard), stop and plan it with the teacher first. Here is what exists today:
+**Multiplayer games:** a server is allowed when a game needs one (see section 7). Even then, keep it light: send only what the game needs, use first names or nicknames, and nothing else about the child.
+
+Firebase projects (keep them apart):
 
 | Firebase project | Kind | Used for | Rules file |
 |---|---|---|---|
+| **`macintodd-family`** | Realtime Database (free Spark plan) | **Family games only** (Family Game Room) | `docs/family-game-room.rules.json` |
 | `card-clash-ccb27` | Realtime Database | Classroom leaderboards, go words, Extra Practice sign-in | `docs/apcalc-survey.rules.json` |
-| `mathboard-b1c16` | Firestore | MathBoard app and browser reporting (`docs/mathboard-browser-report.md`) | In the MathBoard repo (`firebase/firestore.rules`) |
+| `mathboard-b1c16` | Firestore | MathBoard app and browser reporting | In the MathBoard repo (`firebase/firestore.rules`) |
 
-- Both hold **classroom data**. Family data should not go into them without the teacher's OK; a separate path with its own rules (or a separate Firebase project) is the safer plan.
-- Firebase web settings in the code (API key, project id) are public by design. Security comes from the **rules**, so any new data needs rules written and reviewed.
-- Rules are deployed from the teacher's **Mac mini** with `npx firebase-tools` (the plain `firebase` command is not installed there). Compare the live rules with the repo's copy before deploying. A cloud session can't deploy rules; it has to ask the teacher or use a session on the Mac.
-- Don't use any Firebase script source or SDK version other than the ones already in `src/lib/` (for example `src/lib/a2-lesson-board.ts`).
+- **Family data goes only in `macintodd-family`.** Never put family games in the two classroom projects, and never put student data in the family project.
+- Firebase web settings in the code (API key, project id) are public by design. Security comes from the **rules**, so any new data path needs rules written and reviewed.
+- Rules are deployed from the teacher's **Mac mini** with `npx firebase-tools` (the plain `firebase` command is not installed there). For the family project: edit `docs/family-game-room.rules.json`, copy it to `All AI work/family-game-room-firebase/database.rules.json` on the Mac mini, then run `npx firebase-tools deploy --only database --project macintodd-family`. A cloud AI session can't deploy rules. It has to ask the teacher or use a session running on the Mac.
+- Load Firebase the same way the existing code does (`src/lib/family-game-room-sync.ts`); don't add a different SDK version.
 
-## 7. Where to look for more
+## 7. Online multiplayer
 
-- `docs/tap-add.md`: the closest example of a kids' widget.
+**When it's allowed:** any family game that is more fun with others (turns, races, drawing for each other) may be online multiplayer. Every multiplayer game should also have a **solo or practice mode** so it works when nobody else is online.
+
+**What already exists (reuse it):** the **Family Game Room** at `/apps/family/game-room` (notes: `docs/family-game-room.md`). It has name picking, guests, who's online, family chat, a waiting screen, and three multiplayer games (I Spy at the Zoo, Memory Match, Draw & Guess). New multiplayer games should normally be **added to the Game Room** rather than built from scratch.
+
+- Live data: `src/lib/family-game-room-sync.ts`. **Online** mode uses the `macintodd-family` Realtime Database. **Practice** mode (`?practice=1`) keeps everything in the browser and links tabs on one device, which is handy for testing without the internet.
+- Pure game logic goes in its own file (`src/lib/family-<game>.ts`, like `family-match.ts` and `family-draw.ts`) with a test script, so the rules of the game can be checked without a network.
+- Firebase config: `src/lib/family-game-room-config.ts`. Visitors sign in anonymously (no passwords, the teacher's choice).
+
+**Which service:**
+
+- **Firebase Realtime Database (use this by default).** It's already set up, free at family scale, handles "who's online" and disconnects, and keeps lifetime scores.
+- **Ably** is not set up anywhere in this repo. It's a live-messaging service that suits very fast games (many moves per second). Only consider it if Firebase proves too slow for a specific game, and ask the teacher first, because it needs a new account and an API key that must be kept off the public page.
+
+**Safety rules for multiplayer:**
+
+- **Names:** first names, family nicknames or the built-in guest names (color + weather word) only. No last names, ages, schools, photos or locations.
+- **Who can join:** the Game Room is one shared family room, and anyone with the link can pick a name (the teacher accepted this). If a game is ever shared beyond the family, add **game rooms joined by a short code** instead of one open room, and ask the teacher first.
+- **Chat:** keep it short (200 characters) and family-only, as it is now. Don't add private messages, picture uploads or links.
+- **Clean up old data:** a game should delete its room or game data when it ends or everyone leaves (use `removeOnDisconnect` for presence). Not done yet: old chat messages are never deleted (the lobby only shows the last 60). A cleanup step would be good to add.
+- **Rules:** every new path under `familyGameRoom/` needs a rule. Today `games` and `rooms` accept any write from a signed-in visitor. Tightening them (allowed fields and sizes, as `chat` and `scores` already have) is a good improvement.
+- **Test** with two browser tabs in practice mode, then with two real devices on the live site after publishing.
+
+## 8. Where to look for more
+
+- `docs/family-game-room.md`: the multiplayer Family Game Room (names, lobby, sync, Firebase setup).
+- `docs/tap-add.md`: the closest example of a single-player kids' widget.
 - `docs/webwidget-Design-Guidelines.md`: design and MathBoard bridge reference.
 - `docs/ai-handoff.md`: the running work log (newest at the top). Long; search it rather than reading it all.
 - `README.md`: basic setup and test commands.
