@@ -19,3 +19,11 @@ Answers sit under the question. Right tabs: real Desmos / Scratch paper / Save (
 Tests: `node --experimental-strip-types scripts/test-preact-five.mjs` verifies 20,000 legacy and 18,000 expanded variants independently, including all 29 modes, graph slopes/ticks, probabilities, inequality truth sets, expression order and input/output sets. Additional large-seed checks ran locally. `scripts/test-preact-five-browser.cjs` accepts BASE_URL, PLAYWRIGHT_MODULE, TYPESCRIPT_MODULE, PLAYWRIGHT_BROWSERS_PATH. Covers a deliberate miss/replacement, free navigation preserving checked state, committed scratch strokes, actual Desmos load, stop/verified resume, all five gold streaks, reflected report, Spanish and phone width. Its generator transpile must target ES2022 so Set spreads behave like the application; an earlier default-ES5 test harness failure was not an app generator failure.
 
 Expanded browser sweep: set EXPANDED_BANK_TEST=1 to check all additional mode cycles and reject KaTeX rendering errors. `scripts/test-preact-five-migration.cjs` verifies a pre-update checked question/streak stays intact and its next version switches to bank 2.
+
+## Coaching redesign · December 28, 2026 (Phase 1)
+
+- Explain tab opens after every check (correct or missed): verdict, answer, steps, orange marks on the graph, "See it in Desmos" for skills 3–4. No hints before answering.
+- Next question / Next skill (warning before gold). Shot rules: gold = 45 s, optional +5 (+run bonus) for up to 3 more correct, max 75 s, miss keeps time, Shoot now any time. "Now shooting" pop-over, 3-2-1-GO, flashing last 10 s, first-time tutorial + How to shoot button.
+- Report: Get grade report → Get completion report; Complete Reflection / Return to Practice; color-coded "I can …" affirmations replace the skill-confidence stars (difficulty stays).
+- Files: `Coach.tsx`, `coach.css`, `src/lib/preact-five-explain.ts`, `act-review/hoop45.tsx`. Tests: `scripts/test-preact-five-coach.mjs`, `scripts/test-preact-five-browser.cjs`.
+

@@ -92,6 +92,74 @@ Time (minutes)\tTiempo (minutos)
 Five question types: distance–time graphs, probability, inequalities, exponential evaluation and graphical domain.\tCinco tipos: gráficas de distancia y tiempo, probabilidad, desigualdades, evaluación exponencial y dominio gráfico.
 Each skill has its own three-correct streak: black at one, blue at two, gold at three. Misses reset only that skill’s current streak; earned gold stays.\tCada habilidad tiene su racha: negra con una correcta, azul con dos y dorada con tres. Los errores reinician solo esa racha; el oro ganado se conserva.
 New versions after misses, free navigation, worked feedback, scratch paper, real Desmos and seven-day local resume.\tVersiones nuevas tras errores, navegación libre, explicaciones, papel de trabajo, Desmos real y guardado local de siete días.
+1 in a row. Keep going!	1 seguida. ¡Sigue así!
+2 in a row. One more for gold!	2 seguidas. ¡Una más para el oro!
+3 correct in a row per skill	3 correctas seguidas en cada habilidad
+Add every rise and every drop	Suma cada subida y cada bajada
+Change in distance ÷ change in time	Cambio de distancia ÷ cambio de tiempo
+Check an answer. The explanation shows up here.	Revisa una respuesta. La explicación aparece aquí.
+Complete Reflection	Completar la reflexión
+Each gold star = 45 seconds of Hoop Shot	Cada estrella dorada = 45 segundos de Hoop Shot
+Each of the next questions adds 5 seconds if answered correctly, with a bonus for consecutive correct answers.	Cada una de las siguientes preguntas añade 5 segundos si la contestas bien, con un bono por respuestas correctas seguidas.
+Earn a gold star in each skill	Gana una estrella dorada en cada habilidad
+Earn more time	Gana más tiempo
+Flat segment = not moving	Segmento plano = sin moverse
+GOLD STAR!	¡ESTRELLA DORADA!
+Get 3 in a row correct on any skill…	Logra 3 correctas seguidas en cualquier habilidad…
+Get 3 in a row to earn 45 seconds of shooting	Logra 3 seguidas para ganar 45 segundos de tiros
+Go back	Regresar
+Go up from the time, then across to the distance	Sube desde el tiempo y luego cruza hasta la distancia
+Gold star	Estrella dorada
+Gold star!	¡Estrella dorada!
+Highest point = farthest	Punto más alto = más lejos
+How to shoot	Cómo tirar
+I can evaluate an exponential expression.	Puedo evaluar una expresión exponencial.
+I can find a simple probability.	Puedo encontrar una probabilidad simple.
+I can read and interpret a distance vs. time graph.	Puedo leer e interpretar una gráfica de distancia contra tiempo.
+I can read inputs and outputs from a graph.	Puedo leer entradas y salidas en una gráfica.
+I can solve a linear inequality.	Puedo resolver una desigualdad lineal.
+I’m OK	Estoy bien
+I’m confident	Tengo confianza
+Look at the orange marks on the graph.	Mira las marcas naranjas en la gráfica.
+Look here	Mira aquí
+NOT THIS TIME	ESTA VEZ NO
+Not practiced	Sin practicar
+Now shooting	Ahora tira
+Press Shoot now any time.	Presiona Tira ahora cuando quieras.
+Report actions	Acciones del informe
+Score as many points as possible.	Anota todos los puntos que puedas.
+See it in Desmos	Verlo en Desmos
+Shoot	Tirar
+Shot seconds earned	Segundos de tiro ganados
+Skills I practiced	Habilidades que practiqué
+Skip	Saltar
+Steepest segment = fastest	Segmento más empinado = más rápido
+Struggled	Con dificultad
+Tap the floor to place the ball. Farther out = more points.	Toca el piso para colocar el balón. Más lejos = más puntos.
+Tap where you want the top of the arc.	Toca donde quieres la parte más alta del arco.
+The answer is	La respuesta es
+Try it: 20 practice seconds	Pruébalo: 20 segundos de práctica
+Up to	Hasta
+Want more time? Each extra correct answer adds 5 seconds, plus a bonus for answers in a row.	¿Quieres más tiempo? Cada respuesta correcta extra añade 5 segundos, más un bono por respuestas seguidas.
+You have only	Solo tienes
+You need 3 in a row for shooting time.	Necesitas 3 seguidas para ganar tiempo de tiros.
+in a row.	seguidas.
+ones you want	los que quieres
+seconds of shooting time is locked in.	segundos de tiros asegurados.
+seconds!	segundos más
+…and earn 45 seconds to score as many points as you can!	…¡y gana 45 segundos para anotar todos los puntos que puedas!
+Missed. See Explain →	Fallaste. Mira Explicar →
+Explain	Explicar
+Tap one color for every skill. Then rate the practice.	Toca un color para cada habilidad. Luego califica la práctica.
+Tap a color for every skill and rate the practice first.	Primero toca un color para cada habilidad y califica la práctica.
+Why it works	Por qué funciona
+How to find it	Cómo encontrarla
+Type this into Desmos:	Escribe esto en Desmos:
+Get completion report	Obtener informe de finalización
+Outputs = the y-values (read across)	Salidas = los valores de y (lee hacia el lado)
+Inputs = the x-values (read down)	Entradas = los valores de x (lee hacia abajo)
+Type the inequality into Desmos. The shaded side is the answer. The edge is the boundary number.	Escribe la desigualdad en Desmos. El lado sombreado es la respuesta. El borde es el número límite.
+Type the function on line 1. Type the input on line 2. Desmos shows the answer.	Escribe la función en la línea 1. Escribe la entrada en la línea 2. Desmos muestra la respuesta.
 `
 export function preactTemplate(text:string):string|null{
  let m=text.match(/^The distance stays at (\d+) metres from (\d+) to (\d+) minutes\.$/);if(m)return `La distancia permanece en ${m[1]} metros desde el minuto ${m[2]} hasta el ${m[3]}.`
