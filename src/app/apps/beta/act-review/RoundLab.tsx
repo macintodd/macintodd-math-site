@@ -13,7 +13,7 @@ import {Basketball,BlueStar,GoldStar} from './ActMarks'
 import HoopShotPanel,{gameTabIcon,type HoopShotHandle,type HoopShotRoundEnd} from './HoopShotPanel'
 import {HoopCard,bankLabel,hoopAfterCheck,hoopSeconds,normalizeHoop,type HoopLive,type HoopRound} from './hoop'
 import {useActBridge,incomingState} from './bridge'
-import {CameraButton,TeacherBar,useTeacher} from './TeacherTools'
+import {CameraButton,TeacherBar,TeacherSignIn,useTeacher} from './TeacherTools'
 import Calculator from '../preact-five/Calculator'
 import type {RoundConfig} from '@/lib/preact-rounds'
 /** PreACT March Madness rounds 3+ (Skills 11–15, 16–20, ...): one engine with the exact look, rules, Hoop Shot time,
@@ -139,7 +139,7 @@ return function RoundLab(){
   {notice&&<p className="act-notice" role="alert">{show(notice)}</p>}{confirm&&<LocalResumeConfirm kind={confirm} identity={saved?.identity??s.identity} onNo={()=>setConfirm(null)} onYes={confirm==='stop'?stop:resume}/>}
   <dialog ref={dialog} className="act-dialog" onCancel={e=>{e.preventDefault();setInfo(false)}}><h2>{show(roundTitle)}</h2><ul>{roundInfo.map(b=><li key={b.label}><b>{show(b.label)}: </b>{show(b.value)}</li>)}</ul><button type="button" className="act-btn" onClick={()=>setInfo(false)}>{show('Close')}</button></dialog>
   {s.scene==='welcome'&&<Link className="act-back" href="/apps/beta">← {show('Beta apps')}</Link>}
-  {s.scene==='welcome'&&!readOnly&&!teacherMode.teacher&&<p className="act-teacher-signin"><button type="button" className="act-link" disabled={teacherMode.busy} onClick={teacherMode.signIn}>{show('Teacher sign-in')}</button>{teacherMode.message&&<span role="alert"> {show(teacherMode.message)}</span>}</p>}
+  {s.scene==='welcome'&&!readOnly&&!teacherMode.teacher&&<TeacherSignIn mode={teacherMode} show={show}/>}
  </main>
 }
 }

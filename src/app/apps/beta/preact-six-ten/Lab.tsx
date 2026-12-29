@@ -14,7 +14,7 @@ import {Basketball,BlueStar,GoldStar} from '../act-review/ActMarks'
 import HoopShotPanel,{gameTabIcon,type HoopShotHandle,type HoopShotRoundEnd} from '../act-review/HoopShotPanel'
 import {HoopCard,bankLabel,hoopAfterCheck,hoopSeconds,normalizeHoop,type HoopLive,type HoopRound} from '../act-review/hoop'
 import {useActBridge,incomingState} from '../act-review/bridge'
-import {CameraButton,TeacherBar,useTeacher} from '../act-review/TeacherTools'
+import {CameraButton,TeacherBar,TeacherSignIn,useTeacher} from '../act-review/TeacherTools'
 import Calculator from '../preact-five/Calculator'
 import Figure,{InequalityGraph,ScatterGraph} from './Figure'
 /** PreACT Practice Lab · Skills 6–10 (Round 2): same March Madness look and rules as Skills 1–5. Device-only; no uploads. */
@@ -136,6 +136,6 @@ export default function Lab(){
   {notice&&<p className="act-notice" role="alert">{show(notice)}</p>}{confirm&&<LocalResumeConfirm kind={confirm} identity={saved?.identity??s.identity} onNo={()=>setConfirm(null)} onYes={confirm==='stop'?stop:resume}/>}
   <dialog ref={dialog} className="act-dialog" onCancel={e=>{e.preventDefault();setInfo(false)}}><h2>{show(preactSixTitle)}</h2><ul>{preactSixInfo.map(b=><li key={b.label}><b>{show(b.label)}: </b>{show(b.value)}</li>)}</ul><button type="button" className="act-btn" onClick={()=>setInfo(false)}>{show('Close')}</button></dialog>
   {s.scene==='welcome'&&<Link className="act-back" href="/apps/beta">← {show('Beta apps')}</Link>}
-  {s.scene==='welcome'&&!readOnly&&!teacherMode.teacher&&<p className="act-teacher-signin"><button type="button" className="act-link" disabled={teacherMode.busy} onClick={teacherMode.signIn}>{show('Teacher sign-in')}</button>{teacherMode.message&&<span role="alert"> {show(teacherMode.message)}</span>}</p>}
+  {s.scene==='welcome'&&!readOnly&&!teacherMode.teacher&&<TeacherSignIn mode={teacherMode} show={show}/>}
  </main>
 }
