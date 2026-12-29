@@ -19,6 +19,9 @@ Section	Sección
 That code is not on the list. Check your card or ask your teacher.	Ese código no está en la lista. Revisa tu tarjeta o pregunta a tu maestro.
 The score server is offline, so scores stay on this device.	El servidor de puntajes no está disponible, así que los puntajes se quedan en este dispositivo.
 Enter the access code from your card.	Escribe el código de acceso de tu tarjeta.
+Enter your first and last name.	Escribe tu nombre y apellido.
+Your name stays on this iPad. It is never sent anywhere.	Tu nombre se queda en este iPad. Nunca se envía a ningún lugar.
+Your scoreboard name	Tu nombre en el marcador
 The scoreboard is offline.	El marcador no está conectado.
 No scores yet. Be the first!	¡Todavía no hay puntajes. Sé el primero!
 Math score = shot seconds earned. Get 3 in a row to earn shooting time.	Puntaje de matemáticas = segundos de tiro ganados. Logra 3 seguidas para ganar tiempo de tiro.
