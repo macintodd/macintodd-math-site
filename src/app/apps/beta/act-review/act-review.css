@@ -322,12 +322,12 @@
 .sb-board{background:rgba(255,255,255,.08);border:2px solid rgba(255,178,30,.6);border-radius:14px;padding:10px 12px}
 .sb-board h4{margin:0 0 8px;font-size:19px;color:#fff;text-transform:uppercase;letter-spacing:.05em}
 .sb-board ol{list-style:none;margin:0;padding:0}
-.sb-board li{display:grid;grid-template-columns:30px 1fr auto auto;grid-template-areas:'rank name hour value' 'rank name detail detail';align-items:center;gap:0 8px;padding:6px 6px;border-radius:8px}
+.sb-board li{display:grid;grid-template-columns:30px 1fr auto;grid-template-areas:'rank name value' 'rank name detail';align-items:center;gap:0 8px;padding:6px 6px;border-radius:8px}
 .sb-board li:nth-child(odd){background:rgba(255,255,255,.06)}
 .sb-board li:first-child .sb-rank{background:#ffb21e;color:#0a1834}
 .sb-rank{grid-area:rank;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.16);font-weight:800}
-.sb-name{grid-area:name;font-weight:700;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sb-hour{grid-area:hour;font-size:12px;opacity:.75}
+/* Code name on two lines ("Cosmic" / "Panda") so it is never cut off (teacher, Dec 29) */
+.sb-name{grid-area:name;display:flex;flex-direction:column;font-weight:700;font-size:17px;line-height:1.15;min-width:0;overflow-wrap:anywhere}
 .sb-value{grid-area:value;font:400 26px/1 'Orbitron','Plus Jakarta Sans',monospace;color:#ffb21e;text-align:right}
 .sb-value small{font-size:12px;margin-left:2px;color:#fff}
 .sb-detail{grid-area:detail;font-size:12px;opacity:.75;text-align:right}
@@ -336,11 +336,13 @@
 .sb-note{margin:10px 0 0;font-size:13px;opacity:.8}
 /* Student access code (Dec 29 2026) */
 .code-signin{display:grid;gap:6px;margin:6px 0 10px}
-.code-signin label{font-weight:900;font-size:1.25rem;color:#0F3460}
-.code-signin input{font:900 2rem ui-monospace,Menlo,monospace;letter-spacing:.25em;text-transform:uppercase;width:12ch;max-width:100%;padding:8px 12px;border:3px solid #2a6fdb;border-radius:12px;color:#0F3460;background:#fff}
+.code-signin>label{font-weight:900;font-size:1.25rem;color:#0F3460}
+.code-signin #act-code{font:900 2rem ui-monospace,Menlo,monospace;letter-spacing:.25em;text-transform:uppercase;width:12ch;max-width:100%;padding:8px 12px;border:3px solid #2a6fdb;border-radius:12px;color:#0F3460;background:#fff}
 .code-status{margin:0;font-size:1.15rem;font-weight:700;color:#5b6b85}
 .code-status b{color:#0F3460;font-size:1.3rem}
 .code-ok{color:#0F3460}
 .code-ok b{background:#ffe9a8;padding:2px 8px;border-radius:8px}
 .code-unknown{color:#a3122a}
 .code-offline{color:#8a5300}
+.code-names{margin:0}
+.code-private{margin:0 0 6px;font-weight:700;color:#0F3460}

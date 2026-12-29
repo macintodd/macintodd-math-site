@@ -31,6 +31,9 @@ export function usePreactBoard(widget:string,me:MyScore|null,session:number,off=
  return {entries,status}
 }
 
+/** "Cosmic Panda" → ["Cosmic", "Panda"]: first word on line 1, the rest on line 2. */
+const nameLines=(name:string)=>{const i=name.indexOf(' ');return i<0?[name]:[name.slice(0,i),name.slice(i+1)]}
+
 export function Scoreboard({entries,status,mine,show,title}:{entries:Record<string,PreactBoardEntry>;status:'connecting'|'live'|'offline';mine?:{name:string;hour:string};show:(s:string)=>ReactNode;title?:ReactNode}){
  const [range,setRange]=useState<'today'|'all'>('today')
  const [today]=useState(()=>boardDay(Date.now()))
@@ -38,7 +41,7 @@ export function Scoreboard({entries,status,mine,show,title}:{entries:Record<stri
  const math=boardRows(entries,'math',opts),shots=boardRows(entries,'shooting',opts)
  const board=(heading:string,unit:string,detail:string,rows:typeof math)=><div className="sb-board">
   <h4>{show(heading)}</h4>
-  {rows.length?<ol>{rows.map((r,i)=><li key={r.key} className={r.mine?'sb-mine':''}><span className="sb-rank">{i+1}</span><span className="sb-name" data-no-translate>{r.name}</span><span className="sb-hour" data-no-translate>{r.hour?`${show('Sec')} ${r.hour}`:''}</span><b className="sb-value" data-no-translate>{r.value}<small>{unit}</small></b><span className="sb-detail" data-no-translate>{r.detail} {show(detail)}</span></li>)}</ol>
+  {rows.length?<ol>{rows.map((r,i)=><li key={r.key} className={r.mine?'sb-mine':''}><span className="sb-rank">{i+1}</span><span className="sb-name" data-no-translate>{nameLines(r.name).map((w,k)=><span key={k}>{w}</span>)}</span><b className="sb-value" data-no-translate>{r.value}<small>{unit}</small></b><span className="sb-detail" data-no-translate>{r.detail} {show(detail)}</span></li>)}</ol>
    :<p className="sb-empty">{status==='offline'?show('The scoreboard is offline.'):status==='connecting'?show('Loading…'):show('No scores yet. Be the first!')}</p>}
  </div>
  return <section className="sb" aria-label="Scoreboard">
