@@ -41,3 +41,6 @@ h2.acttest-prompt{letter-spacing:0}
 .acttest-screen .acttest-dialog{margin:auto}
 .acttest-correct .acttest-choice:disabled,.pro-missed .acttest-choice:disabled{opacity:1}
 .pro-next-here{position:sticky;bottom:-28px;width:100%;margin-top:14px}
+/* Module 3: the graph in the question */
+.pro-graph{display:block;width:100%;max-width:300px;height:auto}
+.acttest-card .act-figure{justify-content:flex-start}

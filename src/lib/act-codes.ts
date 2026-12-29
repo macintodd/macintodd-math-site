@@ -49,7 +49,7 @@ export function codeSummary(codes:Record<string,StudentCode>){
 /** Per-code report scores saved by the widgets: progress/<CODE>/<widget>/<session> (see preact-board.ts saveProgress). */
 export type ProgressSession={gold:number;of:number;correct:number;seconds:number;points:number;made:number;day:string;updatedAt:number}
 export type ProgressTree=Record<string,Record<string,Record<string,ProgressSession>>>
-export const reportWidgets:{id:string;label:string}[]=[{id:'p5',label:'PreACT 1–5'},{id:'p6',label:'PreACT 6–10'},{id:'p11',label:'PreACT 11–15'},{id:'p16',label:'PreACT 16–20'},{id:'p21',label:'PreACT 21–25'},{id:'p26',label:'PreACT 26–30'},{id:'p31',label:'PreACT 31–36'},{id:'pro1',label:'ACT Pro 1 Number & Quantity'},{id:'pro2',label:'ACT Pro 2 Algebra'}]
+export const reportWidgets:{id:string;label:string}[]=[{id:'p5',label:'PreACT 1–5'},{id:'p6',label:'PreACT 6–10'},{id:'p11',label:'PreACT 11–15'},{id:'p16',label:'PreACT 16–20'},{id:'p21',label:'PreACT 21–25'},{id:'p26',label:'PreACT 26–30'},{id:'p31',label:'PreACT 31–36'},{id:'pro1',label:'ACT Pro 1 Number & Quantity'},{id:'pro2',label:'ACT Pro 2 Algebra'},{id:'pro3',label:'ACT Pro 3 Functions'}]
 const csvCell=(v:string|number)=>{const t=String(v);return /[",\n]/.test(t)?`"${t.replace(/"/g,'""')}"`:t}
 /** Scores file for the sheet's "Import scores" menu. One row per code (every code on the list, even with no work yet);
  *  for each widget anyone has used: best gold stars, correct answers over all sessions, best shot seconds, best Hoop Shot

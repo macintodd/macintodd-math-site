@@ -1,26 +1,12 @@
 // ACT Pro Lab · Algebra: every generated answer is recomputed from the printed question, not from q.data.
 import assert from 'node:assert/strict'
 import katex from 'katex'
+import {calc} from './tex-calc.mjs'
 import {spanishText} from '../src/lib/beta-spanish.ts'
 import {proAlgebraQuestion as Q,proAlgebraDesmos,proAlgebraSkills,proAlgebraInfo,proAlgebraSkill,proAlgebraTitle} from '../src/lib/act-pro-algebra.ts'
 import {roundCoach} from '../src/lib/preact-rounds-coach.ts'
 assert.equal(proAlgebraSkills.length,5);assert.equal(roundCoach['act-pro-algebra'].length,5)
 const near=(a,b)=>Math.abs(a-b)<=1e-9*Math.max(1,Math.abs(a),Math.abs(b))
-/** Small TeX calculator: + − × ÷, powers, fractions, roots, |…|, implied multiplication. -x^2 means -(x^2). */
-function parse(tex){
- const t=tex.replace(/\\left|\\right|\\ /g,'').match(/\\[a-z]+|\\%|\d+(?:\.\d+)?|[a-zA-Z]|[-+*(){}^|]/g)??[];let i=0
- const eat=c=>{assert.equal(t[i],c,`${tex} at ${i}`);i++},inside=(open,close)=>{eat(open);const v=sum();eat(close);return v}
- const atom=()=>{const c=t[i]
-  if(c==='(')return inside('(',')');if(c==='{')return inside('{','}');if(c==='|'){const v=inside('|','|');return o=>Math.abs(v(o))}
-  i++;if(c==='\\frac'){const a=atom(),b=atom();return o=>a(o)/b(o)}if(c==='\\sqrt'){const a=atom();return o=>Math.sqrt(a(o))}
-  if(/^\d/.test(c??'')){const n=Number(c);return ()=>n}assert(/^[a-zA-Z]$/.test(c??''),`${tex}: ${c}`);return o=>{assert(c in o,`${c} in ${tex}`);return o[c]}}
- const power=()=>{let a=atom();if(t[i]==='^'){i++;const b=atom(),a0=a;a=o=>a0(o)**b(o)}while(t[i]==='\\%'){i++;const a0=a;a=o=>a0(o)/100}return a}
- const signed=()=>{if(t[i]==='-'){i++;const a=signed();return o=>-a(o)}return power()}
- const product=()=>{let a=signed();for(;;){const c=t[i],a0=a;if(c==='\\cdot'||c==='*'){i++;const b=signed();a=o=>a0(o)*b(o)}else if(c==='\\div'){i++;const b=signed();a=o=>a0(o)/b(o)}else if(c&&/^(\(|\\frac|\\sqrt|\d|[a-zA-Z]$)/.test(c)){const b=power();a=o=>a0(o)*b(o)}else return a}}
- function sum(){let a=product();for(;;){const c=t[i],a0=a;if(c==='+'||c==='-'){i++;const b=product();a=c==='+'?o=>a0(o)+b(o):o=>a0(o)-b(o)}else return a}}
- const v=sum();assert.equal(i,t.length,`unread TeX in ${tex}`);return v
-}
-const cache=new Map(),calc=(tex,vars={})=>{let f=cache.get(tex);if(!f)cache.set(tex,f=parse(tex));return f(vars)}
 const sides=(eq,vars)=>eq.split('=').map(s=>calc(s,vars))
 const holds=(eq,vars)=>{const [l,r]=sides(eq,vars);return near(l,r)}
 const num=c=>calc(c),list=c=>c.split(',\\ ').map(Number),nums=s=>(s.match(/\d+/g)??[]).map(Number)
