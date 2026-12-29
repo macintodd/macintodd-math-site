@@ -19,6 +19,12 @@ Section	Sección
 That code is not on the list. Check your card or ask your teacher.	Ese código no está en la lista. Revisa tu tarjeta o pregunta a tu maestro.
 The score server is offline, so scores stay on this device.	El servidor de puntajes no está disponible, así que los puntajes se quedan en este dispositivo.
 Enter the access code from your card.	Escribe el código de acceso de tu tarjeta.
+Teacher mode: no access code needed. Scores are not recorded.	Modo de maestro: no se necesita código de acceso. Los puntajes no se guardan.
+No access code	Sin código de acceso
+Your scores will not be saved, but you can still print your record sheet at the end.	Tus puntajes no se guardarán, pero al final aún puedes imprimir tu hoja de registro.
+I have an access code	Tengo un código de acceso
+No access code? Practice without saving scores	¿No tienes código? Practica sin guardar puntajes
+Teacher	Maestro
 Enter your first and last name.	Escribe tu nombre y apellido.
 Your name stays on this iPad. It is never sent anywhere.	Tu nombre se queda en este iPad. Nunca se envía a ningún lugar.
 Your scoreboard name	Tu nombre en el marcador
