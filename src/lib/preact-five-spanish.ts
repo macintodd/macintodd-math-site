@@ -184,7 +184,7 @@ Type this into Desmos:	Escribe esto en Desmos:
 Shot blocked	Tiro bloqueado
 Teacher code	Código del docente
 That teacher code did not work. Check it and try again.	Ese código del docente no funcionó. Revísalo e inténtalo de nuevo.
-This browser could not check the code. Try again.	Este navegador no pudo comprobar el código. Inténtalo de nuevo.
+Could not reach the server to check the code. Check the internet connection and try again.	No se pudo conectar con el servidor para comprobar el código. Revisa la conexión a internet e inténtalo de nuevo.
 Put the number into both sides and compare.	Pon el número en los dos lados y compara.
 How to solve:	Cómo resolverlo:
 ways	formas
