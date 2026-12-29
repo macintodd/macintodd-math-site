@@ -3,6 +3,7 @@ import {useEffect,useRef,useState,type ReactNode} from 'react'
 import ScratchPad,{type ScratchStroke} from '../../graph-linear/ScratchPad'
 import GoWordPanel from '../a2-transformations-lesson/GoWordPanel'
 import {connectXp} from '@/lib/s1-extra-practice-store'
+import {InkLayer,type InkStroke} from './InkLayer'
 
 /* Teacher version of the ACT review widgets (teacher request, December 19, 2026).
    Sign in with Google: accounts marked as teachers in Firebase (extraPracticeTeachers, the same flag the Extra Practice
@@ -28,7 +29,7 @@ export function useTeacher(){
 
 /** Buttons beside the i, plus the floating scratch pad and go-word window they open. */
 export function TeacherBar({show,onSignOut}:{show:(s:string)=>ReactNode;onSignOut:()=>void}){
- const [pad,setPad]=useState(false),[go,setGo]=useState(false),[snap,setSnap]=useState<{id:number;url:string}|null>(null)
+ const [pad,setPad]=useState(false),[go,setGo]=useState(false),[snap,setSnap]=useState<{id:number;url:string}|null>(null),[ink,setInk]=useState<InkStroke[]>([])
  // The camera button beside the question's stars sends its picture here: open the pad with the graph as the background.
  useEffect(()=>{const on=(e:Event)=>{const url=(e as CustomEvent<string>).detail;if(typeof url!=='string')return;setSnap({id:Date.now(),url});setPad(true)};window.addEventListener(snapEvent,on);return()=>window.removeEventListener(snapEvent,on)},[])
  return <>
@@ -39,6 +40,7 @@ export function TeacherBar({show,onSignOut}:{show:(s:string)=>ReactNode;onSignOu
    <button type="button" className="act-teacher-btn act-teacher-out" onClick={onSignOut}>{show('Teacher sign out')}</button>
   </div>
   {pad&&<FloatingWindow title={show('Teacher scratch pad')} onClose={()=>setPad(false)} start={{x:60,y:120,w:560,h:420}}>{(w,h)=><TeacherPad key={snap?.id??0} width={w} height={h} background={snap?.url??null}/>}</FloatingWindow>}
+  <InkLayer show={show} strokes={ink} setStrokes={setInk}/>
   {go&&<FloatingWindow title={show('Go words')} onClose={()=>setGo(false)} start={{x:120,y:160,w:620,h:380}}>{()=><GoWordPanel compact/>}</FloatingWindow>}
  </>
 }
