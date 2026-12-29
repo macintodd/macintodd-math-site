@@ -33,12 +33,12 @@ import type {RoundConfig} from '@/lib/preact-rounds'
 const TUTORIAL_KEY='preact-five-hoop-tutorial-v1'
 export default function makeRoundLab<F>(cfg:RoundConfig<F>){
 const {slug,app:APP,first,title:roundTitle,round:roundEyebrow,skillText,skills:roundSkills,info:roundInfo,question:roundQuestion,Figure,ChoiceFigure,Sketch,desmosTip}=cfg
-const roundNo=cfg.roundNo,N=roundSkills.length,six=N===6,coach=roundCoach[APP]??[],boardId=`p${first}`
+const roundNo=cfg.roundNo,N=roundSkills.length,six=N===6,coach=roundCoach[APP]??[],boardId=cfg.boardId??`p${first}`
 const affirmations=roundSkills.map((skill,i)=>coach[i]?.affirm??`I can solve "${skill}" questions.`)
 // Six-skill rounds (Skills 31–36) say six instead of five.
 const words={catch:six?'Six skills. Three in a row.':'Five skills. Three in a row.',goal:six?'Get a gold star on all 6 skills!':'Get a gold star on all 5 skills!',done:six?'Six gold stars. All six skills secured!':'Five gold stars. All five skills secured!',head:six?'All six skills secured.':'All five skills secured.',champ:six?'All six gold stars.':'All five gold stars.'}
 type Attempt={question:string;given:string[];selected:string;correct:string;right:boolean;at:number}
-type Topic=Hoop45Topic&{version:number;selected:number;checked:boolean;streak:number;best:number;correct:number;missed:number;history:Attempt[];strokes:ScratchStroke[];graph?:unknown;hoopBonus?:number;hoopBonusOver?:boolean}
+type Topic=Hoop45Topic&{version:number;selected:number;checked:boolean;streak:number;best:number;correct:number;missed:number;history:Attempt[];strokes:ScratchStroke[];graph?:unknown;hoopBonus?:number;hoopBonusOver?:boolean;hints?:number}
 const blank=():Topic=>({version:0,selected:-1,checked:false,streak:0,best:0,correct:0,missed:0,history:[],strokes:[]})
 type Tab='explain'|'scratch'|'desmos'|'game'|'save'
 const TABS:Tab[]=['explain','desmos','scratch','game','save']
@@ -57,8 +57,8 @@ function snapshot(s:State){
   customState:{state:s,liveView:{scene:s.scene,skill:s.current+1,version:stat.version+1,prompt,choices,selected:stat.selected>=0?'ABCD'[stat.selected]:'',checked:stat.checked,blueStars:Math.min(3,stat.streak),gold:stat.best>=3,tool:s.tab,shooting:s.hoopLive??null,goldStars:gold,numberCorrect:correct}}}
 }
 function readState(incoming:unknown):State|null{const v=incomingState(incoming,APP,N);if(!v)return null;const st=v as unknown as State;return {...fresh(),...st,topics:st.topics,tab:TABS.includes(st.tab)?st.tab:'scratch'}}
-const reportChoice=(text:string)=>text.replace(/\\overline\{([^}]+)\}/g,'$1').replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g,'($1)/($2)').replace(/\\le/g,'≤').replace(/\\ge/g,'≥').replace(/\\approx/g,'≈').replace(/\^\\circ/g,'°').replace(/\\mathrm\{([^}]+)\}/g,'$1').replace(/\\ /g,' ').replace(/\\,/g,' ').replace(/\s+/g,' ').trim()
-function Rich({value}:{value:string}){return <>{value.split('$').map((s,i)=>i%2?<Formula key={i}>{s}</Formula>:<span key={i}>{s}</span>)}</>}
+const reportChoice=(text:string)=>text.replace(/\\begin\{bmatrix\}(.*?)\\end\{bmatrix\}/g,(_,m:string)=>`[${m.replace(/&/g,' ').replace(/\\\\/g,'; ')}]`).replace(/\\tfrac/g,'\\frac').replace(/\\langle\s*/g,'⟨').replace(/\\rangle/g,'⟩').replace(/\\times/g,'×').replace(/\\sqrt\{(\d+)\}/g,'√$1').replace(/\\overline\{([^}]+)\}/g,'$1').replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g,'($1)/($2)').replace(/\\le/g,'≤').replace(/\\ge/g,'≥').replace(/\\approx/g,'≈').replace(/\^\\circ/g,'°').replace(/\\mathrm\{([^}]+)\}/g,'$1').replace(/\\ /g,' ').replace(/\\,/g,' ').replace(/\s+/g,' ').trim()
+function Rich({value}:{value:string}){return <>{value.split('$').map((s,i)=>i%2?<Formula key={i}>{s}</Formula>:<span key={i}>{s.split('**').map((t,j)=>j%2?<b key={j}>{t}</b>:t)}</span>)}</>}
 const tabIcons:Record<Tab,ReactNode>={explain:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>,desmos:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21C8 21 9 4 12 4S15 21 21 21M2 12.5H22M12 2V22"/></svg>,game:gameTabIcon,scratch:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16l-1 4zM14 7l3 3"/></svg>,save:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5zM8 3v6h8V3M8 21v-7h8v7"/></svg>}
 return function RoundLab(){
  const [s,setS]=useState<State>(fresh),[saved,setSaved]=useState<State|null>(null),[notice,setNotice]=useState(''),[confirm,setConfirm]=useState<'stop'|'resume'|null>(null),[info,setInfo]=useState(false),[pop,setPop]=useState<{n:number;at:number}|null>(null),[banner,setBanner]=useState<{text:string;at:number}|null>(null),[stamp,setStamp]=useState(''),[shooting,setShooting]=useState(false),teacherMode=useTeacher()
@@ -88,8 +88,9 @@ return function RoundLab(){
  const label=(i:number)=>q.choiceFigures?`${t('Graph')} ${'ABCD'[i]}: ${reportChoice(q.choices[i])}`:q.choices[i]
  function check(at:number){
   if(stat.checked||stat.selected<0)return
-  const right=stat.selected===q.answer,streak=right?stat.streak+1:0,newGold=stat.best<3&&streak>=3,n=s.current+first
-  const h=hoopAfterCheck(stat,right,newGold)
+  // A hinted correct answer keeps the run but adds no star and no shot seconds (ACT Pro Lab).
+  const right=stat.selected===q.answer,helped=right&&!!stat.hints,streak=right?stat.streak+Number(!helped):0,newGold=stat.best<3&&streak>=3,n=s.current+first
+  const h=helped?{patch:{},autoShoot:false,gained:0}:hoopAfterCheck(stat,right,newGold)
   // The explanation opens in its own tab; remember the tool tab to go back to on Next question.
   setS(old=>{if(old.tab!=='explain'&&old.tab!=='game')toolTab.current=old.tab;return {...old,tab:'explain',topics:{...old.topics,[old.current]:{...(old.topics[old.current]??blank()),checked:true,streak,best:Math.max(stat.best,Math.min(3,streak)),correct:stat.correct+Number(right),missed:stat.missed+Number(!right),history:[...stat.history,{question:q.prompt,given:q.givens,selected:label(stat.selected),correct:label(q.answer),right,at}],...h.patch}}}})
   setGained(newGold?0:h.gained);setPing(at)
@@ -100,7 +101,7 @@ return function RoundLab(){
    const count=gold+1
    window.setTimeout(()=>geometricBurst(document.getElementById(`act-nav-${n}`),count===N?60:30),80)
    if(count===N)window.setTimeout(()=>geometricBurst(document.querySelector('.act-progress'),60),500)
-   setBanner({at,text:count===N?`Round ${roundNo} champion! ${words.champ}`:count===1?`Swish! Your first gold star, skill ${n}.`:`Nothing but net! Gold star on skill ${n}.`})
+   setBanner({at,text:count===N?cfg.champion??`Round ${roundNo} champion! ${words.champ}`:count===1?`Swish! Your first gold star, skill ${n}.`:`Nothing but net! Gold star on skill ${n}.`})
    window.setTimeout(()=>setGoldSplash(true),1100)
   }
  }
@@ -121,7 +122,7 @@ return function RoundLab(){
   window.setTimeout(()=>{setShooting(false);const back=practice?'scratch':tabBeforeShot.current;tabBeforeShot.current=null;if(back)setS(old=>old.tab==='game'?{...old,tab:back}:old)},2400)
  }
  function backToTools(){setS(old=>old.tab==='explain'?{...old,tab:toolTab.current}:old)}
- function nextQuestion(){updateTopic({version:stat.version+1,selected:-1,checked:false,strokes:[],graph:undefined});setGained(0);backToTools();questionTop.current?.scrollIntoView({block:'nearest'})}
+ function nextQuestion(){updateTopic({version:stat.version+1,selected:-1,checked:false,strokes:[],graph:undefined,hints:0});setGained(0);backToTools();questionTop.current?.scrollIntoView({block:'nearest'})}
  function go(current:number){setGained(0);setS(old=>({...old,current,tab:old.tab==='explain'?toolTab.current:old.tab}))}
  function nextSkill(){if(stat.best<3){setLeaveWarn(true);return}go((s.current+1)%N)}
  function openDesmos(){setS(old=>({...old,tab:'desmos'}))}
@@ -130,6 +131,8 @@ return function RoundLab(){
  const report=()=>setS(old=>({...old,scene:'report',ended:Date.now()}))
  const reportLabel=gold===N?'Get completion report':'Get grade report'
  const right=stat.checked&&stat.selected===q.answer,run=Math.min(3,stat.streak),secured=stat.best>=3,graphChoices=!!q.choiceFigures
+ // Report: the skill with the lowest accuracy among those with a miss and no gold star yet; otherwise any missed skill.
+ const missedSkills=all.map((a,i)=>({i,open:a.best<3,rate:a.correct/Math.max(1,a.correct+a.missed),missed:a.missed})).filter(x=>x.missed>0).sort((a,b)=>Number(b.open)-Number(a.open)||a.rate-b.rate),weakest=missedSkills[0]?.i??-1
  const nextStars=<span className="pe-mini" aria-hidden="true">{secured?<GoldStar/>:[0,1,2].map(k=><BlueStar key={k} on={stat.streak>k}/>)}</span>
  return <main className={`act-app act-v2 ${readOnly?'act-readonly':''}`} inert={readOnly||undefined}>
   <header className="act-header"><div><p className="act-eyebrow"><Basketball/>{show(roundEyebrow)}</p><div className="act-title-row"><h1>{show(roundTitle)}</h1><button type="button" className="act-info" onClick={()=>setInfo(true)} aria-label="About this widget">i</button>{teacherMode.teacher&&!readOnly&&<TeacherBar show={show} onSignOut={teacherMode.signOut}/>}</div></div>
@@ -167,7 +170,7 @@ return function RoundLab(){
     </section>
     <section className="act-tools" aria-label="Tools">
      <div className="act-tabs" role="tablist">{TABS.map(tab=><button key={tab} type="button" role="tab" id={'tab-'+tab} className={`act-tab act-tab-${tab} ${tab==='explain'&&ping&&s.tab==='explain'?'pe-ping':''}`} aria-selected={s.tab===tab} aria-controls={'panel-'+tab} onClick={()=>{if(tab!=='game'){setShooting(false);tabBeforeShot.current=null}if(tab!=='explain'&&tab!=='game')toolTab.current=tab;setS(old=>({...old,tab}))}}>{tabIcons[tab]}{show({explain:'Explain',scratch:'Scratch paper',desmos:'Desmos',game:'Hoop Shot',save:'Save'}[tab])}</button>)}</div>
-     <section className="act-tab-panel" role="tabpanel" id="panel-explain" aria-labelledby="tab-explain" hidden={s.tab!=='explain'}><RoundExplain key={q.id+String(stat.checked)} q={q} coach={coach[s.current]} tip={desmosTip?.(q)} sketch={Sketch?<Sketch q={q} show={show}/>:undefined} checked={stat.checked} right={right} streak={stat.streak} gained={gained} show={show} onDesmos={openDesmos}/></section>
+     <section className="act-tab-panel" role="tabpanel" id="panel-explain" aria-labelledby="tab-explain" hidden={s.tab!=='explain'}><RoundExplain key={q.id+String(stat.checked)} q={q} coach={coach[s.current]} tip={desmosTip?.(q)} sketch={Sketch?<Sketch q={q} show={show}/>:undefined} checked={stat.checked} right={right} streak={stat.streak} gained={gained} show={show} onDesmos={openDesmos} picked={stat.selected} hints={stat.hints??0} onHint={()=>updateTopic({hints:Math.min(2,(stat.hints??0)+1)})}/></section>
      <section className="act-tab-panel" role="tabpanel" id="panel-scratch" aria-labelledby="tab-scratch" hidden={s.tab!=='scratch'}><ScratchPad key={q.id} height={420} smooth strokes={stat.strokes} onStrokesChange={strokes=>updateTopic({strokes})} readOnly={readOnly}/></section>
      {s.tab==='desmos'&&<section className="act-tab-panel" role="tabpanel" id="panel-desmos" aria-labelledby="tab-desmos"><Calculator key={q.id} saved={stat.graph} onChange={graph=>updateTopic({graph})}/></section>}
      <HoopShotPanel ref={hoop} hidden={s.tab!=='game'} readOnly={readOnly} live={s.hoopLive} onShot={onShot} onRoundEnd={roundEnd} fanName={s.identity.first} show={show} waitingHint={t(`Get 3 in a row to earn ${goldSeconds} seconds of shooting`)} overlay={tutorial==='practice'&&!readOnly?<HoopTutorial show={show} practice onPractice={practiceRound} onDone={finishTutorial}/>:!readOnly&&!shooting&&!s.hoopLive?<div className="sb-cover"><Scoreboard entries={board.entries} status={board.status} mine={boardMe?{name:boardMe.name,hour:boardMe.hour}:undefined} show={show}/></div>:null}/>
@@ -178,11 +181,12 @@ return function RoundLab(){
    {goldSplash&&!readOnly&&<GoldSplash show={show} onShoot={()=>shoot(s.current,stat)} onMore={()=>{setGoldSplash(false);nextQuestion()}}/>}
    {leaveWarn&&!readOnly&&<LeaveWarning run={run} show={show} onBack={()=>setLeaveWarn(false)} onLeave={()=>{setLeaveWarn(false);go((s.current+1)%N)}}/>}
   </>}
+  {s.scene==='report'&&cfg.practiceNext&&weakest>=0&&!readOnly&&<div className="pro-next"><span>{show('Practice this next')}</span><strong>{show(roundSkills[weakest])}</strong><small><span data-no-translate>{all[weakest].correct}/{all[weakest].correct+all[weakest].missed}</span> {show('correct so far')}</small><button type="button" className="act-btn act-btn-court act-btn-big" onClick={()=>{go(weakest);setS(old=>({...old,scene:'practice'}))}}>{show('Go to this skill')}</button></div>}
   {s.scene==='report'&&<CompletionFlow slug={slug} name={name} hour={s.identity.hour} completedAt={s.ended} timing={{startedAt:s.started,endedAt:s.ended}} score={`${gold}/${N} ${t('gold stars')}`} stats={[{label:'Number correct',value:totalCorrect},{label:'Misses',value:misses},{label:'Question types mastered',value:`${gold}/${N}`},{label:'Shot seconds earned',value:earned}]} headline={[gold===N?words.head:'Progress record — more practice is available.']} details={all.flatMap((a,i)=>[`${i+first}. ${t(roundSkills[i])} · ${t('Best')}: ${a.best}/3 · ${t('Correct')}: ${a.correct} · ${t('Misses')}: ${a.missed}`,...a.history.map((h,n)=>`${n+1}. ${t(h.right?'Correct':'Missed')} · ${t('Your answer')}: ${reportChoice(h.selected)} · ${t('Correct answer')}: ${reportChoice(h.correct)} · ${new Date(h.at).toLocaleString()}`)])} jumpNav affirmations={{items:affirmations,value:s.feel??affirmations.map(()=>0 as Affirmation),onChange:(i,v)=>setS(old=>{const feel=[...(old.feel??affirmations.map(()=>0 as Affirmation))];feel[i]=v;return {...old,feel}})}} onReturn={()=>setS(old=>({...old,scene:'practice'}))} onImageSaved={()=>{if(gold===N){cleared.current=true;clearProgress(slug)}}}/>}
   {notice&&<p className="act-notice" role="alert">{show(notice)}</p>}{confirm&&<LocalResumeConfirm kind={confirm} identity={saved?.identity??s.identity} onNo={()=>setConfirm(null)} onYes={confirm==='stop'?stop:resume}/>}
   {tutorial==='replay'&&<HoopTutorial show={show} practice={false} onPractice={()=>setTutorial(null)} onDone={()=>setTutorial(null)}/>}
   <dialog ref={dialog} className="act-dialog" onCancel={e=>{e.preventDefault();setInfo(false)}}><h2>{show(roundTitle)}</h2><ul>{roundInfo.map(b=><li key={b.label}><b>{show(b.label)}: </b>{show(b.value)}</li>)}</ul><button type="button" className="act-btn" onClick={()=>setInfo(false)}>{show('Close')}</button></dialog>
-  {s.scene==='welcome'&&<Link className="act-back" href="/apps/beta">← {show('Beta apps')}</Link>}
+  {s.scene==='welcome'&&<Link className="act-back" href={cfg.back?.href??"/apps/beta"}>← {show(cfg.back?.label??'Beta apps')}</Link>}
   {s.scene==='welcome'&&!readOnly&&!teacherMode.teacher&&<TeacherSignIn mode={teacherMode} show={show}/>}
  </main>
 }

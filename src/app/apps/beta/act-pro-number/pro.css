@@ -1,0 +1,20 @@
+/* ACT Pro Lab extras in the Explain tab. Teacher rule: big, short, impossible to miss; misses stay gentle (no red). */
+.pro-hints{display:grid;gap:14px;justify-items:center;align-content:start;min-height:420px;padding:18px 6px;text-align:center}
+.pro-hints h3{margin:0;font-size:2rem;color:#0F3460}
+.pro-hint-cost{margin:0;max-width:26em;font-size:1.3rem;line-height:1.4;font-weight:600;color:#2b3d55}
+.pro-hint-cost b{display:block;color:#24563F}
+.pro-hint{width:100%;padding:14px 16px;text-align:left;background:#fff;border:3px solid #2a6fdb;border-radius:14px}
+.pro-hint>b{font-size:1.1rem;color:#123f86}
+.pro-hint p{margin:4px 0 0;font-size:1.35rem;line-height:1.45;color:#0F3460}
+.pro-why{padding:14px 16px;background:#eef5ff;border:3px solid #2a6fdb;border-radius:14px}
+.pro-why p{margin:0;font-size:1.3rem;line-height:1.45;font-weight:600;color:#0F3460}
+.pro-why .pro-why-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:1.15rem;font-weight:800;color:#123f86}
+.pro-why-letter{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#2a6fdb;color:#fff;font-size:1.25rem}
+.pro-formula{padding:12px 16px;text-align:center;background:#fff8dc;border:3px solid #c79a12;border-radius:14px;overflow-x:auto}
+.pro-formula p{margin:0;font-size:1.15rem;color:#0F3460}
+.pro-formula p b{margin-right:8px;color:#8a5a00}
+.pro-formula .katex{font-size:1.35em}
+.pro-formula small{font-size:1rem;font-weight:700;color:#6b5a1e}
+.pro-next{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 14px;padding:14px 18px;background:#fff3e2;border:4px solid #c25e00;border-radius:16px;color:#0F3460;font-size:1.2rem;font-weight:700}
+.pro-next strong{font-size:1.6rem}
+.pro-next .act-btn{margin-left:auto}

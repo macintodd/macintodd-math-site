@@ -50,9 +50,37 @@ export const roundCoach:Record<string,SkillCoach[]>={
   c('I can evaluate composite functions.','Type f(x)=… and g(x)=… on two lines, then f(g( )) with the number from your problem. Desmos works it out.','Inside out','Work from the inside out: find the inner function first.','Put that answer into the outer function.'),
   c('I can divide polynomials.','Graph the expression from the question, then each answer choice. The matching graph is the answer.','Pick a number','Choose an easy value, like x = 2 (not one that makes a denominator 0).','Work out the original and each choice. The one with the same value is the answer.'),
  ],
+ // ACT Pro Lab · Module 1 (Desmos lines come from proNumberDesmos; none for complex numbers and matrices)
+ 'act-pro-number':[
+  c('I can work with rational exponents.',undefined,'Root first','Take the root first. The numbers stay small.','Then use the power. A negative exponent flips the answer under 1.'),
+  c('I can add, subtract and multiply complex numbers.',undefined,'Check one part','Find only the real part first. Cross out every choice with a different real part.','Then find the imaginary part only if you still need it.'),
+  c('I can add, subtract and multiply matrices.',undefined,'One spot at a time','Work out only the top left spot. Cross out every choice that does not match.','Then check one more spot. You may not need all of them.'),
+  c('I can multiply and divide in scientific notation.',undefined,'Watch the exponent','The choices often share the same front number. The exponent decides.','Count the decimal move and any unit change one at a time.'),
+  c('I can combine vectors and find a magnitude.',undefined,'Draw a quick sketch','Draw the arrow: across first, then up or down.','The arrow is the hypotenuse. It is longer than either leg, but shorter than both legs added.'),
+ ],
 }
 
-esRows(String.raw`I can find a midpoint or a missing endpoint.	Puedo hallar un punto medio o un extremo que falta.
+esRows(String.raw`I can work with rational exponents.	Puedo trabajar con exponentes racionales.
+Root first	Primero la raíz
+Take the root first. The numbers stay small.	Saca primero la raíz. Los números quedan pequeños.
+Then use the power. A negative exponent flips the answer under 1.	Luego usa la potencia. Un exponente negativo pone la respuesta debajo de 1.
+I can add, subtract and multiply complex numbers.	Puedo sumar, restar y multiplicar números complejos.
+Check one part	Revisa una parte
+Find only the real part first. Cross out every choice with a different real part.	Halla primero solo la parte real. Tacha cada opción con otra parte real.
+Then find the imaginary part only if you still need it.	Luego halla la parte imaginaria solo si todavía la necesitas.
+I can add, subtract and multiply matrices.	Puedo sumar, restar y multiplicar matrices.
+One spot at a time	Un lugar a la vez
+Work out only the top left spot. Cross out every choice that does not match.	Calcula solo el lugar de arriba a la izquierda. Tacha cada opción que no coincida.
+Then check one more spot. You may not need all of them.	Luego revisa otro lugar. Quizás no necesites todos.
+I can multiply and divide in scientific notation.	Puedo multiplicar y dividir en notación científica.
+Watch the exponent	Fíjate en el exponente
+The choices often share the same front number. The exponent decides.	Las opciones suelen tener el mismo número de adelante. El exponente decide.
+Count the decimal move and any unit change one at a time.	Cuenta el movimiento del decimal y el cambio de unidades uno por uno.
+I can combine vectors and find a magnitude.	Puedo combinar vectores y hallar una magnitud.
+Draw a quick sketch	Haz un dibujo rápido
+Draw the arrow: across first, then up or down.	Dibuja la flecha: primero a lo ancho, luego arriba o abajo.
+The arrow is the hypotenuse. It is longer than either leg, but shorter than both legs added.	La flecha es la hipotenusa. Es más larga que cada cateto, pero más corta que los dos catetos sumados.
+I can find a midpoint or a missing endpoint.	Puedo hallar un punto medio o un extremo que falta.
 Type the points from your problem and each answer choice. The midpoint sits exactly halfway between the two ends.	Escribe los puntos de tu problema y cada opción. El punto medio queda exactamente a la mitad entre los dos extremos.
 Check a choice	Comprueba una opción
 Pick a choice and find the point halfway between it and the other given point.	Elige una opción y halla el punto a la mitad entre ella y el otro punto dado.

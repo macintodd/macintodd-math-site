@@ -1,0 +1,34 @@
+# ACT Pro Lab
+
+Teacher request (December 29, 2026): a "Pro version" of ACT practice, one module per ACT reporting category plus a mixed review, all on one shared engine. Start page `/apps/beta/act-pro`; Module 1 (Number & Quantity) `/apps/beta/act-pro-number`. Beta only, not in the ACT list.
+
+## Blueprint (checked against act.org, December 29, 2026)
+
+45 questions (41 scored), 50 minutes, 4 choices. Number & Quantity 10–12%, Algebra 17–20%, Functions 17–20%, Geometry 17–20%, Statistics & Probability 12–15%, Integrating Essential Skills 20%. Modeling is counted inside the other categories. Pace: 50 min ÷ 45 = about 67 s per question. Always four choices, never five.
+
+## Engine
+
+`act-review/RoundLab.tsx` (the PreACT 6–36 engine). New optional pieces; the PreACT labs do not set them and behave as before:
+
+- `q.traps` (same order as `choices`, `''` for the answer): the named mistake behind each wrong choice. After a miss the Explain tab shows "What happened with B".
+- `q.formula`: "Formula to know", shown only after the answer is checked (the ACT gives no formula sheet).
+- `q.hints` (two): offered in the Explain tab before checking. A correct answer with a hint counts as correct and keeps the run, but adds no blue star and no shot seconds. A miss resets the run as usual.
+- `cfg.boardId` (`pro1`), `cfg.champion`, `cfg.back`, `cfg.practiceNext` (report button that opens the weakest missed skill).
+
+Codes, scoreboard, Teacher Hub scores (`reportWidgets`), Hoop Shot, teacher tools, resume, Spanish and the MathBoard bridge are the shared ones. No Firebase rule change is needed.
+
+## Module 1 · `src/lib/act-pro-number.ts`
+
+| Skill | Question kinds |
+|---|---|
+| Rational exponents | value, negative exponent, radical to power, coefficient and variable |
+| Complex numbers | product, difference, conjugates, power of i times a binomial |
+| Matrices | scalar with add/subtract, 2×2 product, product dimensions |
+| Scientific notation | multiply, divide, mass in kilograms, time in milliseconds |
+| Vectors | combination, magnitude, magnitude of a sum, from two points |
+
+`scripts/test-act-pro-number.mjs` recomputes 18,000 answers from the printed question, and checks one correct choice, a trap on every wrong choice, true worked steps, Spanish and KaTeX.
+
+## Next
+
+Modules 2–5 in the same format, then Mixed Review: timed, about 67 s per question, results at the end, questions drawn by the percentages above.

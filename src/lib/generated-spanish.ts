@@ -9,6 +9,8 @@ export function es(english:string,spanish:string):string{
  if(a.length!==b.length)throw Error('Spanish needs the same math pieces: '+english)
  table.set(key(english),clean(spanish))
  a.forEach((piece,i)=>{if(i%2===0&&/[a-z]{2}/i.test(piece))table.set(key(piece),clean(b[i]))})
+ // **bold** words are their own text nodes on the page, so the pieces around them are remembered too.
+ a.forEach((piece,i)=>{const x=piece.split('**'),y=b[i].split('**');if(i%2===0&&x.length>1&&x.length===y.length)x.forEach((t,j)=>{if(/[a-z]{2}/i.test(t))table.set(key(t),clean(y[j]))})})
  return english
 }
 /** Static rows: English<TAB>Spanish, one per line. */
