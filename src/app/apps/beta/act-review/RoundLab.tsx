@@ -3,34 +3,47 @@ import {useEffect,useRef,useState,type ReactNode} from 'react'
 import Link from 'next/link'
 import {Math as Formula} from '@/components/Math'
 import SkillWelcome,{SkillIdentityFields} from '@/components/practice/SkillWelcome'
-import CompletionFlow from '@/components/practice/CompletionFlow'
+import CompletionFlow,{type Affirmation} from '@/components/practice/CompletionFlow'
 import LocalResumeConfirm from '@/components/practice/LocalResumeConfirm'
 import {useWidgetLanguage} from '@/components/practice/BilingualWidget'
 import {clearProgress,loadProgress,saveProgress} from '@/lib/local-progress'
+import {boardName} from '@/lib/preact-board'
+import {roundCoach} from '@/lib/preact-rounds-coach'
 import ScratchPad,{type ScratchStroke} from '../../graph-linear/ScratchPad'
 import {CorrectStamp,geometricBurst} from '../eoc-algebra-2-review/Celebrate'
 import {Basketball,BlueStar,GoldStar} from './ActMarks'
 import HoopShotPanel,{gameTabIcon,type HoopShotHandle,type HoopShotRoundEnd} from './HoopShotPanel'
-import {HoopCard,bankLabel,hoopAfterCheck,hoopSeconds,normalizeHoop,type HoopLive,type HoopRound} from './hoop'
+import type {HoopLive,HoopRound} from './hoop'
+import {HoopStrip,goldSeconds,hoopAfterCheck,hoopSeconds,normalizeHoop45,secondsEarned,type Hoop45Topic} from './hoop45'
 import {useActBridge,incomingState} from './bridge'
 import {CameraButton,TeacherBar,TeacherSignIn,useTeacher} from './TeacherTools'
+import {Scoreboard,usePreactBoard} from './Scoreboard'
+import {RoundExplain} from './RoundExplain'
+import {GoldSplash,HoopTutorial,LeaveWarning} from '../preact-five/Coach'
 import Calculator from '../preact-five/Calculator'
+import '../preact-five/coach.css'
 import type {RoundConfig} from '@/lib/preact-rounds'
-/** PreACT March Madness rounds 3+ (Skills 11–15, 16–20, ...): one engine with the exact look, rules, Hoop Shot time,
- *  teacher tools and MathBoard bridge of Skills 6–10 (preact-six-ten/Lab.tsx, left as is). Device-only; no uploads.
- *  Each round supplies its questions and figures through a RoundConfig. */
+/** PreACT March Madness Skills 6–36: one engine with the look and rules of Skills 1–5 (teacher approved the format
+ *  Dec 28 2026): Explain tab with "How to solve: N ways", gentle "Shot blocked", Next question / Next skill, 45 s gold
+ *  shots with a bonus round, Hoop Shot tutorial and practice round once per iPad, "Now shooting" pop-over, live
+ *  scoreboard in the Hoop Shot tab, reflection affirmations, teacher tools and the MathBoard bridge. Device-only saves;
+ *  the scoreboard sends only first name + last initial, class hour and scores. Each round supplies a RoundConfig. */
+// Device flag only (no student data), shared with Skills 1–5: the first-time Hoop Shot tutorial has been shown on this iPad.
+const TUTORIAL_KEY='preact-five-hoop-tutorial-v1'
 export default function makeRoundLab<F>(cfg:RoundConfig<F>){
 const {slug,app:APP,first,title:roundTitle,round:roundEyebrow,skillText,skills:roundSkills,info:roundInfo,question:roundQuestion,Figure,ChoiceFigure}=cfg
-const roundNo=cfg.roundNo,N=roundSkills.length,six=N===6
-// Six-skill rounds (Skills 31–36) say six instead of five; Spanish rows live with the round's questions.
+const roundNo=cfg.roundNo,N=roundSkills.length,six=N===6,coach=roundCoach[APP]??[],boardId=`p${first}`
+const affirmations=roundSkills.map((skill,i)=>coach[i]?.affirm??`I can solve "${skill}" questions.`)
+// Six-skill rounds (Skills 31–36) say six instead of five.
 const words={catch:six?'Six skills. Three in a row.':'Five skills. Three in a row.',goal:six?'Get a gold star on all 6 skills!':'Get a gold star on all 5 skills!',done:six?'Six gold stars. All six skills secured!':'Five gold stars. All five skills secured!',head:six?'All six skills secured.':'All five skills secured.',champ:six?'All six gold stars.':'All five gold stars.'}
 type Attempt={question:string;given:string[];selected:string;correct:string;right:boolean;at:number}
-type Topic={version:number;selected:number;checked:boolean;streak:number;best:number;correct:number;missed:number;history:Attempt[];strokes:ScratchStroke[];graph?:unknown;hoop?:'ready'|'used';hoopBonus?:number;hoopBonusOver?:boolean}
+type Topic=Hoop45Topic&{version:number;selected:number;checked:boolean;streak:number;best:number;correct:number;missed:number;history:Attempt[];strokes:ScratchStroke[];graph?:unknown;hoopBonus?:number;hoopBonusOver?:boolean}
 const blank=():Topic=>({version:0,selected:-1,checked:false,streak:0,best:0,correct:0,missed:0,history:[],strokes:[]})
-type Tab='scratch'|'desmos'|'game'|'save'
-type State={identity:{first:string;last:string;hour:string};scene:'welcome'|'practice'|'report';seed:number;current:number;topics:Record<number,Topic>;tab:Tab;started:number;ended:number;hoopLive?:HoopLive;hoopRounds?:HoopRound[]}
-// Saves from before the redesign may hold tab 'answers' (answers now sit under the question).
-const normalizeSave=(s:State):State=>{const n:State={...s,tab:(['scratch','desmos','game','save'] as string[]).includes(s.tab)?s.tab:'scratch'};return {...n,topics:normalizeHoop(n.topics,s.hoopLive),hoopLive:null,hoopRounds:Array.isArray(s.hoopRounds)?s.hoopRounds:[]}}
+type Tab='explain'|'scratch'|'desmos'|'game'|'save'
+const TABS:Tab[]=['explain','desmos','scratch','game','save']
+type State={identity:{first:string;last:string;hour:string};scene:'welcome'|'practice'|'report';seed:number;current:number;topics:Record<number,Topic>;tab:Tab;started:number;ended:number;hoopLive?:HoopLive;hoopRounds?:HoopRound[];feel?:Affirmation[]}
+// Saves from the Dec 19 rules (60 s shots, no Explain tab) keep working: an unused shot becomes a fresh 45 s gold shot.
+const normalizeSave=(s:State):State=>{const n:State={...s,tab:TABS.includes(s.tab)&&s.tab!=='game'?s.tab:'scratch'};return {...n,topics:normalizeHoop45(n.topics,s.hoopLive?.skill??null),hoopLive:null,hoopRounds:Array.isArray(s.hoopRounds)?s.hoopRounds:[]}}
 const fresh=():State=>({identity:{first:'',last:'',hour:''},scene:'welcome',seed:1,current:0,topics:{},tab:'scratch',started:0,ended:0})
 const questionOf=(s:State)=>{const stat=s.topics[s.current]??blank();return roundQuestion(s.current,stat.version,s.seed)}
 /** MathBoard snapshot: score = gold stars out of N (the widget's own grade). customState.state restores the whole widget; liveView is a plain-text summary. */
@@ -39,31 +52,46 @@ function snapshot(s:State){
  let prompt='',choices:string[]=[];try{const q=questionOf(s);prompt=q.prompt;choices=q.choices.map((c,i)=>`${'ABCD'[i]}. ${c}`)}catch{}
  const rounds=s.hoopRounds??[]
  return {app:APP,version:1,score:gold,maxScore:N,isComplete:gold===N,scoreDisplay:`${gold}/${N}`,totalItems:N,answeredItems:all.filter(a=>a.correct+a.missed>0).length,longestStreak:all.reduce((m,a)=>Math.max(m,a.streak),0),
-  extraData:{goldStars:gold,numberCorrect:correct,misses:missed,currentSkill:s.current+1,shootingRounds:rounds.length,shotsMade:rounds.reduce((n,r)=>n+r.made,0),shootingPoints:rounds.reduce((n,r)=>n+r.points,0)},
+  extraData:{goldStars:gold,numberCorrect:correct,misses:missed,currentSkill:s.current+1,shotSecondsEarned:secondsEarned(all),shootingRounds:rounds.length,shotsMade:rounds.reduce((n,r)=>n+r.made,0),shootingPoints:rounds.reduce((n,r)=>n+r.points,0)},
   customState:{state:s,liveView:{scene:s.scene,skill:s.current+1,version:stat.version+1,prompt,choices,selected:stat.selected>=0?'ABCD'[stat.selected]:'',checked:stat.checked,blueStars:Math.min(3,stat.streak),gold:stat.best>=3,tool:s.tab,shooting:s.hoopLive??null,goldStars:gold,numberCorrect:correct}}}
 }
-function readState(incoming:unknown):State|null{const v=incomingState(incoming,APP,N);if(!v)return null;const st=v as unknown as State;return {...fresh(),...st,topics:st.topics,tab:(['scratch','desmos','game','save'] as string[]).includes(st.tab)?st.tab:'scratch'}}
-const reportChoice=(text:string)=>text.replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g,'($1)/($2)').replace(/\\le/g,'≤').replace(/\\ge/g,'≥').replace(/\\approx/g,'≈').replace(/\^\\circ/g,'°').replace(/\\mathrm\{([^}]+)\}/g,'$1').replace(/\\ /g,' ').replace(/\\,/g,' ').replace(/\s+/g,' ').trim()
+function readState(incoming:unknown):State|null{const v=incomingState(incoming,APP,N);if(!v)return null;const st=v as unknown as State;return {...fresh(),...st,topics:st.topics,tab:TABS.includes(st.tab)?st.tab:'scratch'}}
+const reportChoice=(text:string)=>text.replace(/\\overline\{([^}]+)\}/g,'$1').replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g,'($1)/($2)').replace(/\\le/g,'≤').replace(/\\ge/g,'≥').replace(/\\approx/g,'≈').replace(/\^\\circ/g,'°').replace(/\\mathrm\{([^}]+)\}/g,'$1').replace(/\\ /g,' ').replace(/\\,/g,' ').replace(/\s+/g,' ').trim()
 function Rich({value}:{value:string}){return <>{value.split('$').map((s,i)=>i%2?<Formula key={i}>{s}</Formula>:<span key={i}>{s}</span>)}</>}
-const tabIcons:Record<Tab,ReactNode>={desmos:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21C8 21 9 4 12 4S15 21 21 21M2 12.5H22M12 2V22"/></svg>,game:gameTabIcon,scratch:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16l-1 4zM14 7l3 3"/></svg>,save:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5zM8 3v6h8V3M8 21v-7h8v7"/></svg>}
+const tabIcons:Record<Tab,ReactNode>={explain:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>,desmos:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21C8 21 9 4 12 4S15 21 21 21M2 12.5H22M12 2V22"/></svg>,game:gameTabIcon,scratch:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16l-1 4zM14 7l3 3"/></svg>,save:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5zM8 3v6h8V3M8 21v-7h8v7"/></svg>}
 return function RoundLab(){
  const [s,setS]=useState<State>(fresh),[saved,setSaved]=useState<State|null>(null),[notice,setNotice]=useState(''),[confirm,setConfirm]=useState<'stop'|'resume'|null>(null),[info,setInfo]=useState(false),[pop,setPop]=useState<{n:number;at:number}|null>(null),[banner,setBanner]=useState<{text:string;at:number}|null>(null),[stamp,setStamp]=useState(''),[shooting,setShooting]=useState(false),teacherMode=useTeacher()
- const dialog=useRef<HTMLDialogElement>(null),cleared=useRef(false),questionTop=useRef<HTMLElement>(null),hoop=useRef<HoopShotHandle>(null),tabBeforeShot=useRef<Tab|null>(null),{translate:t,displayText}=useWidgetLanguage(),show=displayText??t
- const stat=s.topics[s.current]??blank(),q=roundQuestion(s.current,stat.version,s.seed),all=Array.from({length:N},(_,i)=>s.topics[i]??blank()),gold=all.filter(a=>a.best>=3).length,totalCorrect=all.reduce((n,a)=>n+a.correct,0),misses=all.reduce((n,a)=>n+a.missed,0),name=`${s.identity.first} ${s.identity.last}`.trim()
+ const [goldSplash,setGoldSplash]=useState(false),[leaveWarn,setLeaveWarn]=useState(false),[gained,setGained]=useState(0),[tutorial,setTutorial]=useState<'practice'|'replay'|null>(null),[ping,setPing]=useState(0)
+ const dialog=useRef<HTMLDialogElement>(null),cleared=useRef(false),questionTop=useRef<HTMLElement>(null),hoop=useRef<HoopShotHandle>(null),tabBeforeShot=useRef<Tab|null>(null),toolTab=useRef<Tab>('scratch'),tutorialRound=useRef(false),{translate:t,displayText}=useWidgetLanguage(),show=displayText??t
+ const stat=s.topics[s.current]??blank(),q=roundQuestion(s.current,stat.version,s.seed),all=Array.from({length:N},(_,i)=>s.topics[i]??blank()),gold=all.filter(a=>a.best>=3).length,totalCorrect=all.reduce((n,a)=>n+a.correct,0),misses=all.reduce((n,a)=>n+a.missed,0),name=`${s.identity.first} ${s.identity.last}`.trim(),earned=secondsEarned(all)
  const readOnly=useActBridge({state:s,read:readState,snapshot,apply:next=>{setStamp('');setShooting(false);setS(new URLSearchParams(location.search).get('mathboardDisplay')==='1'?next:normalizeSave(next))}})
+ // Live scoreboard: name typed on the start screen (first name + last initial), class hour and scores.
+ const rounds=s.hoopRounds??[],boardMe=s.scene==='practice'&&s.identity.first.trim()?{first:s.identity.first,last:s.identity.last,name:boardName(s.identity.first,s.identity.last),hour:s.identity.hour,correct:totalCorrect,seconds:earned,points:rounds.reduce((n,r)=>n+r.points,0),made:rounds.reduce((n,r)=>n+r.made,0)}:null
+ const board=usePreactBoard(boardId,boardMe,s.started,readOnly)
  useEffect(()=>{let active=true;void Promise.resolve().then(()=>{if(new URLSearchParams(location.search).get('mathboardDisplay')==='1')return;const d=loadProgress<State>(slug);if(active&&d?.data?.started&&d.data.current>=0&&d.data.current<N&&d.data.topics){setSaved(normalizeSave(d.data));setS(old=>({...old,identity:d.data.identity}))}});return()=>{active=false}},[])
  useEffect(()=>{if(readOnly)return;if(s.started&&s.scene!=='welcome'&&!cleared.current&&!saveProgress(slug,s))queueMicrotask(()=>setNotice('This browser could not save progress. Keep this page open until you finish.'))},[s,readOnly])
  useEffect(()=>{if(info&&!dialog.current?.open)dialog.current?.showModal();if(!info&&dialog.current?.open)dialog.current.close()},[info])
  useEffect(()=>{if(!banner)return;const id=window.setTimeout(()=>setBanner(null),3900);return()=>window.clearTimeout(id)},[banner])
  function updateTopic(patch:Partial<Topic>){setS(old=>({...old,topics:{...old.topics,[old.current]:{...(old.topics[old.current]??blank()),...patch}}}))}
- function start(){if(!s.identity.first.trim()||!s.identity.last.trim()||!s.identity.hour){setNotice('Enter your first name, last name and class hour.');return}if(saved){setNotice('Resume the saved work or choose Start over.');return}cleared.current=false;setNotice('');setS({...fresh(),identity:s.identity,scene:'practice',seed:Math.floor(Math.random()*1000000)+1,started:Date.now()})}
+ const tutorialSeen=()=>{try{return localStorage.getItem(TUTORIAL_KEY)==='1'}catch{return true}}
+ const markTutorial=()=>{try{localStorage.setItem(TUTORIAL_KEY,'1')}catch{}}
+ function start(){
+  if(!s.identity.first.trim()||!s.identity.last.trim()||!s.identity.hour){setNotice('Enter your first name, last name and class hour.');return}if(saved){setNotice('Resume the saved work or choose Start over.');return}
+  cleared.current=false;setNotice('');const firstTime=!readOnly&&!tutorialSeen()
+  setS({...fresh(),identity:s.identity,scene:'practice',seed:Math.floor(Math.random()*1000000)+1,started:Date.now(),tab:firstTime?'game':'scratch'})
+  // First time on this iPad: open the court full width and explain shooting before the first question.
+  if(firstTime){setShooting(true);setTutorial('practice')}
+ }
+ function finishTutorial(){markTutorial();setTutorial(null);setShooting(false);setS(old=>({...old,tab:'scratch'}))}
+ function practiceRound(){markTutorial();setTutorial(null);tutorialRound.current=true;hoop.current?.introRound(20,s.identity.first)}
  const label=(i:number)=>q.choiceFigures?`${t('Graph')} ${'ABCD'[i]}: ${reportChoice(q.choices[i])}`:q.choices[i]
  function check(at:number){
   if(stat.checked||stat.selected<0)return
   const right=stat.selected===q.answer,streak=right?stat.streak+1:0,newGold=stat.best<3&&streak>=3,n=s.current+first
   const h=hoopAfterCheck(stat,right,newGold)
-  updateTopic({checked:true,streak,best:Math.max(stat.best,Math.min(3,streak)),correct:stat.correct+Number(right),missed:stat.missed+Number(!right),history:[...stat.history,{question:q.prompt,given:q.givens,selected:label(stat.selected),correct:label(q.answer),right,at}],...h.patch})
-  // Full bonus (70 s): start shooting after the CORRECT stamp.
+  // The explanation opens in its own tab; remember the tool tab to go back to on Next question.
+  setS(old=>{if(old.tab!=='explain'&&old.tab!=='game')toolTab.current=old.tab;return {...old,tab:'explain',topics:{...old.topics,[old.current]:{...(old.topics[old.current]??blank()),checked:true,streak,best:Math.max(stat.best,Math.min(3,streak)),correct:stat.correct+Number(right),missed:stat.missed+Number(!right),history:[...stat.history,{question:q.prompt,given:q.givens,selected:label(stat.selected),correct:label(q.answer),right,at}],...h.patch}}}})
+  setGained(newGold?0:h.gained);setPing(at)
   if(h.autoShoot)window.setTimeout(()=>shoot(s.current,{...stat,...h.patch}),1300)
   if(!right)return
   setStamp(q.id);setPop({n,at})
@@ -72,39 +100,47 @@ return function RoundLab(){
    window.setTimeout(()=>geometricBurst(document.getElementById(`act-nav-${n}`),count===N?60:30),80)
    if(count===N)window.setTimeout(()=>geometricBurst(document.querySelector('.act-progress'),60),500)
    setBanner({at,text:count===N?`Round ${roundNo} champion! ${words.champ}`:count===1?`Swish! Your first gold star, skill ${n}.`:`Nothing but net! Gold star on skill ${n}.`})
+   window.setTimeout(()=>setGoldSplash(true),1100)
   }
  }
- // Shooting time: open the Hoop Shot tab full width and start the timed round for this skill.
+ // Shooting time: open the court full width with the "Now shooting" pop-over; the round starts when the student presses Shoot.
  function shoot(skill:number,topic:Topic){
   if(topic.hoop!=='ready')return
   const seconds=hoopSeconds(topic)
-  setS(old=>{if(old.tab!=='game')tabBeforeShot.current=old.tab;return {...old,tab:'game',hoopLive:{skill,seconds,made:0,points:0,left:seconds},topics:{...old.topics,[skill]:{...(old.topics[skill]??blank()),hoop:'used'}}}})
-  setShooting(true);hoop.current?.startRound(seconds)
+  setGoldSplash(false)
+  setS(old=>{if(old.tab!=='game')tabBeforeShot.current=old.tab==='explain'?toolTab.current:old.tab;return {...old,tab:'game',hoopLive:{skill,seconds,made:0,points:0,left:seconds},topics:{...old.topics,[skill]:{...(old.topics[skill]??blank()),hoop:'used'}}}})
+  setShooting(true);hoop.current?.introRound(seconds,s.identity.first)
   window.requestAnimationFrame(()=>document.querySelector('.act-tools')?.scrollIntoView({block:'nearest',behavior:'smooth'}))
  }
  function onShot(r:{made:number;points:number;left:number}){setS(old=>old.hoopLive?{...old,hoopLive:{...old.hoopLive,...r}}:old)}
- // Round over: keep its score, then after the TIME! splash go back to the question and the tab the student was using.
+ // Round over: keep its score (not the tutorial's practice round), then after the TIME! splash go back to the question.
  function roundEnd(r:HoopShotRoundEnd){
-  setS(old=>{const live=old.hoopLive;return {...old,hoopLive:null,hoopRounds:[...(old.hoopRounds??[]),{skill:live?.skill??old.current,seconds:r.seconds,made:r.made,points:r.points,attempts:r.attempts}]}})
-  window.setTimeout(()=>{setShooting(false);const back=tabBeforeShot.current;tabBeforeShot.current=null;if(back)setS(old=>old.tab==='game'?{...old,tab:back}:old)},2400)
+  const practice=tutorialRound.current;tutorialRound.current=false
+  if(!practice)setS(old=>{const live=old.hoopLive;return {...old,hoopLive:null,hoopRounds:[...(old.hoopRounds??[]),{skill:live?.skill??old.current,seconds:r.seconds,made:r.made,points:r.points,attempts:r.attempts}]}})
+  window.setTimeout(()=>{setShooting(false);const back=practice?'scratch':tabBeforeShot.current;tabBeforeShot.current=null;if(back)setS(old=>old.tab==='game'?{...old,tab:back}:old)},2400)
  }
- function replacement(){updateTopic({version:stat.version+1,selected:-1,checked:false,strokes:[],graph:undefined});questionTop.current?.scrollIntoView({block:'nearest'})}
- function go(current:number){setS(old=>({...old,current}))}
+ function backToTools(){setS(old=>old.tab==='explain'?{...old,tab:toolTab.current}:old)}
+ function nextQuestion(){updateTopic({version:stat.version+1,selected:-1,checked:false,strokes:[],graph:undefined});setGained(0);backToTools();questionTop.current?.scrollIntoView({block:'nearest'})}
+ function go(current:number){setGained(0);setS(old=>({...old,current,tab:old.tab==='explain'?toolTab.current:old.tab}))}
+ function nextSkill(){if(stat.best<3){setLeaveWarn(true);return}go((s.current+1)%N)}
+ function openDesmos(){setS(old=>({...old,tab:'desmos'}))}
  function stop(){if(!saveProgress(slug,s)){setNotice('This browser could not save progress. Keep this page open until you finish.');setConfirm(null);return}setSaved(s);setS(old=>({...old,scene:'welcome'}));setConfirm(null);setNotice('Progress saved on this iPad. Resume within 7 days.')}
  function resume(){const d=loadProgress<State>(slug);setConfirm(null);if(!d){setSaved(null);setNotice('The saved progress has expired. Start a new practice.');return}cleared.current=false;setS(normalizeSave(d.data));setSaved(null);setNotice('')}
  const report=()=>setS(old=>({...old,scene:'report',ended:Date.now()}))
+ const reportLabel=gold===N?'Get completion report':'Get grade report'
  const right=stat.checked&&stat.selected===q.answer,run=Math.min(3,stat.streak),secured=stat.best>=3,graphChoices=!!q.choiceFigures
- return <main className={`act-app ${readOnly?'act-readonly':''}`} inert={readOnly||undefined}>
+ const nextStars=<span className="pe-mini" aria-hidden="true">{secured?<GoldStar/>:[0,1,2].map(k=><BlueStar key={k} on={stat.streak>k}/>)}</span>
+ return <main className={`act-app act-v2 ${readOnly?'act-readonly':''}`} inert={readOnly||undefined}>
   <header className="act-header"><div><p className="act-eyebrow"><Basketball/>{show(roundEyebrow)}</p><div className="act-title-row"><h1>{show(roundTitle)}</h1><button type="button" className="act-info" onClick={()=>setInfo(true)} aria-label="About this widget">i</button>{teacherMode.teacher&&!readOnly&&<TeacherBar show={show} onSignOut={teacherMode.signOut}/>}</div></div>
    {s.scene==='practice'&&<div className="act-identity"><strong data-no-translate>{name}</strong><span>{show('Class hour')} <b data-no-translate>{s.identity.hour}</b></span></div>}</header>
-  {s.scene==='welcome'&&<SkillWelcome catchphrase={words.catch} skill={skillText} visual={<div className="act-welcome-visual"><Basketball/></div>} goal={<><p className="act-welcome-goal"><span className="act-goal-stars"><BlueStar on/><BlueStar on/><BlueStar on/></span> <span aria-hidden="true">→</span> <GoldStar n={1}/></p><p>{show('Earn a gold star in each skill.')}<br/>{show('Three correct in a row, per skill.')}</p></>} scoreNote={show('A miss resets only the current skill’s streak. Gold already earned stays yours.')}><SkillIdentityFields value={s.identity} onChange={(field,value)=>setS(old=>({...old,identity:{...old.identity,[field]:value}}))}/><div className="act-actions"><button type="button" className="act-btn act-btn-go act-btn-big" onClick={start}>{show('Start Skill Practice')}</button>{saved&&<><button type="button" className="act-btn" onClick={()=>setConfirm('resume')}>{show('Resume saved practice')}</button><button type="button" className="act-btn" onClick={()=>{if(!window.confirm(t('Start over and erase the saved practice?')))return;clearProgress(slug);setSaved(null);setNotice('')}}>{show('Start over')}</button></>}</div></SkillWelcome>}
+  {s.scene==='welcome'&&<SkillWelcome catchphrase={words.catch} skill={skillText} skills={[...roundSkills]} goalFirst visual={<div className="pe-bounce" aria-hidden="true"><div className="pe-bounce-x"><div className="pe-bounce-y"><Basketball/></div></div><span className="pe-bounce-floor"/></div>} goal={<ul className="pe-goals"><li><span>{show('3 correct in a row per skill')}</span> <span className="act-goal-stars" aria-hidden="true"><BlueStar on/><BlueStar on/><BlueStar on/></span></li><li><span>{show('Earn a gold star in each skill')}</span> <GoldStar/></li><li><span>{show('Each gold star = 45 seconds of Hoop Shot')}</span></li></ul>} scoreNote={show('A miss resets only the current skill’s streak. Gold already earned stays yours.')}><SkillIdentityFields value={s.identity} onChange={(field,value)=>setS(old=>({...old,identity:{...old.identity,[field]:value}}))}/><div className="act-actions"><button type="button" className="act-btn act-btn-go act-btn-big" onClick={start}>{show('Start Skill Practice')}</button><button type="button" className="act-btn pe-replay" onClick={()=>setTutorial('replay')}><Basketball/>{show('How to shoot')}</button>{saved&&<><button type="button" className="act-btn" onClick={()=>setConfirm('resume')}>{show('Resume saved practice')}</button><button type="button" className="act-btn" onClick={()=>{if(!window.confirm(t('Start over and erase the saved practice?')))return;clearProgress(slug);setSaved(null);setNotice('')}}>{show('Start over')}</button></>}</div></SkillWelcome>}
   {s.scene==='practice'&&<>
    <div className="act-progress">
     <p className="act-goal"><span className="act-goal-stars" aria-hidden="true"><BlueStar on/><BlueStar on/><BlueStar on/></span> <span>{show('3 blue stars in a row = 1 gold star.')}</span> <strong>{show(words.goal)}</strong></p>
     <div className="act-stat"><span>{show('Number correct')}</span><strong data-no-translate>{totalCorrect}</strong></div>
     <div className="act-stat"><span>{show('Misses')}</span><strong data-no-translate>{misses}</strong></div>
     <div className="act-stat act-stat-gold"><span>{show('Gold stars')}</span><strong data-no-translate>{gold}<small>/{N}</small></strong></div>
-    <button type="button" className="act-btn" onClick={report}>{show('Get grade report')}</button>
+    <button type="button" className={`act-btn ${gold===N?'act-btn-go':''}`} onClick={report}>{show(reportLabel)}</button>
    </div>
    <nav className="act-nav" style={six?{gridTemplateColumns:"repeat(6,minmax(0,1fr))"}:undefined} aria-label="Choose a question type">{roundSkills.map((skill,i)=>{const n=i+first,topic=all[i],won=topic.best>=3,popping=pop?.n===n
     return <button key={i} id={`act-nav-${n}`} type="button" onClick={()=>go(i)} aria-current={s.current===i?'step':undefined} className={`act-nav-btn ${won?'act-nav-gold':''}`} aria-label={`${t('Question type')} ${n}: ${t(skill)}. ${won?t('Gold star earned.'):`${Math.min(3,topic.streak)} / 3`}`}>
@@ -113,30 +149,37 @@ return function RoundLab(){
    <div className={`act-workspace ${(shooting||readOnly&&!!s.hoopLive)&&s.tab==='game'?'act-shooting':''}`}>
     <section className="act-paper act-problem" ref={questionTop} aria-labelledby="act-prompt">
      <div className="act-problem-head"><span className="act-qnum" data-no-translate>{s.current+first}</span><span className="act-chip">{show(roundSkills[s.current])}</span><span className="act-version">{show('Version')} {stat.version+1}</span>
-      <span className="act-run" aria-label={secured?t('Gold star earned.'):`${run} / 3`}>{secured?<><GoldStar/>{show('Gold!')}</>:[0,1,2].map(k=><BlueStar key={k} on={stat.streak>k}/>)}</span>{bankLabel(stat)&&<span className="act-bank" data-no-translate><Basketball/>{bankLabel(stat)}</span>}{teacherMode.teacher&&!readOnly&&<CameraButton show={show}/>}</div>
+      <span className="act-run" aria-label={secured?t('Gold star earned.'):`${run} / 3`}>{secured?<><GoldStar/>{show('Gold!')}</>:[0,1,2].map(k=><BlueStar key={k} on={stat.streak>k}/>)}</span>{stat.hoop==='ready'&&<span className="act-bank" data-no-translate><Basketball/>{hoopSeconds(stat)} s</span>}{teacherMode.teacher&&!readOnly&&<CameraButton show={show}/>}</div>
      <h2 id="act-prompt"><Rich value={show(q.prompt)}/></h2>
      {q.givens.map((g,i)=><div className="act-given" key={i}><Formula display>{g}</Formula></div>)}
      {q.figure&&Figure&&<div className="act-figure"><Figure figure={q.figure}/></div>}
      <div className="act-answer-area">
-      <div className={`act-choices ${graphChoices?'act-choices-graphs':''} ${q.wide?'act-choices-wide':''}`}>{q.choices.map((choice,i)=>{const fig=q.choiceFigures?.[i],name=`${t('Graph')} ${'ABCD'[i]}`;return <button key={q.id+'-'+i} type="button" disabled={stat.checked} aria-pressed={stat.selected===i} aria-label={fig?name:undefined} className={`act-choice ${stat.checked?(i===q.answer?'act-right':i===stat.selected?'act-wrong':'act-dim'):stat.selected===i?'act-picked':''}`} onClick={()=>updateTopic({selected:i})}><b className="act-letter" aria-hidden="true">{'ABCD'[i]}</b><span className="act-choice-body">{fig&&ChoiceFigure?<ChoiceFigure figure={fig} label={name}/>:q.textChoices?<Rich value={show(choice)}/>:<Formula>{choice}</Formula>}</span></button>})}</div>
+      <div className={`act-choices ${graphChoices?'act-choices-graphs':''} ${q.wide?'act-choices-wide':''}`}>{q.choices.map((choice,i)=>{const fig=q.choiceFigures?.[i],gname=`${t('Graph')} ${'ABCD'[i]}`;return <button key={q.id+'-'+i} type="button" disabled={stat.checked} aria-pressed={stat.selected===i} aria-label={fig?gname:undefined} className={`act-choice ${stat.checked?(i===q.answer?'act-right':i===stat.selected?'act-wrong':'act-dim'):stat.selected===i?'act-picked':''}`} onClick={()=>updateTopic({selected:i})}><b className="act-letter" aria-hidden="true">{'ABCD'[i]}</b><span className="act-choice-body">{fig&&ChoiceFigure?<ChoiceFigure figure={fig} label={gname}/>:q.textChoices?<Rich value={show(choice)}/>:<Formula>{choice}</Formula>}</span></button>})}</div>
       {right&&stamp===q.id&&<CorrectStamp key={stamp}/>}
      </div>
-     {!stat.checked&&<div className="act-actions"><button type="button" className="act-btn act-btn-court act-btn-big" disabled={stat.selected<0} onClick={()=>check(Date.now())}>{show('Check answer')}</button><span className="act-note">{show(graphChoices?'Compare the four graphs, then check. A replacement tests the same skill.':'Choose one answer, then check. A replacement tests the same skill.')}</span></div>}
-     {stat.checked&&<section className={`act-feedback ${right?'act-feedback-right':'act-feedback-miss'}`} role="status"><strong>{show(right?(stat.streak===3?'Gold star—three in a row!':'Correct! Keep building your streak.'):'A useful miss. Learn it, then try a replacement.')}</strong>{!right&&<p><b>{show('Correct answer')}: </b>{graphChoices?<>{t('Graph')} {'ABCD'[q.answer]} · <Formula>{q.choices[q.answer]}</Formula></>:q.textChoices?<Rich value={show(q.choices[q.answer])}/>:<Formula>{q.choices[q.answer]}</Formula>}</p>}{right&&graphChoices&&<p><Formula>{q.choices[q.answer]}</Formula></p>}{q.solution.map((line,i)=><p key={i}><Rich value={show(line)}/></p>)}<div className="act-actions"><button type="button" className="act-btn act-btn-go" onClick={replacement}>{show(right?'Next version':'Try replacement problem')}</button>{secured&&s.current<N-1&&<button type="button" className="act-btn" onClick={()=>go(s.current+1)}>{show('Next skill')}</button>}</div></section>}
-     <HoopCard topic={stat} show={show} onShoot={()=>shoot(s.current,stat)} onBonus={replacement}/>
+     <div className="act-actions">
+      {!stat.checked?<button type="button" className="act-btn act-btn-court act-btn-big" disabled={stat.selected<0} onClick={()=>check(Date.now())}>{show('Check answer')}</button>
+       :<><span className={`pe-status ${right?'right':'miss'}`} role="status">{show(right?'Correct!':'Missed. See Explain →')}</span><button type="button" className="act-btn act-btn-go act-btn-big pe-next" onClick={nextQuestion}>{show('Next question')}{nextStars}</button></>}
+      <button type="button" className="act-btn act-btn-big" onClick={nextSkill}>{show('Next skill')}</button>
+     </div>
+     <HoopStrip topic={stat} show={show} onShoot={()=>shoot(s.current,stat)}/>
     </section>
     <section className="act-tools" aria-label="Tools">
-     <div className="act-tabs" role="tablist">{(['desmos','scratch','game','save'] as const).map(tab=><button key={tab} type="button" role="tab" id={'tab-'+tab} className={`act-tab act-tab-${tab}`} aria-selected={s.tab===tab} aria-controls={'panel-'+tab} onClick={()=>{if(tab!=='game'){setShooting(false);tabBeforeShot.current=null}setS(old=>({...old,tab}))}}>{tabIcons[tab]}{show({scratch:'Scratch paper',desmos:'Desmos',game:'Hoop Shot',save:'Save'}[tab])}</button>)}</div>
+     <div className="act-tabs" role="tablist">{TABS.map(tab=><button key={tab} type="button" role="tab" id={'tab-'+tab} className={`act-tab act-tab-${tab} ${tab==='explain'&&ping&&s.tab==='explain'?'pe-ping':''}`} aria-selected={s.tab===tab} aria-controls={'panel-'+tab} onClick={()=>{if(tab!=='game'){setShooting(false);tabBeforeShot.current=null}if(tab!=='explain'&&tab!=='game')toolTab.current=tab;setS(old=>({...old,tab}))}}>{tabIcons[tab]}{show({explain:'Explain',scratch:'Scratch paper',desmos:'Desmos',game:'Hoop Shot',save:'Save'}[tab])}</button>)}</div>
+     <section className="act-tab-panel" role="tabpanel" id="panel-explain" aria-labelledby="tab-explain" hidden={s.tab!=='explain'}><RoundExplain key={q.id+String(stat.checked)} q={q} coach={coach[s.current]} checked={stat.checked} right={right} streak={stat.streak} gained={gained} show={show} onDesmos={openDesmos}/></section>
      <section className="act-tab-panel" role="tabpanel" id="panel-scratch" aria-labelledby="tab-scratch" hidden={s.tab!=='scratch'}><ScratchPad key={q.id} height={420} smooth strokes={stat.strokes} onStrokesChange={strokes=>updateTopic({strokes})} readOnly={readOnly}/></section>
      {s.tab==='desmos'&&<section className="act-tab-panel" role="tabpanel" id="panel-desmos" aria-labelledby="tab-desmos"><Calculator key={q.id} saved={stat.graph} onChange={graph=>updateTopic({graph})}/></section>}
-     <HoopShotPanel ref={hoop} hidden={s.tab!=='game'} readOnly={readOnly} live={s.hoopLive} onShot={onShot} onRoundEnd={roundEnd} fanName={s.identity.first} show={show}/>
-     <section className="act-tab-panel act-save" role="tabpanel" id="panel-save" aria-labelledby="tab-save" hidden={s.tab!=='save'}><h3>{show('Your progress')}</h3><p className="act-save-name" data-no-translate>{name}</p><p className="act-muted">{show('Class hour')} <span data-no-translate>{s.identity.hour}</span></p><dl><div><dt>{show('Gold stars')}</dt><dd data-no-translate>{gold}/{N}</dd></div><div><dt>{show('Number correct')}</dt><dd data-no-translate>{totalCorrect}</dd></div><div><dt>{show('Misses')}</dt><dd data-no-translate>{misses}</dd></div></dl><p>{show('Every skill has its own streak. You may move freely between them.')}</p><button type="button" className="act-btn act-btn-go" onClick={()=>setConfirm('stop')}>{show('Stop & resume later')}</button><button type="button" className="act-btn" onClick={report}>{show('View progress record')}</button></section>
+     <HoopShotPanel ref={hoop} hidden={s.tab!=='game'} readOnly={readOnly} live={s.hoopLive} onShot={onShot} onRoundEnd={roundEnd} fanName={s.identity.first} show={show} waitingHint={t(`Get 3 in a row to earn ${goldSeconds} seconds of shooting`)} overlay={tutorial==='practice'&&!readOnly?<HoopTutorial show={show} practice onPractice={practiceRound} onDone={finishTutorial}/>:!readOnly&&!shooting&&!s.hoopLive?<div className="sb-cover"><Scoreboard entries={board.entries} status={board.status} mine={boardMe?{name:boardMe.name,hour:boardMe.hour}:undefined} show={show}/></div>:null}/>
+     <section className="act-tab-panel act-save" role="tabpanel" id="panel-save" aria-labelledby="tab-save" hidden={s.tab!=='save'}><h3>{show('Your progress')}</h3><p className="act-save-name" data-no-translate>{name}</p><p className="act-muted">{show('Class hour')} <span data-no-translate>{s.identity.hour}</span></p><dl><div><dt>{show('Gold stars')}</dt><dd data-no-translate>{gold}/{N}</dd></div><div><dt>{show('Number correct')}</dt><dd data-no-translate>{totalCorrect}</dd></div><div><dt>{show('Misses')}</dt><dd data-no-translate>{misses}</dd></div><div><dt>{show('Shot seconds earned')}</dt><dd data-no-translate>{earned}</dd></div></dl><p>{show('Every skill has its own streak. You may move freely between them.')}</p><button type="button" className="act-btn act-btn-go" onClick={()=>setConfirm('stop')}>{show('Stop & resume later')}</button><button type="button" className="act-btn" onClick={report}>{show(reportLabel)}</button></section>
     </section>
    </div>
-   {gold===N&&<div className="act-all-done"><strong><Basketball/>{show(words.done)}</strong><button type="button" className="act-btn act-btn-go" onClick={report}>{show('Get my completion record')}</button></div>}
+   {gold===N&&<div className="act-all-done"><strong><Basketball/>{show(words.done)}</strong><button type="button" className="act-btn act-btn-go" onClick={report}>{show(reportLabel)}</button></div>}
+   {goldSplash&&!readOnly&&<GoldSplash show={show} onShoot={()=>shoot(s.current,stat)} onMore={()=>{setGoldSplash(false);nextQuestion()}}/>}
+   {leaveWarn&&!readOnly&&<LeaveWarning run={run} show={show} onBack={()=>setLeaveWarn(false)} onLeave={()=>{setLeaveWarn(false);go((s.current+1)%N)}}/>}
   </>}
-  {s.scene==='report'&&<CompletionFlow slug={slug} name={name} hour={s.identity.hour} completedAt={s.ended} timing={{startedAt:s.started,endedAt:s.ended}} score={`${gold}/${N} ${t('gold stars')}`} stats={[{label:'Number correct',value:totalCorrect},{label:'Misses',value:misses},{label:'Question types mastered',value:`${gold}/${N}`}]} headline={[gold===N?words.head:'Progress record — more practice is available.']} details={all.flatMap((a,i)=>[`${i+first}. ${t(roundSkills[i])} · ${t('Best')}: ${a.best}/3 · ${t('Correct')}: ${a.correct} · ${t('Misses')}: ${a.missed}`,...a.history.map((h,n)=>`${n+1}. ${t(h.right?'Correct':'Missed')} · ${t('Your answer')}: ${reportChoice(h.selected)} · ${t('Correct answer')}: ${reportChoice(h.correct)} · ${new Date(h.at).toLocaleString()}`)])} onReturn={()=>setS(old=>({...old,scene:'practice'}))} onImageSaved={()=>{if(gold===N){cleared.current=true;clearProgress(slug)}}}/>}
+  {s.scene==='report'&&<CompletionFlow slug={slug} name={name} hour={s.identity.hour} completedAt={s.ended} timing={{startedAt:s.started,endedAt:s.ended}} score={`${gold}/${N} ${t('gold stars')}`} stats={[{label:'Number correct',value:totalCorrect},{label:'Misses',value:misses},{label:'Question types mastered',value:`${gold}/${N}`},{label:'Shot seconds earned',value:earned}]} headline={[gold===N?words.head:'Progress record — more practice is available.']} details={all.flatMap((a,i)=>[`${i+first}. ${t(roundSkills[i])} · ${t('Best')}: ${a.best}/3 · ${t('Correct')}: ${a.correct} · ${t('Misses')}: ${a.missed}`,...a.history.map((h,n)=>`${n+1}. ${t(h.right?'Correct':'Missed')} · ${t('Your answer')}: ${reportChoice(h.selected)} · ${t('Correct answer')}: ${reportChoice(h.correct)} · ${new Date(h.at).toLocaleString()}`)])} jumpNav affirmations={{items:affirmations,value:s.feel??affirmations.map(()=>0 as Affirmation),onChange:(i,v)=>setS(old=>{const feel=[...(old.feel??affirmations.map(()=>0 as Affirmation))];feel[i]=v;return {...old,feel}})}} onReturn={()=>setS(old=>({...old,scene:'practice'}))} onImageSaved={()=>{if(gold===N){cleared.current=true;clearProgress(slug)}}}/>}
   {notice&&<p className="act-notice" role="alert">{show(notice)}</p>}{confirm&&<LocalResumeConfirm kind={confirm} identity={saved?.identity??s.identity} onNo={()=>setConfirm(null)} onYes={confirm==='stop'?stop:resume}/>}
+  {tutorial==='replay'&&<HoopTutorial show={show} practice={false} onPractice={()=>setTutorial(null)} onDone={()=>setTutorial(null)}/>}
   <dialog ref={dialog} className="act-dialog" onCancel={e=>{e.preventDefault();setInfo(false)}}><h2>{show(roundTitle)}</h2><ul>{roundInfo.map(b=><li key={b.label}><b>{show(b.label)}: </b>{show(b.value)}</li>)}</ul><button type="button" className="act-btn" onClick={()=>setInfo(false)}>{show('Close')}</button></dialog>
   {s.scene==='welcome'&&<Link className="act-back" href="/apps/beta">← {show('Beta apps')}</Link>}
   {s.scene==='welcome'&&!readOnly&&!teacherMode.teacher&&<TeacherSignIn mode={teacherMode} show={show}/>}

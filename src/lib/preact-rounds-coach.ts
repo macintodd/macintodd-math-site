@@ -1,0 +1,192 @@
+// Coaching text for the Explain tab of PreACT Skills 6–36 (teacher, Dec 28 2026: "How to solve: N ways").
+// Method 1 is always the worked solution of the question itself. Desmos and Number Sense are short, skill-level
+// strategies that work on every version of that skill (they do not depend on the numbers). Affirmations feed the
+// report's "Your reflection" section. Spanish lines are registered below (esRows).
+import {esRows} from './generated-spanish.ts'
+export type SkillCoach={affirm:string;desmos?:string;sense?:{title:string;steps:string[]}}
+const c=(affirm:string,desmos:string|undefined,title?:string,...steps:string[]):SkillCoach=>({affirm,desmos,...(title?{sense:{title,steps}}:{})})
+
+export const roundCoach:Record<string,SkillCoach[]>={
+ 'preact-six-ten':[
+  c('I can find a midpoint or a missing endpoint.','Type the points from the question, like (4,23), and each answer choice. The midpoint sits exactly halfway between the two ends.','Check a choice','Pick a choice and find the point halfway between it and the other given point.','If you land on the given midpoint, that choice is the answer.'),
+  c('I can tell which quadrant a point or an intersection is in.','Type the point or the two line equations. See where the point or the crossing lands.','Use the signs','Quadrant I: (+,+). Quadrant II: (−,+). Quadrant III: (−,−). Quadrant IV: (+,−).','Look only at the signs of x and y.'),
+  c('I can find angles formed by diameters of a circle.',undefined,'Use 180° and 360°','A straight line (a diameter) makes 180°.','All the way around the center is 360°.','Angles straight across from each other (vertical angles) are equal.'),
+  c('I can match a linear inequality to its graph.','Type the inequality, like y ≥ 2x + 1. Desmos shades the solutions and draws a solid or dashed line.','Test a point','Put (0,0) into the inequality. If it is true, the shading covers (0,0).','≤ or ≥: solid line. < or >: dashed line.'),
+  c('I can read the correlation in a scatterplot.',undefined,'Look at the trend','Points go up left to right: positive. Points go down: negative. No pattern: close to 0.','Exactly on a straight line: 1 or −1.'),
+ ],
+ 'preact-11-15':[
+  c('I can use the diagonals of a parallelogram.',undefined,'Halves are equal','The diagonals of a parallelogram cut each other in half.','So the two pieces of the same diagonal are equal, and the whole diagonal is 2 halves.'),
+  c('I can read where a graph increases or decreases.',undefined,'Walk the graph','Move your finger from left to right along the graph.','Going uphill the whole way = increasing. Downhill the whole way = decreasing.'),
+  c('I can count overlapping groups.',undefined,'Draw two circles','Draw two overlapping circles. Put the "both" number in the middle first.','Then fill in each circle, and remember people in neither group are outside both circles.'),
+  c('I can tell rational numbers from irrational numbers.',undefined,'Perfect squares','The square root of a perfect square (like √49 = 7) is rational.','The square root of a number that is not a perfect square (like √7) is irrational. So is π.'),
+  c('I can find the probability of a second pick.',undefined,'One is gone','After the first pick, there is one fewer item in total.','If the first pick was the same kind, that kind also has one fewer.'),
+ ],
+ 'preact-16-20':[
+  c('I can rewrite rational expressions.','Graph the expression from the question, then each answer choice. The choice that draws the same graph is the answer.','Pick a number','Choose an easy value, like x = 2.','Work out the original and each choice. The choice that gives the same value is the answer.'),
+  c('I can simplify and add square roots.','Type the expression and each choice. The choice with the same decimal value is the answer.','Estimate','Estimate each root (√50 is a little more than 7).','Add the estimates and pick the closest choice.'),
+  c('I can solve a radical equation.','Graph y = the left side and y = the right side. Tap where they cross. The x-value is the solution.','Check each choice','Put each choice into the original equation.','The one that makes both sides equal is the answer.'),
+  c('I can find powers of i.',undefined,'The pattern of 4','The powers of i repeat: i, −1, −i, 1, then again.','Divide the exponent by 4. Remainder 1 → i, 2 → −1, 3 → −i, 0 → 1.'),
+  c('I can solve a system of inequalities from a story.',undefined,'Check the story','Test each choice against every condition in the story.','The right choice makes every condition true.'),
+ ],
+ 'preact-21-25':[
+  c('I can find total time from two rates.',undefined,'Part by part','Time = distance ÷ rate. Find the time for each part of the trip.','Add the times. Watch the units (minutes or hours).'),
+  c('I can find the third vertex of an equilateral triangle.','Plot the two given vertices and each choice. The right point makes three equal sides.','Halfway line','All three sides are equal, so the third vertex is straight out from the midpoint of the given side.'),
+  c('I can find how a new value changes a mean.',undefined,'Total first','Mean × number of values = total.','Change the total (add, remove or replace a value), then divide by the new number of values.'),
+  c('I can tell whether a graph is a function.',undefined,'Vertical line test','Imagine a vertical line sliding across the graph.','If it ever hits the graph in 2 places, the graph is NOT a function.'),
+  c('I can use sine, cosine and tangent in a right triangle.',undefined,'SOH CAH TOA','Sine = Opposite ÷ Hypotenuse. Cosine = Adjacent ÷ Hypotenuse. Tangent = Opposite ÷ Adjacent.','Label the sides from the given angle, then pick the ratio that uses the side you know and the side you want.'),
+ ],
+ 'preact-26-30':[
+  c('I can find angles in isosceles triangles with an angle bisector.',undefined,'Angle facts','In an isosceles triangle, the two base angles are equal.','The angles of a triangle add to 180°. A straight line is 180°. A bisector splits an angle into two equal parts.'),
+  c('I can raise a product to a power.',undefined,'Every factor gets the power','Raise each factor to the power: the number and the variable (or the power of 10).','For a power of a power, multiply the exponents.'),
+  c('I can translate a graph.','Type the original function and each choice. Compare which graph moved the right way.','Inside and outside','Right h: replace x with (x − h). Left h: (x + h).','Up k: add k at the end. Down k: subtract k.'),
+  c('I can find the area of a border.',undefined,'Big minus small','Find the area of the big rectangle and the area of the inside rectangle.','Border area = big − small. The border adds its width on both sides.'),
+  c('I can find common multiples.',undefined,'List them','List multiples of the larger number.','Pick the first (or last) one that the other number also divides, in the range the question asks for.'),
+ ],
+ 'preact-31-36':[
+  c('I can use congruent polygons.',undefined,'Match the letters','The order of the letters matches the parts: first letter with first letter, and so on.','Matching sides are equal and matching angles are equal.'),
+  c('I can find the solutions of a squared equation.','Graph y = the left side and y = the right side. Tap where they cross. The x-values are the solutions.','Undo in reverse','Undo the outside steps first, then take the square root.','Remember both roots: + and −.'),
+  c('I can work with a sphere inscribed in a cube.',undefined,'Diameter = edge','The sphere touches all 6 faces, so the sphere’s diameter equals the cube’s edge.','Radius = edge ÷ 2.'),
+  c('I can read an exponential model.','Type the model, then use a table to see the value at t = 0, 1, 2, …','Start and multiplier','In a·bᵗ, a is the starting amount and b is what you multiply by each step.','b = 1.25 means 25% growth each step.'),
+  c('I can evaluate composite functions.','Type f(x)=… and g(x)=… on two lines, then f(g(3)). Desmos works it out.','Inside out','Work from the inside out: find the inner function first.','Put that answer into the outer function.'),
+  c('I can divide polynomials.','Graph the expression from the question, then each answer choice. The matching graph is the answer.','Pick a number','Choose an easy value, like x = 2 (not one that makes a denominator 0).','Work out the original and each choice. The one with the same value is the answer.'),
+ ],
+}
+
+esRows(String.raw`I can find a midpoint or a missing endpoint.	Puedo hallar un punto medio o un extremo que falta.
+Type the points from the question, like (4,23), and each answer choice. The midpoint sits exactly halfway between the two ends.	Escribe los puntos de la pregunta, como (4,23), y cada opción. El punto medio queda exactamente a la mitad entre los dos extremos.
+Check a choice	Comprueba una opción
+Pick a choice and find the point halfway between it and the other given point.	Elige una opción y halla el punto a la mitad entre ella y el otro punto dado.
+If you land on the given midpoint, that choice is the answer.	Si llegas al punto medio dado, esa opción es la respuesta.
+I can tell which quadrant a point or an intersection is in.	Puedo decir en qué cuadrante está un punto o una intersección.
+Type the point or the two line equations. See where the point or the crossing lands.	Escribe el punto o las dos ecuaciones de las rectas. Mira dónde queda el punto o el cruce.
+Use the signs	Usa los signos
+Quadrant I: (+,+). Quadrant II: (−,+). Quadrant III: (−,−). Quadrant IV: (+,−).	Cuadrante I: (+,+). Cuadrante II: (−,+). Cuadrante III: (−,−). Cuadrante IV: (+,−).
+Look only at the signs of x and y.	Mira solo los signos de x y de y.
+I can find angles formed by diameters of a circle.	Puedo hallar ángulos formados por diámetros de un círculo.
+Use 180° and 360°	Usa 180° y 360°
+A straight line (a diameter) makes 180°.	Una línea recta (un diámetro) forma 180°.
+All the way around the center is 360°.	Una vuelta completa alrededor del centro es 360°.
+Angles straight across from each other (vertical angles) are equal.	Los ángulos opuestos entre sí (ángulos opuestos por el vértice) son iguales.
+I can match a linear inequality to its graph.	Puedo relacionar una desigualdad lineal con su gráfica.
+Type the inequality, like y ≥ 2x + 1. Desmos shades the solutions and draws a solid or dashed line.	Escribe la desigualdad, como y ≥ 2x + 1. Desmos sombrea las soluciones y dibuja una línea continua o punteada.
+Test a point	Prueba un punto
+Put (0,0) into the inequality. If it is true, the shading covers (0,0).	Sustituye (0,0) en la desigualdad. Si es verdadera, el sombreado cubre (0,0).
+≤ or ≥: solid line. < or >: dashed line.	≤ o ≥: línea continua. < o >: línea punteada.
+I can read the correlation in a scatterplot.	Puedo leer la correlación en un diagrama de dispersión.
+Look at the trend	Mira la tendencia
+Points go up left to right: positive. Points go down: negative. No pattern: close to 0.	Los puntos suben de izquierda a derecha: positiva. Bajan: negativa. Sin patrón: cerca de 0.
+Exactly on a straight line: 1 or −1.	Exactamente sobre una recta: 1 o −1.
+I can use the diagonals of a parallelogram.	Puedo usar las diagonales de un paralelogramo.
+Halves are equal	Las mitades son iguales
+The diagonals of a parallelogram cut each other in half.	Las diagonales de un paralelogramo se cortan por la mitad.
+So the two pieces of the same diagonal are equal, and the whole diagonal is 2 halves.	Así que las dos partes de la misma diagonal son iguales, y la diagonal completa es 2 mitades.
+I can read where a graph increases or decreases.	Puedo leer dónde una gráfica crece o decrece.
+Walk the graph	Recorre la gráfica
+Move your finger from left to right along the graph.	Mueve el dedo de izquierda a derecha sobre la gráfica.
+Going uphill the whole way = increasing. Downhill the whole way = decreasing.	Subiendo todo el tramo = creciente. Bajando todo el tramo = decreciente.
+I can count overlapping groups.	Puedo contar grupos que se superponen.
+Draw two circles	Dibuja dos círculos
+Draw two overlapping circles. Put the "both" number in the middle first.	Dibuja dos círculos que se superponen. Pon primero en el centro el número de "ambos".
+Then fill in each circle, and remember people in neither group are outside both circles.	Luego completa cada círculo, y recuerda que quienes no están en ningún grupo quedan fuera de ambos círculos.
+I can tell rational numbers from irrational numbers.	Puedo distinguir los números racionales de los irracionales.
+Perfect squares	Cuadrados perfectos
+The square root of a perfect square (like √49 = 7) is rational.	La raíz cuadrada de un cuadrado perfecto (como √49 = 7) es racional.
+The square root of a number that is not a perfect square (like √7) is irrational. So is π.	La raíz cuadrada de un número que no es cuadrado perfecto (como √7) es irracional. También lo es π.
+I can find the probability of a second pick.	Puedo hallar la probabilidad de una segunda selección.
+One is gone	Ya falta uno
+After the first pick, there is one fewer item in total.	Después de la primera selección, hay un elemento menos en total.
+If the first pick was the same kind, that kind also has one fewer.	Si la primera selección fue del mismo tipo, ese tipo también tiene uno menos.
+I can rewrite rational expressions.	Puedo reescribir expresiones racionales.
+Graph the expression from the question, then each answer choice. The choice that draws the same graph is the answer.	Grafica la expresión de la pregunta y luego cada opción. La opción que dibuja la misma gráfica es la respuesta.
+Pick a number	Elige un número
+Choose an easy value, like x = 2.	Elige un valor fácil, como x = 2.
+Work out the original and each choice. The choice that gives the same value is the answer.	Calcula la original y cada opción. La opción que da el mismo valor es la respuesta.
+I can simplify and add square roots.	Puedo simplificar y sumar raíces cuadradas.
+Type the expression and each choice. The choice with the same decimal value is the answer.	Escribe la expresión y cada opción. La opción con el mismo valor decimal es la respuesta.
+Estimate	Estima
+Estimate each root (√50 is a little more than 7).	Estima cada raíz (√50 es un poco más de 7).
+Add the estimates and pick the closest choice.	Suma las estimaciones y elige la opción más cercana.
+I can solve a radical equation.	Puedo resolver una ecuación con radicales.
+Graph y = the left side and y = the right side. Tap where they cross. The x-value is the solution.	Grafica y = el lado izquierdo y y = el lado derecho. Toca donde se cruzan. El valor de x es la solución.
+Check each choice	Comprueba cada opción
+Put each choice into the original equation.	Sustituye cada opción en la ecuación original.
+The one that makes both sides equal is the answer.	La que hace iguales los dos lados es la respuesta.
+I can find powers of i.	Puedo hallar potencias de i.
+The pattern of 4	El patrón de 4
+The powers of i repeat: i, −1, −i, 1, then again.	Las potencias de i se repiten: i, −1, −i, 1, y otra vez.
+Divide the exponent by 4. Remainder 1 → i, 2 → −1, 3 → −i, 0 → 1.	Divide el exponente entre 4. Residuo 1 → i, 2 → −1, 3 → −i, 0 → 1.
+I can solve a system of inequalities from a story.	Puedo resolver un sistema de desigualdades de una situación.
+Check the story	Comprueba la situación
+Test each choice against every condition in the story.	Prueba cada opción con cada condición de la situación.
+The right choice makes every condition true.	La opción correcta cumple todas las condiciones.
+I can find total time from two rates.	Puedo hallar el tiempo total a partir de dos ritmos.
+Part by part	Parte por parte
+Time = distance ÷ rate. Find the time for each part of the trip.	Tiempo = distancia ÷ ritmo. Halla el tiempo de cada parte del recorrido.
+Add the times. Watch the units (minutes or hours).	Suma los tiempos. Cuida las unidades (minutos u horas).
+I can find the third vertex of an equilateral triangle.	Puedo hallar el tercer vértice de un triángulo equilátero.
+Plot the two given vertices and each choice. The right point makes three equal sides.	Marca los dos vértices dados y cada opción. El punto correcto forma tres lados iguales.
+Halfway line	Línea a la mitad
+All three sides are equal, so the third vertex is straight out from the midpoint of the given side.	Los tres lados son iguales, así que el tercer vértice está en línea recta desde el punto medio del lado dado.
+I can find how a new value changes a mean.	Puedo hallar cómo cambia una media con un valor nuevo.
+Total first	Primero el total
+Mean × number of values = total.	Media × número de valores = total.
+Change the total (add, remove or replace a value), then divide by the new number of values.	Cambia el total (agrega, quita o reemplaza un valor) y luego divide entre el nuevo número de valores.
+I can tell whether a graph is a function.	Puedo decir si una gráfica es una función.
+Vertical line test	Prueba de la recta vertical
+Imagine a vertical line sliding across the graph.	Imagina una recta vertical que se desliza por la gráfica.
+If it ever hits the graph in 2 places, the graph is NOT a function.	Si alguna vez toca la gráfica en 2 lugares, la gráfica NO es una función.
+I can use sine, cosine and tangent in a right triangle.	Puedo usar seno, coseno y tangente en un triángulo rectángulo.
+SOH CAH TOA	SOH CAH TOA
+Sine = Opposite ÷ Hypotenuse. Cosine = Adjacent ÷ Hypotenuse. Tangent = Opposite ÷ Adjacent.	Seno = Opuesto ÷ Hipotenusa. Coseno = Adyacente ÷ Hipotenusa. Tangente = Opuesto ÷ Adyacente.
+Label the sides from the given angle, then pick the ratio that uses the side you know and the side you want.	Nombra los lados desde el ángulo dado y elige la razón que usa el lado que conoces y el que buscas.
+I can find angles in isosceles triangles with an angle bisector.	Puedo hallar ángulos en triángulos isósceles con una bisectriz.
+Angle facts	Datos de ángulos
+In an isosceles triangle, the two base angles are equal.	En un triángulo isósceles, los dos ángulos de la base son iguales.
+The angles of a triangle add to 180°. A straight line is 180°. A bisector splits an angle into two equal parts.	Los ángulos de un triángulo suman 180°. Una línea recta mide 180°. Una bisectriz divide un ángulo en dos partes iguales.
+I can raise a product to a power.	Puedo elevar un producto a una potencia.
+Every factor gets the power	Cada factor recibe la potencia
+Raise each factor to the power: the number and the variable (or the power of 10).	Eleva cada factor a la potencia: el número y la variable (o la potencia de 10).
+For a power of a power, multiply the exponents.	Para una potencia de una potencia, multiplica los exponentes.
+I can translate a graph.	Puedo trasladar una gráfica.
+Type the original function and each choice. Compare which graph moved the right way.	Escribe la función original y cada opción. Compara qué gráfica se movió en la dirección correcta.
+Inside and outside	Dentro y fuera
+Right h: replace x with (x − h). Left h: (x + h).	Derecha h: cambia x por (x − h). Izquierda h: (x + h).
+Up k: add k at the end. Down k: subtract k.	Arriba k: suma k al final. Abajo k: resta k.
+I can find the area of a border.	Puedo hallar el área de un borde.
+Big minus small	Grande menos pequeño
+Find the area of the big rectangle and the area of the inside rectangle.	Halla el área del rectángulo grande y el área del rectángulo interior.
+Border area = big − small. The border adds its width on both sides.	Área del borde = grande − pequeño. El borde suma su ancho en ambos lados.
+I can find common multiples.	Puedo hallar múltiplos comunes.
+List them	Haz una lista
+List multiples of the larger number.	Haz una lista de múltiplos del número mayor.
+Pick the first (or last) one that the other number also divides, in the range the question asks for.	Elige el primero (o el último) que el otro número también divide, en el rango que pide la pregunta.
+I can use congruent polygons.	Puedo usar polígonos congruentes.
+Match the letters	Relaciona las letras
+The order of the letters matches the parts: first letter with first letter, and so on.	El orden de las letras relaciona las partes: primera letra con primera letra, y así sucesivamente.
+Matching sides are equal and matching angles are equal.	Los lados correspondientes son iguales y los ángulos correspondientes son iguales.
+I can find the solutions of a squared equation.	Puedo hallar las soluciones de una ecuación con un cuadrado.
+Graph y = the left side and y = the right side. Tap where they cross. The x-values are the solutions.	Grafica y = el lado izquierdo y y = el lado derecho. Toca donde se cruzan. Los valores de x son las soluciones.
+Undo in reverse	Deshaz en orden inverso
+Undo the outside steps first, then take the square root.	Deshaz primero los pasos de afuera y luego saca la raíz cuadrada.
+Remember both roots: + and −.	Recuerda las dos raíces: + y −.
+I can work with a sphere inscribed in a cube.	Puedo trabajar con una esfera inscrita en un cubo.
+Diameter = edge	Diámetro = arista
+The sphere touches all 6 faces, so the sphere’s diameter equals the cube’s edge.	La esfera toca las 6 caras, así que el diámetro de la esfera es igual a la arista del cubo.
+Radius = edge ÷ 2.	Radio = arista ÷ 2.
+I can read an exponential model.	Puedo leer un modelo exponencial.
+Type the model, then use a table to see the value at t = 0, 1, 2, …	Escribe el modelo y usa una tabla para ver el valor en t = 0, 1, 2, …
+Start and multiplier	Inicio y multiplicador
+In a·bᵗ, a is the starting amount and b is what you multiply by each step.	En a·bᵗ, a es la cantidad inicial y b es lo que multiplicas en cada paso.
+b = 1.25 means 25% growth each step.	b = 1.25 significa un crecimiento del 25% en cada paso.
+I can evaluate composite functions.	Puedo evaluar funciones compuestas.
+Type f(x)=… and g(x)=… on two lines, then f(g(3)). Desmos works it out.	Escribe f(x)=… y g(x)=… en dos líneas y luego f(g(3)). Desmos lo calcula.
+Inside out	De adentro hacia afuera
+Work from the inside out: find the inner function first.	Trabaja de adentro hacia afuera: primero halla la función interior.
+Put that answer into the outer function.	Pon esa respuesta en la función exterior.
+I can divide polynomials.	Puedo dividir polinomios.
+Graph the expression from the question, then each answer choice. The matching graph is the answer.	Grafica la expresión de la pregunta y luego cada opción. La gráfica que coincide es la respuesta.
+Choose an easy value, like x = 2 (not one that makes a denominator 0).	Elige un valor fácil, como x = 2 (no uno que haga 0 un denominador).
+Work out the original and each choice. The one with the same value is the answer.	Calcula la original y cada opción. La que tiene el mismo valor es la respuesta.
+Step by step	Paso a paso
+Open Desmos	Abrir Desmos
+Goal: 3 correct in a row per skill	Meta: 3 correctas seguidas por habilidad`)
