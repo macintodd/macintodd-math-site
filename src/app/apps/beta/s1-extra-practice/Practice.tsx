@@ -1,12 +1,13 @@
 'use client'
 import Link from 'next/link'
-import {useCallback,useEffect,useId,useRef,useState} from 'react'
+import {useEffect,useId,useRef,useState} from 'react'
 import CompletionFlow from '@/components/practice/CompletionFlow'
 import SkillWelcome from '@/components/practice/SkillWelcome'
 import {clearProgress,loadProgress,saveProgress} from '@/lib/local-progress'
 import {parseTyped,typedCorrect} from '@/lib/eoc-a2-review'
 import {blankLine,equationGraphsFound,dueLabel,lineCorrect,passRun,plotCorrect,typeCount,types,units,xpDescription,xpInfo,xpQuestion,xpSlug,xpTitle,type LineAnswer,type Pt} from '@/lib/s1-extra-practice'
-import {connectXp,firstOpen,freshStat,passedCount,type StudentRecord,type TypeStat,type XpBackend,type XpUser} from '@/lib/s1-extra-practice-store'
+import {firstOpen,freshStat,passedCount,type StudentRecord,type TypeStat,type XpUser} from '@/lib/s1-extra-practice-store'
+import {TeacherSignIn,useTeacher} from '../act-review/TeacherTools'
 import type {ScratchStroke} from '../../graph-linear/ScratchPad'
 import {Graph,PlaneGraph} from '../eoc-algebra-2-review/Graphs'
 import {CorrectStamp,geometricBurst,reducedMotion} from '../eoc-algebra-2-review/Celebrate'
@@ -14,8 +15,9 @@ import Tools,{RichText,type Calc,type ToolTab} from '../eoc-algebra-2-review/Too
 import PlotGrid from './PlotGrid'
 import NumberLineInput from './NumberLineInput'
 
-/** 1st Semester Extra Practice. Google sign-in; district accounts save to Firebase (teacher-approved exception to the
- *  no-names rule), other accounts save on this device only. 30 types unlock in order; each needs 3 correct in a row with
+/** 1st Semester Extra Practice. No sign-in (December 28, 2026: the district allows no Google sign-in at all), so work is
+ *  saved on this device only and nothing is sent to a server. Students show their completion record. A teacher code
+ *  (same as the ACT widgets, act-review/TeacherTools) unlocks every type. 30 types unlock in order; each needs 3 correct in a row with
  *  no hint and no Desmos hint. Keyholes on each type's button show the run; a short toast after every answer says
  *  whether the next problem is the same type. Every checked problem is replaced by a new one of the same type. */
 
@@ -26,14 +28,15 @@ type Run={version:number;selected:number;typed:string;pts:Pt[];checked:boolean;r
 type Past={version:number;typed:string;selected:number;right:boolean;helped:boolean;level:number;desmos:unknown;scratch:ScratchStroke[];at:number}
 type History=Record<number,Past[]>
 const KEEP_PAST=3
+/** Event-time clock (only called from handlers). */
+const clock=()=>Date.now()
 type Scene='signin'|'practice'|'report'
 type Toast={text:string;kind:'key'|'miss'|'help'|'pass';at:number}
 type SaveState='idle'|'saving'|'saved'|'error'|'device'
 const freshRun=(version:number):Run=>({version,selected:-1,typed:'',pts:[],checked:false,right:false,hints:0,dhints:0})
 const localKey=(uid:string)=>`${xpSlug}.${uid}`
 const historyKey=(uid:string)=>`${xpSlug}.${uid}.earlier`
-const guestUser: XpUser = {uid:'guest',name:'Guest',email:'',district:false}
-const HEARTBEAT=60_000
+const guestUser: XpUser = {uid:'guest',name:'Student',email:'',district:false}
 
 function newRecord(user:XpUser,now:number):StudentRecord{return {name:user.name.slice(0,120),email:user.email,startedAt:now,updatedAt:now,current:1,seed:Math.floor(Math.random()*2**31),types:{}}}
 
@@ -44,7 +47,6 @@ function Keyhole({filled,pop}:{filled:boolean;pop?:boolean}){
  </svg>
 }
 function Padlock(){return <svg className="xp-lock" viewBox="0 0 20 22" aria-hidden="true"><path d="M5 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" strokeWidth="2.4"/><rect x="2.5" y="10" width="15" height="11" rx="2.5" fill="currentColor"/><circle cx="10" cy="15" r="1.8" fill="#fff"/></svg>}
-function GoogleMark(){return <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.7Z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24Z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6h-4a12 12 0 0 0 0 10.8l4-3.1Z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.8 3.6-4.9 6.7-4.9Z"/></svg>}
 
 function Information({open,onOpenChange}:{open:boolean;onOpenChange:(open:boolean)=>void}){
  const dialog=useRef<HTMLDialogElement>(null),title=useId()
@@ -59,29 +61,23 @@ function Information({open,onOpenChange}:{open:boolean;onOpenChange:(open:boolea
 }
 
 export default function Practice(){
- const [backend,setBackend]=useState<XpBackend|null>(null),[connectError,setConnectError]=useState(''),[busy,setBusy]=useState(false)
  const [user,setUser]=useState<XpUser|null>(null),[rec,setRec]=useState<StudentRecord|null>(null),[scene,setScene]=useState<Scene>('signin')
  const [view,setView]=useState(1),[runs,setRuns]=useState<Record<number,Run>>({}),[tab,setTab]=useState<ToolTab>('scratch')
  const [scratch,setScratch]=useState<ScratchStroke[]>([]),[desmos,setDesmos]=useState<unknown>(null),[stamp,setStamp]=useState(''),[toast,setToast]=useState<Toast|null>(null)
  const [save,setSave]=useState<SaveState>('idle'),[infoOpen,setInfoOpen]=useState(false),[finishedAt,setFinishedAt]=useState(0),[pop,setPop]=useState<{n:number;at:number}|null>(null)
  const [calcState,setCalcState]=useState<'loading'|'ready'|'failed'>('loading'),[found,setFound]=useState({left:false,right:false}),[field,setField]=useState<Field>('typed')
- const calcRef=useRef<Calc|null>(null),fieldRefs={typed:useRef<HTMLInputElement>(null),left:useRef<HTMLInputElement>(null),right:useRef<HTMLInputElement>(null)}
- const sessionId=useRef<string|null>(null),caret=useRef<{s:number;e:number}|null>(null),top=useRef<HTMLDivElement>(null),lastTouch=useRef(0)
+ const calcRef=useRef<Calc|null>(null),typedRef=useRef<HTMLInputElement>(null),leftRef=useRef<HTMLInputElement>(null),rightRef=useRef<HTMLInputElement>(null)
+ const fieldRefs={typed:typedRef,left:leftRef,right:rightRef}
+ const caret=useRef<{s:number;e:number}|null>(null),top=useRef<HTMLDivElement>(null)
 
- const guestChosen=useRef(false)
  const [history,setHistory]=useState<History>({}),[reviewing,setReviewing]=useState<number|null>(null),[calcGen,setCalcGen]=useState(0)
- /** Teacher accounts (extraPracticeTeachers in Firebase) can open every type to review it. */
- const [teacher,setTeacher]=useState(false)
- const isGuest=user?.uid===guestUser.uid
- const cloud=!!user?.district
+ /** The teacher code (shared with the ACT widgets) opens every type to review it. */
+ const teacherMode=useTeacher(),teacher=teacherMode.teacher
  const open=teacher?typeCount:rec?firstOpen(rec):1,passed=passedCount(rec),allDone=passed===typeCount
  const stat:TypeStat=rec?.types[view]??freshStat(),run=runs[view]??freshRun(stat.tries)
  const q=scene==='practice'&&rec?xpQuestion(view,rec.seed,run.version):null
  const pasts=history[view]??[],past=reviewing!==null?pasts[pasts.length-1-reviewing]:undefined,pastQ=past&&rec?xpQuestion(view,rec.seed,past.version):null
 
- // Connect on load; a Google sign-in from earlier in this tab is picked up.
- useEffect(()=>{let live=true;connectXp().then(b=>{if(!live)return;setBackend(b);const u=b.user();if(u&&!guestChosen.current)void enter(b,u)}).catch(()=>live&&setConnectError('The sign-in service could not load. Check the internet connection and reload the page.'));return()=>{live=false}
- },[])
  const equation=q?.equationGraph??q?.check
  const leftGraph=equation?.lhsTex,rightGraph=equation?.rhsTex
  const xGraphRange=Math.max(10,...(equation?.intersections.map(p=>Math.ceil(Math.abs(p.x))+2)??[]))
@@ -106,48 +102,16 @@ export default function Practice(){
  },[checkingGraph,leftGraph,rightGraph,xGraphRange,yGraphRange,calcState,calcGen])
  useEffect(()=>{if(!toast)return;const t=setTimeout(()=>setToast(null),toast.kind==='pass'?3200:1900);return()=>clearTimeout(t)},[toast])
 
- // Sign-in times: one session per sign-in, its "last" time refreshed every minute while the page is visible and on each answer.
- const touch=useCallback((end=false)=>{const b=backend,u=user,id=sessionId.current;if(!b||!u?.district||!id)return;lastTouch.current=Date.now();b.touchSession(u.uid,id,end).catch(()=>{})},[backend,user])
- useEffect(()=>{
-  if(!cloud||scene==='signin')return
-  const tick=setInterval(()=>{if(!document.hidden)touch()},HEARTBEAT)
-  const vis=()=>{if(!document.hidden&&Date.now()-lastTouch.current>HEARTBEAT/2)touch()},hide=()=>touch(true)
-  document.addEventListener('visibilitychange',vis);window.addEventListener('pagehide',hide)
-  return()=>{clearInterval(tick);document.removeEventListener('visibilitychange',vis);window.removeEventListener('pagehide',hide)}
- },[cloud,scene,touch])
-
- async function enter(b:XpBackend,u:XpUser){
-  setBusy(true);setConnectError('')
-  try{
-   let r:StudentRecord|null
-   if(u.district){r=await b.load(u.uid);sessionId.current=await b.startSession(u.uid);lastTouch.current=Date.now()}
-   else r=loadProgress<StudentRecord>(localKey(u.uid))?.data??null
-   const fresh=r??newRecord(u,b.now());fresh.types??={}
-   setTeacher(u.district?await b.isTeacher(u.uid):false)
-   setHistory(loadProgress<History>(historyKey(u.uid))?.data??{});setReviewing(null)
-   setUser(u);setRec(fresh);setView(Math.min(firstOpen(fresh),typeCount));setRuns({});setSave(u.district?'saved':'device');setScene('practice')
-  }catch{setConnectError('Your saved work could not be loaded. Check the internet connection and try again.')}
-  finally{setBusy(false)}
- }
- function practiceAsGuest(){
-  if(busy)return
-  guestChosen.current=true
-  const record=loadProgress<StudentRecord>(localKey(guestUser.uid))?.data??newRecord(guestUser,Date.now())
+ function start(){
+  const record=loadProgress<StudentRecord>(localKey(guestUser.uid))?.data??newRecord(guestUser,Date.now());record.types??={}
   setHistory(loadProgress<History>(historyKey(guestUser.uid))?.data??{});setReviewing(null)
-  setTeacher(false);setUser(guestUser);setRec(record);setView(Math.min(firstOpen(record),typeCount));setRuns({});setSave('device');setScene('practice')
+  setUser(guestUser);setRec(record);setView(Math.min(firstOpen(record),typeCount));setRuns({});setSave('device');setScene('practice')
  }
- async function signIn(){
-  if(!backend||busy)return
-  setBusy(true);setConnectError('')
-  try{const u=await backend.signIn();setBusy(false);await enter(backend,u)}
-  catch(e){setBusy(false);const code=(e as {code?:string})?.code??'';setConnectError(code.includes('popup-closed')||code.includes('cancelled')?'Sign-in was closed before it finished. Try again.':code.includes('popup-blocked')?'The browser blocked the sign-in window. Allow pop-ups for this site, then try again.':'Google sign-in did not work. If your school account is blocked, tell your teacher.')}
- }
- async function signOut(){touch(true);sessionId.current=null;try{if(!isGuest)await backend?.signOut()}catch{}setUser(null);setTeacher(false);setRec(null);setRuns({});setScene('signin')}
+ function exit(){setUser(null);setRec(null);setRuns({});setScene('signin')}
 
  function persist(next:StudentRecord,passedType?:number){
   if(!user)return
-  if(!user.district){setSave(saveProgress(localKey(user.uid),next)?'device':'error');return}
-  setSave('saving');backend?.save(user.uid,next,passedType).then(()=>setSave('saved')).catch(()=>setSave('error'))
+  setSave(saveProgress(localKey(user.uid),next)?'device':'error')
  }
  function go(n:number){if(n===view||n>open)return;caret.current=null;setReviewing(null);setView(n);setScratch([]);setStamp('');if(rec){const next={...rec,current:n};setRec(next)}top.current?.scrollIntoView({block:'start',behavior:reducedMotion()?'auto':'smooth'})}
  function setRun(change:Partial<Run>){setRuns(r=>({...r,[view]:{...(r[view]??freshRun(stat.tries)),...change}}))}
@@ -235,21 +199,21 @@ export default function Practice(){
   const proved=(!q.prove||plotCorrect(q.prove,run.pts))&&(!q.proveLine||!!equation||lineCorrect(q.proveLine.answer,run.nl??blankLine()))
   const right=base&&proved
   const helped=run.hints+run.dhints>0,own=right&&!helped,already=typeof stat.passedAt==='number',nextRun=own?stat.run+1:0,nowPass=!already&&nextRun>=passRun
-  const now=cloud?(backend?.now()??Date.now()):Date.now()
+  const now=clock()
   const next:TypeStat={...stat,tries:stat.tries+1,correct:stat.correct+(own?1:0),helped:stat.helped+(right&&helped?1:0),missed:stat.missed+(right?0:1),hints:stat.hints+run.hints,dhints:stat.dhints+run.dhints,run:nextRun,best:Math.max(stat.best,nextRun),...(nowPass?{passedAt:now,triesToPass:stat.tries+1}:{})}
   const types={...rec.types,[view]:next},nextOpen=firstOpen({types}),record:StudentRecord={...rec,types,current:nowPass?Math.min(nextOpen,typeCount):view,updatedAt:now}
-  setRec(record);setRun({checked:true,right,level});persist(record,nowPass?view:undefined);touch()
+  setRec(record);setRun({checked:true,right,level});persist(record)
   if(user){const kept:History={...history,[view]:[...(history[view]??[]),{version:run.version,typed:run.typed,selected:run.selected,right,helped,level,desmos,scratch,at:now}].slice(-KEEP_PAST)}
    setHistory(kept);saveProgress(historyKey(user.uid),kept)}
   if(right)setStamp(`${view}-${run.version}`)
-  if(own)setPop({n:view,at:Date.now()})
+  if(own)setPop({n:view,at:clock()})
   if(nowPass){
    const n=view,done=nextOpen>typeCount
    window.setTimeout(()=>geometricBurst(document.getElementById(`xp-nav-${Math.min(n+1,typeCount)}`)??document.getElementById(`xp-nav-${n}`),done?60:30),80)
-   setToast({kind:'pass',at:Date.now(),text:done?'🎉 All 30 types passed! Get your completion record.':`🔓 Type ${n} passed! Type ${n+1} is open.`})
-  }else if(own&&!already)setToast({kind:'key',at:Date.now(),text:`🔑 ${nextRun} of 3. Same kind again!`})
-  else if(right&&helped&&!already)setToast({kind:'help',at:Date.now(),text:'Correct with help. Keys start at 0: same kind again.'})
-  else if(!right&&!already)setToast({kind:'miss',at:Date.now(),text:stat.run>0?'Keys reset. Same kind, new numbers.':'Not yet. Same kind, new numbers.'})
+   setToast({kind:'pass',at:clock(),text:done?'🎉 All 30 types passed! Get your completion record.':`🔓 Type ${n} passed! Type ${n+1} is open.`})
+  }else if(own&&!already)setToast({kind:'key',at:clock(),text:`🔑 ${nextRun} of 3. Same kind again!`})
+  else if(right&&helped&&!already)setToast({kind:'help',at:clock(),text:'Correct with help. Keys start at 0: same kind again.'})
+  else if(!right&&!already)setToast({kind:'miss',at:clock(),text:stat.run>0?'Keys reset. Same kind, new numbers.':'Not yet. Same kind, new numbers.'})
  }
  function keyIn(k:string){
   if(run.checked||graphPhase)return
@@ -278,8 +242,8 @@ export default function Practice(){
 
  const header=<header className="eoc-header">
   <div><Link href="/apps/beta" className="eoc-back">← Beta apps</Link><p className="eoc-eyebrow">ALGEBRA 2 · SEMESTER 1 · DUE {dueLabel.toUpperCase()}</p><div className="eoc-title-row"><h1>{xpTitle}</h1><Information open={infoOpen} onOpenChange={setInfoOpen}/></div></div>
-  {user&&scene!=='signin'&&<div className="eoc-identity"><strong data-no-translate>{user.name}</strong><span data-no-translate>{user.email}</span>{teacher&&<span className="xp-teacher-note">Teacher: all types unlocked</span>}
-   <span className={`xp-save xp-save-${save}`} role="status">{save==='saving'?'Saving…':save==='saved'?'Saved to your teacher ✓':save==='error'?'Not saved. Check the internet; it will try again on your next answer.':save==='device'?'Saved on this device only':''}</span></div>}
+  {user&&scene!=='signin'&&<div className="eoc-identity">{teacher&&<span className="xp-teacher-note">Teacher: all types unlocked</span>}
+   <span className={`xp-save xp-save-${save}`} role="status">{save==='saving'?'Saving…':save==='saved'?'Saved to your teacher ✓':save==='error'?'Not saved. This browser is not letting the page save.':save==='device'?'Saved on this device only':''}</span></div>}
  </header>
 
  if(scene==='report'&&rec&&user){
@@ -288,9 +252,9 @@ export default function Practice(){
   const results={title:'Results by type',legend:'★ = passed (3 correct in a row, no help) · tries = problems answered to pass · red ! = more than 7 tries',
    cells:types.map((t,i)=>{const s=rec.types[i+1]??freshStat(),ok=typeof s.passedAt==='number',tries=ok?s.triesToPass??s.tries:s.tries;return {n:i+1,label:t.title,practiced:s.tries>0,gold:ok,blue:Math.min(s.run,passRun),tries,flag:tries>7}})}
   return <div className="eoc-report"><CompletionFlow key={finishedAt} timing={{startedAt:rec.startedAt,endedAt:finishedAt}} slug={xpSlug} name={user.name} hour="" completedAt={finishedAt} score={`${passed}/${typeCount} types passed`} stats={stats} results={results} reflectionsSideBySide
-   details={[xpDescription,cloud?'Your results are saved to your teacher’s secure database under your school Google account.':'Your progress is saved on this device only. No results were sent to your teacher.']}
-   beforeRecord={async r=>{const done={...rec,finishedAt:allDone?(rec.finishedAt??backend?.now()??Date.now()):rec.finishedAt,reflections:{confidence:r.confidence,difficulty:r.difficulty}};setRec(done);persist(done);return []}}
-   onReturn={()=>setScene('practice')} onImageSaved={()=>{if(!cloud&&allDone)clearProgress(localKey(user.uid))}}/></div>
+   details={[xpDescription,'Your progress is saved on this device only. Nothing was sent to your teacher. Show your teacher this completion record.']}
+   beforeRecord={async r=>{const done={...rec,finishedAt:allDone?(rec.finishedAt??Date.now()):rec.finishedAt,reflections:{confidence:r.confidence,difficulty:r.difficulty}};setRec(done);persist(done);return []}}
+   onReturn={()=>setScene('practice')} onImageSaved={()=>{if(allDone)clearProgress(localKey(user.uid))}}/></div>
  }
 
  const stampOn=!!q&&run.checked&&run.right&&stamp===`${view}-${run.version}`
@@ -303,11 +267,11 @@ export default function Practice(){
     scoreNote="A hint or a Desmos hint means that problem does not count toward the 3 in a row. Types open in order.">
    <div className="xp-signin">
     <p className="xp-purpose">{xpDescription}</p>
-    <button type="button" className="xp-google" onClick={signIn} disabled={!backend||busy}><GoogleMark/><span>{busy?'Signing in…':backend?'Sign in with Google':'Loading sign-in…'}</span></button>
-    <button type="button" className="eoc-btn" onClick={practiceAsGuest} disabled={busy}>Practice as guest</button>
-    <p className="eoc-muted">Guest progress stays in this browser. It does not appear in the teacher report.</p>
-    {connectError&&<p role="alert" className="eoc-error">{connectError}</p>}
-    <p className="eoc-muted">Use your school Google account (@dps61.net or @dps61.org) so your work is saved for your teacher and you can continue on any device. Other Google accounts work too, but save only on this device and send nothing to your teacher.</p>
+    <button type="button" className="eoc-btn eoc-btn-go eoc-btn-big xp-start" onClick={start}>Start practice →</button>
+    <p className="xp-device-note"><strong>Use the same device every time.</strong> Your work is saved only on this device (no sign-in).</p>
+    <p className="eoc-muted">When you pass all 30 types, save your completion record and show it to your teacher.</p>
+    <TeacherSignIn mode={teacherMode} show={t=>t}/>
+    {teacher&&<p className="xp-teacher-note">Teacher mode is on: all types unlocked. <button type="button" className="act-link" onClick={teacherMode.signOut}>Teacher sign out</button></p>}
    </div>
   </SkillWelcome>
   :<>
@@ -353,7 +317,7 @@ export default function Practice(){
      <div className="eoc-answer-area">
       {q.plot?<><p className="xp-plot-how"><RichText text={q.plot.instructions}/></p><PlotGrid plot={q.plot} points={run.pts} onChange={pts=>setRun({pts})} checked={run.checked} disabled={false}/></>
        :q.typed?<label className="eoc-typed"><span><RichText text={`$${q.typed.label.replace(/=$/,'').trim()}$`}/> =</span>
-        <input ref={fieldRefs.typed} value={run.typed} disabled={run.checked||run.stage==='desmos'||run.stage==='prove'||graphPhase} inputMode="none" onFocus={()=>{setTab('keypad');setField('typed')}} onSelect={e=>{caret.current={s:e.currentTarget.selectionStart??0,e:e.currentTarget.selectionEnd??0}}} autoComplete="off" spellCheck={false} maxLength={20} placeholder="Tap here, then use the keypad" aria-label="Your answer"
+        <input ref={typedRef} value={run.typed} disabled={run.checked||run.stage==='desmos'||run.stage==='prove'||graphPhase} inputMode="none" onFocus={()=>{setTab('keypad');setField('typed')}} onSelect={e=>{caret.current={s:e.currentTarget.selectionStart??0,e:e.currentTarget.selectionEnd??0}}} autoComplete="off" spellCheck={false} maxLength={20} placeholder="Tap here, then use the keypad" aria-label="Your answer"
          className={run.checked?(run.right?'eoc-right':'eoc-wrong'):''} onChange={e=>setRun({typed:e.target.value})} onKeyDown={e=>{if(e.key==='Enter')check()}}/>{q.typed.unit&&<span>{q.typed.unit}</span>}</label>
        :<div className={`eoc-choices ${q.choices.some(c=>c.graph?.kind==='plane')?'eoc-choices-graphs':''}`}>{q.choices.map((c,i)=><button key={`${q.id}-${i}`} type="button" disabled={run.checked||run.stage==='desmos'||graphPhase} aria-pressed={run.selected===i}
          className={`eoc-choice ${run.checked?(i===q.answer?'eoc-right':i===run.selected?'eoc-wrong':'eoc-dim'):run.selected===i?'eoc-picked':''}`} onClick={()=>{if(run.stage!=='prove')setRun({selected:i})}}>
@@ -390,7 +354,7 @@ export default function Practice(){
       {selectedCrossings.length>0&&calcState!=='failed'&&<div className="xp-big-idea">
        <p><strong>Big idea:</strong> at a point of intersection, both sides have the <b>same y-value</b>. So the <b>x-coordinate</b> of that point is the number x has to be to make the two sides equal. It is the solution.</p>
        <div className="xp-sides">{selectedCrossings.map((c,i)=>{const side=i===0?'left':'right',key=i===0?'left':'right2',label=selectedCrossings.length>1?`x-coordinate of intersection ${i+1}`:'What is the x-coordinate of the point of intersection?'
-        return <label key={c} className="eoc-typed"><span>{label}</span><input ref={fieldRefs[side]} value={run[key]??''} inputMode="none" onFocus={()=>{setTab('keypad');setField(side)}} onChange={e=>setRun({[key]:e.target.value})} onKeyDown={e=>{if(e.key==='Enter')check()}} autoComplete="off" maxLength={20} aria-label={label}/></label>})}</div>
+        return <label key={c} className="eoc-typed"><span>{label}</span><input ref={side==='left'?leftRef:rightRef} value={run[key]??''} inputMode="none" onFocus={()=>{setTab('keypad');setField(side)}} onChange={e=>setRun({[key]:e.target.value})} onKeyDown={e=>{if(e.key==='Enter')check()}} autoComplete="off" maxLength={20} aria-label={label}/></label>})}</div>
       </div>}
       {calcState==='failed'&&<div>
        <p>Desmos could not load. Use scratch paper to find the x-values that make both sides equal, then enter them here.</p>
@@ -398,7 +362,7 @@ export default function Practice(){
         {(['left','right'] as const).map((side,i)=>{
          const key=side==='left'?'left':'right2'
          return <label key={side} className="eoc-typed"><span>{i===0?'Solution x':'Second x, if any'}</span>
-          <input ref={fieldRefs[side]} value={run[key]??''} inputMode="none" onFocus={()=>{setTab('keypad');setField(side)}} onChange={e=>setRun({[key]:e.target.value,noCrossings:false})} onKeyDown={e=>{if(e.key==='Enter')check()}} autoComplete="off" maxLength={20} aria-label={i===0?'Solution x':'Second x, if any'}/></label>
+          <input ref={side==='left'?leftRef:rightRef} value={run[key]??''} inputMode="none" onFocus={()=>{setTab('keypad');setField(side)}} onChange={e=>setRun({[key]:e.target.value,noCrossings:false})} onKeyDown={e=>{if(e.key==='Enter')check()}} autoComplete="off" maxLength={20} aria-label={i===0?'Solution x':'Second x, if any'}/></label>
         })}
        </div>
       </div>}
@@ -434,10 +398,10 @@ export default function Practice(){
     <Tools tab={tab} onTab={setTab} readOnly={!!past} revision={0} desmos={past?past.desmos:desmos} onDesmos={past?()=>{}:setDesmos} problemLatex={undefined}
      scratch={past?past.scratch:scratch} onScratch={past?()=>{}:setScratch} scratchKey={past?`past-${view}-${past.version}`:`${view}-${run.version}`} typedLabel={q.typed?.label} answerLocked={run.checked} onDesmosCalc={c=>{calcRef.current=c;setCalcState(c?'ready':'failed');setCalcGen(n=>n+1)}}
      onDesmosGraphTap={canTap&&reviewing===null?tapCrossing:undefined} onAnswerKey={keyIn} onCheck={check} canCheck={equation&&(graphPhase||run.stage==='desmos')?checkReady:firstStep?answered:ready} rule={types[view-1].rule} keypadOffNote={grid||nlOn?'This problem is graphed: tap points on the grid. Need to calculate? Use the Desmos tab.':undefined}
-     save={<div className="eoc-save"><h3>Your progress</h3><p className="eoc-save-name" data-no-translate>{user?.name}</p><p data-no-translate>{user?.email}</p>
+     save={<div className="eoc-save"><h3>Your progress</h3>
       <dl><div><dt>Types passed</dt><dd>{`${passed}/${typeCount}`}</dd></div><div><dt>Due</dt><dd>{dueLabel}</dd></div></dl>
-      <p className="eoc-muted">{cloud?'Every answer is saved to your teacher’s secure database. Sign in with the same school account on any device to continue.':'Your work is saved only on this device for 7 days and is not sent to your teacher.'}</p>
-      <button type="button" className="eoc-btn" onClick={signOut}>{isGuest?'Exit guest practice':'Sign out'}</button>
+      <p className="eoc-muted">Your work is saved only on this device for 7 days and is not sent to your teacher. Come back on the same device.</p>
+      <button type="button" className="eoc-btn" onClick={exit}>Exit practice</button>
       {allDone&&<button type="button" className="eoc-btn eoc-btn-go" onClick={report}>Get my completion record</button>}</div>}/>
    </div>
   </>}

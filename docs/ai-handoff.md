@@ -1,7 +1,12 @@
+## 1st Semester Extra Practice without Google · December 28, 2026
+
+- Teacher: no Google authentication at all. Removed the Google/Firebase sign-in from `/apps/beta/s1-extra-practice`: big "Start practice" button, device-only saving (same local key as the old guest mode), completion record picture is the proof. "Teacher sign-in" uses the PreACT teacher code (`useTeacher`/`TeacherSignIn` from `act-review/TeacherTools.tsx`) to unlock all types + Reset. `/teacher` is an information page. `connectXp` removed from `s1-extra-practice-store.ts`; report helpers kept. Details in docs/s1-extra-practice.md.
+- Lint note: removing the async try/finally let the React Compiler lint the component; `check()` uses a module `clock()` helper and the answer inputs use separate refs.
+
 ## PreACT teacher mode: teacher code instead of Google · December 28, 2026
 
 - Teacher: the district allows NO Google authentication at all (their school login cannot be used). Teacher mode in all PreACT labs now opens with a teacher code typed after "Teacher sign-in". The code is checked on the device against a SHA-256 hash in `act-review/TeacherTools.tsx` (`teacherCodeHashes`, salt `macintodd-teacher:`, letters/digits only, case-insensitive); the code itself is not in the repository. Teacher mode is remembered in localStorage until Teacher sign out. No Firebase/Google requests. Teacher mode unlocks only classroom tools, no student data, so device-side checking is acceptable. Add one hash per teacher later.
-- The 1st Semester Extra Practice teacher report still uses Google sign-in (unchanged here).
+- Follow-up the same day: 1st Semester Extra Practice no longer uses Google either (see the next section).
 - Validation: typecheck, lint, Playwright on Skills 1–5, 6–10 and 11–15 (wrong code refused, right code in lower case accepted, remembered after reload, sign out, zero Google/Firebase requests), all CI steps, build.
 
 ## Teacher writing layer for PreACT labs · December 28, 2026
