@@ -115,7 +115,7 @@ return function RoundLab(){
   setShooting(true);hoop.current?.introRound(seconds,s.identity.first)
   if(!actScreen)window.requestAnimationFrame(()=>document.querySelector('.act-tools')?.scrollIntoView({block:'nearest',behavior:'smooth'}))
  }
- // ACT Pro: "Not now" puts the shot back, ready for later (shooting is never required).
+ // "Not now" puts the shot back, ready for later (shooting is never required).
  function skipShot(){
   const skill=s.hoopLive?.skill,back=tutorialRound.current?'scratch':tabBeforeShot.current;tutorialRound.current=false;tabBeforeShot.current=null
   setShooting(false);setS(old=>({...old,tab:back??old.tab,hoopLive:null,topics:skill===undefined?old.topics:{...old.topics,[skill]:{...(old.topics[skill]??blank()),hoop:'ready'}}}))
@@ -147,7 +147,7 @@ return function RoundLab(){
  const onAct=!!actScreen&&s.scene==='practice',teaching=teacherMode.teacher&&!readOnly
  const explainPanel=<RoundExplain key={q.id+String(stat.checked)} q={q} coach={coach[s.current]} tip={desmosTip?.(q)} sketch={Sketch?<Sketch q={q} show={show}/>:undefined} checked={stat.checked} right={right} streak={stat.streak} gained={gained} show={show} onDesmos={openDesmos} picked={stat.selected} hints={stat.hints??0} onHint={()=>updateTopic({hints:Math.min(2,(stat.hints??0)+1)})}/>
  const calculator=<Calculator key={q.id} saved={stat.graph} onChange={graph=>updateTopic({graph})}/>
- const court=<HoopShotPanel ref={hoop} hidden={s.tab!=='game'} readOnly={readOnly} live={s.hoopLive} onShot={onShot} onRoundEnd={roundEnd} fanName={s.identity.first} show={show} onSkip={actScreen?skipShot:undefined} waitingHint={t(`Get 3 in a row to earn ${goldSeconds} seconds of shooting`)} overlay={tutorial==='practice'&&!readOnly?<HoopTutorial show={show} practice onPractice={practiceRound} onDone={finishTutorial}/>:!readOnly&&!shooting&&!s.hoopLive?<div className="sb-cover"><Scoreboard entries={board.entries} status={board.status} mine={boardMe?{name:boardMe.name,hour:boardMe.hour}:undefined} show={show}/></div>:null}/>
+ const court=<HoopShotPanel ref={hoop} hidden={s.tab!=='game'} readOnly={readOnly} live={s.hoopLive} onShot={onShot} onRoundEnd={roundEnd} fanName={s.identity.first} show={show} onSkip={skipShot} waitingHint={t(`Get 3 in a row to earn ${goldSeconds} seconds of shooting`)} overlay={tutorial==='practice'&&!readOnly?<HoopTutorial show={show} practice onPractice={practiceRound} onDone={finishTutorial}/>:!readOnly&&!shooting&&!s.hoopLive?<div className="sb-cover"><Scoreboard entries={board.entries} status={board.status} mine={boardMe?{name:boardMe.name,hour:boardMe.hour}:undefined} show={show}/></div>:null}/>
  const prompts=<>
    {goldSplash&&!readOnly&&<GoldSplash show={show} onShoot={()=>shoot(s.current,stat)} onMore={()=>{setGoldSplash(false);nextQuestion()}}/>}
    {leaveWarn&&!readOnly&&<LeaveWarning run={run} show={show} onBack={()=>setLeaveWarn(false)} onLeave={()=>{setLeaveWarn(false);go((s.current+1)%N)}}/>}

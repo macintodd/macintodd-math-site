@@ -106,6 +106,11 @@ export default function Lab(){
   setShooting(true);hoop.current?.introRound(seconds,s.identity.first)
   window.requestAnimationFrame(()=>document.querySelector('.act-tools')?.scrollIntoView({block:'nearest',behavior:'smooth'}))
  }
+ // "Not now" puts the shot back, ready for later (shooting is never required).
+ function skipShot(){
+  const skill=s.hoopLive?.skill,back=tutorialRound.current?'scratch':tabBeforeShot.current;tutorialRound.current=false;tabBeforeShot.current=null
+  setShooting(false);setS(old=>({...old,tab:back??old.tab,hoopLive:null,topics:skill===undefined?old.topics:{...old.topics,[skill]:{...(old.topics[skill]??blank()),hoop:'ready'}}}))
+ }
  function onShot(r:{made:number;points:number;left:number}){setS(old=>old.hoopLive?{...old,hoopLive:{...old.hoopLive,...r}}:old)}
  // Round over: keep its score (not the tutorial's practice round), then after the TIME! splash go back to the question.
  function roundEnd(r:HoopShotRoundEnd){
@@ -165,7 +170,7 @@ export default function Lab(){
      <section className="act-tab-panel" role="tabpanel" id="panel-explain" aria-labelledby="tab-explain" hidden={s.tab!=='explain'}><ExplainPanel key={q.id+String(stat.checked)} q={q} topic={s.current} checked={stat.checked} right={right} streak={stat.streak} gained={gained} show={show} onDesmos={seeInDesmos}/></section>
      <section className="act-tab-panel" role="tabpanel" id="panel-scratch" aria-labelledby="tab-scratch" hidden={s.tab!=='scratch'}><ScratchPad key={q.id} height={420} smooth strokes={stat.strokes} onStrokesChange={strokes=>updateTopic({strokes})} readOnly={readOnly}/></section>
      {s.tab==='desmos'&&<section className="act-tab-panel" role="tabpanel" id="panel-desmos" aria-labelledby="tab-desmos"><Calculator key={q.id} saved={stat.graph} onChange={graph=>updateTopic({graph})} preset={preset?.key.startsWith(q.id)?preset:null}/></section>}
-     <HoopShotPanel ref={hoop} hidden={s.tab!=='game'} readOnly={readOnly} live={s.hoopLive} onShot={onShot} onRoundEnd={roundEnd} fanName={s.identity.first} show={show} waitingHint={t(`Get 3 in a row to earn ${goldSeconds} seconds of shooting`)} overlay={tutorial==='practice'&&!readOnly?<HoopTutorial show={show} practice onPractice={practiceRound} onDone={finishTutorial}/>:!readOnly&&!shooting&&!s.hoopLive?<div className="sb-cover"><Scoreboard entries={board.entries} status={board.status} mine={boardMe?{name:boardMe.name,hour:boardMe.hour}:undefined} show={show}/></div>:null}/>
+     <HoopShotPanel ref={hoop} hidden={s.tab!=='game'} readOnly={readOnly} live={s.hoopLive} onShot={onShot} onRoundEnd={roundEnd} fanName={s.identity.first} show={show} onSkip={skipShot} waitingHint={t(`Get 3 in a row to earn ${goldSeconds} seconds of shooting`)} overlay={tutorial==='practice'&&!readOnly?<HoopTutorial show={show} practice onPractice={practiceRound} onDone={finishTutorial}/>:!readOnly&&!shooting&&!s.hoopLive?<div className="sb-cover"><Scoreboard entries={board.entries} status={board.status} mine={boardMe?{name:boardMe.name,hour:boardMe.hour}:undefined} show={show}/></div>:null}/>
      <section className="act-tab-panel act-save" role="tabpanel" id="panel-save" aria-labelledby="tab-save" hidden={s.tab!=='save'}><h3>{show('Your progress')}</h3><p className="act-save-name" data-no-translate>{name}</p><p className="act-muted">{show('Section')} <span data-no-translate>{s.identity.hour}</span></p><dl><div><dt>{show('Gold stars')}</dt><dd data-no-translate>{gold}/5</dd></div><div><dt>{show('Number correct')}</dt><dd data-no-translate>{totalCorrect}</dd></div><div><dt>{show('Misses')}</dt><dd data-no-translate>{misses}</dd></div><div><dt>{show('Shot seconds earned')}</dt><dd data-no-translate>{earned}</dd></div></dl><p>{show('Every skill has its own streak. You may move freely between them.')}</p><button type="button" className="act-btn act-btn-go" onClick={()=>setConfirm('stop')}>{show('Stop & resume later')}</button><button type="button" className="act-btn" onClick={report}>{show(reportLabel)}</button></section>
     </section>
    </div>

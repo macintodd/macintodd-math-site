@@ -383,4 +383,5 @@ Tap a skill to go to it.	Toca una habilidad para ir a ella.
 Your work saves by itself on this iPad.	Tu trabajo se guarda solo en este iPad.
 About this widget	Acerca de esta práctica
 Not now	Ahora no
+Skip shooting	Saltar los tiros
 Tools	Herramientas`)

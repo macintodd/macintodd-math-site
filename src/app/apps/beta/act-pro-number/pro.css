@@ -38,7 +38,6 @@ h2.acttest-prompt{letter-spacing:0}
 .pro-court .act-tab-panel.act-game{position:absolute;inset:0;min-height:0;padding:0;border:0;border-radius:0;box-shadow:none}
 .pro-court .act-game-frame,.act-app .pro-court .act-game-frame{height:100%;border-radius:0}
 .pro-court .act-tab-panel[hidden]{display:none}
-.hoop-intro-skip{margin-top:4px;min-height:48px;min-width:200px;font-size:1.15rem}
 .acttest-screen .acttest-dialog{margin:auto}
 .acttest-correct .acttest-choice:disabled,.pro-missed .acttest-choice:disabled{opacity:1}
 .pro-next-here{position:sticky;bottom:-28px;width:100%;margin-top:14px}

@@ -11,7 +11,7 @@ export type HoopShotHandle={startRound:(seconds:number)=>void;
  /** PreACT 1–5 (Dec 28): "Now shooting <name>! You have N seconds…" pop-over on the court, Shoot button, then 3-2-1-GO and a flashing last 10 s. */
  introRound:(seconds:number,name:string)=>void}
 type Props={hidden:boolean;readOnly?:boolean;live?:HoopLive;onShot?:(round:{made:number;points:number;left:number})=>void;onRoundEnd:(r:HoopShotRoundEnd)=>void;fanName?:string;show:(s:string)=>ReactNode;waitingHint?:string;overlay?:ReactNode;
- /** ACT Pro: adds a "Not now" button beside Shoot; the caller puts the shot back for later. */
+ /** Shooting is optional (teacher, Dec 29 2026): adds a "Not now" button beside Shoot; the caller puts the shot back for later. */
  onSkip?:()=>void}
 
 const HoopShotPanel=forwardRef<HoopShotHandle,Props>(function HoopShotPanel({hidden,readOnly=false,live,onShot,onRoundEnd,fanName='',show,waitingHint='',overlay,onSkip},ref){
