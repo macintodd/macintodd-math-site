@@ -346,3 +346,7 @@
 .code-offline{color:#8a5300}
 .code-names{margin:0}
 .code-private{margin:0 0 6px;font-weight:700;color:#0F3460}
+.code-signin #act-code.code-teacher{letter-spacing:.05em;text-transform:none;background:#eef4ff}
+.code-guest{display:grid;gap:4px;padding:12px 14px;border:3px solid #2a6fdb;border-radius:12px;background:#eef4ff;color:#0F3460;font-size:1.05rem}
+.code-guest b{font-size:1.35rem}
+.code-switch{justify-self:start;font-size:1rem;font-weight:700}

@@ -3,7 +3,7 @@ import {useEffect,useRef,useState,type ReactNode} from 'react'
 import ScratchPad,{type ScratchStroke} from '../../graph-linear/ScratchPad'
 import GoWordPanel from '../a2-transformations-lesson/GoWordPanel'
 import {InkLayer,type InkStroke} from './InkLayer'
-import {actTeachers,connectActCodes,normalizeTeacherCode} from '@/lib/act-codes'
+import {actTeachers,connectActCodes,normalizeTeacherCode,type TeacherId} from '@/lib/act-codes'
 
 /* Teacher version of the ACT review widgets (teacher request, December 19, 2026; sign-in changed December 28).
    The district does not allow any Google sign-in, so teacher mode opens with a teacher code instead. The code is checked
@@ -19,29 +19,34 @@ const normalizeCode=(code:string)=>code.toUpperCase().replace(/[^A-Z0-9]/g,'')
 async function codeHash(code:string){const bytes=new TextEncoder().encode('macintodd-teacher:'+normalizeCode(code));const digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')}
 
 /** True when the code is one teacher's Teacher Hub code (the rules accept teacherAuth only for a matching code + teacher). */
-async function hubCodeWorks(code:string){
- const key=normalizeTeacherCode(code);if(key.length<6||key.length>12)return false
+async function hubTeacher(code:string):Promise<TeacherId|null>{
+ const key=normalizeTeacherCode(code);if(key.length<6||key.length>12)return null
  const b=await connectActCodes()
- for(const t of actTeachers)if(await b.signInTeacher(t.id,key)){await b.signOutTeacher().catch(()=>{});return true}
- return false
+ for(const t of actTeachers)if(await b.signInTeacher(t.id,key)){await b.signOutTeacher().catch(()=>{});return t.id}
+ return null
 }
+// The old teacher-mode code (Dec 28) was made for S Todd.
+const teacherOf=(v:string|null):TeacherId|null=>v==='1'?'todd':actTeachers.some(t=>t.id===v)?v as TeacherId:null
 
+/** teacher: teacher mode is on. who: which teacher (fills the start screen name, e.g. "S Todd"). */
 export function useTeacher(){
- const [teacher,setTeacher]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('')
- useEffect(()=>{let stored=false;try{stored=localStorage.getItem(flag)==='1'}catch{}if(stored)queueMicrotask(()=>setTeacher(true))},[])
+ const [who,setWho]=useState<TeacherId|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),teacher=!!who
+ useEffect(()=>{let stored:TeacherId|null=null;try{stored=teacherOf(localStorage.getItem(flag))}catch{}if(stored)queueMicrotask(()=>setWho(stored))},[])
  async function signIn(code:string){
   setBusy(true);setMessage('')
-  try{if(normalizeCode(code).length&&(teacherCodeHashes.has(await codeHash(code))||await hubCodeWorks(code))){try{localStorage.setItem(flag,'1')}catch{}setTeacher(true)}else setMessage('That teacher code did not work. Check it and try again.')}
+  try{const id=!normalizeCode(code).length?null:teacherCodeHashes.has(await codeHash(code))?'todd':await hubTeacher(code)
+   if(id){try{localStorage.setItem(flag,id)}catch{}setWho(id)}else setMessage('That teacher code did not work. Check it and try again.')}
   catch{setMessage('Could not reach the server to check the code. Check the internet connection and try again.')}
   setBusy(false)
  }
- function signOut(){try{localStorage.removeItem(flag);sessionStorage.removeItem(flag)}catch{}setTeacher(false)}
- return {teacher,busy,message,signIn,signOut}
+ function signOut(){try{localStorage.removeItem(flag);sessionStorage.removeItem(flag)}catch{}setWho(null)}
+ return {teacher,who,busy,message,signIn,signOut}
 }
 
 /** "Teacher sign-in" link on the start screen: opens a small teacher-code box. */
 export function TeacherSignIn({mode,show}:{mode:ReturnType<typeof useTeacher>;show:(s:string)=>ReactNode}){
  const [open,setOpen]=useState(false),[code,setCode]=useState('')
+ if(mode.teacher)return <p className="act-teacher-signin"><button type="button" className="act-link" onClick={()=>{mode.signOut();setOpen(false);setCode('')}}>{show('Teacher sign out')}</button></p>
  if(!open)return <p className="act-teacher-signin"><button type="button" className="act-link" onClick={()=>setOpen(true)}>{show('Teacher sign-in')}</button></p>
  return <form className="act-teacher-signin act-teacher-code" onSubmit={e=>{e.preventDefault();void mode.signIn(code)}}>
   <label>{show('Teacher code')} <input name="teacher-code" value={code} onChange={e=>setCode(e.target.value)} autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={20} autoFocus/></label>

@@ -6,7 +6,7 @@
 // client can read; the rules only let an anonymous user into teacherAuth/<uid> when its code + teacher pair matches.
 // Rules: docs/apcalc-survey.rules.json → teacherKeys, teacherAuth, studentCodes. Browser tests can set window.__actCodesMock.
 
-export const actTeachers=[{id:'todd',name:'Todd'},{id:'thornton',name:'Thornton'},{id:'blacketer',name:'Blacketer'}] as const
+export const actTeachers=[{id:'todd',name:'Todd',first:'S',last:'Todd'},{id:'thornton',name:'Thornton',first:'J',last:'Thornton'},{id:'blacketer',name:'Blacketer',first:'H',last:'Blacketer'}] as const
 export type TeacherId=typeof actTeachers[number]['id']
 export type StudentCode={section:string;teacher:string;addedAt:number}
 export type CodeRow={code:string;section:string;teacher:string}
