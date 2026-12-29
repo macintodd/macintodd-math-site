@@ -272,7 +272,7 @@ export default function Practice(){
     <button type="button" className="eoc-btn eoc-btn-go eoc-btn-big xp-start" onClick={start}>Start practice →</button>
     <p className="xp-device-note"><strong>Use the same device every time.</strong> Your work is saved only on this device for 3 weeks (no sign-in).</p>
     <p className="eoc-muted">When you pass all 30 types, save your completion record and show it to your teacher.</p>
-    <TeacherSignIn mode={teacherMode} show={t=>t}/>
+    {!teacher&&<TeacherSignIn mode={teacherMode} show={t=>t}/>}
     {teacher&&<p className="xp-teacher-note">Teacher mode is on: all types unlocked. <button type="button" className="act-link" onClick={teacherMode.signOut}>Teacher sign out</button></p>}
    </div>
   </SkillWelcome>

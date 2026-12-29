@@ -2,7 +2,10 @@
 import {type ComponentType,useCallback,useEffect,useRef,useState} from 'react'
 import Link from 'next/link'
 import {Math as Formula} from '@/components/Math'
-import SkillWelcome,{SkillIdentityFields} from '@/components/practice/SkillWelcome'
+import SkillWelcome from '@/components/practice/SkillWelcome'
+import CodeSignIn,{signInProblem,type CodeMode} from '../act-review/CodeSignIn'
+import {TeacherSignIn,useTeacher} from '../act-review/TeacherTools'
+import {actTeachers} from '@/lib/act-codes'
 import CompletionFlow from '@/components/practice/CompletionFlow'
 import LocalResumeConfirm from '@/components/practice/LocalResumeConfirm'
 import {useWidgetLanguage} from '@/components/practice/BilingualWidget'
@@ -22,7 +25,7 @@ export type DayConfig={Lesson?:ComponentType<LessonProps>;freshLesson?:(seed:num
 type Attempt={question:string;selected:string;correct:string;right:boolean;at:number}
 type Topic={version:number;selected:number;checked:boolean;streak:number;best:number;correct:number;missed:number;crossed:number[];history:Attempt[];strokes?:ScratchStroke[]}
 const blank=():Topic=>({version:0,selected:-1,checked:false,streak:0,best:0,correct:0,missed:0,crossed:[],history:[]})
-type State={identity:{first:string;last:string;hour:string};scene:'welcome'|'warmup'|'practice'|'report';warm:{example:number;step:number};seed:number;current:number;topics:Record<number,Topic>;bookmarks:number[];tool:'pointer'|'eliminate';calcOpen:boolean;calcTab?:ToolTab;calcBox:CalcBox|null;graph?:unknown;timerHidden:boolean;practiceStarted:number;started:number;ended:number;lesson?:unknown}
+type State={identity:{first:string;last:string;hour:string;code?:string;mode?:CodeMode};scene:'welcome'|'warmup'|'practice'|'report';warm:{example:number;step:number};seed:number;current:number;topics:Record<number,Topic>;bookmarks:number[];tool:'pointer'|'eliminate';calcOpen:boolean;calcTab?:ToolTab;calcBox:CalcBox|null;graph?:unknown;timerHidden:boolean;practiceStarted:number;started:number;ended:number;lesson?:unknown}
 const fresh=():State=>({identity:{first:'',last:'',hour:''},scene:'welcome',warm:{example:0,step:1},seed:1,current:0,topics:{},bookmarks:[],tool:'pointer',calcOpen:false,calcBox:null,timerHidden:false,practiceStarted:0,started:0,ended:0})
 const plain=(c:Choice)=>c.text??(c.math??'').replace(/\\\$/g,'$').replace(/\{,\}/g,',').replace(/\\le/g,'≤').replace(/\\ge/g,'≥').replace(/\\/g,'')
 const clock=(ms:number)=>{const s=Math.max(0,Math.ceil(ms/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
@@ -34,7 +37,7 @@ const Icon={left:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M1
 export default function Training({config}:{config:DayConfig}){
  const {slug,types,warmup}=config,count=types.length
  const [s,setS]=useState<State>(fresh),[saved,setSaved]=useState<State|null>(null),[notice,setNotice]=useState(''),[confirm,setConfirm]=useState<'stop'|'resume'|null>(null),[dialog,setDialog]=useState<'info'|'review'|'menu'|null>(null),[pop,setPop]=useState<number|null>(null),[banner,setBanner]=useState<{text:string;at:number}|null>(null),[stamp,setStamp]=useState(''),[now,setNow]=useState(0)
- const dialogRef=useRef<HTMLDialogElement>(null),cleared=useRef(false),cardTop=useRef<HTMLElement>(null),{translate:t,displayText}=useWidgetLanguage(),show=displayText??t
+ const teacherMode=useTeacher(),dialogRef=useRef<HTMLDialogElement>(null),cleared=useRef(false),cardTop=useRef<HTMLElement>(null),{translate:t,displayText}=useWidgetLanguage(),show=displayText??t
  const stat=s.topics[s.current]??blank(),q=config.question(s.current,stat.version,s.seed),all=Array.from({length:count},(_,i)=>s.topics[i]??blank()),gold=all.filter(a=>a.best>=3).length,totalCorrect=all.reduce((n,a)=>n+a.correct,0),misses=all.reduce((n,a)=>n+a.missed,0),name=`${s.identity.first} ${s.identity.last}`.trim()
  useEffect(()=>{let active=true;void Promise.resolve().then(()=>{const d=loadProgress<State>(slug);if(active&&d?.data?.started&&d.data.topics&&d.data.current>=0&&d.data.current<count){setSaved(d.data);setS(old=>({...old,identity:d.data.identity}))}});return()=>{active=false}},[slug,count])
  useEffect(()=>{if(s.started&&s.scene!=='welcome'&&!cleared.current&&!saveProgress(slug,s))queueMicrotask(()=>setNotice('This browser could not save progress. Keep this page open until you finish.'))},[s,slug])
@@ -43,7 +46,7 @@ export default function Training({config}:{config:DayConfig}){
  useEffect(()=>{if(s.scene!=='practice')return;const tick=()=>setNow(Date.now());tick();const id=window.setInterval(tick,1000);return()=>window.clearInterval(id)},[s.scene])
  const setBox=useCallback((calcBox:CalcBox)=>setS(old=>({...old,calcBox})),[]),setGraph=useCallback((graph:unknown)=>setS(old=>({...old,graph})),[])
  function updateTopic(patch:Partial<Topic>){setS(old=>({...old,topics:{...old.topics,[old.current]:{...(old.topics[old.current]??blank()),...patch}}}))}
- function start(warm:boolean){if(!s.identity.first.trim()||!s.identity.last.trim()||!s.identity.hour){setNotice('Enter your first name, last name and class hour.');return}if(saved){setNotice('Resume the saved work or choose Start over.');return}cleared.current=false;setNotice('');const at=Date.now(),seed=Math.floor(Math.random()*1000000)+1;setS({...fresh(),identity:s.identity,scene:warm?'warmup':'practice',seed,started:at,practiceStarted:warm?0:at,lesson:config.freshLesson?.(seed)})}
+ function start(warm:boolean){const problem=signInProblem(s.identity);if(problem){setNotice(problem);return}if(saved){setNotice('Resume the saved work or choose Start over.');return}cleared.current=false;setNotice('');const at=Date.now(),seed=Math.floor(Math.random()*1000000)+1;setS({...fresh(),identity:s.identity,scene:warm?'warmup':'practice',seed,started:at,practiceStarted:warm?0:at,lesson:config.freshLesson?.(seed)})}
  const lessonChange=useCallback((lesson:unknown)=>setS(old=>({...old,lesson})),[])
  function toPractice(){setS(old=>({...old,scene:'practice',practiceStarted:old.practiceStarted||Date.now()}))}
  function choose(i:number){if(stat.checked)return;if(s.tool==='eliminate'){updateTopic({crossed:stat.crossed.includes(i)?stat.crossed.filter(x=>x!==i):[...stat.crossed,i],selected:stat.selected===i?-1:stat.selected});return}updateTopic({selected:i,crossed:stat.crossed.filter(x=>x!==i)})}
@@ -65,7 +68,9 @@ export default function Training({config}:{config:DayConfig}){
  return <main className={`act-app acttest-app acttest-${s.scene}`}>
   {s.scene==='welcome'&&<header className="act-header"><div><p className="act-eyebrow"><Basketball/>{show(config.eyebrow)}</p></div></header>}
   {s.scene==='welcome'&&<SkillWelcome catchphrase={config.catchphrase} skill={config.skill} visual={<div className="act-welcome-visual acttest-welcome-visual"><Basketball/><svg viewBox="0 0 150 90" aria-hidden="true"><rect x="4" y="4" width="142" height="82" rx="6" fill="#fff" stroke="#2b3d55" strokeWidth="2"/><rect x="4" y="4" width="142" height="14" rx="6" fill="#1f5fc4"/><path d="M4 18h142" stroke="#2b3d55"/><circle cx="20" cy="36" r="5" fill="none" stroke="#2b3d55" strokeWidth="2"/><circle cx="20" cy="52" r="5" fill="#2b3d55"/><circle cx="20" cy="68" r="5" fill="none" stroke="#2b3d55" strokeWidth="2"/><path d="M32 36h60M32 52h48M32 68h70" stroke="#8796a8" strokeWidth="4" strokeLinecap="round"/></svg></div>} goal={<><p className="act-welcome-goal"><span className="act-goal-stars"><BlueStar on/><BlueStar on/><BlueStar on/></span> <span aria-hidden="true">→</span> <GoldStar n={1}/></p><p>{show(`Earn a gold star on all ${count} question types.`)}<br/>{show('Three correct in a row, per type.')}</p></>} scoreNote={show(config.welcomeNote??'Start with a 5-minute warm-up, then practice on a screen that looks like the real ACT. A miss resets only that question type’s streak.')}>
-   <SkillIdentityFields value={s.identity} onChange={(field,value)=>setS(old=>({...old,identity:{...old.identity,[field]:value}}))}/>
+   {/* Same sign-in as the PreACT labs (Dec 29): student code, teacher entry or no code. Training Days send nothing yet. */}
+   <CodeSignIn value={s.identity} show={show} teacher={actTeachers.find(x=>x.id===teacherMode.who)??null} onChange={patch=>{setNotice('');setS(old=>({...old,identity:{...old.identity,...patch}}))}}/>
+   <TeacherSignIn mode={teacherMode} show={show}/>
    <div className="act-actions"><button type="button" className="act-btn act-btn-go act-btn-big" onClick={()=>start(true)}>{show(config.startLabel??'Start Warm-Up')}</button><button type="button" className="act-btn" onClick={()=>start(false)}>{show('Skip to practice')}</button>{saved&&<><button type="button" className="act-btn" onClick={()=>setConfirm('resume')}>{show('Resume saved practice')}</button><button type="button" className="act-btn" onClick={()=>{if(!window.confirm(t('Start over and erase the saved practice?')))return;clearProgress(slug);setSaved(null);setNotice('')}}>{show('Start over')}</button></>}</div>
   </SkillWelcome>}
   {s.scene==='warmup'&&config.Lesson&&<section className="actl-screen">
@@ -99,7 +104,7 @@ export default function Training({config}:{config:DayConfig}){
     </div>
     <div className="acttest-right">
      <button type="button" className={`acttest-timer ${left<=0?'acttest-timer-up':''}`} onClick={()=>setS(old=>({...old,timerHidden:!old.timerHidden}))} aria-label={t(s.timerHidden?'Show timer':'Hide timer')}>{s.timerHidden?<span className="acttest-timer-hidden">⏱</span>:<span data-no-translate>{clock(left)}</span>}</button>
-     <span className="acttest-who" data-no-translate>| {s.identity.first}</span>
+     <span className="acttest-who" data-no-translate>| {s.identity.mode==='teacher'?name:s.identity.first}</span>
      <button type="button" className="acttest-menu" onClick={()=>setDialog('menu')} aria-label={t('Progress and save')}>{Icon.person}<span aria-hidden="true">▾</span></button>
     </div>
    </div>
@@ -132,7 +137,7 @@ export default function Training({config}:{config:DayConfig}){
    {dialog==='info'&&<><h2>{show(config.title)}</h2><ul>{config.info.map(b=><li key={b.label}><b>{show(b.label)}: </b>{show(b.value)}</li>)}</ul></>}
    {dialog==='review'&&<><h2>{show('Review your question types')}</h2><p className="act-muted">{show('Tap a question type to go to it.')}</p><ol className="acttest-review">{types.map((name,i)=>{const a=all[i]
     return <li key={name}><button type="button" aria-current={s.current===i?'step':undefined} onClick={()=>go(i)}><b data-no-translate>{i+1}</b><span>{show(name)}</span>{s.bookmarks.includes(i)&&<span className="acttest-review-mark" aria-label={t('Bookmarked')}>{Icon.bookmark(true)}</span>}<span className="act-mini">{a.best>=3?<GoldStar/>:[0,1,2].map(k=><BlueStar key={k} on={a.streak>k}/>)}</span></button></li>})}</ol></>}
-   {dialog==='menu'&&<><h2>{show('Progress and save')}</h2><p className="act-save-name" data-no-translate>{name}</p><p className="act-muted">{show('Class hour')} <span data-no-translate>{s.identity.hour}</span></p><dl className="acttest-menu-stats"><div><dt>{show('Gold stars')}</dt><dd data-no-translate>{gold}/{count}</dd></div><div><dt>{show('Number correct')}</dt><dd data-no-translate>{totalCorrect}</dd></div><div><dt>{show('Misses')}</dt><dd data-no-translate>{misses}</dd></div></dl>
+   {dialog==='menu'&&<><h2>{show('Progress and save')}</h2><p className="act-save-name" data-no-translate>{name}</p><p className="act-muted">{show('Section')} <span data-no-translate>{s.identity.hour}</span></p><dl className="acttest-menu-stats"><div><dt>{show('Gold stars')}</dt><dd data-no-translate>{gold}/{count}</dd></div><div><dt>{show('Number correct')}</dt><dd data-no-translate>{totalCorrect}</dd></div><div><dt>{show('Misses')}</dt><dd data-no-translate>{misses}</dd></div></dl>
     <div className="act-actions"><button type="button" className="act-btn act-btn-go" onClick={report}>{show('Get grade report')}</button><button type="button" className="act-btn" onClick={()=>{setDialog(null);setConfirm('stop')}}>{show('Stop & resume later')}</button><button type="button" className="act-btn" onClick={()=>{setDialog(null);setS(old=>({...old,scene:'warmup'}))}}>{show('Back to the warm-up')}</button></div></>}
    <button type="button" className="act-btn" onClick={()=>setDialog(null)}>{show('Close')}</button>
   </dialog>

@@ -46,6 +46,7 @@ export function useTeacher(){
 /** "Teacher sign-in" link on the start screen: opens a small teacher-code box. */
 export function TeacherSignIn({mode,show}:{mode:ReturnType<typeof useTeacher>;show:(s:string)=>ReactNode}){
  const [open,setOpen]=useState(false),[code,setCode]=useState('')
+ if(mode.teacher)return <p className="act-teacher-signin"><button type="button" className="act-link" onClick={()=>{mode.signOut();setOpen(false);setCode('')}}>{show('Teacher sign out')}</button></p>
  if(!open)return <p className="act-teacher-signin"><button type="button" className="act-link" onClick={()=>setOpen(true)}>{show('Teacher sign-in')}</button></p>
  return <form className="act-teacher-signin act-teacher-code" onSubmit={e=>{e.preventDefault();void mode.signIn(code)}}>
   <label>{show('Teacher code')} <input name="teacher-code" value={code} onChange={e=>setCode(e.target.value)} autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={20} autoFocus/></label>
