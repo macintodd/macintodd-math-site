@@ -269,6 +269,49 @@
           }
         }
       }
+    },
+    "teacherKeys": {
+      ".read": false,
+      ".write": false
+    },
+    "teacherAuth": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "!newData.exists() || (newData.hasChildren(['teacher','key','at']) && root.child('teacherKeys').child(newData.child('key').val()).val() === newData.child('teacher').val())",
+        "teacher": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "key": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "at": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "studentCodes": {
+      ".read": "auth != null && root.child('teacherAuth').child(auth.uid).exists()",
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('teacherAuth').child(auth.uid).exists()",
+        ".validate": "!newData.exists() || ($code.length === 6 && newData.hasChildren(['section','teacher','addedAt']))",
+        "section": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "teacher": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "addedAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     }
   }
 }
