@@ -46,6 +46,11 @@ ACT PRO	ACT PRO
 Previous skill	Habilidad anterior
 Review your skills	Revisa tus habilidades
 Tap a skill to go to it.	Toca una habilidad para ir a ella.
+sec to shoot	seg para tirar
+Earn more time: answer correctly	Gana más tiempo: responde bien
+Maximum time. Time to shoot!	Tiempo máximo. ¡A tirar!
+pts	pts
+your score	tu puntaje
 Your work saves by itself on this iPad.	Tu trabajo se guarda solo en este iPad.
 About this widget	Acerca de esta práctica
 Tools	Herramientas

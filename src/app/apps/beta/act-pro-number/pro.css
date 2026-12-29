@@ -41,6 +41,17 @@ h2.acttest-prompt{letter-spacing:0}
 .acttest-screen .acttest-dialog{margin:auto}
 .acttest-correct .acttest-choice:disabled,.pro-missed .acttest-choice:disabled{opacity:1}
 .pro-next-here{position:sticky;bottom:-28px;width:100%;margin-top:14px}
+/* Review your skills: shot waiting (orange, with a ball) or the score of the shot already taken (blue) */
+.acttest-dialog .acttest-review button{gap:10px}
+.pro-shot{display:inline-flex;align-items:center;gap:7px;flex:none;padding:5px 12px;border-radius:12px;text-align:left}
+.pro-shot>span{display:grid}
+.pro-shot b{font:800 18px/1.1 'Plus Jakarta Sans',sans-serif;white-space:nowrap}
+.pro-shot small{font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap}
+.pro-shot-ready b{font-size:24px;line-height:1}
+.pro-shot svg{width:30px;height:30px;flex:none}
+.pro-shot-ready{background:#c25e00;color:#fff}
+.pro-shot-done{background:#e3edfb;color:#0F3460}
+@media (max-width:560px){.acttest-dialog .acttest-review button{flex-wrap:wrap}.acttest-dialog .acttest-review button>span:nth-of-type(1){flex:1 1 60%}}
 /* Module 3: the graph in the question */
 .pro-graph{display:block;width:100%;max-width:300px;height:auto}
 .acttest-card .act-figure{justify-content:flex-start}

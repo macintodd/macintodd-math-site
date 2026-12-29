@@ -8,6 +8,8 @@ import {scratchHeight} from '../act-training/DesmosWindow'
 import {Icon} from '../act-training/icons'
 import {CorrectStamp} from '../eoc-algebra-2-review/Celebrate'
 import {Basketball,BlueStar,GoldStar} from './ActMarks'
+import {hoopSeconds,type Hoop45Topic} from './hoop45'
+import type {HoopRound} from './hoop'
 
 /* ACT Pro practice screen (teacher, December 29, 2026): looks like the real ACT test screen used in Training Day 1, with
    one floating window for Desmos, Scratch paper, Explain and Hoop Shot. Basketball scoring and the game stay. PreACT labs
@@ -16,7 +18,7 @@ export type ActTab='explain'|'scratch'|'desmos'|'game'
 /** Saved with the practice. auto: the window opened by itself (Check answer or hint) and closes on Next question. */
 export type ActView={open:boolean;auto?:boolean;box?:CalcBox;bookmarks:number[];eliminate?:boolean;clockHidden?:boolean}
 export const freshView=():ActView=>({open:false,bookmarks:[]})
-type Topic={selected:number;checked:boolean;streak:number;best:number;correct:number;missed:number;crossed?:number[]}
+type Topic=Hoop45Topic&{selected:number;checked:boolean;streak:number;best:number;correct:number;missed:number;crossed?:number[]}
 
 const tabs=[{key:'desmos',label:'Desmos'},{key:'scratch',label:'Scratch paper'},{key:'explain',label:'Explain'},{key:'game',label:'Hoop Shot'}] as const
 const titles:Record<ActTab,string>={desmos:'Desmos Graphing Calculator',scratch:'Scratch paper',explain:'Explain',game:'Hoop Shot'}
@@ -34,7 +36,7 @@ function QuestionClock({stopped}:{stopped:boolean}){
 }
 
 export type ActScreenProps<F>={
- section:string;skills:readonly string[];current:number;all:Topic[];gold:number;correct:number;misses:number;earned:number
+ section:string;skills:readonly string[];current:number;all:Topic[];rounds:HoopRound[];gold:number;correct:number;misses:number;earned:number
  first:string;name:string;alias:string;hour:string;q:RoundQuestion<F>;stat:Topic;right:boolean;stamp:string;pop:number|null
  view:ActView;onView:(patch:Partial<ActView>)=>void;tab:ActTab;onTab:(tab:ActTab)=>void;shooting:boolean
  Figure?:ComponentType<{figure:F}>;ChoiceFigure?:ComponentType<{figure:F;label:string}>;text:(value:string)=>ReactNode
@@ -56,6 +58,10 @@ export default function ActScreen<F>({top,onView,...p}:ActScreenProps<F>){
  const pick=(i:number)=>view.eliminate?cross(i):p.onTopic({selected:i,crossed:crossed.filter(x=>x!==i)})
  const jump=(i:number)=>{setDialog(null);p.go(i)}
  const stars=(a:Topic)=>a.best>=3?<GoldStar/>:[0,1,2].map(k=><BlueStar key={k} on={a.streak>k}/>)
+ /** Review list (teacher, Dec 29 2026): a basketball and the seconds while a shot is waiting, then the score once taken. */
+ const shot=(i:number)=>{const a=p.all[i],done=p.rounds.filter(r=>r.skill===i).at(-1)
+  if(a.hoop==='ready')return <span className="pro-shot pro-shot-ready"><Basketball/><span><b data-no-translate>{hoopSeconds(a)}</b><small>{show('sec to shoot')}</small></span></span>
+  return done?<span className="pro-shot pro-shot-done"><span><b><span data-no-translate>{done.points}</span> {show('pts')}</b><small>{show('your score')}</small></span></span>:null}
  return <section className="acttest-screen">
   <div className="acttest-top">
    <div className="acttest-arrows"><button type="button" onClick={()=>p.go(current-1)} disabled={current===0} aria-label={t('Previous skill')}>{Icon.left}</button><button type="button" onClick={p.onNextSkill} disabled={current===count-1} aria-label={t('Next skill')}>{Icon.right}</button></div>
@@ -107,7 +113,7 @@ export default function ActScreen<F>({top,onView,...p}:ActScreenProps<F>){
    <div className="acttest-calc-body pro-court" id="acttest-panel-game" hidden={tab!=='game'}>{p.game}</div>
   </ToolWindow>
   <dialog ref={ref} className="act-dialog acttest-dialog" onCancel={e=>{e.preventDefault();setDialog(null)}}>
-   {dialog==='review'&&<><h2>{show('Review your skills')}</h2><p className="act-muted">{show('Tap a skill to go to it.')}</p><ol className="acttest-review">{skills.map((skill,i)=><li key={skill}><button type="button" aria-current={current===i?'step':undefined} onClick={()=>jump(i)}><b data-no-translate>{i+1}</b><span>{show(skill)}</span>{view.bookmarks.includes(i)&&<span className="acttest-review-mark" aria-label={t('Bookmarked')}>{Icon.bookmark(true)}</span>}<span className="act-mini">{stars(p.all[i])}</span></button></li>)}</ol></>}
+   {dialog==='review'&&<><h2>{show('Review your skills')}</h2><p className="act-muted">{show('Tap a skill to go to it.')}</p><ol className="acttest-review">{skills.map((skill,i)=><li key={skill}><button type="button" aria-current={current===i?'step':undefined} onClick={()=>jump(i)}><b data-no-translate>{i+1}</b><span>{show(skill)}</span>{view.bookmarks.includes(i)&&<span className="acttest-review-mark" aria-label={t('Bookmarked')}>{Icon.bookmark(true)}</span>}{shot(i)}<span className="act-mini">{stars(p.all[i])}</span></button></li>)}</ol></>}
    {dialog==='menu'&&<><h2>{show('Your progress')}</h2><p className="act-save-name" data-no-translate>{p.name}</p><p className="act-muted"><b data-no-translate>{p.alias}</b>{p.hour&&<> · {show('Section')} <span data-no-translate>{p.hour}</span></>}</p><dl className="acttest-menu-stats"><div><dt>{show('Gold stars')}</dt><dd data-no-translate>{p.gold}/{count}</dd></div><div><dt>{show('Number correct')}</dt><dd data-no-translate>{p.correct}</dd></div><div><dt>{show('Misses')}</dt><dd data-no-translate>{p.misses}</dd></div><div><dt>{show('Shot seconds earned')}</dt><dd data-no-translate>{p.earned}</dd></div></dl>
     <p>{show('Your work saves by itself on this iPad.')}</p>
     <div className="act-actions"><button type="button" className="act-btn act-btn-go" onClick={()=>{setDialog(null);p.onReport()}}>{show(p.reportLabel)}</button><button type="button" className="act-btn" onClick={()=>{setDialog(null);p.onStop()}}>{show('Stop & resume later')}</button><button type="button" className="act-btn" onClick={()=>{setDialog(null);p.onInfo()}}>{show('About this widget')}</button></div></>}
