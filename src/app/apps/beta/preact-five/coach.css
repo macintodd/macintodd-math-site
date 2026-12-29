@@ -130,3 +130,18 @@
 .pe-method-body{display:grid;gap:10px;padding:12px}
 .pe-steps .katex{white-space:nowrap}
 .pe-steps li>span{flex:1;min-width:0}
+/* PreACT 6–10 explanations (teacher, Dec 29 2026): bold key words, the midpoint sketch, Desmos lines to type */
+.pe-key{font-weight:900;color:#0F3460}
+.ms-sketch{margin:0 0 10px;padding:10px 12px;background:#fff;border:3px solid #2a6fdb;border-radius:12px}
+.ms-sketch figcaption{font-weight:900;font-size:1.25rem;color:#123f86}
+.ms-sketch svg{display:block;width:100%;max-width:520px;height:auto;margin:4px auto}
+.ms-sketch p{margin:0;font-size:1.05rem;font-weight:700;color:#123f86}
+.ms-path{stroke:#0F3460;stroke-width:3}
+.ms-leg{stroke:#2a6fdb;stroke-width:3;stroke-dasharray:7 5}
+.ms-jump{font:800 17px system-ui,sans-serif;fill:#2a6fdb;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+.ms-dot{fill:#0F3460}
+.ms-dot.ms-found{fill:#f2a900;stroke:#0F3460;stroke-width:3}
+.ms-label{font:800 16px system-ui,sans-serif;fill:#0F3460}
+.ms-label.ms-found{fill:#9a5b00}
+.pe-type{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.pe-type li{justify-self:start;padding:6px 12px;background:#fff;border:2px solid #2a6fdb;border-radius:8px;font-size:1.25rem}

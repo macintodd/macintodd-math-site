@@ -5,7 +5,9 @@ import type {ComponentType} from 'react'
 export type RoundQuestion<F=unknown>={id:string;prompt:string;givens:string[];choices:string[];answer:number;solution:string[];figure?:F;choiceFigures?:F[];variant:string;data:Record<string,unknown>;wide?:boolean;textChoices?:boolean}
 export type RoundInfo=readonly {readonly label:string;readonly value:string}[]
 export type RoundConfig<F=unknown>={slug:string;app:string;first:number;roundNo:number;title:string;round:string;skillText:string;skills:readonly string[];info:RoundInfo
- question:(topic:number,version:number,seed:number)=>RoundQuestion<F>;Figure?:ComponentType<{figure:F}>;ChoiceFigure?:ComponentType<{figure:F;label:string}>}
+ question:(topic:number,version:number,seed:number)=>RoundQuestion<F>;Figure?:ComponentType<{figure:F}>;ChoiceFigure?:ComponentType<{figure:F;label:string}>
+ /** Optional per-question extras for the Explain tab: a sketch above the steps, and Desmos lines built from the question's own numbers. */
+ Sketch?:ComponentType<{q:RoundQuestion<F>;show:(s:string)=>string}>;desmosTip?:(q:RoundQuestion<F>)=>{before:string;type:string[];after:string}|null}
 
 /** Deterministic random numbers for one topic/version/session seed (xorshift, same scheme as Skills 6–10). */
 export function makeRandom(topic:number,version:number,seed:number,salt:number){

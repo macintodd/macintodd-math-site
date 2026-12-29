@@ -51,19 +51,27 @@ export function preactSixQuestion(topic:number,version:number,seed:number):SixQu
   const M:Point=[4+next(28),4+next(36)],vertical=m===0,horizontal=m===1&&next(2)===0
   const d:Point=vertical?[0,nz(3,12)]:horizontal?[nz(3,12),0]:[nz(2,11),nz(2,11)]
   const E:Point=[M[0]+d[0],M[1]+d[1]],S:Point=[M[0]-d[0],M[1]-d[1]]
-  q.data={mode:m,M,E,S};q.variant=['missing-start-vertical','missing-start','midpoint','missing-stop'][m]
+  q.data={mode:m,M,E,S,d};q.variant=['missing-start-vertical','missing-start','midpoint','missing-stop'][m]
+  // Teacher, Dec 29 2026: give the midpoint formula as fractions, then solve x and y one at a time (no subtraction inside ordered pairs).
+  const plus=(v:number)=>v<0?String(v):`+${v}`,paren=(v:number)=>v<0?`(${v})`:String(v)
+  const formula=['Use the **midpoint formula**:',`$M=\\left(\\dfrac{x_1+x_2}{2},\\ \\dfrac{y_1+y_2}{2}\\right)$`]
+  // Missing endpoint: (known + unknown)/2 = midpoint → known + unknown = 2·midpoint → unknown = 2·midpoint − known
+  const solveFor=(axis:'x'|'y',known:number,mid:number,unknownFirst:boolean)=>{const sum=unknownFirst?`${axis}${plus(known)}`:`${known}+${axis}`
+   return `**${axis}:** $\\dfrac{${sum}}{2}=${mid}$  →  $${sum}=${2*mid}$  →  $${axis}=${2*mid-known}$`}
+  const missing=(word:string,K:Point,unknownFirst:boolean,answer:Point)=>[...formula,`Let the **${word}** be $(x,\\ y)$.`,'Solve for x and y **one at a time**: multiply both sides by 2, then get the letter alone.',solveFor('x',K[0],M[0],unknownFirst),solveFor('y',K[1],M[1],unknownFirst),`So the **${word}** is $${pt(answer)}$.`,'Check: the average of the start and stop coordinates is the midpoint.']
   if(m<2){
    q.prompt=`${intro} Its midpoint is ${pt(M)} and its stopping point is ${pt(E)}. Which point is its starting point?`
    correct=pt(S);distractors=[pt([E[0],-E[1]]),pt([M[0],-M[1]]),pt([d[0]||M[0],d[1]||M[1]]),pt([E[0]+d[0],E[1]+d[1]]),pt([-E[0],-E[1]]),pt([M[0]-d[1],M[1]-d[0]]),pt([S[0]+1,S[1]-1])]
-   q.solution=['The midpoint is halfway, so the change from the start to the midpoint equals the change from the midpoint to the stop.','Find the change from the midpoint to the stopping point, then make the same change again in the other direction.',`$E-M=(${E[0]}-${M[0]},\\ ${E[1]}-${M[1]})=(${d[0]},${d[1]})$`,`$S=(${M[0]}-(${d[0]}),\\ ${M[1]}-(${d[1]}))=${pt(S)}$`,'Check: the average of the start and stop coordinates is the midpoint.']
+   q.solution=missing('starting point',E,true,S)
   }else if(m===2){
    q.prompt=`${intro} It starts at ${pt(S)} and stops at ${pt(E)}. Which point is the midpoint of its path?`
    correct=pt(M);distractors=[pt([E[0]-S[0],E[1]-S[1]]),pt([(E[0]-S[0])/2,(E[1]-S[1])/2]),pt([S[0]+E[0],S[1]+E[1]]),pt([M[1],M[0]]),pt([M[0]+d[0],M[1]-d[1]]),pt([M[0]+1,M[1]+1])]
-   q.solution=['Each coordinate of the midpoint is the average of the endpoint coordinates.',`$x=\\frac{${S[0]}+${E[0]}}{2}=${M[0]},\\quad y=\\frac{${S[1]}+${E[1]}}{2}=${M[1]}$`,`$M=${pt(M)}$`]
+   const avg=(axis:'x'|'y',a:number,b:number)=>`**${axis}:** $\\dfrac{${a}+${paren(b)}}{2}=\\dfrac{${a+b}}{2}=${(a+b)/2}$`
+   q.solution=[...formula,'**Add** the two x-values and divide by 2. Do the same for the y-values.',avg('x',S[0],E[0]),avg('y',S[1],E[1]),`So the **midpoint** is $${pt(M)}$.`]
   }else{
    q.prompt=`${intro} It starts at ${pt(S)} and passes its midpoint at ${pt(M)}. Which point is its stopping point?`
    correct=pt(E);distractors=[pt([S[0],-S[1]]),pt([M[0]-S[0],M[1]-S[1]]),pt([2*S[0]-M[0],2*S[1]-M[1]]),pt([(S[0]+M[0])/2,(S[1]+M[1])/2]),pt([-S[0],-S[1]]),pt([E[0]+1,E[1]-1])]
-   q.solution=['The midpoint is halfway, so the second half of the trip repeats the change of the first half.',`$M-S=(${M[0]}-${S[0]},\\ ${M[1]}-${S[1]})=(${d[0]},${d[1]})$`,`$E=(${M[0]}+${d[0]},\\ ${M[1]}+${d[1]})=${pt(E)}$`]
+   q.solution=missing('stopping point',S,false,E)
   }
   distractors=distractors.filter(c=>!/\./.test(c))
  }
@@ -98,7 +106,8 @@ export function preactSixQuestion(topic:number,version:number,seed:number):SixQu
   q.prompt='A circle with 3 diameters is shown. The measures of some of the angles are given. What is the measure of the angle labeled x?'
   correct=`${answer}^\\circ`
   distractors=[180-g1-g2,g1+g2,360-g1-g2,g1,g2,180-g1,180-g2,Math.abs(g1-g2),90-Math.abs(g1-g2)].filter(v=>v>0&&v<360).map(v=>`${v}^\\circ`)
-  q.solution=['Each diameter is a straight line, so the three angles that sit side by side along one diameter add to 180°.','Angles across the center from each other are vertical angles, so they are equal.',...(m===2?['Angle x is across the center from a given angle.',`$x=${answer}^\\circ$`]:m===0?['The blank angle between the two given angles is across the center from x, so it equals x.',`$x=180^\\circ-${g1}^\\circ-${g2}^\\circ=${answer}^\\circ$`]:['Angle x and the two given angles sit side by side along one diameter.',`$x=180^\\circ-${g1}^\\circ-${g2}^\\circ=${answer}^\\circ$`])]
+  // Key words in bold for vocabulary emphasis (teacher, Dec 29 2026)
+  q.solution=['**Diameter** = **straight line**: the three angles side by side along one diameter add to **180°**.','**Vertical angles** are across the center from each other, so they are **equal**.',...(m===2?['Angle x and a given angle are **vertical angles**, so they are equal.',`$x=${answer}^\\circ$`]:m===0?['The blank angle between the two given angles and angle x are **vertical angles**, so they are equal.',`$x=180^\\circ-${g1}^\\circ-${g2}^\\circ=${answer}^\\circ$`]:['Angle x and the two given angles sit side by side along one **diameter**.',`$x=180^\\circ-${g1}^\\circ-${g2}^\\circ=${answer}^\\circ$`])]
  }
 
  if(topic===3){
@@ -106,21 +115,23 @@ export function preactSixQuestion(topic:number,version:number,seed:number):SixQu
   const f:InequalityFigure={kind:'inequality',m:slope,b:intercept,above,strict}
   const flip=(g:Partial<InequalityFigure>):InequalityFigure=>({...f,...g})
   q.data={mode:m,figure:f};q.variant=['sign-conditions','match-graph','read-graph','test-point'][m]
-  const rel=relTex(above,strict),shade=above?'above':'below',edge=strict?'dashed: points on the line are not included':'solid: points on the line are included'
-  const why=[`For $y ${rel} \\ldots$, shade ${shade} the boundary line. The line is ${edge}.`]
+  const rel=relTex(above,strict),shade=above?'above':'below'
+  const why=[`For $y ${rel} \\ldots$, **shade ${shade}** the line.`,strict?'**Dashed line**: points on the line are **not solutions**.':'**Solid line**: points on the line **are solutions**.']
+  const slopeTex=slope===0.5?'\\frac{1}{2}':slope===-0.5?'-\\frac{1}{2}':String(slope)
+  const form=['It is **linear** and in **slope-intercept form** $y=mx+b$.',`**Slope**: $m=${slopeTex}$`,`**y-intercept**: $b=${intercept}$, where the line crosses the **y-axis**.`]
   if(m===0){
    const pos=slope>0,npos=intercept>0
    q.prompt=`Which graph shows $y ${rel} px+n$ for a ${pos?'positive':'negative'} value of $p$ and a ${npos?'positive':'negative'} value of $n$?`
    figures=[f,flip({m:-slope}),flip({b:-intercept}),flip({above:!above})]
-   q.solution=[`$p$ is the slope: a ${pos?'positive slope rises':'negative slope falls'} from left to right.`,`$n$ is the y-intercept: the line crosses the y-axis ${npos?'above':'below'} the origin.`,...why]
+   q.solution=['$y=px+n$ is in **slope-intercept form**.',`**Slope** $=p$: a ${pos?'positive slope rises':'negative slope falls'} from left to right.`,`**y-intercept** $=n$: the line crosses the **y-axis** ${npos?'above':'below'} the origin.`,...why]
   }else if(m===1){
    q.prompt='Which graph shows the solutions of this inequality?';q.givens=[inequalityTex(f)]
    figures=[f,flip({above:!above}),flip({b:-intercept}),next(2)?flip({m:-slope}):flip({strict:!strict})]
-   q.solution=[`The boundary line $y=${lineTex(slope,intercept)}$ crosses the y-axis at ${intercept} and has slope ${slope===0.5?'1/2':slope===-0.5?'−1/2':slope}.`,...why]
+   q.solution=[`Boundary line: $y=${lineTex(slope,intercept)}$`,...form,...why]
   }else if(m===2){
    q.figure=f;q.prompt='Which inequality is shown by the graph?'
    correct=inequalityTex(f);distractors=[inequalityTex(flip({above:!above})),inequalityTex(flip({b:-intercept})),inequalityTex(flip({m:-slope})),inequalityTex(flip({strict:!strict})),inequalityTex(flip({m:-slope,b:-intercept}))]
-   q.solution=[`The boundary line crosses the y-axis at ${intercept}; its slope is ${slope===0.5?'1/2':slope===-0.5?'−1/2':slope}.`,`The shading is ${shade} the line and the line is ${strict?'dashed':'solid'}.`,`$${correct}$`]
+   q.solution=['Read the **boundary line** from the graph.',...form,`Boundary line: $y=${lineTex(slope,intercept)}$`,`The shading is ${shade} the line and the line is ${strict?'dashed':'solid'}.`,`$${correct}$`]
   }else{
    q.prompt='Which point is a solution of this inequality?';q.givens=[inequalityTex(f)]
    const inside=(p:Point)=>{const d=p[1]-(slope*p[0]+intercept);return strict?(above?d>0:d<0):(above?d>=0:d<=0)}
@@ -132,7 +143,7 @@ export function preactSixQuestion(topic:number,version:number,seed:number):SixQu
    const answerPoint=pick(good);correct=pt(answerPoint)
    distractors=[...(onLine.length?[pt(pick(onLine))]:[]),...Array.from({length:20},()=>pt(pick(bad)))]
    q.data.answerPoint=answerPoint
-   q.solution=['Substitute the point into the inequality and check whether the statement is true.',`$${answerPoint[1]} ${rel} ${slope===0.5||slope===-0.5?`${slope<0?'-':''}\\frac{1}{2}(${answerPoint[0]})`:`${slope}(${answerPoint[0]})`}${intercept>0?'+'+intercept:intercept}$ is true.`,...(strict?['A point on the dashed line makes the two sides equal, so it is not a solution.']:[]),...why]
+   q.solution=['**Substitute** the point into the inequality and check whether the statement is **true**.',`$${answerPoint[1]} ${rel} ${slope===0.5||slope===-0.5?`${slope<0?'-':''}\\frac{1}{2}(${answerPoint[0]})`:`${slope}(${answerPoint[0]})`}${intercept>0?'+'+intercept:intercept}$ is true.`,...(strict?['A point on the dashed line makes the two sides equal, so it is not a solution.']:[]),...why]
   }
   if(figures){const g=figures as InequalityFigure[];correct=inequalityTex(g[0]);distractors=g.slice(1).map(inequalityTex)}
  }
@@ -177,4 +188,25 @@ export function preactSixQuestion(topic:number,version:number,seed:number):SixQu
   q.answer=q.choices.indexOf(correct);return q
  }
  const rotation=next(4);q.choices=[...unique.slice(rotation),...unique.slice(0,rotation)];q.answer=q.choices.indexOf(correct);return q
+}
+
+/** Desmos help built from the numbers in THIS question (teacher, Dec 29 2026: never refer to an equation or point that is
+ *  not in the student's problem). `type` is what the student types into Desmos, one entry per Desmos line. */
+export type DesmosTip={before:string;type:string[];after:string}
+export function preactSixDesmos(q:SixQuestion):DesmosTip|null{
+ const d=q.data as Record<string,unknown>,P=(k:string)=>pt(d[k] as Point)
+ switch(q.variant){
+  case 'missing-start-vertical':case 'missing-start':return {before:'Type the two points from your problem, one on each line:',type:[P('M'),P('E')],after:'Then type each answer choice. The right choice is on the same straight line, the same distance past the midpoint on the other side.'}
+  case 'missing-stop':return {before:'Type the two points from your problem, one on each line:',type:[P('S'),P('M')],after:'Then type each answer choice. The right choice is on the same straight line, the same distance past the midpoint on the other side.'}
+  case 'midpoint':{const [S,E]=[d.S as Point,d.E as Point];return {before:'Type the two points from your problem, then the midpoint formula with your numbers:',type:[P('S'),P('E'),`\\left(\\frac{${S[0]}+${E[0]<0?`(${E[0]})`:E[0]}}{2},\\ \\frac{${S[1]}+${E[1]<0?`(${E[1]})`:E[1]}}{2}\\right)`],after:'Desmos plots the midpoint exactly halfway between the two points. Tap it to see its coordinates.'}}
+  case 'line-intersection':return {before:'Type the two lines from your problem, one on each line:',type:q.givens,after:'See which quadrant the crossing point lands in.'}
+  case 'point':return {before:'Type the point from your problem:',type:q.givens,after:'See which quadrant the point lands in.'}
+  case 'choose-lines':return {before:'Type each answer choice. Put each choice on two lines, one for x and one for y:',type:q.choices.flatMap(c=>c.split(',\\ ')),after:'Find the pair of lines that crosses in the quadrant from the question.'}
+  case 'signs':return {before:'Make up a point with the signs from your problem and type it, like:',type:[pt([d.a as number,d.b as number])],after:'See which quadrant the point lands in.'}
+  case 'sign-conditions':{const f=d.figure as InequalityFigure;return {before:'Type the inequality from your problem:',type:[`y ${relTex(f.above,f.strict)} px+n`],after:'Tap "add slider" for p and n. Make p and n positive or negative like the question says, then compare with the graphs.'}}
+  case 'match-graph':return {before:'Graph the inequality from your problem:',type:q.givens,after:(d.figure as InequalityFigure).strict?'Desmos shades the solutions and draws the boundary line. < or > gives a dashed line. Find the graph that matches.':'Desmos shades the solutions and draws the boundary line. ≤ or ≥ gives a solid line (type >= for ≥ and <= for ≤). Find the graph that matches.'}
+  case 'read-graph':return {before:'Type each answer choice, one on each line:',type:q.choices,after:'The choice that draws the same line, shading and solid or dashed line as the graph in your problem is the answer. Turn choices on and off with the circles.'}
+  case 'test-point':return {before:'Graph the inequality from your problem, then type each answer choice:',type:[...q.givens,...q.choices],after:(d.figure as InequalityFigure).strict?'The point that lands in the shaded region is the answer. A point on the dashed line does not count.':'The point that lands in the shaded region or on the solid line is the answer.'}
+ }
+ return null
 }

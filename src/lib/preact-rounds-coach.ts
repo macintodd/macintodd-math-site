@@ -8,10 +8,10 @@ const c=(affirm:string,desmos:string|undefined,title?:string,...steps:string[]):
 
 export const roundCoach:Record<string,SkillCoach[]>={
  'preact-six-ten':[
-  c('I can find a midpoint or a missing endpoint.','Type the points from the question, like (4,23), and each answer choice. The midpoint sits exactly halfway between the two ends.','Check a choice','Pick a choice and find the point halfway between it and the other given point.','If you land on the given midpoint, that choice is the answer.'),
+  c('I can find a midpoint or a missing endpoint.','Type the points from your problem and each answer choice. The midpoint sits exactly halfway between the two ends.','Check a choice','Pick a choice and find the point halfway between it and the other given point.','If you land on the given midpoint, that choice is the answer.'),
   c('I can tell which quadrant a point or an intersection is in.','Type the point or the two line equations. See where the point or the crossing lands.','Use the signs','Quadrant I: (+,+). Quadrant II: (−,+). Quadrant III: (−,−). Quadrant IV: (+,−).','Look only at the signs of x and y.'),
   c('I can find angles formed by diameters of a circle.',undefined,'Use 180° and 360°','A straight line (a diameter) makes 180°.','All the way around the center is 360°.','Angles straight across from each other (vertical angles) are equal.'),
-  c('I can match a linear inequality to its graph.','Type the inequality, like y ≥ 2x + 1. Desmos shades the solutions and draws a solid or dashed line.','Test a point','Put (0,0) into the inequality. If it is true, the shading covers (0,0).','≤ or ≥: solid line. < or >: dashed line.'),
+  c('I can match a linear inequality to its graph.','Type the inequality from your problem. Desmos shades the solutions and draws a solid or dashed line.','Test a point','Put (0,0) into the inequality. If it is true, the shading covers (0,0).','≤ or ≥: solid line. < or >: dashed line.'),
   c('I can read the correlation in a scatterplot.',undefined,'Look at the trend','Points go up left to right: positive. Points go down: negative. No pattern: close to 0.','Exactly on a straight line: 1 or −1.'),
  ],
  'preact-11-15':[
@@ -47,13 +47,13 @@ export const roundCoach:Record<string,SkillCoach[]>={
   c('I can find the solutions of a squared equation.','Graph y = the left side and y = the right side. Tap where they cross. The x-values are the solutions.','Undo in reverse','Undo the outside steps first, then take the square root.','Remember both roots: + and −.'),
   c('I can work with a sphere inscribed in a cube.',undefined,'Diameter = edge','The sphere touches all 6 faces, so the sphere’s diameter equals the cube’s edge.','Radius = edge ÷ 2.'),
   c('I can read an exponential model.','Type the model, then use a table to see the value at t = 0, 1, 2, …','Start and multiplier','In a·bᵗ, a is the starting amount and b is what you multiply by each step.','b = 1.25 means 25% growth each step.'),
-  c('I can evaluate composite functions.','Type f(x)=… and g(x)=… on two lines, then f(g(3)). Desmos works it out.','Inside out','Work from the inside out: find the inner function first.','Put that answer into the outer function.'),
+  c('I can evaluate composite functions.','Type f(x)=… and g(x)=… on two lines, then f(g( )) with the number from your problem. Desmos works it out.','Inside out','Work from the inside out: find the inner function first.','Put that answer into the outer function.'),
   c('I can divide polynomials.','Graph the expression from the question, then each answer choice. The matching graph is the answer.','Pick a number','Choose an easy value, like x = 2 (not one that makes a denominator 0).','Work out the original and each choice. The one with the same value is the answer.'),
  ],
 }
 
 esRows(String.raw`I can find a midpoint or a missing endpoint.	Puedo hallar un punto medio o un extremo que falta.
-Type the points from the question, like (4,23), and each answer choice. The midpoint sits exactly halfway between the two ends.	Escribe los puntos de la pregunta, como (4,23), y cada opción. El punto medio queda exactamente a la mitad entre los dos extremos.
+Type the points from your problem and each answer choice. The midpoint sits exactly halfway between the two ends.	Escribe los puntos de tu problema y cada opción. El punto medio queda exactamente a la mitad entre los dos extremos.
 Check a choice	Comprueba una opción
 Pick a choice and find the point halfway between it and the other given point.	Elige una opción y halla el punto a la mitad entre ella y el otro punto dado.
 If you land on the given midpoint, that choice is the answer.	Si llegas al punto medio dado, esa opción es la respuesta.
@@ -68,7 +68,7 @@ A straight line (a diameter) makes 180°.	Una línea recta (un diámetro) forma 
 All the way around the center is 360°.	Una vuelta completa alrededor del centro es 360°.
 Angles straight across from each other (vertical angles) are equal.	Los ángulos opuestos entre sí (ángulos opuestos por el vértice) son iguales.
 I can match a linear inequality to its graph.	Puedo relacionar una desigualdad lineal con su gráfica.
-Type the inequality, like y ≥ 2x + 1. Desmos shades the solutions and draws a solid or dashed line.	Escribe la desigualdad, como y ≥ 2x + 1. Desmos sombrea las soluciones y dibuja una línea continua o punteada.
+Type the inequality from your problem. Desmos shades the solutions and draws a solid or dashed line.	Escribe la desigualdad de tu problema. Desmos sombrea las soluciones y dibuja una línea continua o punteada.
 Test a point	Prueba un punto
 Put (0,0) into the inequality. If it is true, the shading covers (0,0).	Sustituye (0,0) en la desigualdad. Si es verdadera, el sombreado cubre (0,0).
 ≤ or ≥: solid line. < or >: dashed line.	≤ o ≥: línea continua. < o >: línea punteada.
@@ -179,7 +179,7 @@ Start and multiplier	Inicio y multiplicador
 In a·bᵗ, a is the starting amount and b is what you multiply by each step.	En a·bᵗ, a es la cantidad inicial y b es lo que multiplicas en cada paso.
 b = 1.25 means 25% growth each step.	b = 1.25 significa un crecimiento del 25% en cada paso.
 I can evaluate composite functions.	Puedo evaluar funciones compuestas.
-Type f(x)=… and g(x)=… on two lines, then f(g(3)). Desmos works it out.	Escribe f(x)=… y g(x)=… en dos líneas y luego f(g(3)). Desmos lo calcula.
+Type f(x)=… and g(x)=… on two lines, then f(g( )) with the number from your problem. Desmos works it out.	Escribe f(x)=… y g(x)=… en dos líneas y luego f(g( )) con el número de tu problema. Desmos lo calcula.
 Inside out	De adentro hacia afuera
 Work from the inside out: find the inner function first.	Trabaja de adentro hacia afuera: primero halla la función interior.
 Put that answer into the outer function.	Pon esa respuesta en la función exterior.

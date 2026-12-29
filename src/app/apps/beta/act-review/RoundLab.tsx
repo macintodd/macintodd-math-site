@@ -31,7 +31,7 @@ import type {RoundConfig} from '@/lib/preact-rounds'
 // Device flag only (no student data), shared with Skills 1–5: the first-time Hoop Shot tutorial has been shown on this iPad.
 const TUTORIAL_KEY='preact-five-hoop-tutorial-v1'
 export default function makeRoundLab<F>(cfg:RoundConfig<F>){
-const {slug,app:APP,first,title:roundTitle,round:roundEyebrow,skillText,skills:roundSkills,info:roundInfo,question:roundQuestion,Figure,ChoiceFigure}=cfg
+const {slug,app:APP,first,title:roundTitle,round:roundEyebrow,skillText,skills:roundSkills,info:roundInfo,question:roundQuestion,Figure,ChoiceFigure,Sketch,desmosTip}=cfg
 const roundNo=cfg.roundNo,N=roundSkills.length,six=N===6,coach=roundCoach[APP]??[],boardId=`p${first}`
 const affirmations=roundSkills.map((skill,i)=>coach[i]?.affirm??`I can solve "${skill}" questions.`)
 // Six-skill rounds (Skills 31–36) say six instead of five.
@@ -166,7 +166,7 @@ return function RoundLab(){
     </section>
     <section className="act-tools" aria-label="Tools">
      <div className="act-tabs" role="tablist">{TABS.map(tab=><button key={tab} type="button" role="tab" id={'tab-'+tab} className={`act-tab act-tab-${tab} ${tab==='explain'&&ping&&s.tab==='explain'?'pe-ping':''}`} aria-selected={s.tab===tab} aria-controls={'panel-'+tab} onClick={()=>{if(tab!=='game'){setShooting(false);tabBeforeShot.current=null}if(tab!=='explain'&&tab!=='game')toolTab.current=tab;setS(old=>({...old,tab}))}}>{tabIcons[tab]}{show({explain:'Explain',scratch:'Scratch paper',desmos:'Desmos',game:'Hoop Shot',save:'Save'}[tab])}</button>)}</div>
-     <section className="act-tab-panel" role="tabpanel" id="panel-explain" aria-labelledby="tab-explain" hidden={s.tab!=='explain'}><RoundExplain key={q.id+String(stat.checked)} q={q} coach={coach[s.current]} checked={stat.checked} right={right} streak={stat.streak} gained={gained} show={show} onDesmos={openDesmos}/></section>
+     <section className="act-tab-panel" role="tabpanel" id="panel-explain" aria-labelledby="tab-explain" hidden={s.tab!=='explain'}><RoundExplain key={q.id+String(stat.checked)} q={q} coach={coach[s.current]} tip={desmosTip?.(q)} sketch={Sketch?<Sketch q={q} show={show}/>:undefined} checked={stat.checked} right={right} streak={stat.streak} gained={gained} show={show} onDesmos={openDesmos}/></section>
      <section className="act-tab-panel" role="tabpanel" id="panel-scratch" aria-labelledby="tab-scratch" hidden={s.tab!=='scratch'}><ScratchPad key={q.id} height={420} smooth strokes={stat.strokes} onStrokesChange={strokes=>updateTopic({strokes})} readOnly={readOnly}/></section>
      {s.tab==='desmos'&&<section className="act-tab-panel" role="tabpanel" id="panel-desmos" aria-labelledby="tab-desmos"><Calculator key={q.id} saved={stat.graph} onChange={graph=>updateTopic({graph})}/></section>}
      <HoopShotPanel ref={hoop} hidden={s.tab!=='game'} readOnly={readOnly} live={s.hoopLive} onShot={onShot} onRoundEnd={roundEnd} fanName={s.identity.first} show={show} waitingHint={t(`Get 3 in a row to earn ${goldSeconds} seconds of shooting`)} overlay={tutorial==='practice'&&!readOnly?<HoopTutorial show={show} practice onPractice={practiceRound} onDone={finishTutorial}/>:!readOnly&&!shooting&&!s.hoopLive?<div className="sb-cover"><Scoreboard entries={board.entries} status={board.status} mine={boardMe?{name:boardMe.name,hour:boardMe.hour}:undefined} show={show}/></div>:null}/>
