@@ -1,6 +1,6 @@
 # ACT Pro Lab
 
-Teacher request (December 29, 2026): a "Pro version" of ACT practice, one module per ACT reporting category plus a mixed review, all on one shared engine. Start page `/apps/beta/act-pro`; Module 1 (Number & Quantity) `/apps/beta/act-pro-number`. Beta only, not in the ACT list.
+Teacher request (December 29, 2026): a "Pro version" of ACT practice, one module per ACT reporting category plus a mixed review, all on one shared engine. Start page `/apps/beta/act-pro`; Module 1 (Number & Quantity) `/apps/beta/act-pro-number`, Module 2 (Algebra) `/apps/beta/act-pro-algebra`. Beta only, not in the ACT list.
 
 ## Blueprint (checked against act.org, December 29, 2026)
 
@@ -13,7 +13,7 @@ Teacher request (December 29, 2026): a "Pro version" of ACT practice, one module
 - `q.traps` (same order as `choices`, `''` for the answer): the named mistake behind each wrong choice. After a miss the Explain tab shows "What happened with B".
 - `q.formula`: "Formula to know", shown only after the answer is checked (the ACT gives no formula sheet).
 - `q.hints` (two): offered in the Explain tab before checking. A correct answer with a hint counts as correct and keeps the run, but adds no blue star and no shot seconds. A miss resets the run as usual.
-- `cfg.boardId` (`pro1`), `cfg.champion`, `cfg.back`, `cfg.practiceNext` (report button that opens the weakest missed skill).
+- `cfg.boardId` (`pro1`, `pro2`), `cfg.champion`, `cfg.back`, `cfg.practiceNext` (report button that opens the weakest missed skill).
 
 Codes, scoreboard, Teacher Hub scores (`reportWidgets`), Hoop Shot, teacher tools, resume, Spanish and the MathBoard bridge are the shared ones. No Firebase rule change is needed.
 
@@ -21,7 +21,7 @@ Codes, scoreboard, Teacher Hub scores (`reportWidgets`), Hoop Shot, teacher tool
 
 ACT Pro practice looks like the real ACT test screen from Training Day 1; the PreACT labs keep their own look. `cfg.actScreen` turns it on and `act-review/ActScreen.tsx` draws it; RoundLab still owns every rule.
 
-- One floating window (`act-training/ToolWindow.tsx`, shared with the Training Days) holds Desmos, Scratch paper, Explain and Hoop Shot. It drags, resizes and closes; the question card moves over while the window sits on the right.
+- One floating window (`act-training/ToolWindow.tsx`, shared with the Training Days) holds Desmos, Scratch paper, Explain and Hoop Shot. It drags, resizes and closes; it always floats on top and never moves or resizes the question (teacher, December 29).
 - Check answer and Need a hint? open Explain; if the window opened by itself, Next question closes it.
 - No Save tab: work saves on the device by itself. Grade report and Stop & resume later are in the person menu.
 - Shooting is optional: "Not now" on the Now shooting card puts the shot back (`skipShot`). Shot seconds count as soon as they are earned. The PreACT labs have the same button, and the Training Day rounds have "Skip shooting".
@@ -39,6 +39,20 @@ ACT Pro practice looks like the real ACT test screen from Training Day 1; the Pr
 
 `scripts/test-act-pro-number.mjs` recomputes 18,000 answers from the printed question, and checks one correct choice, a trap on every wrong choice, true worked steps, Spanish and KaTeX.
 
+## Module 2 · `src/lib/act-pro-algebra.ts`
+
+| Skill | Question kinds |
+|---|---|
+| Equations and inequalities | distribute and solve, inequality that flips, absolute value, solve for y |
+| Word problems | choose the equation, when two plans cost the same, consecutive integers, greatest number on a budget |
+| Systems of equations | elimination, x + y at once, k for no solution, two kinds of tickets |
+| Quadratic equations | factor, leading coefficient not 1, quadratic formula, k for one solution |
+| Radicals and exponents | radical equation, extraneous solution, same base, percent growth or decay |
+
+`scripts/test-act-pro-algebra.mjs` recomputes 15,000 answers from the printed question (a small TeX calculator, not the generator's own numbers) with the same other checks as Module 1.
+
+Shared pieces for every module (wrong-choice builder, fraction helpers, Pro screen Spanish) are in `src/lib/act-pro-kit.ts`.
+
 ## Next
 
-Modules 2–5 in the same format, then Mixed Review: timed, about 67 s per question, results at the end, questions drawn by the percentages above.
+Modules 3–5 in the same format, then Mixed Review: timed, about 67 s per question, results at the end, questions drawn by the percentages above.

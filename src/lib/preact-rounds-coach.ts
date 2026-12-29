@@ -51,6 +51,13 @@ export const roundCoach:Record<string,SkillCoach[]>={
   c('I can divide polynomials.','Graph the expression from the question, then each answer choice. The matching graph is the answer.','Pick a number','Choose an easy value, like x = 2 (not one that makes a denominator 0).','Work out the original and each choice. The one with the same value is the answer.'),
  ],
  // ACT Pro Lab · Module 1 (Desmos lines come from proNumberDesmos; none for complex numbers and matrices)
+ 'act-pro-algebra':[
+  c('I can solve equations and inequalities.',undefined,'Test the choices','Put a choice in for x. If both sides match, it is the answer.','For an inequality, test one easy number from each choice.'),
+  c('I can turn a word problem into an equation.',undefined,'Try easy numbers','Pick a choice and act out the story with it.','If the total is too big or too small, move to the next choice.'),
+  c('I can solve a system of equations.',undefined,'Test it in both','A solution must work in both equations, not just one.','Read the question again. It may ask for y, or for x + y.'),
+  c('I can solve a quadratic equation.',undefined,'Sum and product','For x² + bx + c, the solutions add to the opposite of b.','They multiply to c. Use that to cross out choices fast.'),
+  c('I can solve radical and exponential equations.',undefined,'Plug it back in','Put your answer in the original equation. A square root is never negative.','For a percent change, try 1 year first. Is the amount bigger or smaller?'),
+ ],
  'act-pro-number':[
   c('I can work with rational exponents.',undefined,'Root first','Take the root first. The numbers stay small.','Then use the power. A negative exponent flips the answer under 1.'),
   c('I can add, subtract and multiply complex numbers.',undefined,'Check one part','Find only the real part first. Cross out every choice with a different real part.','Then find the imaginary part only if you still need it.'),
@@ -60,7 +67,27 @@ export const roundCoach:Record<string,SkillCoach[]>={
  ],
 }
 
-esRows(String.raw`I can work with rational exponents.	Puedo trabajar con exponentes racionales.
+esRows(String.raw`I can solve equations and inequalities.	Puedo resolver ecuaciones y desigualdades.
+Test the choices	Prueba las opciones
+Put a choice in for x. If both sides match, it is the answer.	Pon una opción en lugar de x. Si ambos lados coinciden, es la respuesta.
+For an inequality, test one easy number from each choice.	En una desigualdad, prueba un número fácil de cada opción.
+I can turn a word problem into an equation.	Puedo convertir un problema verbal en una ecuación.
+Try easy numbers	Prueba números fáciles
+Pick a choice and act out the story with it.	Elige una opción y sigue la historia con ella.
+If the total is too big or too small, move to the next choice.	Si el total es muy grande o muy pequeño, pasa a la siguiente opción.
+I can solve a system of equations.	Puedo resolver un sistema de ecuaciones.
+Test it in both	Pruébalo en las dos
+A solution must work in both equations, not just one.	Una solución debe funcionar en las dos ecuaciones, no solo en una.
+Read the question again. It may ask for y, or for x + y.	Lee la pregunta otra vez. Puede pedir y, o x + y.
+I can solve a quadratic equation.	Puedo resolver una ecuación cuadrática.
+Sum and product	Suma y producto
+For x² + bx + c, the solutions add to the opposite of b.	En x² + bx + c, las soluciones suman el opuesto de b.
+They multiply to c. Use that to cross out choices fast.	Multiplicadas dan c. Úsalo para descartar opciones rápido.
+I can solve radical and exponential equations.	Puedo resolver ecuaciones con radicales y exponenciales.
+Plug it back in	Ponlo de nuevo
+Put your answer in the original equation. A square root is never negative.	Pon tu respuesta en la ecuación original. Una raíz cuadrada nunca es negativa.
+For a percent change, try 1 year first. Is the amount bigger or smaller?	En un cambio de porcentaje, prueba primero 1 año. ¿La cantidad es mayor o menor?
+I can work with rational exponents.	Puedo trabajar con exponentes racionales.
 Root first	Primero la raíz
 Take the root first. The numbers stay small.	Saca primero la raíz. Los números quedan pequeños.
 Then use the power. A negative exponent flips the answer under 1.	Luego usa la potencia. Un exponente negativo pone la respuesta debajo de 1.

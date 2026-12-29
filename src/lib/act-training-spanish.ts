@@ -91,6 +91,8 @@ Scratch paper	Papel de borrador
 Desmos	Desmos
 Close calculator	Cerrar la calculadora
 Drag to move the calculator	Arrastra para mover la calculadora
+Not now	Ahora no
+Skip shooting	Saltar los tiros
 Drag to resize the calculator	Arrastra para cambiar el tamaño de la calculadora
 Review your question types	Revisa tus tipos de pregunta
 Tap a question type to go to it.	Toca un tipo de pregunta para ir a él.

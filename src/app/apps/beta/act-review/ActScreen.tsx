@@ -20,7 +20,7 @@ type Topic={selected:number;checked:boolean;streak:number;best:number;correct:nu
 
 const tabs=[{key:'desmos',label:'Desmos'},{key:'scratch',label:'Scratch paper'},{key:'explain',label:'Explain'},{key:'game',label:'Hoop Shot'}] as const
 const titles:Record<ActTab,string>={desmos:'Desmos Graphing Calculator',scratch:'Scratch paper',explain:'Explain',game:'Hoop Shot'}
-/** iPad landscape: a tall window on the right, the question keeps the left. Portrait: the window takes the lower half. */
+/** Where the window first opens. It only floats on top: it never moves or resizes the question (teacher, Dec 29 2026). */
 function defaultBox():CalcBox{
  const vw=window.innerWidth,vh=window.innerHeight
  return vw>=1000?{x:vw-508,y:Math.min(186,vh-370),w:496,h:Math.max(360,vh-194)}:{x:8,y:Math.round(vh*.5),w:vw-16,h:Math.round(vh*.5)-8}
@@ -51,8 +51,6 @@ export default function ActScreen<F>({top,onView,...p}:ActScreenProps<F>){
  const setBox=useCallback((box:CalcBox)=>onView({box}),[onView])
  const open=view.open||p.shooting,marked=view.bookmarks.includes(current),crossed=stat.crossed??[],secured=stat.best>=3
  const box=clampBox(view.box??defaultBox(),window.innerWidth,window.innerHeight)
- // While the window sits on the right, the question card moves over so that nothing is hidden behind it.
- const room=open&&!p.shooting&&box.x>=440?{width:box.x-20,marginLeft:8,marginRight:0}:undefined
  const toggle=(k:ActTab)=>{if(open&&tab===k){onView({open:false,auto:false});return}p.onTab(k);onView({open:true,auto:false})}
  const cross=(i:number)=>p.onTopic({crossed:crossed.includes(i)?crossed.filter(x=>x!==i):[...crossed,i],selected:stat.selected===i?-1:stat.selected})
  const pick=(i:number)=>view.eliminate?cross(i):p.onTopic({selected:i,crossed:crossed.filter(x=>x!==i)})
@@ -79,7 +77,7 @@ export default function ActScreen<F>({top,onView,...p}:ActScreenProps<F>){
    <span className="acttest-strip-stats"><span className="acttest-goldcount"><GoldStar/> <b data-no-translate>{p.gold}/{count}</b></span><span>{show('Number correct')} <b data-no-translate>{p.correct}</b></span><button type="button" className="pro-strip-hoop" aria-pressed={open&&tab==='game'} onClick={()=>toggle('game')}><Basketball/>{show('Hoop Shot')}</button></span></div>
   {p.teacherBar&&<div className="pro-teacher">{p.teacherBar}</div>}
   {p.banner}
-  <article className="acttest-card" ref={top} style={room} aria-labelledby="act-prompt">
+  <article className="acttest-card" ref={top} aria-labelledby="act-prompt">
    <div className="acttest-card-head"><span className="act-chip">{show(skills[current])}</span><span className="act-run" aria-label={secured?t('Gold star earned.'):`${Math.min(3,stat.streak)} / 3`}>{secured?<><GoldStar n={current+1} pop={p.pop===current+1}/>{show('Gold!')}</>:[0,1,2].map(k=><BlueStar key={k} on={stat.streak>k} pop={p.pop===current+1&&k===stat.streak-1}/>)}{p.camera}</span></div>
    <h2 id="act-prompt" className="acttest-prompt">{p.text(show(q.prompt))}</h2>
    {q.givens.map((g,i)=><div className="act-given pro-given" key={i}><Formula display>{g}</Formula></div>)}
@@ -94,16 +92,16 @@ export default function ActScreen<F>({top,onView,...p}:ActScreenProps<F>){
    </div>
    <div className="acttest-check pro-actions">
     {!stat.checked?<><button type="button" className="act-btn act-btn-court act-btn-big" disabled={stat.selected<0} onClick={p.onCheck}>{show('Check answer')}</button>{p.hints&&<button type="button" className="act-btn act-btn-big" onClick={()=>{p.onTab('explain');onView({open:true,auto:true})}}>{show('Need a hint?')}</button>}</>
-     :<><span className={`pe-status ${p.right?'right':'miss'}`} role="status">{show(p.right?'Correct!':'Shot blocked')}</span><button type="button" className="act-btn act-btn-go act-btn-big pe-next" onClick={p.onNext}>{show('Next question')}<span className="pe-mini" aria-hidden="true">{stars(stat)}</span></button>{!(open&&tab==='explain')&&<button type="button" className="act-btn act-btn-big" onClick={()=>{p.onTab('explain');onView({open:true,auto:true})}}>{show('Explain')}</button>}</>}
+     :<><span className={`pe-status ${p.right?'right':'miss'}`} role="status">{show(p.right?'Correct!':'Shot blocked')}</span><button type="button" className="act-btn act-btn-go act-btn-big pe-next" onClick={p.onNext}>{show('Next question')}<span className="pe-mini" aria-hidden="true">{stars(stat)}</span></button><button type="button" className="act-btn act-btn-big" onClick={()=>{p.onTab('explain');onView({open:true,auto:true})}}>{show('Explain')}</button></>}
     <button type="button" className="act-btn act-btn-big" onClick={p.onNextSkill}>{show('Next skill')}</button>
    </div>
    {p.hoopStrip}
   </article>
-  {p.gold===count&&<div className="act-all-done" style={room}><strong><Basketball/>{show(p.allDone)}</strong><button type="button" className="act-btn act-btn-go" onClick={p.onReport}>{show(p.reportLabel)}</button></div>}
+  {p.gold===count&&<div className="act-all-done"><strong><Basketball/>{show(p.allDone)}</strong><button type="button" className="act-btn act-btn-go" onClick={p.onReport}>{show(p.reportLabel)}</button></div>}
   <ToolWindow className="pro-window" box={box} onBox={setBox} title={titles[tab]} tabs={tabs} tab={tab} onTab={k=>{p.onTab(k);onView({open:true,auto:view.auto&&k==='explain'})}} onClose={()=>{if(p.shooting)p.onTab('scratch');onView({open:false,auto:false})}} hidden={!open} full={p.shooting&&tab==='game'}>
    <div className="acttest-calc-body pro-explain" role="tabpanel" id="acttest-panel-explain" aria-labelledby="acttest-tab-explain" hidden={tab!=='explain'}>{p.explain}
-    {/* The window can cover the question's own buttons (iPad held upright, or dragged), so Next question is here too. */}
-    {stat.checked&&!room&&<button type="button" className="act-btn act-btn-go act-btn-big pro-next-here" onClick={p.onNext}>{show('Next question')}</button>}</div>
+    {/* The window can cover the question's own buttons (it floats on top), so Next question is here too. */}
+    {stat.checked&&<button type="button" className="act-btn act-btn-go act-btn-big pro-next-here" onClick={p.onNext}>{show('Next question')}</button>}</div>
    {open&&tab==='desmos'&&<div className="acttest-calc-body" role="tabpanel" id="acttest-panel-desmos" aria-labelledby="acttest-tab-desmos">{p.desmos}</div>}
    {open&&tab==='scratch'&&<div className="acttest-calc-body acttest-scratch" role="tabpanel" id="acttest-panel-scratch" aria-labelledby="acttest-tab-scratch">{p.scratch(scratchHeight(box))}</div>}
    <div className="acttest-calc-body pro-court" id="acttest-panel-game" hidden={tab!=='game'}>{p.game}</div>
