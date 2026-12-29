@@ -2,6 +2,7 @@ import {skillGoals,skillTitles,type RigidSkill} from './rigid-skills.ts'
 import {practiceApps} from '@/content/practice-apps'
 export const reportColors={activity:'#174d8c',student:'#653d91',score:'#087366',text:'#111111',muted:'#425466',paper:'#ffffff'}
 const skills:Record<string,string>={
+ 'beta/act-pro-algebra':'Solve equations, inequalities, systems and quadratics, and turn words into equations.',
  'beta/act-pro-number':'Use rational exponents, complex numbers, matrices, scientific notation and vectors.',
  'beta/preact-11-15':'Use the diagonals of a parallelogram, read where a graph increases, count overlapping groups, spot irrational numbers and find the probability of a second pick.',
  'beta/preact-16-20':'Simplify rational expressions, add square roots, solve radical equations, find powers of i and write a system of inequalities.',

@@ -2,7 +2,8 @@
 // Every wrong choice comes from a named student mistake (q.traps, same order as q.choices). Each question also carries the
 // formula to know (never shown before the answer is checked, since the ACT gives no formula sheet) and two hints.
 import {es,esRows} from './generated-spanish.ts'
-import {frac,gcd,makeRandom,numberOf,radical,type RoundQuestion} from './preact-rounds.ts'
+import {finishTraps,distinct,ratio,p,plus,type ProQuestion,type Trap} from './act-pro-kit.ts'
+import {frac,gcd,makeRandom,radical} from './preact-rounds.ts'
 
 export const proNumberTitle='ACT Pro Lab · Number & Quantity'
 export const proNumberEyebrow='ACT PRO · MODULE 1 OF 6'
@@ -15,19 +16,6 @@ export const proNumberInfo=[
  {label:'Special Features',value:'Two hints, the formula to know, what went wrong on each wrong choice, scratch paper, real Desmos, Hoop Shot time and seven-day local resume.'},
 ] as const
 
-export type ProQuestion=RoundQuestion<never>
-type Trap=[choice:string,why:string]
-/** Four distinct choices, each wrong one with its trap. order 'numeric' sorts number choices the way the ACT does. */
-function finishTraps(q:ProQuestion,correct:string,traps:Trap[],rotate:number,numeric=false):ProQuestion{
- const seen=new Set([correct]),used=traps.filter(([c])=>!seen.has(c)&&!!seen.add(c)).slice(0,3)
- if(used.length!==3)throw Error('Question needs four unique choices: '+q.id+' '+q.variant)
- const all:Trap[]=[[correct,''],...used]
- const list=numeric?[...all].sort((a,b)=>numberOf(a[0])-numberOf(b[0])):[...all.slice(rotate%4),...all.slice(0,rotate%4)]
- q.choices=list.map(x=>x[0]);q.traps=list.map(x=>x[1]);q.answer=q.choices.indexOf(correct);return q
-}
-const distinct=(correct:string,traps:Trap[])=>new Set([correct,...traps.map(t=>t[0])]).size>=4
-/** a/b in lowest terms as TeX (an integer when it divides). */
-const ratio=(a:number,b:number)=>{const g=gcd(a,b);return b/g===1?String(a/g):frac(a/g,b/g)}
 const xp=(n:number)=>n===1?'x':`x^{${n}}`
 /** re + im·i */
 export const cx=(re:number,im:number)=>{const i=im===0?'':im===1?'i':im===-1?'-i':`${im}i`;return re===0?i||'0':`${re}${i&&!i.startsWith('-')?'+':''}${i}`}
@@ -36,9 +24,6 @@ export const matrix=(m:M)=>`\\begin{bmatrix}${m[0]}&${m[1]}\\\\${m[2]}&${m[3]}\\
 export const product=([a,b,c,d]:M,[e,f,g,h]:M):M=>[a*e+b*g,a*f+b*h,c*e+d*g,c*f+d*h]
 const sci=(hundredths:number,e:number)=>`${hundredths/100}\\times 10^{${e}}`
 const vec=(x:number,y:number)=>`\\langle ${x},\\,${y}\\rangle`
-/** Parentheses around negatives inside worked steps. */
-const p=(n:number)=>n<0?`(${n})`:String(n)
-const plus=(n:number)=>n<0?`-${-n}`:`+${n}`
 /** A signed term such as +3i, -i or +2i^2 (never 1i). */
 const term=(n:number,unit='i')=>Math.abs(n)===1?(n<0?'-':'+')+unit:plus(n)+unit
 
@@ -360,28 +345,4 @@ Vectors	Vectores
 ACT Number & Quantity: rational exponents, complex numbers, matrices, scientific notation with units, and vectors.	Número y cantidad del ACT: exponentes racionales, números complejos, matrices, notación científica con unidades y vectores.
 Gold stars out of 5. Three blue stars in a row on a skill become its gold star. A miss resets only that skill’s run. With a hint, a correct answer keeps the run but adds no star.	Estrellas doradas de 5. Tres estrellas azules seguidas en una habilidad se convierten en su estrella dorada. Un error reinicia solo la racha de esa habilidad. Con una pista, una respuesta correcta conserva la racha pero no agrega estrella.
 Two hints, the formula to know, what went wrong on each wrong choice, scratch paper, real Desmos, Hoop Shot time and seven-day local resume.	Dos pistas, la fórmula que debes saber, qué salió mal en cada opción incorrecta, papel de borrador, Desmos real, tiempo de Hoop Shot y reanudación local por siete días.
-Need a hint?	¿Necesitas una pista?
-You can still answer. But this one won’t earn a star.	Todavía puedes contestar. Pero esta no ganará estrella.
-Your streak stays safe.	Tu racha sigue a salvo.
-Show hint 1	Mostrar pista 1
-Show hint 2	Mostrar pista 2
-Hint 1	Pista 1
-Hint 2	Pista 2
-Correct, with a hint. Your streak is safe.	Correcto, con una pista. Tu racha está a salvo.
-Formula to know	Fórmula que debes saber
-The ACT does not give you this one.	El ACT no te da esta fórmula.
-What happened with	Qué pasó con
-Practice this next	Practica esto ahora
-Go to this skill	Ir a esta habilidad
-correct so far	correctas hasta ahora
-ACT Pro modules	Módulos ACT Pro
-ACT PRO	ACT PRO
-NUMBER & QUANTITY	NÚMEROS Y CANTIDADES
-Previous skill	Habilidad anterior
-Review your skills	Revisa tus habilidades
-Tap a skill to go to it.	Toca una habilidad para ir a ella.
-Your work saves by itself on this iPad.	Tu trabajo se guarda solo en este iPad.
-About this widget	Acerca de esta práctica
-Not now	Ahora no
-Skip shooting	Saltar los tiros
-Tools	Herramientas`)
+NUMBER & QUANTITY	NÚMEROS Y CANTIDADES`)
