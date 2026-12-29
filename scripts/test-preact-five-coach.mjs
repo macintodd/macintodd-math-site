@@ -22,13 +22,21 @@ assert.equal(after.join(),"5,7,8");assert.equal(t.hoopSecs,65)
 assert.equal(secondsEarned([{...t,hoop:'used'},{hoopEarned:45},{}]),110)
 // Old saves (Dec 19 rules) become a fresh 45 s shot.
 const migrated=normalizeHoop45({0:{best:3,hoop:'ready',hoopBonus:5},1:{best:1}},null);assert.equal(migrated[0].hoopSecs,45);assert.equal(migrated[1].hoop,undefined)
+const {spanishText}=await import('../src/lib/beta-spanish.ts')
 // Explain tab: every graph question gets a highlight with a label; algebra skills get Desmos lines.
 let graphs=0,desmos=0
 for(let seed=1;seed<=400;seed++)for(let topic=0;topic<5;topic++)for(let v=0;v<6;v++){const q=five.preactQuestion(topic,v,seed);if(q.graph){const h=explain.graphHighlight(q);assert.ok(h&&h.label,`highlight ${topic} ${q.variant}`);if(h.segments)assert.ok(h.segments.every(i=>i>=0&&i<q.graph.points.length-1),`segment ${q.variant}`);graphs++}
  const d=explain.desmosPreset(q,topic);if(topic===2||topic===3){assert.ok(d&&d.lines.length,`desmos ${topic}`);assert.ok(d.lines.every(l=>!l.includes('?')));desmos++}else assert.equal(d,null)
  if(topic===1){const p=explain.probabilityCounts(q);assert.ok(p&&p.favorable>0&&p.favorable<p.total)}}
+// Number Sense: guess-and-check lines are true inside / false outside; the written-out power reaches the real answer.
+let senses=0
+for(let seed=1;seed<=400;seed++)for(let v=0;v<8;v++){for(const topic of [1,2,3]){const q=five.preactQuestion(topic,v,seed),ns=explain.numberSense(q,topic);assert.ok(ns&&ns.steps.length>=2,`sense ${topic}`);senses++
+ if(topic===2){assert.ok(ns.steps[2].endsWith('true ✓'),ns.steps.join(' | '));assert.ok(ns.steps[3].endsWith('false ✗'),ns.steps.join(' | '))}
+ if(topic===3)assert.ok(ns.steps.at(-1).endsWith(`=${q.choices[q.answer]}$`),ns.steps.join(' | '))
+ if(topic===1)assert.ok(ns.steps.at(-1).endsWith(`=${q.choices[q.answer]}$`))
+ for(const line of ns.steps)assert.notEqual(spanishText(line),line,'Spanish missing: '+line)}
+ for(const topic of [0,4])assert.equal(explain.numberSense(five.preactQuestion(topic,v,seed),topic),null)}
 assert.equal(explain.preactAffirmations.length,5)
 // Spanish for every new student-facing line.
-const {spanishText}=await import('../src/lib/beta-spanish.ts')
-for(const s of [...explain.preactAffirmations,'See it in Desmos','Next question','Get completion report','Complete Reflection','Return to Practice','I’m confident','I’m OK','I need more practice','Get 3 in a row to earn 45 seconds of shooting',explain.desmosTip(2),explain.desmosTip(3)])assert.notEqual(spanishText(s),s,'Spanish missing: '+s)
-console.log(`PASS 45 s gold + bonus to 75 s, miss keeps time, auto-shoot after 3 extra, migration, ${graphs} graph highlights, ${desmos} Desmos presets, Spanish.`)
+for(const s of [...explain.preactAffirmations,'See it in Desmos','Next question','Get completion report','Complete Reflection','Return to Practice','Shot blocked','How to solve:','Algebraically','Read the graph','Number Sense','Guess and check','Write it out','Is it more or less than half?','I’m confident','I’m OK','I need more practice','Get 3 in a row to earn 45 seconds of shooting',explain.desmosTip(2),explain.desmosTip(3)])assert.notEqual(spanishText(s),s,'Spanish missing: '+s)
+console.log(`PASS 45 s gold + bonus to 75 s, miss keeps time, auto-shoot after 3 extra, migration, ${graphs} graph highlights, ${desmos} Desmos presets, ${senses} Number Sense methods, Spanish.`)

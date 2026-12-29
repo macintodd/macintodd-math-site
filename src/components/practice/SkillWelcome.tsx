@@ -6,9 +6,10 @@ import './skill-welcome.css'
 
 /** Shared entry presentation. Identity, goals, scoring and native state belong to the caller. */
 /** skills (optional, PreACT labs Dec 28 2026): replaces the catchphrase and Skill row with a large numbered "Skills" list. */
-export default function SkillWelcome({catchphrase, skill, visual, goal, scoreNote, children, subtitle, skills}: {
+/** goalFirst (optional): Goal on top, visual underneath. */
+export default function SkillWelcome({catchphrase, skill, visual, goal, scoreNote, children, subtitle, skills, goalFirst}: {
   catchphrase: string; skill: string; visual: ReactNode; goal: ReactNode
-  scoreNote?: ReactNode; children: ReactNode; subtitle?: string; skills?: string[]
+  scoreNote?: ReactNode; children: ReactNode; subtitle?: string; skills?: string[]; goalFirst?: boolean
 }) {
   const {translate: t, displayText} = useWidgetLanguage(), show = displayText ?? t
   return <section className="skill-welcome">
@@ -21,8 +22,9 @@ export default function SkillWelcome({catchphrase, skill, visual, goal, scoreNot
       {children}
     </div>
     <aside className="skill-welcome-aside">
-      <div className="skill-welcome-visual">{visual}</div>
+      {!goalFirst && <div className="skill-welcome-visual">{visual}</div>}
       <div className="skill-welcome-goal"><h3>{show('Goal:')}</h3>{goal}</div>
+      {goalFirst && <div className="skill-welcome-visual">{visual}</div>}
     </aside>
     {scoreNote && <p className="skill-welcome-score-note">{scoreNote}</p>}
   </section>

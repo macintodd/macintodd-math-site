@@ -150,11 +150,22 @@ seconds!	segundos más
 …and earn 45 seconds to score as many points as you can!	…¡y gana 45 segundos para anotar todos los puntos que puedas!
 Missed. See Explain →	Fallaste. Mira Explicar →
 Explain	Explicar
-Tap one color for every skill. Then rate the practice.	Toca un color para cada habilidad. Luego califica la práctica.
-Tap a color for every skill and rate the practice first.	Primero toca un color para cada habilidad y califica la práctica.
+Tap one answer for every skill. Then rate the practice.	Toca una respuesta para cada habilidad. Luego califica la práctica.
+Tap an answer for every skill and rate the practice first.	Primero toca una respuesta para cada habilidad y califica la práctica.
 Why it works	Por qué funciona
 How to find it	Cómo encontrarla
 Type this into Desmos:	Escribe esto en Desmos:
+Shot blocked	Tiro bloqueado
+Put the number into both sides and compare.	Pon el número en los dos lados y compara.
+How to solve:	Cómo resolverlo:
+ways	formas
+way	forma
+Algebraically	Algebraicamente
+Read the graph	Lee la gráfica
+Number Sense	Sentido numérico
+Is it more or less than half?	¿Es más o menos de la mitad?
+Guess and check	Probar y comprobar
+Write it out	Escríbelo completo
 Get completion report	Obtener informe de finalización
 Outputs = the y-values (read across)	Salidas = los valores de y (lee hacia el lado)
 Inputs = the x-values (read down)	Entradas = los valores de x (lee hacia abajo)
@@ -162,6 +173,18 @@ Type the inequality into Desmos. The shaded side is the answer. The edge is the 
 Type the function on line 1. Type the input on line 2. Desmos shows the answer.	Escribe la función en la línea 1. Escribe la entrada en la línea 2. Desmos muestra la respuesta.
 `
 export function preactTemplate(text:string):string|null{
+ // Number Sense steps in the Explain tab (Dec 28 2026).
+ let n=text.match(/^There are (\$[^$]+\$) you want out of (\$[^$]+\$) total\.$/);if(n)return `Hay ${n[1]} que quieres de ${n[2]} en total.`
+ n=text.match(/^(\$[^$]+\$) is exactly half of (\$[^$]+\$), so the answer is (\$[^$]+\$)\.$/);if(n)return `${n[1]} es exactamente la mitad de ${n[2]}, así que la respuesta es ${n[3]}.`
+ n=text.match(/^(\$[^$]+\$) is (less|more) than half of (\$[^$]+\$), so the answer is (?:less|more) than (\$[^$]+\$)\.$/);if(n)return `${n[1]} es ${n[2]==='less'?'menos':'más'} de la mitad de ${n[3]}, así que la respuesta es ${n[2]==='less'?'menor':'mayor'} que ${n[4]}.`
+ n=text.match(/^Check: (\$.+\$)$/);if(n)return `Comprueba: ${n[1]}`
+ n=text.match(/^Pick a test number on each side of (\$[^$]+\$)\.$/);if(n)return `Elige un número de prueba a cada lado de ${n[1]}.`
+ n=text.match(/^Try (\$[^$]+\$): (\$[^$]+\$) is (true ✓|false ✗)$/);if(n)return `Prueba ${n[1]}: ${n[2]} es ${n[3].startsWith('true')?'verdadero ✓':'falso ✗'}`
+ n=text.match(/^The true side is the answer: (\$[^$]+\$)$/);if(n)return `El lado verdadero es la respuesta: ${n[1]}`
+ n=text.match(/^Any number to the power (\$0\$) is (\$1\$): (\$[^$]+\$)\.$/);if(n)return `Cualquier número elevado a ${n[1]} es ${n[2]}: ${n[3]}.`
+ n=text.match(/^Write it out: (\$.+\$)$/);if(n)return `Escríbelo completo: ${n[1]}`
+ n=text.match(/^(Odd|Even) number of negatives, so the power is (negative|positive)\.$/);if(n)return `Número ${n[1]==='Odd'?'impar':'par'} de negativos, así que la potencia es ${n[2]==='negative'?'negativa':'positiva'}.`
+ n=text.match(/^Finish: (\$.+\$)$/);if(n)return `Termina: ${n[1]}`
  let m=text.match(/^The distance stays at (\d+) metres from (\d+) to (\d+) minutes\.$/);if(m)return `La distancia permanece en ${m[1]} metros desde el minuto ${m[2]} hasta el ${m[3]}.`
  m=text.match(/^(\d+) orange items out of (\d+) total items\.$/);if(m)return `${m[1]} objetos naranjas de ${m[2]} objetos en total.`
  m=text.match(/^Bonus! (\d+) seconds of shooting\.$/);if(m)return `¡Bono! ${m[1]} segundos de tiros.`

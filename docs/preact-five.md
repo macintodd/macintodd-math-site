@@ -26,4 +26,4 @@ Expanded browser sweep: set EXPANDED_BANK_TEST=1 to check all additional mode cy
 - Next question / Next skill (warning before gold). Shot rules: gold = 45 s, optional +5 (+run bonus) for up to 3 more correct, max 75 s, miss keeps time, Shoot now any time. "Now shooting" pop-over, 3-2-1-GO, flashing last 10 s, first-time tutorial + How to shoot button.
 - Report: Get grade report → Get completion report; Complete Reflection / Return to Practice; color-coded "I can …" affirmations replace the skill-confidence stars (difficulty stays).
 - Files: `Coach.tsx`, `coach.css`, `src/lib/preact-five-explain.ts`, `act-review/hoop45.tsx`. Tests: `scripts/test-preact-five-coach.mjs`, `scripts/test-preact-five-browser.cjs`.
-
+- Round 2 (teacher, Dec 28 evening): Goal on top + dribbling ball; gentle "Shot blocked" with a small red ✕; "How to solve: N ways" accordion (1. Algebraically / Read the graph, 2. Desmos, 3. Number Sense), one open at a time; reflection choices in shades of one blue with alternating row shading.

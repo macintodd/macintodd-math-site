@@ -2,7 +2,7 @@
 import {useState,type ReactNode} from 'react'
 import {Math as Formula} from '@/components/Math'
 import type {LabQuestion} from '@/lib/preact-five'
-import {desmosPreset,desmosTip,graphHighlight,probabilityCounts} from '@/lib/preact-five-explain'
+import {desmosPreset,desmosTip,graphHighlight,numberSense,probabilityCounts} from '@/lib/preact-five-explain'
 import {Basketball,BlueStar,GoldStar} from '../act-review/ActMarks'
 import {goldSeconds,maxSeconds} from '../act-review/hoop45'
 
@@ -11,19 +11,29 @@ import {goldSeconds,maxSeconds} from '../act-review/hoop45'
 type Show=(s:string)=>string
 function Rich({value,show}:{value:string;show:Show}){return <>{show(value).split('$').map((s,i)=>i%2?<Formula key={i}>{s}</Formula>:<span key={i}>{s}</span>)}</>}
 
-/** Explain tab: big verdict, the answer, numbered steps, the graph/Desmos pointer. */
+/** Explain tab (teacher, Dec 28 2026): CORRECT! or a gentle "Shot blocked", the answer, then "How to solve: N ways" as
+    an accordion (1. Algebraically or Read the graph, 2. Desmos, 3. Number Sense). Only one method is open at a time. */
 export function ExplainPanel({q,topic,checked,right,streak,gained,show,onDesmos}:{q:LabQuestion;topic:number;checked:boolean;right:boolean;streak:number;gained:number;show:Show;onDesmos:()=>void}){
+ const [open,setOpen]=useState(0)
  if(!checked)return <div className="pe-empty"><span aria-hidden="true">💡</span><p>{show('Check an answer. The explanation shows up here.')}</p></div>
- const hl=graphHighlight(q),desmos=desmosPreset(q,topic),prob=topic===1?probabilityCounts(q):null,letter='ABCD'[q.answer]
+ const hl=graphHighlight(q),desmos=desmosPreset(q,topic),sense=numberSense(q,topic),prob=topic===1?probabilityCounts(q):null,letter='ABCD'[q.answer]
  const cheer=gained?`+${gained} ${show('seconds!')}`:streak>=3?show('Gold star!'):streak===2?show('2 in a row. One more for gold!'):show('1 in a row. Keep going!')
+ const methods:{key:string;label:string;sub?:string;body:ReactNode}[]=[
+  {key:'main',label:q.graph?'Read the graph':'Algebraically',body:<>
+   {hl&&<p className="pe-look"><span aria-hidden="true">👈</span> {show('Look at the orange marks on the graph.')}</p>}
+   {prob&&<div className="pe-fraction" aria-label={`${prob.favorable} / ${prob.total}`}><div><b data-no-translate>{prob.favorable}</b><small>{show('ones you want')}</small></div><hr/><div><b data-no-translate>{prob.total}</b><small>{show('total')}</small></div></div>}
+   <ol className="pe-steps">{q.solution.map((line,i)=><li key={i}><span><Rich value={line} show={show}/></span></li>)}</ol></>},
+  ...(desmos?[{key:'desmos',label:'Desmos',body:<div className="pe-desmos"><p>{show(desmosTip(topic))}</p><ol>{desmos.lines.map((l,i)=><li key={i}><Formula>{l}</Formula></li>)}</ol><button type="button" className="act-btn act-btn-court act-btn-big" onClick={onDesmos}>{show('See it in Desmos')}</button></div>}]:[]),
+  ...(sense?[{key:'sense',label:'Number Sense',sub:sense.title,body:<ol className="pe-steps">{sense.steps.map((line,i)=><li key={i}><span><Rich value={line} show={show}/></span></li>)}</ol>}]:[])]
  return <div className={`pe-explain ${right?'pe-right':'pe-miss'}`}>
-  <p className="pe-verdict">{right?show('CORRECT!'):show('NOT THIS TIME')}</p>
+  {right?<p className="pe-verdict">{show('CORRECT!')}</p>:<p className="pe-blocked"><span className="pe-x" aria-hidden="true">✕</span>{show('Shot blocked')}</p>}
   {right?<p className="pe-cheer">{cheer}</p>:<p className="pe-answer"><span>{show('The answer is')}</span> <b className="pe-letter" data-no-translate>{letter}</b> <span className="pe-answer-value"><Formula>{q.choices[q.answer]}</Formula></span></p>}
-  {hl&&<p className="pe-look"><span aria-hidden="true">👈</span> {show('Look at the orange marks on the graph.')}</p>}
-  {prob&&<div className="pe-fraction" aria-label={`${prob.favorable} / ${prob.total}`}><div><b data-no-translate>{prob.favorable}</b><small>{show('ones you want')}</small></div><hr/><div><b data-no-translate>{prob.total}</b><small>{show('total')}</small></div></div>}
-  <h3 className="pe-how">{show(right?'Why it works':'How to find it')}</h3>
-  <ol className="pe-steps">{q.solution.map((line,i)=><li key={i}><span><Rich value={line} show={show}/></span></li>)}</ol>
-  {desmos&&<div className="pe-desmos"><p>{show(desmosTip(topic))}</p><ol>{desmos.lines.map((l,i)=><li key={i}><Formula>{l}</Formula></li>)}</ol><button type="button" className="act-btn act-btn-court act-btn-big" onClick={onDesmos}>{show('See it in Desmos')}</button></div>}
+  <h3 className="pe-how">{show('How to solve:')} <span data-no-translate>{methods.length}</span> {show(methods.length===1?'way':'ways')}</h3>
+  <div className="pe-methods">{methods.map((m,i)=>{const on=open===i
+   return <section key={m.key} className={`pe-method ${on?'is-open':''}`}>
+    <h4><button type="button" aria-expanded={on} aria-controls={`pe-method-${m.key}`} onClick={()=>setOpen(on?-1:i)}><b data-no-translate>{i+1}</b><span>{show(m.label)}{m.sub&&<small>{show(m.sub)}</small>}</span><i aria-hidden="true">{on?'−':'+'}</i></button></h4>
+    {on&&<div className="pe-method-body" id={`pe-method-${m.key}`}>{m.body}</div>}
+   </section>})}</div>
  </div>
 }
 
