@@ -27,3 +27,9 @@ Expanded browser sweep: set EXPANDED_BANK_TEST=1 to check all additional mode cy
 - Report: Get grade report → Get completion report; Complete Reflection / Return to Practice; color-coded "I can …" affirmations replace the skill-confidence stars (difficulty stays).
 - Files: `Coach.tsx`, `coach.css`, `src/lib/preact-five-explain.ts`, `act-review/hoop45.tsx`. Tests: `scripts/test-preact-five-coach.mjs`, `scripts/test-preact-five-browser.cjs`.
 - Round 2 (teacher, Dec 28 evening): Goal on top + dribbling ball; gentle "Shot blocked" with a small red ✕; "How to solve: N ways" accordion (1. Algebraically / Read the graph, 2. Desmos, 3. Number Sense), one open at a time; reflection choices in shades of one blue with alternating row shading.
+
+## Live scoreboard and per-name Best Game · December 28, 2026
+
+- Teacher request: a live scoreboard students can see, for now with the name typed on the start screen (shown as first name + last initial, with class hour). Two boards: **Math score** (shot seconds earned, then number correct) and **Shooting points** (then shots made). Today (Central time) by default, All time button. One row per name + hour (best session).
+- Shown in the Hoop Shot tab whenever the student is not shooting (`act-review/Scoreboard.tsx`, `src/lib/preact-board.ts`). Data: Firebase `card-clash-ccb27` Realtime Database → `preactBoard/p5/{id}` with anonymous Firebase sign-in (no Google account sign-in), same as Speed Review. Rules in `docs/apcalc-survey.rules.json` → `preactBoard`; the teacher must publish them before the board works ("The scoreboard is offline" until then).
+- Hoop Shot Best Game in widgets (`?embed=1`) is now stored per player name (`hoopshot.best.<first name>`), so it starts at 0; the stand-alone game keeps its one device-wide best.

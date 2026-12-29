@@ -105,7 +105,11 @@ const ball = { x: 4, y: 5, vx: 0, vy: 0, ang: 0, spin: 0, live: false, shown: fa
 const st = { mode: 'waiting', practice: false, banked: 0, clock: CFG.shotClock, pts: 0, made: 0, att: 0, streak: 0, bestStreak: 0, aim: null, ptr: null, lastTick: 99 };
 let shot = null, splashTimer = 0, ROUND_SPLASH = 1.2, particles = [], muted = false, showDots = true;
 const DOT_DT = 0.06; // seconds between aiming dots
-let best = 0; try { best = +localStorage.getItem('hoopshot.best') || 0 } catch (e) {}
+// Best game: the stand-alone game keeps one best per device. In review widgets (embed) the best belongs to the player
+// name the widget sends (teacher, Dec 28 2026), so it starts at 0 for each new name; the old shared value is not used there.
+const bestKey = () => EMBED ? (fanName ? 'hoopshot.best.' + fanName.toLowerCase() : '') : 'hoopshot.best';
+let best = 0;
+function loadBest() { best = 0; const k = bestKey(); if (!k) return; try { best = +localStorage.getItem(k) || 0 } catch (e) {} }
 
 // ---------- seven-segment scoreboard ----------
 const SEG = { a: [4,1,12,3], b: [16,4,3,12], c: [16,18,3,12], d: [4,30,12,3], e: [1,18,3,12], f: [1,4,3,12], g: [4,15.5,12,3] };
@@ -420,7 +424,8 @@ function buildEmblem() {
 // A fan's sign can read GO <NAME>! when the page is given the student's first name (setName / ?name= / postMessage).
 let fanName = '';
 try { fanName = (new URLSearchParams(location.search).get('name') || '').trim(); } catch (e) {}
-function setName(n) { fanName = String(n || '').replace(/[^\p{L}\p{N} .'-]/gu, '').trim().slice(0, 14); signCache.clear(); }
+function setName(n) { const next = String(n || '').replace(/[^\p{L}\p{N} .'-]/gu, '').trim().slice(0, 14); const changed = next !== fanName; fanName = next; signCache.clear(); if (changed && EMBED) loadBest(); }
+loadBest();
 const crowd = { people: [], bot: 0, E: 0.15, aww: 0, flashes: [], cv: null, last: 0 };
 const SIGN_TEXTS = ['GO MAC!', 'GO GENERALS!', 'MATH HOOPS', 'SPLASH!', 'BUCKETS!', '#1', "LET'S GO MAC!", 'WE \u2665 MATH', '3 PTS!', 'NOTHING BUT NET'];
 const SIGN_STYLES = [['#ffffff', SCHOOL.primary], [SCHOOL.primary, '#ffffff'], ['#ffd23f', '#14214d'], ['#ffffff', '#c8102e']];
@@ -613,7 +618,7 @@ function finish(kind) {
     if (cls === 'air' && shot.landX !== undefined) sub = shot.landX < RIM_FRONT ? pick(PHRASES.short) + ' ' + pick(PHRASES.airSub) : pick(PHRASES.long);
     if (shot.pts === 3 && Math.random() < 0.35 && cls !== 'air') sub = 'Pros miss about 2 of every 3 threes. Keep shooting.';
   }
-  if (st.pts > best) { best = st.pts; try { localStorage.setItem('hoopshot.best', best) } catch (e) {} }
+  if (st.pts > best) { best = st.pts; const k = bestKey(); if (k) try { localStorage.setItem(k, best) } catch (e) {} }
   showSplash(title, sub, cls + (st.round ? ' quick' : ''));
   try { parent.postMessage({ type: 'hoopshot-result', made, points: made ? shot.pts : 0, kind, total: st.pts, round: st.round ? { left: st.round.left, made: st.round.made, points: st.round.pts } : null }, '*'); } catch (e) {}
   splashTimer = st.round ? ROUND_SPLASH : CFG.splashTime;
