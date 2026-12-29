@@ -93,6 +93,88 @@ For $y \ge \ldots$, shade above the boundary line. The line is solid: points on 
 For $y > \ldots$, shade above the boundary line. The line is dashed: points on the line are not included.	Para $y > \ldots$, sombrea por encima de la recta frontera. La recta es discontinua: los puntos de la recta no se incluyen.
 For $y \le \ldots$, shade below the boundary line. The line is solid: points on the line are included.	Para $y \le \ldots$, sombrea por debajo de la recta frontera. La recta es continua: los puntos de la recta se incluyen.
 For $y < \ldots$, shade below the boundary line. The line is dashed: points on the line are not included.	Para $y < \ldots$, sombrea por debajo de la recta frontera. La recta es discontinua: los puntos de la recta no se incluyen.
+Use the	Usa la
+midpoint formula	fórmula del punto medio
+Let the	Sea el
+starting point	punto de partida
+stopping point	punto final
+be	igual a
+Solve for x and y	Resuelve x e y
+one at a time	por separado
+: multiply both sides by 2, then get the letter alone.	: multiplica ambos lados por 2 y luego despeja la letra.
+So the	Entonces el
+is	es
+midpoint	punto medio
+Add	Suma
+the two x-values and divide by 2. Do the same for the y-values.	los dos valores de x y divide entre 2. Haz lo mismo con los valores de y.
+Diameter	Diámetro
+straight line	línea recta
+: the three angles side by side along one diameter add to	: los tres ángulos uno junto al otro a lo largo de un diámetro suman
+Vertical angles	ángulos opuestos por el vértice
+are across the center from each other, so they are	están opuestos por el centro, así que son
+equal	iguales
+Angle x and a given angle are	El ángulo x y un ángulo dado son
+, so they are equal.	, así que son iguales.
+The blank angle between the two given angles and angle x are	El ángulo sin marcar entre los dos ángulos dados y el ángulo x son
+Angle x and the two given angles sit side by side along one	El ángulo x y los dos ángulos dados están uno junto al otro a lo largo de un
+diameter	diámetro
+shade above	sombrea por encima de
+shade below	sombrea por debajo de
+the line.	la recta.
+Dashed line	Recta discontinua
+Solid line	Recta continua
+: points on the line are	: los puntos de la recta
+not solutions	no son soluciones
+: points on the line	: los puntos de la recta
+are solutions	son soluciones
+It is	Es
+linear	lineal
+and in	y está en la
+slope-intercept form	forma pendiente-intersección
+Slope	Pendiente
+y-intercept	Intersección con el eje y
+, where the line crosses the	, donde la recta corta el
+y-axis	eje y
+is in	está en la
+Boundary line:	Recta frontera:
+: a positive slope rises from left to right.	: una pendiente positiva sube de izquierda a derecha.
+: a negative slope falls from left to right.	: una pendiente negativa baja de izquierda a derecha.
+: the line crosses the	: la recta corta el
+above the origin.	por encima del origen.
+below the origin.	por debajo del origen.
+Read the	Lee la
+boundary line	recta frontera
+from the graph.	en la gráfica.
+Substitute	Sustituye
+the point into the inequality and check whether the statement is	el punto en la desigualdad y comprueba si el enunciado es
+true	verdadero
+Draw this sketch:	Dibuja este esquema:
+Start	Inicio
+Midpoint	Punto medio
+Stop	Final
+The jump from the start to the midpoint is the same as the jump from the midpoint to the stop.	El salto del inicio al punto medio es igual al salto del punto medio al final.
+Sketch: start, midpoint and stop on one line with equal jumps	Esquema: inicio, punto medio y final sobre una recta con saltos iguales
+Type the two points from your problem, one on each line:	Escribe los dos puntos de tu problema, uno en cada línea:
+Then type each answer choice. The right choice is on the same straight line, the same distance past the midpoint on the other side.	Luego escribe cada opción. La opción correcta está en la misma recta, a la misma distancia del punto medio pero del otro lado.
+Type the two points from your problem, then the midpoint formula with your numbers:	Escribe los dos puntos de tu problema y luego la fórmula del punto medio con tus números:
+Desmos plots the midpoint exactly halfway between the two points. Tap it to see its coordinates.	Desmos marca el punto medio exactamente a la mitad entre los dos puntos. Tócalo para ver sus coordenadas.
+Type the two lines from your problem, one on each line:	Escribe las dos rectas de tu problema, una en cada línea:
+See which quadrant the crossing point lands in.	Mira en qué cuadrante queda el punto de cruce.
+Type the point from your problem:	Escribe el punto de tu problema:
+See which quadrant the point lands in.	Mira en qué cuadrante queda el punto.
+Type each answer choice. Put each choice on two lines, one for x and one for y:	Escribe cada opción. Pon cada opción en dos líneas, una para x y otra para y:
+Find the pair of lines that crosses in the quadrant from the question.	Busca el par de rectas que se corta en el cuadrante de la pregunta.
+Make up a point with the signs from your problem and type it, like:	Inventa un punto con los signos de tu problema y escríbelo, por ejemplo:
+Type the inequality from your problem:	Escribe la desigualdad de tu problema:
+Tap "add slider" for p and n. Make p and n positive or negative like the question says, then compare with the graphs.	Toca "add slider" para p y n. Haz p y n positivos o negativos como dice la pregunta y compara con las gráficas.
+Graph the inequality from your problem:	Grafica la desigualdad de tu problema:
+Desmos shades the solutions and draws the boundary line. < or > gives a dashed line. Find the graph that matches.	Desmos sombrea las soluciones y dibuja la recta frontera. < o > da una recta discontinua. Busca la gráfica que coincide.
+Desmos shades the solutions and draws the boundary line. ≤ or ≥ gives a solid line (type >= for ≥ and <= for ≤). Find the graph that matches.	Desmos sombrea las soluciones y dibuja la recta frontera. ≤ o ≥ da una recta continua (escribe >= para ≥ y <= para ≤). Busca la gráfica que coincide.
+Type each answer choice, one on each line:	Escribe cada opción, una en cada línea:
+The choice that draws the same line, shading and solid or dashed line as the graph in your problem is the answer. Turn choices on and off with the circles.	La opción que dibuja la misma recta, el mismo sombreado y la misma recta continua o discontinua que la gráfica de tu problema es la respuesta. Activa y desactiva opciones con los círculos.
+Graph the inequality from your problem, then type each answer choice:	Grafica la desigualdad de tu problema y luego escribe cada opción:
+The point that lands in the shaded region is the answer. A point on the dashed line does not count.	El punto que queda en la región sombreada es la respuesta. Un punto sobre la recta discontinua no cuenta.
+The point that lands in the shaded region or on the solid line is the answer.	El punto que queda en la región sombreada o sobre la recta continua es la respuesta.
 `
 const contexts:Record<string,string>={'A robot moves at a constant speed along a straight path.':'Un robot se mueve con rapidez constante por un camino recto.','A drone flies in a straight line at a constant speed.':'Un dron vuela en línea recta con rapidez constante.','A hiker walks a straight trail at a steady pace.':'Una persona camina por un sendero recto a ritmo constante.','A boat travels in a straight line at a constant speed.':'Un bote viaja en línea recta con rapidez constante.'}
 const word=(s:string)=>s==='positive'?'positivo':'negativo'

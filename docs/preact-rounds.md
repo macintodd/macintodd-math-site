@@ -28,3 +28,10 @@ Skills 6–10 (`preact-six-ten/Lab.tsx`) runs on the same engine (same save slug
 - Next question / Next skill (warning before leaving a skill without gold), 45 s gold shots with the bonus round (`hoop45.tsx`), gold splash, Hoop Shot tutorial + 20 s practice round once per iPad (flag shared with Skills 1–5), "Now shooting" pop-over, goal-first welcome with the dribbling ball.
 - Live scoreboard in the Hoop Shot tab when not shooting; board ids `p6`, `p11`, `p16`, `p21`, `p26`, `p31` under `preactBoard/` (Skills 1–5 is `p5`).
 - Report: shot seconds earned, jump nav, reflection affirmations (one per skill).
+
+### Explanation rules (teacher, Dec 29 2026)
+
+- Explanations and Desmos tips use only numbers from the student's own problem, never a made-up example. Per-question Desmos lines come from `cfg.desmosTip(q)` (Skills 6–10: `preactSixDesmos` in `src/lib/preact-six-ten.ts`) and show as "type this" boxes; the skill-level `coach.desmos` is the fallback.
+- Key vocabulary is bold: write `**word**` in a solution line (`RoundExplain` renders it as `.pe-key`). Each prose piece between `$…$` and `**…**` needs its own Spanish row (checked in `scripts/test-preact-six-ten.mjs`). Idea for later: tap a bold word for a pop-out definition with a drawing.
+- Midpoint: give the midpoint formula as fractions; a missing endpoint is solved one coordinate at a time from the formula (multiply by 2, then get the letter alone), never by subtracting inside ordered pairs. `cfg.Sketch` (Skills 6–10: `preact-six-ten/MidpointSketch.tsx`) draws "Draw this sketch": start, midpoint and stop with the same x-jump and y-jump twice.
+- Linear inequalities: name the boundary line as linear and in slope-intercept form, with slope m and y-intercept b (where the line crosses the y-axis).

@@ -8,16 +8,23 @@ import type {SkillCoach} from '@/lib/preact-rounds-coach'
    CORRECT! or a gentle "Shot blocked", the answer, then "How to solve: N ways" as an accordion with one method open:
    1. Step by step (the worked solution), 2. Desmos and 3. Number Sense when the skill has them (preact-rounds-coach.ts). */
 type Show=(s:string)=>string
-function Rich({value,show}:{value:string;show:Show}){return <>{show(value).split('$').map((s,i)=>i%2?<Formula key={i}>{s}</Formula>:<span key={i}>{s}</span>)}</>}
+/* $…$ is math; **…** is a bold key word (teacher, Dec 29 2026: vocabulary emphasis). A line with its own Spanish row is
+   translated whole; otherwise each prose piece is translated on its own, keeping the spaces around it. */
+function Rich({value,show}:{value:string;show:Show}){
+ const whole=show(value),own=whole!==value
+ const piece=(t:string)=>{if(own)return t;const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(t)!;return /[a-z]{2}/i.test(m[2])?m[1]+show(m[2])+m[3]:t}
+ return <>{whole.split('$').map((s,i)=>i%2?<Formula key={i}>{s}</Formula>:s.split('**').map((t,j)=>j%2?<b key={`${i}-${j}`} className="pe-key">{piece(t)}</b>:<span key={`${i}-${j}`}>{piece(t)}</span>))}</>
+}
+export type DesmosTip={before:string;type:string[];after:string}
 
-export function RoundExplain<F>({q,coach,checked,right,streak,gained,show,onDesmos}:{q:RoundQuestion<F>;coach?:SkillCoach;checked:boolean;right:boolean;streak:number;gained:number;show:Show;onDesmos:()=>void}){
+export function RoundExplain<F>({q,coach,tip,sketch,checked,right,streak,gained,show,onDesmos}:{q:RoundQuestion<F>;coach?:SkillCoach;tip?:DesmosTip|null;sketch?:ReactNode;checked:boolean;right:boolean;streak:number;gained:number;show:Show;onDesmos:()=>void}){
  const [open,setOpen]=useState(0)
  if(!checked)return <div className="pe-empty"><span aria-hidden="true">💡</span><p>{show('Check an answer. The explanation shows up here.')}</p></div>
  const letter='ABCD'[q.answer],value=q.choiceFigures?<span>{show('Graph')} <span data-no-translate>{letter}</span></span>:q.textChoices?<Rich value={q.choices[q.answer]} show={show}/>:<Formula>{q.choices[q.answer]}</Formula>
  const cheer=gained?`+${gained} ${show('seconds!')}`:streak>=3?show('Gold star!'):streak===2?show('2 in a row. One more for gold!'):show('1 in a row. Keep going!')
  const methods:{key:string;label:string;sub?:string;body:ReactNode}[]=[
-  {key:'main',label:'Step by step',body:<ol className="pe-steps">{q.solution.map((line,i)=><li key={i}><span><Rich value={line} show={show}/></span></li>)}</ol>},
-  ...(coach?.desmos?[{key:'desmos',label:'Desmos',body:<div className="pe-desmos"><p>{show(coach.desmos)}</p><button type="button" className="act-btn act-btn-court act-btn-big" onClick={onDesmos}>{show('Open Desmos')}</button></div>}]:[]),
+  {key:'main',label:'Step by step',body:<>{sketch}<ol className="pe-steps">{q.solution.map((line,i)=><li key={i}><span><Rich value={line} show={show}/></span></li>)}</ol></>},
+  ...(tip?[{key:'desmos',label:'Desmos',body:<div className="pe-desmos"><p>{show(tip.before)}</p><ul className="pe-type" data-no-translate>{tip.type.map((t,i)=><li key={i}><Formula>{t}</Formula></li>)}</ul><p>{show(tip.after)}</p><button type="button" className="act-btn act-btn-court act-btn-big" onClick={onDesmos}>{show('Open Desmos')}</button></div>}]:coach?.desmos?[{key:'desmos',label:'Desmos',body:<div className="pe-desmos"><p>{show(coach.desmos)}</p><button type="button" className="act-btn act-btn-court act-btn-big" onClick={onDesmos}>{show('Open Desmos')}</button></div>}]:[]),
   ...(coach?.sense?[{key:'sense',label:'Number Sense',sub:coach.sense.title,body:<ol className="pe-steps">{coach.sense.steps.map((line,i)=><li key={i}><span><Rich value={line} show={show}/></span></li>)}</ol>}]:[])]
  return <div className={`pe-explain ${right?'pe-right':'pe-miss'}`}>
   {right?<p className="pe-verdict">{show('CORRECT!')}</p>:<p className="pe-blocked"><span className="pe-x" aria-hidden="true">✕</span>{show('Shot blocked')}</p>}

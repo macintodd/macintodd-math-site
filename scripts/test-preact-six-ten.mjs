@@ -1,7 +1,7 @@
 // PreACT Practice Lab · Skills 6–10: every generated answer is checked independently.
 import assert from 'node:assert/strict'
 import {spanishText} from '../src/lib/beta-spanish.ts'
-import {preactSixQuestion as Q,correlation,inequalityTex,quadrantOf,preactSixSkills,preactSixInfo} from '../src/lib/preact-six-ten.ts'
+import {preactSixDesmos,preactSixQuestion as Q,correlation,inequalityTex,quadrantOf,preactSixSkills,preactSixInfo} from '../src/lib/preact-six-ten.ts'
 const pt=p=>`(${p[0]},${p[1]})`,roman=['I','II','III','IV']
 const holds=(f,[x,y])=>{const d=y-(f.m*x+f.b);return f.strict?(f.above?d>0:d<0):(f.above?d>=0:d<=0)}
 const parsePt=s=>s.slice(1,-1).split(',').map(Number)
@@ -10,7 +10,7 @@ assert.equal(preactSixSkills.length,5);assert.equal(preactSixInfo.length,3)
 for(let seed=1;seed<=160;seed++)for(let topic=0;topic<5;topic++)for(let version=0;version<16;version++){
  const q=Q(topic,version,seed),answer=q.choices[q.answer],d=q.data;checked++;seen[topic].add(q.variant)
  assert.equal(q.choices.length,4);assert.equal(new Set(q.choices).size,4);assert.ok(q.answer>=0&&q.answer<4);assert.ok(q.solution.length>=2)
- assert.ok(!/\\(ge|le)[a-z]/.test(q.prompt+q.givens.join('')+q.choices.join('')+q.solution.join('')),'inequality symbol runs into letters')
+ assert.ok(!/\\(ge|le)(?!ft)[a-z]/.test(q.prompt+q.givens.join('')+q.choices.join('')+q.solution.join('')),'inequality symbol runs into letters')
  if(topic===0){
   const {M,E,S,mode}=d;assert.deepEqual([(S[0]+E[0])/2,(S[1]+E[1])/2],M,'M is the midpoint')
   assert.equal(answer,mode<2?pt(S):mode===2?pt(M):pt(E));if(mode===0)assert.equal(S[0],E[0])
@@ -59,5 +59,10 @@ for(let seed=1;seed<=160;seed++)for(let topic=0;topic<5;topic++)for(let version=
 assert.deepEqual(seen.map(s=>s.size),[4,4,3,4,4])
 // Spanish page mode translates text nodes one at a time, so every prose piece between $…$ math must translate.
 for(let seed=1;seed<=40;seed++)for(let topic=0;topic<5;topic++)for(let version=0;version<8;version++){const q=Q(topic,version,seed)
- for(const line of [q.prompt,...q.solution])line.split('$').forEach((piece,i)=>{if(i%2||!/[a-z]{2}/i.test(piece))return;assert.notEqual(spanishText(piece),piece,`Spanish for "${piece.trim()}" in: ${line}`)})}
+ for(const line of [q.prompt,...q.solution])line.split('$').forEach((part,i)=>{if(i%2)return;part.split('**').forEach(piece=>{if(!/[a-z]{2}/i.test(piece))return;assert.notEqual(spanishText(piece),piece,`Spanish for "${piece.trim()}" in: ${line}`)})})
+ const tip=preactSixDesmos(q);if(topic===0||topic===1||topic===3){assert.ok(tip,'Desmos tip for '+q.variant);for(const t of [tip.before,tip.after])assert.notEqual(spanishText(t),t,`Spanish for Desmos tip "${t}"`)
+  // Desmos lines use only numbers from this problem
+  if(topic===0)for(const t of tip.type.slice(0,2))assert.ok(q.prompt.includes(t),`${t} is in the prompt`)
+  if(topic===3&&q.givens.length)assert.equal(tip.type[0],q.givens[0])}}
+for(const t of ['Draw this sketch:','Start','Midpoint','Stop','The jump from the start to the midpoint is the same as the jump from the midpoint to the stop.','Sketch: start, midpoint and stop on one line with equal jumps'])assert.notEqual(spanishText(t),t,'Spanish for '+t)
 console.log(`PASS ${checked} PreACT 6–10 questions: midpoint/endpoint, quadrants, diameter angles, inequality graphs (signs, shading, dashed), test points and correlation (perfect, strong, none, curved); 19 modes.`)
