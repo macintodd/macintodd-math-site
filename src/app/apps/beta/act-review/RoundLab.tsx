@@ -3,12 +3,12 @@ import {useEffect,useRef,useState,type ReactNode} from 'react'
 import Link from 'next/link'
 import {Math as Formula} from '@/components/Math'
 import SkillWelcome from '@/components/practice/SkillWelcome'
-import CodeSignIn from './CodeSignIn'
+import CodeSignIn,{signInProblem,type CodeMode} from './CodeSignIn'
 import CompletionFlow,{type Affirmation} from '@/components/practice/CompletionFlow'
 import LocalResumeConfirm from '@/components/practice/LocalResumeConfirm'
 import {useWidgetLanguage} from '@/components/practice/BilingualWidget'
 import {clearProgress,loadProgress,saveProgress} from '@/lib/local-progress'
-import {codeName} from '@/lib/act-codes'
+import {actTeachers,codeName} from '@/lib/act-codes'
 import {roundCoach} from '@/lib/preact-rounds-coach'
 import ScratchPad,{type ScratchStroke} from '../../graph-linear/ScratchPad'
 import {CorrectStamp,geometricBurst} from '../eoc-algebra-2-review/Celebrate'
@@ -42,7 +42,7 @@ type Topic=Hoop45Topic&{version:number;selected:number;checked:boolean;streak:nu
 const blank=():Topic=>({version:0,selected:-1,checked:false,streak:0,best:0,correct:0,missed:0,history:[],strokes:[]})
 type Tab='explain'|'scratch'|'desmos'|'game'|'save'
 const TABS:Tab[]=['explain','desmos','scratch','game','save']
-type State={identity:{first:string;last:string;hour:string;code?:string};scene:'welcome'|'practice'|'report';seed:number;current:number;topics:Record<number,Topic>;tab:Tab;started:number;ended:number;hoopLive?:HoopLive;hoopRounds?:HoopRound[];feel?:Affirmation[]}
+type State={identity:{first:string;last:string;hour:string;code?:string;mode?:CodeMode};scene:'welcome'|'practice'|'report';seed:number;current:number;topics:Record<number,Topic>;tab:Tab;started:number;ended:number;hoopLive?:HoopLive;hoopRounds?:HoopRound[];feel?:Affirmation[]}
 // Saves from the Dec 19 rules (60 s shots, no Explain tab) keep working: an unused shot becomes a fresh 45 s gold shot.
 const normalizeSave=(s:State):State=>{const n:State={...s,tab:TABS.includes(s.tab)&&s.tab!=='game'?s.tab:'scratch'};return {...n,topics:normalizeHoop45(n.topics,s.hoopLive?.skill??null),hoopLive:null,hoopRounds:Array.isArray(s.hoopRounds)?s.hoopRounds:[]}}
 const fresh=():State=>({identity:{first:'',last:'',hour:''},scene:'welcome',seed:1,current:0,topics:{},tab:'scratch',started:0,ended:0})
@@ -77,7 +77,7 @@ return function RoundLab(){
  const tutorialSeen=()=>{try{return localStorage.getItem(TUTORIAL_KEY)==='1'}catch{return true}}
  const markTutorial=()=>{try{localStorage.setItem(TUTORIAL_KEY,'1')}catch{}}
  function start(){
-  if(!s.identity.first.trim()||!s.identity.last.trim()){setNotice('Enter your first and last name.');return}if(!s.identity.code){setNotice('Enter the access code from your card.');return}if(saved){setNotice('Resume the saved work or choose Start over.');return}
+  const problem=signInProblem(s.identity);if(problem){setNotice(problem);return}if(saved){setNotice('Resume the saved work or choose Start over.');return}
   cleared.current=false;setNotice('');const firstTime=!readOnly&&!tutorialSeen()
   setS({...fresh(),identity:s.identity,scene:'practice',seed:Math.floor(Math.random()*1000000)+1,started:Date.now(),tab:firstTime?'game':'scratch'})
   // First time on this iPad: open the court full width and explain shooting before the first question.
@@ -133,8 +133,8 @@ return function RoundLab(){
  const nextStars=<span className="pe-mini" aria-hidden="true">{secured?<GoldStar/>:[0,1,2].map(k=><BlueStar key={k} on={stat.streak>k}/>)}</span>
  return <main className={`act-app act-v2 ${readOnly?'act-readonly':''}`} inert={readOnly||undefined}>
   <header className="act-header"><div><p className="act-eyebrow"><Basketball/>{show(roundEyebrow)}</p><div className="act-title-row"><h1>{show(roundTitle)}</h1><button type="button" className="act-info" onClick={()=>setInfo(true)} aria-label="About this widget">i</button>{teacherMode.teacher&&!readOnly&&<TeacherBar show={show} onSignOut={teacherMode.signOut}/>}</div></div>
-   {s.scene==='practice'&&<div className="act-identity"><strong data-no-translate>{name}</strong><span><b data-no-translate>{alias}</b>{s.identity.hour&&<> · {show('Section')} <b data-no-translate>{s.identity.hour}</b></>}</span></div>}</header>
-  {s.scene==='welcome'&&<SkillWelcome catchphrase={words.catch} skill={skillText} skills={[...roundSkills]} goalFirst visual={<div className="pe-bounce" aria-hidden="true"><div className="pe-bounce-x"><div className="pe-bounce-y"><Basketball/></div></div><span className="pe-bounce-floor"/></div>} goal={<ul className="pe-goals"><li><span>{show('3 correct in a row per skill')}</span> <span className="act-goal-stars" aria-hidden="true"><BlueStar on/><BlueStar on/><BlueStar on/></span></li><li><span>{show('Earn a gold star in each skill')}</span> <GoldStar/></li><li><span>{show('Each gold star = 45 seconds of Hoop Shot')}</span></li></ul>} scoreNote={show('A miss resets only the current skill’s streak. Gold already earned stays yours.')}><CodeSignIn value={s.identity} show={show} onChange={patch=>{setNotice('');setS(old=>({...old,identity:{...old.identity,...patch}}))}}/><div className="act-actions"><button type="button" className="act-btn act-btn-go act-btn-big" onClick={start}>{show('Start Skill Practice')}</button><button type="button" className="act-btn pe-replay" onClick={()=>setTutorial('replay')}><Basketball/>{show('How to shoot')}</button>{saved&&<><button type="button" className="act-btn" onClick={()=>setConfirm('resume')}>{show('Resume saved practice')}</button><button type="button" className="act-btn" onClick={()=>{if(!window.confirm(t('Start over and erase the saved practice?')))return;clearProgress(slug);setSaved(null);setNotice('')}}>{show('Start over')}</button></>}</div></SkillWelcome>}
+   {s.scene==='practice'&&<div className="act-identity"><strong data-no-translate>{name}</strong><span><b data-no-translate>{alias||(s.identity.mode==='teacher'?show('Teacher'):s.identity.mode==='guest'?show('No access code'):'')}</b>{s.identity.hour&&<> · {show('Section')} <b data-no-translate>{s.identity.hour}</b></>}</span></div>}</header>
+  {s.scene==='welcome'&&<SkillWelcome catchphrase={words.catch} skill={skillText} skills={[...roundSkills]} goalFirst visual={<div className="pe-bounce" aria-hidden="true"><div className="pe-bounce-x"><div className="pe-bounce-y"><Basketball/></div></div><span className="pe-bounce-floor"/></div>} goal={<ul className="pe-goals"><li><span>{show('3 correct in a row per skill')}</span> <span className="act-goal-stars" aria-hidden="true"><BlueStar on/><BlueStar on/><BlueStar on/></span></li><li><span>{show('Earn a gold star in each skill')}</span> <GoldStar/></li><li><span>{show('Each gold star = 45 seconds of Hoop Shot')}</span></li></ul>} scoreNote={show('A miss resets only the current skill’s streak. Gold already earned stays yours.')}><CodeSignIn value={s.identity} show={show} teacher={actTeachers.find(x=>x.id===teacherMode.who)??null} onChange={patch=>{setNotice('');setS(old=>({...old,identity:{...old.identity,...patch}}))}}/><div className="act-actions"><button type="button" className="act-btn act-btn-go act-btn-big" onClick={start}>{show('Start Skill Practice')}</button><button type="button" className="act-btn pe-replay" onClick={()=>setTutorial('replay')}><Basketball/>{show('How to shoot')}</button>{saved&&<><button type="button" className="act-btn" onClick={()=>setConfirm('resume')}>{show('Resume saved practice')}</button><button type="button" className="act-btn" onClick={()=>{if(!window.confirm(t('Start over and erase the saved practice?')))return;clearProgress(slug);setSaved(null);setNotice('')}}>{show('Start over')}</button></>}</div></SkillWelcome>}
   {s.scene==='practice'&&<>
    <div className="act-progress">
     <p className="act-goal"><span className="act-goal-stars" aria-hidden="true"><BlueStar on/><BlueStar on/><BlueStar on/></span> <span>{show('3 blue stars in a row = 1 gold star.')}</span> <strong>{show(words.goal)}</strong></p>
