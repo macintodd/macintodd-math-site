@@ -7,7 +7,7 @@ const lines=Array.from({length:2*edge+1},(_,i)=>i-edge)
 /** The graph in the question: a grid from −8 to 8 with every second number labeled. */
 export default function Figure({figure:f}:{figure:FunctionFigure}){
  const {translate:t}=useWidgetLanguage()
- const pts=f.kind==='path'?f.points:Array.from({length:161},(_,i)=>f.h-8+i/10).map(x=>[x,curveY(f,x)] as [number,number]).filter(([x,y])=>Math.abs(x)<=edge+.01&&Math.abs(y)<=edge+1)
+ const pts=f.kind==='path'?f.points:Array.from({length:161},(_,i)=>(i-80)/10).map(x=>[x,curveY(f,x)] as [number,number]).filter(([x,y])=>Math.abs(x)<=edge+.01&&Math.abs(y)<=edge+1)
  return <svg className="pro-graph" viewBox="0 0 320 320" role="img" aria-label={t('A graph on a grid from negative 8 to 8')}>
   <clipPath id="pro-graph-clip"><rect x={X(-edge)-6} y={Y(edge)-6} width={2*edge*unit+12} height={2*edge*unit+12}/></clipPath>
   <path d={lines.map(n=>`M${X(n)} ${Y(-edge)}V${Y(edge)}M${X(-edge)} ${Y(n)}H${X(edge)}`).join('')} stroke="#d5dee6" strokeWidth="1"/>
