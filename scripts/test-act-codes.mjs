@@ -1,7 +1,7 @@
 // Student access codes: parsing the sheet's "Codes for app (no names)" tab, and the Firebase rules shape.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {normalizeCode,normalizeTeacherCode,parseCodeList,codeSummary,codeName} from '../src/lib/act-codes.ts'
+import {normalizeCode,normalizeTeacherCode,parseCodeList,codeSummary,codeName,scoresCsv} from '../src/lib/act-codes.ts'
 assert.equal(normalizeCode(' k7qm4p '),'K7QM4P');assert.equal(normalizeCode('K7Q-M4P'),'K7QM4P')
 for(const bad of ['K7QM4','K7QM4PP','K0QM4P','KIQM4P','K1QM4P','KLQM4P','KOQM4P',''])assert.equal(normalizeCode(bad),null,bad)
 assert.equal(normalizeTeacherCode('4tpp-w7j7'),'4TPPW7J7')
@@ -24,4 +24,8 @@ const names=new Set();for(const c of ['CKKE9K','7V3HGP','R4G5QY','C3HSSN','JW3AG
 // per-code report scores: teacher-only reads, writes only for codes on the list
 assert.match(r.progress.$code['.read'],/teacherAuth/);assert.match(r.progress.$code.$widget.$session['.write'],/studentCodes/)
 assert.equal(r.preactBoard.$widget.$id.code,undefined,'the public board never stores a code')
-console.log('PASS access codes: code names,: parsing (tabs, commas, header, duplicates, look-alikes), summary, rules shape')
+// scores file: every code, best/total per widget, clear headers, no names
+const csv=scoresCsv({CKKE9K:{section:'2',teacher:'todd',addedAt:1},R4G5QY:{section:'5',teacher:'todd',addedAt:1}},{CKKE9K:{p5:{a:{gold:2,of:5,correct:7,seconds:45,points:12,made:5,day:'2027-01-07',updatedAt:1},b:{gold:4,of:5,correct:9,seconds:120,points:8,made:3,day:'2027-01-12',updatedAt:2}}}}).trim().split('\n')
+assert.equal(csv[0],'Access code,Section,"PreACT 1–5: gold stars (best session, of 5)",PreACT 1–5: correct answers (all sessions),PreACT 1–5: shot seconds earned (best session),PreACT 1–5: Hoop Shot points (best session),PreACT 1–5: sessions,PreACT 1–5: last worked')
+assert.equal(csv[1],'CKKE9K,2,4,16,120,12,2,2027-01-12');assert.equal(csv[2],'R4G5QY,5,,,,,,')
+console.log('PASS access codes: scores file, code names, parsing (tabs, commas, header, duplicates, look-alikes), summary, rules shape')

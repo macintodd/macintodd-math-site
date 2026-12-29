@@ -46,11 +46,30 @@ export function codeSummary(codes:Record<string,StudentCode>){
  return [...out.entries()].map(([k,n])=>{const [teacher,section]=k.split('|');return {teacher,section,count:n}}).sort((a,b)=>a.teacher.localeCompare(b.teacher)||a.section.localeCompare(b.section,undefined,{numeric:true}))
 }
 
+/** Per-code report scores saved by the widgets: progress/<CODE>/<widget>/<session> (see preact-board.ts saveProgress). */
+export type ProgressSession={gold:number;of:number;correct:number;seconds:number;points:number;made:number;day:string;updatedAt:number}
+export type ProgressTree=Record<string,Record<string,Record<string,ProgressSession>>>
+export const reportWidgets:{id:string;label:string}[]=[{id:'p5',label:'PreACT 1–5'},{id:'p6',label:'PreACT 6–10'},{id:'p11',label:'PreACT 11–15'},{id:'p16',label:'PreACT 16–20'},{id:'p21',label:'PreACT 21–25'},{id:'p26',label:'PreACT 26–30'},{id:'p31',label:'PreACT 31–36'}]
+const csvCell=(v:string|number)=>{const t=String(v);return /[",\n]/.test(t)?`"${t.replace(/"/g,'""')}"`:t}
+/** Scores file for the sheet's "Import scores" menu. One row per code (every code on the list, even with no work yet);
+ *  for each widget anyone has used: best gold stars, correct answers over all sessions, best shot seconds, best Hoop Shot
+ *  points, sessions, last day worked. Headers say exactly what each number is. No names: the sheet adds them. */
+export function scoresCsv(codes:Record<string,StudentCode>,progress:ProgressTree):string{
+ const used=reportWidgets.filter(w=>Object.values(progress).some(p=>p?.[w.id]&&Object.keys(p[w.id]).length))
+ const header=['Access code','Section',...used.flatMap(w=>{const of=Math.max(0,...Object.values(progress).flatMap(p=>Object.values(p?.[w.id]??{}).map(x=>x.of||0)))
+  return [`${w.label}: gold stars (best session, of ${of||'?'})`,`${w.label}: correct answers (all sessions)`,`${w.label}: shot seconds earned (best session)`,`${w.label}: Hoop Shot points (best session)`,`${w.label}: sessions`,`${w.label}: last worked`]})]
+ const rows=Object.keys({...codes,...progress}).sort().map(code=>[code,codes[code]?.section??'',...used.flatMap(w=>{
+  const list=Object.values(progress[code]?.[w.id]??{});if(!list.length)return ['','','','','','']
+  return [Math.max(...list.map(x=>x.gold||0)),list.reduce((n,x)=>n+(x.correct||0),0),Math.max(...list.map(x=>x.seconds||0)),Math.max(...list.map(x=>x.points||0)),list.length,list.map(x=>x.day).sort().at(-1)??'']})])
+ return [header,...rows].map(r=>r.map(csvCell).join(',')).join('\n')+'\n'
+}
+
 export type ActCodesBackend={
  signInTeacher:(teacher:TeacherId,code:string)=>Promise<boolean>
  signOutTeacher:()=>Promise<void>
  saveCodes:(rows:CodeRow[])=>Promise<void>
  listCodes:()=>Promise<Record<string,StudentCode>>
+ listProgress:()=>Promise<ProgressTree>
  /** The code's section and teacher, null if it is not on the list. Throws when the server can't be reached. */
  checkCode:(code:string)=>Promise<StudentCode|null>
  now:()=>number
@@ -73,6 +92,7 @@ export function connectActCodes():Promise<ActCodesBackend>{
    signOutTeacher:()=>db.remove(db.ref(database,`teacherAuth/${uid}`)),
    saveCodes:rows=>{const at=now(),update:Record<string,StudentCode>={};for(const r of rows)update[`studentCodes/${r.code}`]={section:r.section,teacher:r.teacher,addedAt:at};return db.update(db.ref(database),update)},
    listCodes:async()=>(await db.get(db.ref(database,'studentCodes'))).val()??{},
+   listProgress:async()=>(await db.get(db.ref(database,'progress'))).val()??{},
    checkCode:async code=>{const c=normalizeCode(code);if(!c)return null;return (await db.get(db.ref(database,`studentCodes/${c}`))).val()??null}}
  })()
  pending.catch(()=>{pending=null})

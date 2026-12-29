@@ -1,6 +1,6 @@
 'use client'
 import {useEffect,useState} from 'react'
-import {actTeachers,codeSummary,connectActCodes,parseCodeList,type ActCodesBackend,type CodeRow,type StudentCode,type TeacherId} from '@/lib/act-codes'
+import {actTeachers,codeSummary,connectActCodes,parseCodeList,scoresCsv,type ActCodesBackend,type CodeRow,type StudentCode,type TeacherId} from '@/lib/act-codes'
 
 /* ACT Teacher Hub (teacher plan, Dec 29 2026). Each teacher signs in with their own teacher code (checked by the Firebase
    rules, not on the device), pastes the "Codes for app (no names)" list from their Google Sheet, and later downloads
@@ -9,7 +9,7 @@ const SESSION='act-teacher-hub'
 export default function Hub(){
  const [backend,setBackend]=useState<ActCodesBackend|null>(null),[status,setStatus]=useState<'connecting'|'ready'|'offline'>('connecting')
  const [teacher,setTeacher]=useState<TeacherId|null>(null),[pick,setPick]=useState<TeacherId>('todd'),[code,setCode]=useState(''),[error,setError]=useState('')
- const [paste,setPaste]=useState(''),[preview,setPreview]=useState<{rows:CodeRow[];bad:string[]}|null>(null),[codes,setCodes]=useState<Record<string,StudentCode>|null>(null),[note,setNote]=useState(''),[busy,setBusy]=useState(false)
+ const [paste,setPaste]=useState(''),[preview,setPreview]=useState<{rows:CodeRow[];bad:string[]}|null>(null),[codes,setCodes]=useState<Record<string,StudentCode>|null>(null),[note,setNote]=useState(''),[scoreNote,setScoreNote]=useState(''),[busy,setBusy]=useState(false)
 
  useEffect(()=>{let live=true
   connectActCodes().then(async b=>{if(!live)return;setBackend(b);setStatus('ready')
@@ -27,6 +27,16 @@ export default function Hub(){
  async function save(){if(!backend||!preview?.rows.length||busy)return;setBusy(true);setNote('')
   try{await backend.saveCodes(preview.rows);setCodes(await backend.listCodes());setNote(`Saved ${preview.rows.length} code${preview.rows.length===1?'':'s'}. Students can use them now.`);setPreview(null);setPaste('')}
   catch{setNote('Could not save. Check your connection and that the Firebase rules are published, then try again.')}
+  setBusy(false)}
+
+ async function download(){if(!backend||busy)return;setBusy(true);setScoreNote('')
+  try{
+   const [list,progress]=await Promise.all([backend.listCodes(),backend.listProgress()])
+   const csv=scoresCsv(list,progress),day=new Date().toISOString().slice(0,10)
+   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'})),a=document.createElement('a')
+   a.href=url;a.download=`preact-scores-${day}.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)
+   setScoreNote(`Downloaded scores for ${Object.keys(list).length} codes. In your sheet choose Access codes › Import scores and pick this file.`)
+  }catch{setScoreNote('Could not download. Check your connection and that the Firebase rules are published.')}
   setBusy(false)}
 
  const name=actTeachers.find(t=>t.id===teacher)?.name
@@ -64,10 +74,11 @@ export default function Hub(){
    {!summary.length?<p className="hub-muted">No codes yet.</p>:<table className="hub-table"><thead><tr><th>Teacher</th><th>Section</th><th>Codes</th></tr></thead><tbody>{summary.map(r=><tr key={r.teacher+r.section}><td>{actTeachers.find(t=>t.id===r.teacher)?.name??r.teacher}</td><td>{r.section}</td><td>{r.count}</td></tr>)}</tbody></table>}
    <p className="hub-muted">Total: {Object.keys(codes??{}).length}</p>
   </section>
-  <section className="hub-card hub-later">
+  <section className="hub-card">
    <h2>3. Download scores</h2>
-   <p>Coming next: once the widgets save progress under student codes, this button downloads a scores file for <b>Access codes › Import scores</b> in your sheet.</p>
-   <button type="button" className="hub-btn" disabled>Download scores</button>
+   <p>Downloads a scores file (no names). In your Google Sheet choose <b>Access codes › Import scores</b> and pick the file: scores land next to each student’s name, with a header saying what each number is.</p>
+   <button type="button" className="hub-btn hub-go" disabled={busy} onClick={()=>void download()}>{busy?'Working…':'Download scores'}</button>
+   {scoreNote&&<p className="hub-ok" role="status">{scoreNote}</p>}
   </section>
  </main>
 }
