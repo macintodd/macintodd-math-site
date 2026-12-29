@@ -2,29 +2,42 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react'
 import ScratchPad,{type ScratchStroke} from '../../graph-linear/ScratchPad'
 import GoWordPanel from '../a2-transformations-lesson/GoWordPanel'
-import {connectXp} from '@/lib/s1-extra-practice-store'
 import {InkLayer,type InkStroke} from './InkLayer'
 
-/* Teacher version of the ACT review widgets (teacher request, December 19, 2026).
-   Sign in with Google: accounts marked as teachers in Firebase (extraPracticeTeachers, the same flag the Extra Practice
-   teacher report uses) get extra buttons beside the i: a floating, movable, resizable scratch pad over the widget and the
-   go words. Current scores wait for the league scoreboard. The sign-in lasts only while this tab is open. */
+/* Teacher version of the ACT review widgets (teacher request, December 19, 2026; sign-in changed December 28).
+   The district does not allow any Google sign-in, so teacher mode opens with a teacher code instead. The code is checked
+   on this device against a SHA-256 hash (the code itself is not in the code base) and nothing is sent anywhere.
+   Teacher mode only adds classroom tools (scratch pad, go words, writing layer); it unlocks no student data or scores,
+   so device-side checking is enough. More codes can be added to teacherCodeHashes (e.g. one per teacher) once
+   student codes exist. Teacher mode stays on for this browser until Teacher sign out. */
 const flag='macintodd.actTeacher'
+const teacherCodeHashes=new Set(['0f11db5bcbf4403864549ce711b3e8b1f5b879b7d6e2b27ec7da6e9880293023'])
+const normalizeCode=(code:string)=>code.toUpperCase().replace(/[^A-Z0-9]/g,'')
+async function codeHash(code:string){const bytes=new TextEncoder().encode('macintodd-teacher:'+normalizeCode(code));const digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')}
 
 export function useTeacher(){
  const [teacher,setTeacher]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('')
- // Only reconnect when this tab already signed in as a teacher, so students never load Firebase.
- useEffect(()=>{let live=true;try{if(sessionStorage.getItem(flag)!=='1')return}catch{return}
-  connectXp().then(async b=>{const u=b.user();if(live&&u?.district&&await b.isTeacher(u.uid))setTeacher(true)}).catch(()=>{});return()=>{live=false}},[])
- async function signIn(){
+ useEffect(()=>{let stored=false;try{stored=localStorage.getItem(flag)==='1'}catch{}if(stored)queueMicrotask(()=>setTeacher(true))},[])
+ async function signIn(code:string){
   setBusy(true);setMessage('')
-  try{const b=await connectXp(),u=await b.signIn(),ok=u.district&&await b.isTeacher(u.uid)
-   if(ok){try{sessionStorage.setItem(flag,'1')}catch{}setTeacher(true)}else{await b.signOut();setMessage('That Google account is not set up as a teacher account.')}}
-  catch(e){const code=(e as {code?:string})?.code??'';setMessage(code.includes('popup-closed')||code.includes('cancelled')?'Sign-in was closed before it finished.':code.includes('unauthorized-domain')?'Teacher sign-in works on macintodd.net. This address is not approved for Google sign-in.':code.includes('popup-blocked')?'The browser blocked the sign-in window. Allow pop-ups for this site and try again.':`Teacher sign-in did not work. Check the connection and try again.${code?` (${code})`:''}`)}
+  try{if(normalizeCode(code).length&&teacherCodeHashes.has(await codeHash(code))){try{localStorage.setItem(flag,'1')}catch{}setTeacher(true)}else setMessage('That teacher code did not work. Check it and try again.')}
+  catch{setMessage('This browser could not check the code. Try again.')}
   setBusy(false)
  }
- async function signOut(){try{sessionStorage.removeItem(flag);await (await connectXp()).signOut()}catch{}setTeacher(false)}
+ function signOut(){try{localStorage.removeItem(flag);sessionStorage.removeItem(flag)}catch{}setTeacher(false)}
  return {teacher,busy,message,signIn,signOut}
+}
+
+/** "Teacher sign-in" link on the start screen: opens a small teacher-code box. */
+export function TeacherSignIn({mode,show}:{mode:ReturnType<typeof useTeacher>;show:(s:string)=>ReactNode}){
+ const [open,setOpen]=useState(false),[code,setCode]=useState('')
+ if(!open)return <p className="act-teacher-signin"><button type="button" className="act-link" onClick={()=>setOpen(true)}>{show('Teacher sign-in')}</button></p>
+ return <form className="act-teacher-signin act-teacher-code" onSubmit={e=>{e.preventDefault();void mode.signIn(code)}}>
+  <label>{show('Teacher code')} <input name="teacher-code" value={code} onChange={e=>setCode(e.target.value)} autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={20} autoFocus/></label>
+  <button type="submit" className="act-btn" disabled={mode.busy||!code.trim()}>{show('Enter')}</button>
+  <button type="button" className="act-link" onClick={()=>{setOpen(false);setCode('')}}>{show('Cancel')}</button>
+  {mode.message&&<span role="alert"> {show(mode.message)}</span>}
+ </form>
 }
 
 /** Buttons beside the i, plus the floating scratch pad and go-word window they open. */

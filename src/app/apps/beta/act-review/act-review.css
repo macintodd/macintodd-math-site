@@ -305,3 +305,5 @@
 .ink-clear:disabled{opacity:.45;cursor:not-allowed}
 .ink-main{background:#16334c;color:#fff;border-color:#16334c}
 .ink-main[aria-pressed=true]{background:#fff;color:#16334c}
+.act-teacher-code{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.act-teacher-code input{min-height:44px;width:12ch;padding:6px 10px;font:700 18px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;border:2px solid var(--act-navy);border-radius:10px}

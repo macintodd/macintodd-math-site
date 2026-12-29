@@ -1,3 +1,9 @@
+## PreACT teacher mode: teacher code instead of Google · December 28, 2026
+
+- Teacher: the district allows NO Google authentication at all (their school login cannot be used). Teacher mode in all PreACT labs now opens with a teacher code typed after "Teacher sign-in". The code is checked on the device against a SHA-256 hash in `act-review/TeacherTools.tsx` (`teacherCodeHashes`, salt `macintodd-teacher:`, letters/digits only, case-insensitive); the code itself is not in the repository. Teacher mode is remembered in localStorage until Teacher sign out. No Firebase/Google requests. Teacher mode unlocks only classroom tools, no student data, so device-side checking is acceptable. Add one hash per teacher later.
+- The 1st Semester Extra Practice teacher report still uses Google sign-in (unchanged here).
+- Validation: typecheck, lint, Playwright on Skills 1–5, 6–10 and 11–15 (wrong code refused, right code in lower case accepted, remembered after reload, sign out, zero Google/Firebase requests), all CI steps, build.
+
 ## Teacher writing layer for PreACT labs · December 28, 2026
 
 - Teacher request: in teacher mode, a floating pen button (bottom right) opens an invisible writing layer over the whole widget: dark blue pen, hot pink pen, object eraser (removes a whole stroke), Clear, Close. Close hides the layer and its writing; opening again brings the writing back. Strokes use page coordinates, so they stay on the problem while scrolling (scroll with the layer closed on iPad, because finger touches draw while it is open). Nothing saved or uploaded.

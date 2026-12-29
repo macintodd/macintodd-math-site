@@ -20,7 +20,7 @@ import {ExplainPanel,GoldSplash,HoopTutorial,LeaveWarning} from './Coach'
 import type {CalculatorPreset} from './Calculator'
 import './coach.css'
 import {useActBridge,incomingState} from '../act-review/bridge'
-import {CameraButton,TeacherBar,useTeacher} from '../act-review/TeacherTools'
+import {CameraButton,TeacherBar,TeacherSignIn,useTeacher} from '../act-review/TeacherTools'
 import Calculator from './Calculator'
 import Graph from './Graph'
 const slug='beta/preact-five'
@@ -172,6 +172,6 @@ export default function Lab(){
   {tutorial==='replay'&&<HoopTutorial show={show} practice={false} onPractice={()=>setTutorial(null)} onDone={()=>setTutorial(null)}/>}
   <dialog ref={dialog} className="act-dialog" onCancel={e=>{e.preventDefault();setInfo(false)}}><h2>{show(preactTitle)}</h2><ul>{preactInfo.map(b=><li key={b.label}><b>{show(b.label)}: </b>{show(b.value)}</li>)}</ul><button type="button" className="act-btn" onClick={()=>setInfo(false)}>{show('Close')}</button></dialog>
   {s.scene==='welcome'&&<Link className="act-back" href="/apps/beta">← {show('Beta apps')}</Link>}
-  {s.scene==='welcome'&&!readOnly&&!teacherMode.teacher&&<p className="act-teacher-signin"><button type="button" className="act-link" disabled={teacherMode.busy} onClick={teacherMode.signIn}>{show('Teacher sign-in')}</button>{teacherMode.message&&<span role="alert"> {show(teacherMode.message)}</span>}</p>}
+  {s.scene==='welcome'&&!readOnly&&!teacherMode.teacher&&<TeacherSignIn mode={teacherMode} show={show}/>}
  </main>
 }
