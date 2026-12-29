@@ -11,7 +11,9 @@ export type RoundConfig<F=unknown>={slug:string;app:string;first:number;roundNo:
  /** Optional per-question extras for the Explain tab: a sketch above the steps, and Desmos lines built from the question's own numbers. */
  Sketch?:ComponentType<{q:RoundQuestion<F>;show:(s:string)=>string}>;desmosTip?:(q:RoundQuestion<F>)=>{before:string;type:string[];after:string}|null
  /** ACT Pro Lab: scoreboard/report id, all-gold banner, and link on the start screen (defaults are the PreACT ones). */
- boardId?:string;champion?:string;back?:{href:string;label:string};practiceNext?:boolean}
+ boardId?:string;champion?:string;back?:{href:string;label:string};practiceNext?:boolean
+ /** ACT Pro only: practice on the real-ACT test screen (act-review/ActScreen.tsx); section is the strip's label. */
+ actScreen?:{section:string}}
 
 /** Deterministic random numbers for one topic/version/session seed (xorshift, same scheme as Skills 6–10). */
 export function makeRandom(topic:number,version:number,seed:number,salt:number){

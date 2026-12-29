@@ -374,4 +374,13 @@ What happened with	Qué pasó con
 Practice this next	Practica esto ahora
 Go to this skill	Ir a esta habilidad
 correct so far	correctas hasta ahora
-ACT Pro modules	Módulos ACT Pro`)
+ACT Pro modules	Módulos ACT Pro
+ACT PRO	ACT PRO
+NUMBER & QUANTITY	NÚMEROS Y CANTIDADES
+Previous skill	Habilidad anterior
+Review your skills	Revisa tus habilidades
+Tap a skill to go to it.	Toca una habilidad para ir a ella.
+Your work saves by itself on this iPad.	Tu trabajo se guarda solo en este iPad.
+About this widget	Acerca de esta práctica
+Not now	Ahora no
+Tools	Herramientas`)

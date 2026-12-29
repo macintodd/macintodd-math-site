@@ -18,3 +18,27 @@
 .pro-next{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 14px;padding:14px 18px;background:#fff3e2;border:4px solid #c25e00;border-radius:16px;color:#0F3460;font-size:1.2rem;font-weight:700}
 .pro-next strong{font-size:1.6rem}
 .pro-next .act-btn{margin-left:auto}
+/* Real-ACT practice screen (teacher, Dec 29 2026): the Training Day 1 test screen with one floating window for
+   Desmos, Scratch paper, Explain and Hoop Shot. */
+.acttest-calc[hidden]{display:none}
+.acttest-calc-full{inset:8px}
+.acttest-screen .act-given.pro-given{margin:0 0 20px;padding:0;background:none;border:0;box-shadow:none;transform:none;text-align:left;overflow-x:auto}
+.pro-given .katex-display{margin:0;text-align:left}
+.pro-given .katex-display>.katex{text-align:left}
+h2.acttest-prompt{letter-spacing:0}
+.pro-missed .acttest-choice{background:#eef4fd;border-color:#1f5fc4}
+.pro-actions{justify-content:flex-start}
+.pro-strip-hoop{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:2px solid #ffb27a;border-radius:20px;background:#c25e00;color:#fff;font:700 15px/1 'Helvetica Neue',Arial,sans-serif;cursor:pointer}
+.pro-strip-hoop[aria-pressed=true]{background:#fff;color:#8a3a07}
+.pro-strip-hoop svg{width:22px;height:22px}
+.pro-teacher{max-width:1170px;margin:10px auto 0;padding:0 8px}
+.pro-window .acttest-calc-tabs button{flex:1;padding:0 6px;white-space:nowrap}
+.pro-explain{overflow-y:auto;padding:12px 14px 40px;-webkit-overflow-scrolling:touch}
+.pro-explain .pro-hints{min-height:0}
+.pro-court .act-tab-panel.act-game{position:absolute;inset:0;min-height:0;padding:0;border:0;border-radius:0;box-shadow:none}
+.pro-court .act-game-frame,.act-app .pro-court .act-game-frame{height:100%;border-radius:0}
+.pro-court .act-tab-panel[hidden]{display:none}
+.hoop-intro-skip{margin-top:4px;min-height:48px;min-width:200px;font-size:1.15rem}
+.acttest-screen .acttest-dialog{margin:auto}
+.acttest-correct .acttest-choice:disabled,.pro-missed .acttest-choice:disabled{opacity:1}
+.pro-next-here{position:sticky;bottom:-28px;width:100%;margin-top:14px}

@@ -10,9 +10,11 @@ export type HoopShotRoundEnd={made:number;points:number;attempts:number;seconds:
 export type HoopShotHandle={startRound:(seconds:number)=>void;
  /** PreACT 1–5 (Dec 28): "Now shooting <name>! You have N seconds…" pop-over on the court, Shoot button, then 3-2-1-GO and a flashing last 10 s. */
  introRound:(seconds:number,name:string)=>void}
-type Props={hidden:boolean;readOnly?:boolean;live?:HoopLive;onShot?:(round:{made:number;points:number;left:number})=>void;onRoundEnd:(r:HoopShotRoundEnd)=>void;fanName?:string;show:(s:string)=>ReactNode;waitingHint?:string;overlay?:ReactNode}
+type Props={hidden:boolean;readOnly?:boolean;live?:HoopLive;onShot?:(round:{made:number;points:number;left:number})=>void;onRoundEnd:(r:HoopShotRoundEnd)=>void;fanName?:string;show:(s:string)=>ReactNode;waitingHint?:string;overlay?:ReactNode;
+ /** ACT Pro: adds a "Not now" button beside Shoot; the caller puts the shot back for later. */
+ onSkip?:()=>void}
 
-const HoopShotPanel=forwardRef<HoopShotHandle,Props>(function HoopShotPanel({hidden,readOnly=false,live,onShot,onRoundEnd,fanName='',show,waitingHint='',overlay},ref){
+const HoopShotPanel=forwardRef<HoopShotHandle,Props>(function HoopShotPanel({hidden,readOnly=false,live,onShot,onRoundEnd,fanName='',show,waitingHint='',overlay,onSkip},ref){
  const [intro,setIntro]=useState<{seconds:number;name:string}|null>(null),queuedOpts=useRef<{countdown?:boolean;final10?:boolean}>({})
  const frame=useRef<HTMLIFrameElement>(null),ready=useRef(false),queued=useRef<number|null>(null),cb=useRef({onShot,onRoundEnd})
  useEffect(()=>{cb.current={onShot,onRoundEnd}},[onShot,onRoundEnd])
@@ -47,6 +49,7 @@ const HoopShotPanel=forwardRef<HoopShotHandle,Props>(function HoopShotPanel({hid
    <p className="hoop-intro-time"><b data-no-translate>{intro.seconds}</b> {show('seconds')}</p>
    <p className="hoop-intro-line">{show('Score as many points as possible.')}</p>
    <button type="button" className="hoop-intro-go" onClick={()=>{const s=intro.seconds;setIntro(null);begin(s,{countdown:true,final10:true})}}>{show('Shoot')}</button>
+   {onSkip&&<button type="button" className="act-btn hoop-intro-skip" onClick={()=>{setIntro(null);onSkip()}}>{show('Not now')}</button>}
   </div></div>}
   {overlay}
  </section>
