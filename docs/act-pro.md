@@ -21,7 +21,7 @@ Codes, scoreboard, Teacher Hub scores (`reportWidgets`), Hoop Shot, teacher tool
 
 ACT Pro practice looks like the real ACT test screen from Training Day 1; the PreACT labs keep their own look. `cfg.actScreen` turns it on and `act-review/ActScreen.tsx` draws it; RoundLab still owns every rule.
 
-- One floating window (`act-training/ToolWindow.tsx`, shared with the Training Days) holds Desmos, Scratch paper, Explain and Hoop Shot. It drags, resizes and closes; the question card moves over while the window sits on the right.
+- One floating window (`act-training/ToolWindow.tsx`, shared with the Training Days) holds Desmos, Scratch paper, Explain and Hoop Shot. It drags, resizes and closes; it always floats on top and never moves or resizes the question (teacher, December 29).
 - Check answer and Need a hint? open Explain; if the window opened by itself, Next question closes it.
 - No Save tab: work saves on the device by itself. Grade report and Stop & resume later are in the person menu.
 - Shooting is optional: "Not now" on the Now shooting card puts the shot back (`skipShot`). Shot seconds count as soon as they are earned. The PreACT labs have the same button, and the Training Day rounds have "Skip shooting".
