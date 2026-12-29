@@ -18,3 +18,13 @@ Teacher request (December 19, 2026): more PreACT practice sets in the current fo
 - Spanish: `es(english, spanish)` / `esRows` in `src/lib/generated-spanish.ts`, looked up by `spanishText` after the older tables. Both versions must have the same `$…$` math pieces in the same order (it throws otherwise). Each test checks that every prose piece has Spanish.
 - Same rules as 6–10: three blue stars in a row → gold star, Hoop Shot time, scratch paper, Desmos, seven-day local resume, CompletionFlow reflections, MathBoard bridge (`lesson-bridge.ts` regex includes the new apps), teacher tools.
 - Registered in practice-apps (ACT, `listed:true`), scorecard skill text, AppPreview cards and the app-directory test. All five tests run in `site-checks.yml`.
+
+## Skills 1–5 format for every lab · December 28, 2026
+
+The teacher approved the Skills 1–5 format and asked for it in every PreACT lab. `act-review/RoundLab.tsx` now has it, and
+Skills 6–10 (`preact-six-ten/Lab.tsx`) runs on the same engine (same save slug and app id, so saved work and MathBoard keep working):
+
+- Explain tab (`act-review/RoundExplain.tsx`): CORRECT! or a gentle "Shot blocked", the answer, then "How to solve: N ways" (accordion, one open): 1. Step by step (the question's worked solution), 2. Desmos and 3. Number Sense when the skill has them. Skill-level tips, reflection affirmations and their Spanish: `src/lib/preact-rounds-coach.ts`.
+- Next question / Next skill (warning before leaving a skill without gold), 45 s gold shots with the bonus round (`hoop45.tsx`), gold splash, Hoop Shot tutorial + 20 s practice round once per iPad (flag shared with Skills 1–5), "Now shooting" pop-over, goal-first welcome with the dribbling ball.
+- Live scoreboard in the Hoop Shot tab when not shooting; board ids `p6`, `p11`, `p16`, `p21`, `p26`, `p31` under `preactBoard/` (Skills 1–5 is `p5`).
+- Report: shot seconds earned, jump nav, reflection affirmations (one per skill).
