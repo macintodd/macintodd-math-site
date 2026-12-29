@@ -2,7 +2,7 @@
 // Algebra category: linear, polynomial, radical and exponential equations, systems, and modeling with equations.
 // Same rules as Module 1: every wrong choice is a named student mistake, two hints, formula shown only after checking.
 import {es,esRows} from './generated-spanish.ts'
-import {finishTraps,distinct,ratio,p,plus,type ProQuestion,type Trap} from './act-pro-kit.ts'
+import {finishTraps,distinct,ratio,p,plus,co,more,lin,quad,two,type ProQuestion,type Trap} from './act-pro-kit.ts'
 import {gcd,isSquare,makeRandom} from './preact-rounds.ts'
 
 export const proAlgebraTitle='ACT Pro Lab · Algebra'
@@ -16,13 +16,6 @@ export const proAlgebraInfo=[
  {label:'Special Features',value:'Two hints, the formula to know, what went wrong on each wrong choice, scratch paper, real Desmos, Hoop Shot time and seven-day local resume.'},
 ] as const
 
-/** 3x, x, -x */
-const co=(n:number,v='x')=>`${n===1?'':n===-1?'-':n}${v}`
-/** A signed term: +3x, -x */
-const more=(n:number,v='x')=>`${n<0?'-':'+'}${co(Math.abs(n),v)}`
-const lin=(a:number,b:number,v='x')=>co(a,v)+(b?plus(b):'')
-const quad=(a:number,b:number,c:number)=>`${co(a,'x^2')}${b?more(b):''}${plus(c)}`
-const two=(a:number,b:number)=>a<b?`${a},\\ ${b}`:`${b},\\ ${a}`
 const cases=(a:string,b:string)=>`\\begin{cases}${a}\\\\${b}\\end{cases}`
 /** Denominator of a/b in lowest terms: keeps the wrong choices as clean as the right one. */
 const den=(a:number,b:number)=>Math.abs(b)/gcd(a,b)
@@ -385,6 +378,4 @@ Word problems	Problemas verbales
 Systems of equations	Sistemas de ecuaciones
 Quadratic equations	Ecuaciones cuadráticas
 Radicals and exponents	Radicales y exponentes
-ACT Algebra: linear equations, inequalities, absolute value, word problems, systems, quadratics, radical equations and exponential equations.	Álgebra del ACT: ecuaciones lineales, desigualdades, valor absoluto, problemas verbales, sistemas, cuadráticas, ecuaciones con radicales y ecuaciones exponenciales.
-Gold stars out of 5. Three blue stars in a row on a skill become its gold star. A miss resets only that skill’s run. With a hint, a correct answer keeps the run but adds no star.	Estrellas doradas de 5. Tres estrellas azules seguidas en una habilidad se convierten en su estrella dorada. Un error reinicia solo la racha de esa habilidad. Con una pista, una respuesta correcta conserva la racha pero no agrega estrella.
-Two hints, the formula to know, what went wrong on each wrong choice, scratch paper, real Desmos, Hoop Shot time and seven-day local resume.	Dos pistas, la fórmula que debes saber, qué salió mal en cada opción incorrecta, papel de borrador, Desmos real, tiempo de Hoop Shot y reanudación local por siete días.`)
+ACT Algebra: linear equations, inequalities, absolute value, word problems, systems, quadratics, radical equations and exponential equations.	Álgebra del ACT: ecuaciones lineales, desigualdades, valor absoluto, problemas verbales, sistemas, cuadráticas, ecuaciones con radicales y ecuaciones exponenciales.`)

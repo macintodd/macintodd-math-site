@@ -51,6 +51,13 @@ export const roundCoach:Record<string,SkillCoach[]>={
   c('I can divide polynomials.','Graph the expression from the question, then each answer choice. The matching graph is the answer.','Pick a number','Choose an easy value, like x = 2 (not one that makes a denominator 0).','Work out the original and each choice. The one with the same value is the answer.'),
  ],
  // ACT Pro Lab · Module 1 (Desmos lines come from proNumberDesmos; none for complex numbers and matrices)
+ 'act-pro-functions':[
+  c('I can read and use function notation.',undefined,'Input and output','The number inside the parentheses goes in for x. The answer that comes out is y.','For a function inside a function, start with the inside one.'),
+  c('I can find domain and range.',undefined,'Test one number','Pick an easy x value and put it in the function.','If you get a negative under a root, or a zero on the bottom, that x is not allowed.'),
+  c('I can move graphs.',undefined,'Follow one point','Pick one point, like the turning point. Ask where it lands.','Put that point in each choice. Only one choice works.'),
+  c('I can read the important parts of a function.',undefined,'Is it reasonable?','Ask if the answer should be an x value or a y value.','Cross out choices with the wrong sign or the wrong size.'),
+  c('I can use logarithms and sequences.',undefined,'Test small cases','For a sequence, try term 1 and term 2 in each choice.','For a log, put your answer back in. Does the power match?'),
+ ],
  'act-pro-algebra':[
   c('I can solve equations and inequalities.',undefined,'Test the choices','Put a choice in for x. If both sides match, it is the answer.','For an inequality, test one easy number from each choice.'),
   c('I can turn a word problem into an equation.',undefined,'Try easy numbers','Pick a choice and act out the story with it.','If the total is too big or too small, move to the next choice.'),
@@ -67,7 +74,27 @@ export const roundCoach:Record<string,SkillCoach[]>={
  ],
 }
 
-esRows(String.raw`I can solve equations and inequalities.	Puedo resolver ecuaciones y desigualdades.
+esRows(String.raw`I can read and use function notation.	Puedo leer y usar la notación de funciones.
+Input and output	Entrada y salida
+The number inside the parentheses goes in for x. The answer that comes out is y.	El número dentro del paréntesis va en lugar de x. La respuesta que sale es y.
+For a function inside a function, start with the inside one.	En una función dentro de otra, empieza por la de adentro.
+I can find domain and range.	Puedo hallar el dominio y el rango.
+Test one number	Prueba un número
+Pick an easy x value and put it in the function.	Elige un valor fácil de x y ponlo en la función.
+If you get a negative under a root, or a zero on the bottom, that x is not allowed.	Si queda un negativo dentro de una raíz, o un cero abajo, esa x no se permite.
+I can move graphs.	Puedo mover gráficas.
+Follow one point	Sigue un punto
+Pick one point, like the turning point. Ask where it lands.	Elige un punto, como el punto donde da vuelta. Pregunta a dónde llega.
+Put that point in each choice. Only one choice works.	Pon ese punto en cada opción. Solo una opción funciona.
+I can read the important parts of a function.	Puedo leer las partes importantes de una función.
+Is it reasonable?	¿Es razonable?
+Ask if the answer should be an x value or a y value.	Pregunta si la respuesta debe ser un valor de x o un valor de y.
+Cross out choices with the wrong sign or the wrong size.	Tacha las opciones con el signo o el tamaño equivocado.
+I can use logarithms and sequences.	Puedo usar logaritmos y sucesiones.
+Test small cases	Prueba casos pequeños
+For a sequence, try term 1 and term 2 in each choice.	En una sucesión, prueba el término 1 y el término 2 en cada opción.
+For a log, put your answer back in. Does the power match?	En un logaritmo, pon tu respuesta de nuevo. ¿Coincide la potencia?
+I can solve equations and inequalities.	Puedo resolver ecuaciones y desigualdades.
 Test the choices	Prueba las opciones
 Put a choice in for x. If both sides match, it is the answer.	Pon una opción en lugar de x. Si ambos lados coinciden, es la respuesta.
 For an inequality, test one easy number from each choice.	En una desigualdad, prueba un número fácil de cada opción.

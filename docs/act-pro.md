@@ -1,6 +1,6 @@
 # ACT Pro Lab
 
-Teacher request (December 29, 2026): a "Pro version" of ACT practice, one module per ACT reporting category plus a mixed review, all on one shared engine. Start page `/apps/beta/act-pro`; Module 1 (Number & Quantity) `/apps/beta/act-pro-number`, Module 2 (Algebra) `/apps/beta/act-pro-algebra`. Beta only, not in the ACT list.
+Teacher request (December 29, 2026): a "Pro version" of ACT practice, one module per ACT reporting category plus a mixed review, all on one shared engine. Start page `/apps/beta/act-pro`; Module 1 (Number & Quantity) `/apps/beta/act-pro-number`, Module 2 (Algebra) `/apps/beta/act-pro-algebra`, Module 3 (Functions) `/apps/beta/act-pro-functions`. Beta only, not in the ACT list.
 
 ## Blueprint (checked against act.org, December 29, 2026)
 
@@ -13,7 +13,7 @@ Teacher request (December 29, 2026): a "Pro version" of ACT practice, one module
 - `q.traps` (same order as `choices`, `''` for the answer): the named mistake behind each wrong choice. After a miss the Explain tab shows "What happened with B".
 - `q.formula`: "Formula to know", shown only after the answer is checked (the ACT gives no formula sheet).
 - `q.hints` (two): offered in the Explain tab before checking. A correct answer with a hint counts as correct and keeps the run, but adds no blue star and no shot seconds. A miss resets the run as usual.
-- `cfg.boardId` (`pro1`, `pro2`), `cfg.champion`, `cfg.back`, `cfg.practiceNext` (report button that opens the weakest missed skill).
+- `cfg.boardId` (`pro1`, `pro2`, `pro3`), `cfg.champion`, `cfg.back`, `cfg.practiceNext` (report button that opens the weakest missed skill).
 
 Codes, scoreboard, Teacher Hub scores (`reportWidgets`), Hoop Shot, teacher tools, resume, Spanish and the MathBoard bridge are the shared ones. No Firebase rule change is needed.
 
@@ -25,6 +25,7 @@ ACT Pro practice looks like the real ACT test screen from Training Day 1; the Pr
 - Check answer and Need a hint? open Explain; if the window opened by itself, Next question closes it.
 - No Save tab: work saves on the device by itself. Grade report and Stop & resume later are in the person menu.
 - Shooting is optional: "Not now" on the Now shooting card puts the shot back (`skipShot`). Shot seconds count as soon as they are earned. The PreACT labs have the same button, and the Training Day rounds have "Skip shooting".
+- Review your skills shows, for each skill, a basketball with the seconds while a shot is waiting, or the score once it has been taken.
 - The clock counts up for each question (the module is untimed) and hides when tapped.
 
 ## Module 1 · `src/lib/act-pro-number.ts`
@@ -51,8 +52,20 @@ ACT Pro practice looks like the real ACT test screen from Training Day 1; the Pr
 
 `scripts/test-act-pro-algebra.mjs` recomputes 15,000 answers from the printed question (a small TeX calculator, not the generator's own numbers) with the same other checks as Module 1.
 
-Shared pieces for every module (wrong-choice builder, fraction helpers, Pro screen Spanish) are in `src/lib/act-pro-kit.ts`.
+## Module 3 · `src/lib/act-pro-functions.ts`
+
+| Skill | Question kinds |
+|---|---|
+| Function notation | evaluate, f(g(3)), f(g(x)) as an expression, find the input |
+| Domain and range | square root, fraction, range from vertex form, domain from a graph |
+| Moving graphs | words to equation, equation to words, where a point lands, equation of a graph |
+| Features of functions | piecewise, average rate of change, where a graph is above or below the axis, time of greatest height |
+| Logarithms and sequences | log equation, log rules, arithmetic sequence, geometric sequence |
+
+Graphs are drawn by `act-pro-functions/Figure.tsx`. `scripts/test-act-pro-functions.mjs` works like the Algebra test.
+
+Shared pieces for every module (wrong-choice builder, fraction helpers, Pro screen Spanish) are in `src/lib/act-pro-kit.ts`; the tests share `scripts/tex-calc.mjs`.
 
 ## Next
 
-Modules 3–5 in the same format, then Mixed Review: timed, about 67 s per question, results at the end, questions drawn by the percentages above.
+Modules 4–5 in the same format, then Mixed Review: timed, about 67 s per question, results at the end, questions drawn by the percentages above.
