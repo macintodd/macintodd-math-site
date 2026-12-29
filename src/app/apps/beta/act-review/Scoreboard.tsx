@@ -4,7 +4,7 @@ import {boardDay,boardRows,connectPreactBoard,personKey,type PreactBoardBackend,
 
 /** Live scoreboard for a PreACT lab (teacher request, December 28, 2026). Two boards: math score (shot seconds earned,
  *  then number correct) and shooting points (then shots made). Shown in the Hoop Shot tab whenever nobody is shooting. */
-export type MyScore={first:string;last:string;name:string;hour:string;correct:number;seconds:number;points:number;made:number}
+export type MyScore={first:string;last:string;name:string;hour:string;correct:number;seconds:number;points:number;made:number;code?:string;gold?:number;of?:number}
 
 /** Connects, sends this student's scores when they change, and watches the board. Off for a mirrored display. */
 export function usePreactBoard(widget:string,me:MyScore|null,session:number,off=false){
@@ -16,13 +16,16 @@ export function usePreactBoard(widget:string,me:MyScore|null,session:number,off=
   connectPreactBoard().then(b=>{if(!live)return;backend.current=b;setStatus('live');stop=b.watch(widget,setEntries)}).catch(()=>live&&setStatus('offline'))
   return()=>{live=false;stop()}
  },[widget,off])
- const sig=me?[me.name,me.hour,me.correct,me.seconds,me.points,me.made,session].join('|'):''
+ const sig=me?[me.name,me.hour,me.correct,me.seconds,me.points,me.made,me.gold,session].join('|'):''
  useEffect(()=>{
   const b=backend.current
   if(off||!b||!me||!me.name||!session||status!=='live'||sig===last.current)return
   last.current=sig
   const now=b.now()
-  b.save(widget,`${b.uid.slice(0,16)}-${session.toString(36)}`,{uid:b.uid,name:me.name,hour:me.hour.slice(0,2),correct:me.correct,seconds:me.seconds,points:me.points,made:me.made,day:boardDay(now),updatedAt:now}).catch(()=>setStatus('offline'))
+  const id=`${b.uid.slice(0,16)}-${session.toString(36)}`
+  b.save(widget,id,{uid:b.uid,name:me.name,hour:me.hour.slice(0,12),correct:me.correct,seconds:me.seconds,points:me.points,made:me.made,day:boardDay(now),updatedAt:now}).catch(()=>setStatus('offline'))
+  // With a student code, the same numbers also go to the teacher's report (never shown on the public board)
+  if(me.code&&b.saveProgress)b.saveProgress(me.code,widget,id,{uid:b.uid,gold:me.gold??0,of:me.of??0,correct:me.correct,seconds:me.seconds,points:me.points,made:me.made,day:boardDay(now),updatedAt:now}).catch(()=>{})
  // eslint-disable-next-line react-hooks/exhaustive-deps -- sig holds every value that matters
  },[sig,status,off,widget,session])
  return {entries,status}
@@ -35,7 +38,7 @@ export function Scoreboard({entries,status,mine,show,title}:{entries:Record<stri
  const math=boardRows(entries,'math',opts),shots=boardRows(entries,'shooting',opts)
  const board=(heading:string,unit:string,detail:string,rows:typeof math)=><div className="sb-board">
   <h4>{show(heading)}</h4>
-  {rows.length?<ol>{rows.map((r,i)=><li key={r.key} className={r.mine?'sb-mine':''}><span className="sb-rank">{i+1}</span><span className="sb-name" data-no-translate>{r.name}</span><span className="sb-hour" data-no-translate>{r.hour?`${show('Hr')} ${r.hour}`:''}</span><b className="sb-value" data-no-translate>{r.value}<small>{unit}</small></b><span className="sb-detail" data-no-translate>{r.detail} {show(detail)}</span></li>)}</ol>
+  {rows.length?<ol>{rows.map((r,i)=><li key={r.key} className={r.mine?'sb-mine':''}><span className="sb-rank">{i+1}</span><span className="sb-name" data-no-translate>{r.name}</span><span className="sb-hour" data-no-translate>{r.hour?`${show('Sec')} ${r.hour}`:''}</span><b className="sb-value" data-no-translate>{r.value}<small>{unit}</small></b><span className="sb-detail" data-no-translate>{r.detail} {show(detail)}</span></li>)}</ol>
    :<p className="sb-empty">{status==='offline'?show('The scoreboard is offline.'):status==='connecting'?show('Loading…'):show('No scores yet. Be the first!')}</p>}
  </div>
  return <section className="sb" aria-label="Scoreboard">

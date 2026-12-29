@@ -244,7 +244,7 @@
             ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24"
           },
           "hour": {
-            ".validate": "newData.isString() && newData.val().length <= 2"
+            ".validate": "newData.isString() && newData.val().length <= 12"
           },
           "correct": {
             ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000"
@@ -266,6 +266,91 @@
           },
           "$other": {
             ".validate": "false"
+          }
+        }
+      }
+    },
+    "teacherKeys": {
+      ".read": false,
+      ".write": false
+    },
+    "teacherAuth": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "!newData.exists() || (newData.hasChildren(['teacher','key','at']) && root.child('teacherKeys').child(newData.child('key').val()).val() === newData.child('teacher').val())",
+        "teacher": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "key": {
+          ".validate": "newData.isString() && newData.val().length <= 40"
+        },
+        "at": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "studentCodes": {
+      ".read": "auth != null && root.child('teacherAuth').child(auth.uid).exists()",
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null && root.child('teacherAuth').child(auth.uid).exists()",
+        ".validate": "!newData.exists() || ($code.length === 6 && newData.hasChildren(['section','teacher','addedAt']))",
+        "section": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "teacher": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "addedAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "progress": {
+      ".read": "auth != null && root.child('teacherAuth').child(auth.uid).exists()",
+      "$code": {
+        ".read": "auth != null && root.child('teacherAuth').child(auth.uid).exists()",
+        "$widget": {
+          "$session": {
+            ".write": "auth != null && root.child('studentCodes').child($code).exists() && newData.child('uid').val() === auth.uid && (!data.exists() || data.child('uid').val() === auth.uid)",
+            ".validate": "$widget.length <= 12 && $session.length <= 40 && newData.hasChildren(['uid','gold','of','correct','seconds','points','made','day','updatedAt'])",
+            "uid": {
+              ".validate": "newData.isString()"
+            },
+            "gold": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10"
+            },
+            "of": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10"
+            },
+            "correct": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000"
+            },
+            "seconds": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
+            },
+            "points": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
+            },
+            "made": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2000"
+            },
+            "day": {
+              ".validate": "newData.isString() && newData.val().length === 10"
+            },
+            "updatedAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "$other": {
+              ".validate": false
+            }
           }
         }
       }
