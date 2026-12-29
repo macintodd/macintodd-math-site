@@ -32,7 +32,7 @@ When a curve's vertex is missed, an arrow points to the correct vertex. Intersec
 
 ## Sign-in, data and security
 
-- **December 28, 2026: no sign-in at all.** The district allows no Google authentication (and will not sign a SOPPA agreement), so the Google/Firebase sign-in was removed. Students tap **Start practice**; progress is saved on the device only with `local-progress` (7 days, key `<slug>.guest`, so earlier guest progress carries over). Nothing is sent to a server.
+- **December 28, 2026: no sign-in at all.** The district allows no Google authentication (and will not sign a SOPPA agreement), so the Google/Firebase sign-in was removed. Students tap **Start practice**; progress is saved on the device only with `local-progress` (3 weeks from the first save, teacher Dec 28; key `<slug>.guest`, so earlier guest progress carries over). Nothing is sent to a server.
 - Students prove completion with the completion record picture (CompletionFlow), which they show or turn in to the teacher.
 - Teacher mode: "Teacher sign-in" on the start screen takes the same teacher code as the PreACT labs (`act-review/TeacherTools.tsx`, checked on the device against a SHA-256 hash). It unlocks all 30 types and "Reset this type".
 - `/apps/beta/s1-extra-practice/teacher` is now an information page (no report). `src/lib/s1-extra-practice-store.ts` keeps the record types and the report/CSV helpers (still tested) for a future code-based sign-in.

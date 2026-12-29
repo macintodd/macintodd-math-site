@@ -4,11 +4,13 @@
 export const progressDays=7
 const DAY=24*60*60*1000
 const keyFor=(slug:string)=>`macintodd.progress.${slug}`
-type Stored<T>={savedAt:number;expires:number;data:T}
+type Stored<T>={savedAt:number;expires:number;data:T;days?:number}
 
 /** Save (or refresh) this activity's progress. Returns false when the browser refuses (private mode, storage full). */
-export function saveProgress<T>(slug:string,data:T,now=Date.now()):boolean{
- try{const previous=readStored<T>(slug,now);const stored:Stored<T>={savedAt:now,expires:previous?.expires??now+progressDays*DAY,data};localStorage.setItem(keyFor(slug),JSON.stringify(stored));return true}catch{return false}
+/** `days` lets one activity keep saves longer (1st Semester Extra Practice: 21 days, teacher request December 28, 2026).
+ *  A save that began under the 7-day default is stretched to the longer time, still counted from its first save. */
+export function saveProgress<T>(slug:string,data:T,now=Date.now(),days=progressDays):boolean{
+ try{const previous=readStored<T>(slug,now);const expires=previous?Math.max(previous.expires,previous.expires+(days-(previous.days??progressDays))*DAY):now+days*DAY;const stored:Stored<T>={savedAt:now,expires,data,...(days!==progressDays?{days}:{})};localStorage.setItem(keyFor(slug),JSON.stringify(stored));return true}catch{return false}
 }
 function readStored<T>(slug:string,now:number):Stored<T>|null{
  const raw=localStorage.getItem(keyFor(slug));if(!raw)return null

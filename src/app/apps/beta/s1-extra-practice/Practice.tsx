@@ -28,6 +28,8 @@ type Run={version:number;selected:number;typed:string;pts:Pt[];checked:boolean;r
 type Past={version:number;typed:string;selected:number;right:boolean;helped:boolean;level:number;desmos:unknown;scratch:ScratchStroke[];at:number}
 type History=Record<number,Past[]>
 const KEEP_PAST=3
+/** Saves on this device last 3 weeks from the first save (teacher, December 28, 2026). */
+const keepDays=21
 /** Event-time clock (only called from handlers). */
 const clock=()=>Date.now()
 type Scene='signin'|'practice'|'report'
@@ -111,7 +113,7 @@ export default function Practice(){
 
  function persist(next:StudentRecord,passedType?:number){
   if(!user)return
-  setSave(saveProgress(localKey(user.uid),next)?'device':'error')
+  setSave(saveProgress(localKey(user.uid),next,clock(),keepDays)?'device':'error')
  }
  function go(n:number){if(n===view||n>open)return;caret.current=null;setReviewing(null);setView(n);setScratch([]);setStamp('');if(rec){const next={...rec,current:n};setRec(next)}top.current?.scrollIntoView({block:'start',behavior:reducedMotion()?'auto':'smooth'})}
  function setRun(change:Partial<Run>){setRuns(r=>({...r,[view]:{...(r[view]??freshRun(stat.tries)),...change}}))}
@@ -204,7 +206,7 @@ export default function Practice(){
   const types={...rec.types,[view]:next},nextOpen=firstOpen({types}),record:StudentRecord={...rec,types,current:nowPass?Math.min(nextOpen,typeCount):view,updatedAt:now}
   setRec(record);setRun({checked:true,right,level});persist(record)
   if(user){const kept:History={...history,[view]:[...(history[view]??[]),{version:run.version,typed:run.typed,selected:run.selected,right,helped,level,desmos,scratch,at:now}].slice(-KEEP_PAST)}
-   setHistory(kept);saveProgress(historyKey(user.uid),kept)}
+   setHistory(kept);saveProgress(historyKey(user.uid),kept,clock(),keepDays)}
   if(right)setStamp(`${view}-${run.version}`)
   if(own)setPop({n:view,at:clock()})
   if(nowPass){
@@ -234,7 +236,7 @@ export default function Practice(){
   if(!teacher||!rec||!user)return
   const types={...rec.types};delete types[view]
   const record={...rec,types,updatedAt:Date.now()};setRec(record);persist(record)
-  const kept={...history};delete kept[view];setHistory(kept);saveProgress(historyKey(user.uid),kept)
+  const kept={...history};delete kept[view];setHistory(kept);saveProgress(historyKey(user.uid),kept,clock(),keepDays)
   setReviewing(null);setFound({left:false,right:false});setField('typed');caret.current=null;setRuns(r=>({...r,[view]:freshRun(0)}));setScratch([]);setStamp('')
   setToast({kind:'help',at:Date.now(),text:`Type ${view} reset. It now plays like a student's first try.`})
  }
@@ -253,7 +255,7 @@ export default function Practice(){
    cells:types.map((t,i)=>{const s=rec.types[i+1]??freshStat(),ok=typeof s.passedAt==='number',tries=ok?s.triesToPass??s.tries:s.tries;return {n:i+1,label:t.title,practiced:s.tries>0,gold:ok,blue:Math.min(s.run,passRun),tries,flag:tries>7}})}
   return <div className="eoc-report"><CompletionFlow key={finishedAt} timing={{startedAt:rec.startedAt,endedAt:finishedAt}} slug={xpSlug} name={user.name} hour="" completedAt={finishedAt} score={`${passed}/${typeCount} types passed`} stats={stats} results={results} reflectionsSideBySide
    details={[xpDescription,'Your progress is saved on this device only. Nothing was sent to your teacher. Show your teacher this completion record.']}
-   beforeRecord={async r=>{const done={...rec,finishedAt:allDone?(rec.finishedAt??Date.now()):rec.finishedAt,reflections:{confidence:r.confidence,difficulty:r.difficulty}};setRec(done);persist(done);return []}}
+   beforeRecord={async r=>{const done={...rec,finishedAt:allDone?(rec.finishedAt??clock()):rec.finishedAt,reflections:{confidence:r.confidence,difficulty:r.difficulty}};setRec(done);persist(done);return []}}
    onReturn={()=>setScene('practice')} onImageSaved={()=>{if(allDone)clearProgress(localKey(user.uid))}}/></div>
  }
 
@@ -268,7 +270,7 @@ export default function Practice(){
    <div className="xp-signin">
     <p className="xp-purpose">{xpDescription}</p>
     <button type="button" className="eoc-btn eoc-btn-go eoc-btn-big xp-start" onClick={start}>Start practice →</button>
-    <p className="xp-device-note"><strong>Use the same device every time.</strong> Your work is saved only on this device (no sign-in).</p>
+    <p className="xp-device-note"><strong>Use the same device every time.</strong> Your work is saved only on this device for 3 weeks (no sign-in).</p>
     <p className="eoc-muted">When you pass all 30 types, save your completion record and show it to your teacher.</p>
     <TeacherSignIn mode={teacherMode} show={t=>t}/>
     {teacher&&<p className="xp-teacher-note">Teacher mode is on: all types unlocked. <button type="button" className="act-link" onClick={teacherMode.signOut}>Teacher sign out</button></p>}
@@ -400,7 +402,7 @@ export default function Practice(){
      onDesmosGraphTap={canTap&&reviewing===null?tapCrossing:undefined} onAnswerKey={keyIn} onCheck={check} canCheck={equation&&(graphPhase||run.stage==='desmos')?checkReady:firstStep?answered:ready} rule={types[view-1].rule} keypadOffNote={grid||nlOn?'This problem is graphed: tap points on the grid. Need to calculate? Use the Desmos tab.':undefined}
      save={<div className="eoc-save"><h3>Your progress</h3>
       <dl><div><dt>Types passed</dt><dd>{`${passed}/${typeCount}`}</dd></div><div><dt>Due</dt><dd>{dueLabel}</dd></div></dl>
-      <p className="eoc-muted">Your work is saved only on this device for 7 days and is not sent to your teacher. Come back on the same device.</p>
+      <p className="eoc-muted">Your work is saved only on this device for 3 weeks and is not sent to your teacher. Come back on the same device.</p>
       <button type="button" className="eoc-btn" onClick={exit}>Exit practice</button>
       {allDone&&<button type="button" className="eoc-btn eoc-btn-go" onClick={report}>Get my completion record</button>}</div>}/>
    </div>
