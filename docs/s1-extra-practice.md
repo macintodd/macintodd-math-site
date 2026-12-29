@@ -32,22 +32,15 @@ When a curve's vertex is missed, an arrow points to the correct vertex. Intersec
 
 ## Sign-in, data and security
 
-- Google sign-in (Firebase Auth, Google provider, session persistence) in the **Card Clash project `card-clash-ccb27`** (Realtime Database), so MathBoard is untouched. Code: `src/lib/s1-extra-practice-store.ts`. Tests mock it with `window.__xpMock`.
-- **Approved exception to the no-names rule** (teacher, December 17): for `@dps61.net` / `@dps61.org` accounts, name, email, sign-in sessions (start, last activity, end), per-type counts (tries, correct, helped, missed, hints, Desmos hints, run, best, passedAt, triesToPass), current type, seed, finish time and the two reflection ratings are stored under `extraPractice/s1-2026/`. No answers or scratch work are stored.
-- Other Google accounts store nothing in Firebase; their progress is saved on the device with `local-progress` (7 days).
-- Rules: `docs/apcalc-survey.rules.json` → `extraPractice` and `extraPracticeTeachers`. Students write only their own record and only with a verified dps61 email; `email` must equal the token email; counts are bounded integers; `passedAt` must be the server time (± 10 minutes) and needs `best ≥ 3`. Only uids listed in `extraPracticeTeachers` (set by hand in the console) can read or delete everything. Firebase encrypts data in transit and at rest; no extra in-page encryption (teacher agreed; a key in the page would add little).
-- The teacher downloads the CSV to their school Google account, then deletes all records with the report page's Delete button.
-
-## Setup the teacher must do (not doable from the cloud session)
-
-1. Firebase console → card-clash-ccb27 → Authentication → Sign-in method: enable **Google**. Check that `www.macintodd.net` (and `macintodd.net`) are authorized domains.
-2. Publish `docs/apcalc-survey.rules.json` (Realtime Database rules).
-3. Open the teacher page, sign in, copy the uid it shows, and add `extraPracticeTeachers/<uid> = true` in Realtime Database → Data.
-4. Test with a student account before assigning. If district accounts are blocked, the fallback (teacher plan) is device saving + progress photos with free navigation.
+- **December 28, 2026: no sign-in at all.** The district allows no Google authentication (and will not sign a SOPPA agreement), so the Google/Firebase sign-in was removed. Students tap **Start practice**; progress is saved on the device only with `local-progress` (3 weeks from the first save, teacher Dec 28; key `<slug>.guest`, so earlier guest progress carries over). Nothing is sent to a server.
+- Students prove completion with the completion record picture (CompletionFlow), which they show or turn in to the teacher.
+- Teacher mode: "Teacher sign-in" on the start screen takes the same teacher code as the PreACT labs (`act-review/TeacherTools.tsx`, checked on the device against a SHA-256 hash). It unlocks all 30 types and "Reset this type".
+- `/apps/beta/s1-extra-practice/teacher` is now an information page (no report). `src/lib/s1-extra-practice-store.ts` keeps the record types and the report/CSV helpers (still tested) for a future code-based sign-in.
+- Old records in Firebase `card-clash-ccb27` → `extraPractice/s1-2026/` (teacher test rows only; students were blocked by the district) can be deleted by hand in the Firebase console. `docs/apcalc-survey.rules.json` still has the old rules; nothing writes there now.
 
 ## Not in this widget
 
-No MathBoard bridge (Google sign-in pop-ups are not expected to work inside the MathBoard app). No Spanish mode yet.
+No MathBoard bridge. No Spanish mode yet.
 
 ## Tests
 

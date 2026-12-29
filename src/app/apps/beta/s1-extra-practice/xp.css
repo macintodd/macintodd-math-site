@@ -33,11 +33,14 @@
 .xp-save-device{color:#7a4f00}
 .xp-signin{margin-top:10px}
 .xp-purpose{margin:0 0 14px;padding:10px 14px;border-left:4px solid var(--eoc-copper);background:#fff7ea;font-weight:600}
-.xp-google{display:inline-flex;align-items:center;gap:12px;min-height:52px;padding:10px 22px;font:600 18px/1 'Plus Jakarta Sans',sans-serif;color:#1f1f1f;background:#fff;border:2px solid var(--eoc-ink);
- border-radius:16px 11px 15px 10px/11px 15px 10px 16px;box-shadow:0 4px 0 var(--eoc-ink);cursor:pointer;touch-action:manipulation}
-.xp-google:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--eoc-ink)}
-.xp-google:disabled{opacity:.6;cursor:wait}
-.xp-google:focus-visible{outline:3px solid #f0a33a;outline-offset:3px}
+.xp-start{font-size:22px;min-height:60px;padding:12px 30px}
+.xp-device-note{margin:14px 0 4px;padding:10px 14px;border:3px solid #1d4e89;border-radius:12px;background:#eef4fb;font-size:17px;color:#16334c}
+.xp-app .act-teacher-signin{margin-top:14px;font-size:14px}
+.xp-app .act-link{background:none;border:0;padding:4px 0;color:#16334c;text-decoration:underline;font:inherit;cursor:pointer}
+.xp-app .act-teacher-code{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.xp-app .act-teacher-code input{min-height:44px;width:12ch;padding:6px 10px;font:700 18px/1 'Plus Jakarta Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;border:2px solid #16334c;border-radius:10px}
+.xp-app .act-btn{min-height:44px;padding:8px 16px;font:600 16px/1.2 'Plus Jakarta Sans',sans-serif;color:#fff;background:#16334c;border:0;border-radius:10px;cursor:pointer}
+.xp-app .act-btn:disabled{opacity:.5;cursor:default}
 .xp-plot{max-width:460px;margin:0 auto}
 .xp-plot svg{display:block;width:100%;height:auto;border:2px solid var(--eoc-ink);border-radius:8px;background:#fff;touch-action:manipulation}
 .xp-plot-live{cursor:crosshair}

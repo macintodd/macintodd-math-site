@@ -72,7 +72,7 @@ export const xpInfo=[
  {label:'Purpose',value:xpDescription},
  {label:'Skills',value:'The fundamentals of every semester 1 topic: equations, formulas, inequalities, compound and absolute value inequalities, function notation, slope, graphing and writing lines, parallel and perpendicular lines, linear models, parent functions, transformations and parabolas. 30 problem types in the order they were taught.'},
  {label:'How to pass',value:'Each problem type needs 3 correct in a row with no help. A miss, a hint or a Desmos hint starts the 3 over. Type 1 must be passed before type 2 opens, and so on.'},
- {label:'Sign-in',value:'Sign in with Google. Work by @dps61.net and @dps61.org accounts is saved to the teacher’s secure database; other Google accounts save only on this device.'},
+ {label:'Saving',value:'No sign-in. Your work is saved only on this device for 3 weeks, so use the same device every time. When you pass all 30 types, save your completion record and show it to your teacher.'},
 ] as const
 
 /* ---------- helpers (same conventions as the EOC review) ---------- */
