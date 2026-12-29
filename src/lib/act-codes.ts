@@ -33,6 +33,12 @@ export function parseCodeList(text:string,defaultTeacher:string):{rows:CodeRow[]
  return {rows:[...rows.values()],bad}
 }
 
+/** Random code name (teacher choice, Dec 29 2026): the same code always gives the same name, like "Swift Falcon".
+ *  Scoreboards show this plus the section; real names never go online. 64 × 64 = 4096 names. */
+const ADJ='Swift,Bold,Brave,Bright,Calm,Clever,Cool,Daring,Eager,Epic,Fast,Fierce,Fiery,Gold,Grand,Happy,Heroic,Jolly,Keen,Kind,Lucky,Mighty,Noble,Quick,Quiet,Rapid,Royal,Sharp,Silver,Sly,Smart,Solar,Sonic,Steady,Stellar,Sunny,Super,Turbo,Wild,Wise,Zippy,Blue,Crimson,Cosmic,Electric,Frosty,Golden,Lunar,Magic,Neon,Ocean,Prime,Rocket,Shadow,Spark,Storm,Thunder,Velvet,Vivid,Windy,Atomic,Blazing,Chill,Dazzling'.split(',')
+const ANIMAL='Falcon,Eagle,Hawk,Owl,Raven,Panther,Tiger,Lion,Jaguar,Cheetah,Wolf,Fox,Bear,Otter,Badger,Bison,Moose,Stallion,Mustang,Dolphin,Shark,Orca,Whale,Turtle,Gecko,Cobra,Viper,Dragon,Phoenix,Griffin,Comet,Meteor,Rhino,Hippo,Koala,Panda,Lynx,Puma,Cougar,Coyote,Hornet,Kingfisher,Heron,Pelican,Penguin,Puffin,Condor,Osprey,Mantis,Beetle,Bobcat,Ferret,Gazelle,Ibex,Jackal,Kestrel,Lemur,Marlin,Narwhal,Ocelot,Parrot,Quokka,Raptor,Yak'.split(',')
+export function codeName(code:string){let h=2166136261;for(const ch of code.toUpperCase()){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return `${ADJ[h%64]} ${ANIMAL[(h>>>6)%64]}`}
+
 /** Counts per teacher and section, for the Hub's summary. */
 export function codeSummary(codes:Record<string,StudentCode>){
  const out=new Map<string,number>()
@@ -45,6 +51,7 @@ export type ActCodesBackend={
  signOutTeacher:()=>Promise<void>
  saveCodes:(rows:CodeRow[])=>Promise<void>
  listCodes:()=>Promise<Record<string,StudentCode>>
+ /** The code's section and teacher, null if it is not on the list. Throws when the server can't be reached. */
  checkCode:(code:string)=>Promise<StudentCode|null>
  now:()=>number
 }
@@ -66,7 +73,7 @@ export function connectActCodes():Promise<ActCodesBackend>{
    signOutTeacher:()=>db.remove(db.ref(database,`teacherAuth/${uid}`)),
    saveCodes:rows=>{const at=now(),update:Record<string,StudentCode>={};for(const r of rows)update[`studentCodes/${r.code}`]={section:r.section,teacher:r.teacher,addedAt:at};return db.update(db.ref(database),update)},
    listCodes:async()=>(await db.get(db.ref(database,'studentCodes'))).val()??{},
-   checkCode:async code=>{const c=normalizeCode(code);if(!c)return null;try{return (await db.get(db.ref(database,`studentCodes/${c}`))).val()??null}catch{return null}}}
+   checkCode:async code=>{const c=normalizeCode(code);if(!c)return null;return (await db.get(db.ref(database,`studentCodes/${c}`))).val()??null}}
  })()
  pending.catch(()=>{pending=null})
  return pending

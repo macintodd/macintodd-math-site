@@ -334,3 +334,13 @@
 .sb-mine{outline:3px solid #ff2d95;background:rgba(255,45,149,.18)!important}
 .sb-empty{margin:6px 0;font-size:16px;opacity:.85}
 .sb-note{margin:10px 0 0;font-size:13px;opacity:.8}
+/* Student access code (Dec 29 2026) */
+.code-signin{display:grid;gap:6px;margin:6px 0 10px}
+.code-signin label{font-weight:900;font-size:1.25rem;color:#0F3460}
+.code-signin input{font:900 2rem ui-monospace,Menlo,monospace;letter-spacing:.25em;text-transform:uppercase;width:12ch;max-width:100%;padding:8px 12px;border:3px solid #2a6fdb;border-radius:12px;color:#0F3460;background:#fff}
+.code-status{margin:0;font-size:1.15rem;font-weight:700;color:#5b6b85}
+.code-status b{color:#0F3460;font-size:1.3rem}
+.code-ok{color:#0F3460}
+.code-ok b{background:#ffe9a8;padding:2px 8px;border-radius:8px}
+.code-unknown{color:#a3122a}
+.code-offline{color:#8a5300}

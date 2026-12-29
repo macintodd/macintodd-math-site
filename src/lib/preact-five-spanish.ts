@@ -9,6 +9,16 @@ Shooting points	Puntos de tiro
 correct	correctas
 made	encestes
 Hr	Hora
+Sec	Sec.
+Your access code	Tu código de acceso
+Codes do not use 0, O, 1, I or L. Check your card.	Los códigos no usan 0, O, 1, I ni L. Revisa tu tarjeta.
+Type the 6-character code from your card.	Escribe el código de 6 caracteres de tu tarjeta.
+Checking…	Comprobando…
+You are	Eres
+Section	Sección
+That code is not on the list. Check your card or ask your teacher.	Ese código no está en la lista. Revisa tu tarjeta o pregunta a tu maestro.
+The score server is offline, so scores stay on this device.	El servidor de puntajes no está disponible, así que los puntajes se quedan en este dispositivo.
+Enter the access code from your card.	Escribe el código de acceso de tu tarjeta.
 The scoreboard is offline.	El marcador no está conectado.
 No scores yet. Be the first!	¡Todavía no hay puntajes. Sé el primero!
 Math score = shot seconds earned. Get 3 in a row to earn shooting time.	Puntaje de matemáticas = segundos de tiro ganados. Logra 3 seguidas para ganar tiempo de tiro.

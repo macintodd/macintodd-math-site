@@ -4,7 +4,8 @@
 // no Google account sign-in. Rules: docs/apcalc-survey.rules.json → preactBoard (the teacher publishes them).
 // Browser tests can set window.__preactBoardMock.
 export type PreactBoardEntry={uid:string;name:string;hour:string;correct:number;seconds:number;points:number;made:number;day:string;updatedAt:number}
-export type PreactBoardBackend={uid:string;save:(widget:string,id:string,entry:PreactBoardEntry)=>Promise<void>;watch:(widget:string,listener:(entries:Record<string,PreactBoardEntry>)=>void)=>()=>void;now:()=>number}
+export type ProgressEntry={uid:string;gold:number;of:number;correct:number;seconds:number;points:number;made:number;day:string;updatedAt:number}
+export type PreactBoardBackend={uid:string;save:(widget:string,id:string,entry:PreactBoardEntry)=>Promise<void>;saveProgress?:(code:string,widget:string,session:string,entry:ProgressEntry)=>Promise<void>;watch:(widget:string,listener:(entries:Record<string,PreactBoardEntry>)=>void)=>()=>void;now:()=>number}
 export type BoardRow={key:string;name:string;hour:string;value:number;detail:number;mine:boolean}
 
 /** "Maria Lopez" → "Maria L." (letters, digits, spaces, . ' - only; at most 24 characters). */
@@ -44,6 +45,8 @@ export function connectPreactBoard():Promise<PreactBoardBackend>{
   db.onValue(db.ref(database,'.info/serverTimeOffset'),(s:{val:()=>number|null})=>{offset=s.val()||0})
   return {uid:a.currentUser.uid,now:()=>Date.now()+offset,
    save:(widget:string,id:string,entry:PreactBoardEntry)=>db.set(db.ref(database,`preactBoard/${widget}/${id}`),entry),
+   // Per-code scores for the teacher report (progress/<CODE>/<widget>/<session>): teacher-only reads, see act-codes.ts
+   saveProgress:(code:string,widget:string,session:string,entry:ProgressEntry)=>db.set(db.ref(database,`progress/${code}/${widget}/${session}`),entry),
    watch:(widget:string,listener:(entries:Record<string,PreactBoardEntry>)=>void)=>db.onValue(db.ref(database,`preactBoard/${widget}`),(s:{val:()=>Record<string,PreactBoardEntry>|null})=>listener(s.val()??{}),()=>listener({}))}
  })()
  pending.catch(()=>{pending=null})
