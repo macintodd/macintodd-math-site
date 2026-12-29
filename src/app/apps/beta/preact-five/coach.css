@@ -1,0 +1,132 @@
+/* PreACT Skills 1–5 coaching (Dec 28 2026). Teacher rule: big, short, colorful, impossible to miss. */
+.act-v2 .skill-welcome-goal h3{font-size:clamp(2.2rem,3.8vw,3rem);margin-bottom:6px}
+.act-v2 .pe-goals{list-style:none;margin:0;padding:0;display:grid;gap:10px;text-align:left}
+.act-v2 .pe-goals li{display:flex;gap:10px;align-items:center;font-size:clamp(1.2rem,2.1vw,1.5rem);font-weight:700;color:#0F3460;line-height:1.2}
+.act-v2 .pe-goals li::before{content:"";flex:0 0 14px;height:14px;border-radius:50%;background:#A65324}
+.act-v2 .pe-goals svg{width:30px;height:30px}
+
+/* Explain tab */
+.act-tab-explain{font-weight:800}
+.act-tab-explain.pe-ping{animation:pe-ping 1s ease 2}
+@keyframes pe-ping{0%,100%{transform:none}30%{transform:translateY(-6px) scale(1.06)}}
+.pe-empty{display:grid;place-items:center;min-height:420px;text-align:center;color:#5a6b7c;font-size:1.3rem;font-weight:600}
+.pe-empty span{font-size:3rem}
+.pe-explain{display:grid;gap:12px;font-size:1.15rem}
+.pe-verdict{margin:0;padding:10px 14px;border-radius:12px;text-align:center;font:900 italic clamp(2rem,4vw,2.8rem)/1 "Futura-CondensedExtraBold",Impact,"Arial Black",sans-serif;letter-spacing:.03em;color:#fff}
+.pe-right .pe-verdict{background:#2f8a4f;box-shadow:0 5px 0 #1d5c33}
+.pe-miss .pe-verdict{background:#c2412f;box-shadow:0 5px 0 #7d2418}
+.pe-cheer{margin:0;text-align:center;font-size:1.5rem;font-weight:800;color:#2f8a4f}
+.pe-answer{margin:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;font-size:1.35rem;font-weight:700;color:#0F3460}
+.pe-letter{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#2f8a4f;color:#fff;font-size:1.6rem}
+.pe-answer-value{padding:6px 14px;border:3px solid #2f8a4f;border-radius:10px;background:#fff;font-size:1.4rem}
+.pe-look{margin:0;padding:10px 14px;border-radius:12px;background:#fff1e0;border:3px solid #ff7a00;font-size:1.3rem;font-weight:800;color:#a24a00;text-align:center;animation:pe-pulse 1.2s ease 3}
+@keyframes pe-pulse{50%{box-shadow:0 0 0 8px #ff7a0033}}
+.pe-fraction{display:grid;justify-items:center;margin:0 auto;padding:8px 22px;background:#fff;border:3px solid #0F3460;border-radius:14px;text-align:center}
+.pe-fraction b{display:block;font-size:2.4rem;line-height:1;color:#0F3460}
+.pe-fraction small{font-size:.95rem;color:#5a6b7c;font-weight:700}
+.pe-fraction hr{width:100%;border:0;border-top:4px solid #0F3460;margin:6px 0}
+.pe-how{margin:4px 0 0;font-size:1.3rem;color:#0F3460}
+.pe-steps{margin:0;padding:0;list-style:none;counter-reset:pe;display:grid;gap:8px}
+.pe-steps li{counter-increment:pe;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:#fff;border:2px solid #d8d2c4;border-radius:10px;font-size:1.2rem;line-height:1.35}
+.pe-steps li::before{content:counter(pe);flex:0 0 32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#0F3460;color:#fff;font-weight:800}
+.pe-desmos{display:grid;gap:8px;padding:12px;background:#eef5ff;border:3px solid #2a6fdb;border-radius:12px}
+.pe-desmos p{margin:0;font-weight:800;font-size:1.2rem;color:#123f86}
+.pe-desmos ol{margin:0 0 0 1.4em;font-size:1.3rem}
+.pe-desmos .act-btn{justify-self:start}
+
+/* Graph highlight caption */
+.preact-graph-wrap{margin:0;display:grid;gap:6px}
+.preact-graph-callout{justify-self:center;padding:6px 14px;border-radius:999px;background:#ff7a00;color:#fff;font-weight:800;font-size:1.15rem;animation:pe-pulse 1.2s ease 3}
+.preact-graph-hl{animation:pe-glow 1s ease-in-out 3}
+@keyframes pe-glow{50%{opacity:.6}}
+
+/* After-check buttons */
+.act-v2 .pe-next{display:inline-flex;align-items:center;gap:10px}
+.act-v2 .pe-next .pe-mini{display:inline-flex;gap:2px}
+.act-v2 .pe-next svg{width:24px;height:24px}
+.act-v2 .pe-status{font-size:1.25rem;font-weight:800}
+.act-v2 .pe-status.right{color:#2f8a4f}.act-v2 .pe-status.miss{color:#c2412f}
+
+/* Overlays */
+.pe-overlay{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:rgba(10,20,40,.55)}
+.pe-card{width:min(640px,100%);display:grid;gap:12px;justify-items:center;text-align:center;padding:24px 22px;background:#fffaf0;border:4px solid #0F3460;border-radius:20px;box-shadow:0 10px 0 #0F3460,0 24px 50px rgba(0,0,0,.35);animation:pe-in .35s ease}
+@keyframes pe-in{from{transform:scale(.85);opacity:0}}
+.pe-card h2{margin:0;font-size:clamp(1.8rem,3.6vw,2.5rem);line-height:1.1;color:#0F3460}
+.pe-card p{margin:0;font-size:1.25rem;line-height:1.35}
+.pe-card .pe-big{font-size:clamp(1.4rem,2.6vw,1.8rem);font-weight:800;color:#0F3460}
+.pe-card .pe-big b{font-size:1.5em;color:#c25e00}
+.pe-card .pe-small{font-size:1.1rem;color:#425466}
+.pe-gold{border-color:#c79a12;box-shadow:0 10px 0 #8a6a08,0 24px 50px rgba(0,0,0,.35)}
+.pe-gold>svg{width:90px;height:90px}
+.pe-warn{border-color:#c2412f;box-shadow:0 10px 0 #7d2418,0 24px 50px rgba(0,0,0,.35)}
+.pe-stars{display:flex;gap:6px;align-items:center;font-size:2rem}
+.pe-stars svg{width:46px;height:46px}
+.pe-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin-top:6px}
+.pe-kicker{display:flex;gap:6px;align-items:center;font-weight:800;color:#a24a00;text-transform:uppercase;letter-spacing:.06em}
+.pe-kicker svg{width:24px;height:24px}
+.pe-huge{display:flex;align-items:center;gap:10px;font-size:4rem;font-weight:900;color:#c25e00;line-height:1}
+.pe-huge small{font-size:1.4rem;color:#0F3460}
+.pe-huge svg{width:64px;height:64px}
+.pe-how-shoot{list-style:none;margin:0;padding:0;display:grid;gap:10px;text-align:left}
+.pe-how-shoot li{display:flex;gap:12px;align-items:center;font-size:1.35rem;font-weight:700;color:#0F3460}
+.pe-how-shoot b{flex:0 0 40px;height:40px;display:grid;place-items:center;border-radius:50%;background:#c25e00;color:#fff}
+/* Tutorial sits on the court, inside the Hoop Shot panel */
+.pe-overlay.pe-tutorial{position:absolute;z-index:5;border-radius:inherit;background:rgba(10,20,40,.5)}
+
+/* Bonus-round strip */
+.hoop45-strip{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:12px;padding:12px 16px;border:4px solid #c25e00;border-radius:16px;background:#fff3e2;animation:pe-in .35s ease}
+.hoop45-strip>svg{width:44px;height:44px}
+.hoop45-clock{display:grid;justify-items:center;line-height:1}
+.hoop45-clock strong{font-size:2.6rem;color:#c25e00}
+.hoop45-clock span{font-weight:800;color:#0F3460}
+.hoop45-more{flex:1 1 200px;display:grid;gap:6px;font-size:1.15rem;color:#0F3460}
+.hoop45-dots{display:flex;gap:8px}
+.hoop45-dots i{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:3px dashed #c25e00;font-style:normal;font-weight:900;color:#c25e00}
+.hoop45-dots i.on{border-style:solid;background:#c25e00;color:#fff}
+
+/* "Now shooting" pop-over on the court */
+.hoop-intro{position:absolute;inset:0;z-index:4;display:grid;place-items:start center;padding-top:70px!important;background:rgba(5,10,25,.35);padding:12px}
+.hoop-intro-card{display:grid;gap:6px;justify-items:center;text-align:center;padding:18px 28px;border-radius:20px;background:rgba(255,250,240,.96);border:4px solid #c25e00;box-shadow:0 8px 0 #7a3a00,0 20px 40px rgba(0,0,0,.4);animation:pe-in .35s ease}
+.hoop-intro-kicker{margin:0;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#a24a00}
+.hoop-intro-card h3{margin:0;font-size:clamp(2rem,4.4vw,3rem);color:#0F3460}
+.hoop-intro-time{margin:0;font-size:1.6rem;font-weight:800;color:#0F3460}
+.hoop-intro-time b{font-size:2.2em;color:#c25e00}
+.hoop-intro-line{margin:0;font-size:1.25rem;font-weight:700}
+.hoop-intro-go{margin-top:8px;min-height:64px;min-width:200px;padding:10px 30px;border-radius:16px;border:3px solid #7a3a00;background:#ff8a1f;color:#fff;font:900 italic 2rem/1 "Futura-CondensedExtraBold",Impact,"Arial Black",sans-serif;letter-spacing:.04em;box-shadow:0 6px 0 #7a3a00;cursor:pointer}
+.hoop-intro-go:active{transform:translateY(4px);box-shadow:0 2px 0 #7a3a00}
+
+/* Welcome: How to shoot replay */
+.act-v2 .pe-replay{display:inline-flex;align-items:center;gap:8px}
+.act-v2 .pe-replay svg{width:24px;height:24px}
+@media (prefers-reduced-motion:reduce){.pe-card,.hoop45-strip,.hoop-intro-card,.pe-look,.preact-graph-callout,.preact-graph-hl,.act-tab-explain.pe-ping{animation:none}}
+/* Five folder tabs must fit one row on the iPad. */
+.act-v2 .act-tab{padding:8px 11px 10px;font-size:20px!important;gap:4px;white-space:nowrap}
+@media (max-width:1100px){.act-v2 .act-tab{padding:8px 8px 10px;font-size:18px!important}.act-v2 .act-tab svg{width:16px;height:16px}}
+/* Start screen: the ball dribbles back and forth under the Goal. */
+.act-v2 .skill-welcome-goal+.skill-welcome-visual{margin-top:14px;width:100%}
+.pe-bounce{position:relative;height:130px;width:100%;overflow:hidden}
+.pe-bounce-floor{position:absolute;left:4%;right:4%;bottom:6px;height:4px;border-radius:4px;background:#d8c7a8}
+.pe-bounce-x{position:absolute;bottom:10px;left:0;width:64px;animation:pe-roll 4.2s ease-in-out infinite alternate}
+.pe-bounce-y{animation:pe-dribble .6s cubic-bezier(.3,0,.7,1) infinite alternate}
+.pe-bounce .act-ball{width:64px;height:64px;filter:drop-shadow(0 4px 0 #8f3d0e55);animation:pe-spin 1.2s linear infinite}
+@keyframes pe-roll{from{left:0}to{left:calc(100% - 64px)}}
+@keyframes pe-dribble{from{transform:translateY(-58px)}to{transform:translateY(0) scale(1.06,.92)}}
+@keyframes pe-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.pe-bounce-x,.pe-bounce-y,.pe-bounce .act-ball{animation:none}.pe-bounce-x{left:calc(50% - 32px)}}
+/* Gentle miss + "How to solve: N ways" accordion (teacher, Dec 28 evening). */
+.pe-blocked{margin:0;display:flex;align-items:center;justify-content:center;gap:10px;font-size:1.6rem;font-weight:800;color:#0F3460}
+.pe-x{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#c2412f;color:#fff;font-size:1.1rem;font-weight:900}
+.pe-methods{display:grid;gap:8px}
+.pe-method{border:3px solid #c9d9ea;border-radius:14px;background:#fff;overflow:hidden}
+.pe-method.is-open{border-color:#0F3460}
+.pe-method h4{margin:0}
+.pe-method h4 button{width:100%;min-height:58px;display:flex;align-items:center;gap:12px;padding:8px 14px;border:0;background:#eef4fb;color:#0F3460;font:800 1.3rem/1.15 inherit;text-align:left;cursor:pointer}
+.pe-method.is-open h4 button{background:#0F3460;color:#fff}
+.pe-method h4 b{flex:0 0 36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#0F3460;color:#fff}
+.pe-method.is-open h4 b{background:#fff;color:#0F3460}
+.pe-method h4 span{flex:1;display:grid}
+.pe-method h4 small{font-size:.95rem;font-weight:700;opacity:.85}
+.pe-method h4 i{font-style:normal;font-size:1.8rem;line-height:1}
+.pe-method-body{display:grid;gap:10px;padding:12px}
+.pe-steps .katex{white-space:nowrap}
+.pe-steps li>span{flex:1;min-width:0}

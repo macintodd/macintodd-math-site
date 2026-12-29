@@ -24,3 +24,9 @@
 @media(max-width:900px){.skill-welcome{padding:26px 24px 18px;gap:20px 24px;grid-template-columns:minmax(0,1.4fr) minmax(235px,1fr)}.skill-welcome-aside{padding-left:24px}.skill-welcome-fields{gap:9px}.skill-welcome-fields label{font-size:13px}}
 @media(max-width:650px){.skill-welcome{grid-template-columns:1fr;padding:24px 18px 18px;margin-top:18px;gap:26px}.skill-welcome .skill-welcome-catchphrase{font-size:34px}.skill-welcome .skill-welcome-skill h3{font-size:30px}.skill-welcome-skill p{font-size:24px}.skill-welcome-aside{border-left:0;border-top:1px solid var(--border-faint);padding:22px 0 0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:center}.skill-welcome-visual{margin:0}.skill-welcome-fields{grid-template-columns:1fr 1fr}.skill-welcome-fields label:last-child{grid-column:1/-1}.skill-welcome .skill-welcome-goal h3{font-size:28px}.skill-welcome-goal p{font-size:17px}.skill-welcome-goal strong{display:block;margin:5px 0 0}.skill-welcome-score-note{font-size:12px}.skill-welcome button.skill-welcome-start{font-size:26px;min-width:210px}}
 @media(min-width:651px) and (max-height:720px){.skill-welcome{margin-top:16px;padding:23px 27px 15px;gap:16px 28px}.skill-welcome .skill-welcome-catchphrase{font-size:34px;margin-block:0 7px}.skill-welcome-skill{margin-bottom:20px}.skill-welcome-skill p{font-size:26px}.skill-welcome-visual{max-width:290px;margin-bottom:12px}}
+
+/* Numbered Skills list (PreACT labs, Dec 28 2026) */
+.skill-welcome-skills h2{margin:0 0 8px;font-family:var(--font-heading,Newsreader,serif);font-size:clamp(2rem,3.4vw,2.6rem);color:#0F3460}
+.skill-welcome-skills ol{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:6px}
+.skill-welcome-skills li{display:flex;gap:10px;align-items:baseline;font-weight:600;font-size:clamp(1.25rem,2.3vw,1.6rem);line-height:1.25;color:#A65324}
+.skill-welcome-skills li b{min-width:1.6em;color:#0F3460;font-weight:800}

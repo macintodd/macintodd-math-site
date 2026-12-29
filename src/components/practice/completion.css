@@ -19,3 +19,17 @@
 .completion-result-legend{text-align:center;font-size:15px;color:#425466}
 .completion-reflection-pair{display:grid;grid-template-columns:1fr 1fr;gap:28px;border-bottom:1px solid #dce4ed}.completion-reflection-pair h3{font-size:21px!important}
 @media(max-width:900px){.completion-result-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.completion-reflection-pair{grid-template-columns:1fr}}
+
+/* Report jump buttons and per-skill affirmations (PreACT labs, Dec 28 2026). */
+.completion-jump{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:6px 0 18px}
+.completion-jump button{min-height:56px;padding:10px 26px;border-radius:14px;border:3px solid #174d8c;background:#fff;color:#174d8c;font:800 1.25rem/1.1 var(--font-ui,inherit);cursor:pointer;box-shadow:0 4px 0 #174d8c}
+.completion-jump .completion-jump-reflect{background:#174d8c;color:#fff;font-size:1.4rem;box-shadow:0 4px 0 #0b2a4f}
+.completion-jump button:active{transform:translateY(3px);box-shadow:0 1px 0 #0b2a4f}
+.completion-affirmations{list-style:none;margin:10px 0 22px;padding:0;display:grid;gap:12px}
+.completion-affirmations li{border:2px solid #c9d9ea;border-radius:14px;padding:12px 14px;background:#fff}
+.completion-affirmations li:nth-child(odd){background:#eef4fb}
+.completion-affirmations h3{margin:0 0 10px;font-size:1.3rem;color:#0f3460}
+.completion-affirmations div{display:flex;flex-wrap:wrap;gap:10px}
+.completion-affirmations button{min-height:50px;padding:8px 18px;border-radius:999px;border:2px solid #8fa9c4;background:#fff;color:#1d3f66;font-weight:800;font-size:1.1rem;cursor:pointer}
+.completion-affirmations button[aria-pressed="true"]{background:var(--affirm);border-color:#1d4e89;color:#fff;box-shadow:0 0 0 4px #1d4e8926}
+.completion-affirmations button[aria-pressed="true"][data-shade="1"]{color:#0f2f52}
