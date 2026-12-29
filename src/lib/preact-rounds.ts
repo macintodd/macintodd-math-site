@@ -2,12 +2,18 @@
 // questions parallel to five PreACT questions; the widget engine is src/app/apps/beta/act-review/RoundLab.tsx.
 import type {ComponentType} from 'react'
 
-export type RoundQuestion<F=unknown>={id:string;prompt:string;givens:string[];choices:string[];answer:number;solution:string[];figure?:F;choiceFigures?:F[];variant:string;data:Record<string,unknown>;wide?:boolean;textChoices?:boolean}
+export type RoundQuestion<F=unknown>={id:string;prompt:string;givens:string[];choices:string[];answer:number;solution:string[];figure?:F;choiceFigures?:F[];variant:string;data:Record<string,unknown>;wide?:boolean;textChoices?:boolean
+ /** ACT Pro Lab extras: the mistake behind each choice (same order as choices, '' for the answer), the formula to know, and two hints. */
+ traps?:string[];formula?:{name:string;tex:string};hints?:[string,string]}
 export type RoundInfo=readonly {readonly label:string;readonly value:string}[]
 export type RoundConfig<F=unknown>={slug:string;app:string;first:number;roundNo:number;title:string;round:string;skillText:string;skills:readonly string[];info:RoundInfo
  question:(topic:number,version:number,seed:number)=>RoundQuestion<F>;Figure?:ComponentType<{figure:F}>;ChoiceFigure?:ComponentType<{figure:F;label:string}>
  /** Optional per-question extras for the Explain tab: a sketch above the steps, and Desmos lines built from the question's own numbers. */
- Sketch?:ComponentType<{q:RoundQuestion<F>;show:(s:string)=>string}>;desmosTip?:(q:RoundQuestion<F>)=>{before:string;type:string[];after:string}|null}
+ Sketch?:ComponentType<{q:RoundQuestion<F>;show:(s:string)=>string}>;desmosTip?:(q:RoundQuestion<F>)=>{before:string;type:string[];after:string}|null
+ /** ACT Pro Lab: scoreboard/report id, all-gold banner, and link on the start screen (defaults are the PreACT ones). */
+ boardId?:string;champion?:string;back?:{href:string;label:string};practiceNext?:boolean
+ /** ACT Pro only: practice on the real-ACT test screen (act-review/ActScreen.tsx); section is the strip's label. */
+ actScreen?:{section:string}}
 
 /** Deterministic random numbers for one topic/version/session seed (xorshift, same scheme as Skills 6–10). */
 export function makeRandom(topic:number,version:number,seed:number,salt:number){

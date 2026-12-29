@@ -125,6 +125,6 @@ export function captureGraphics(root:Element):string|null{
 export function CameraButton({show}:{show:(s:string)=>ReactNode}){
  const [none,setNone]=useState(false)
  useEffect(()=>{if(!none)return;const id=window.setTimeout(()=>setNone(false),2500);return()=>window.clearTimeout(id)},[none])
- return <span className="act-camera-wrap"><button type="button" className="act-camera" aria-label="Put this question's graph on the teacher scratch pad" title="Graph to scratch pad" onClick={e=>{const root=(e.currentTarget as HTMLElement).closest('.act-problem');const url=root&&captureGraphics(root);if(url)window.dispatchEvent(new CustomEvent(snapEvent,{detail:url}));else setNone(true)}}>
+ return <span className="act-camera-wrap"><button type="button" className="act-camera" aria-label="Put this question's graph on the teacher scratch pad" title="Graph to scratch pad" onClick={e=>{const root=(e.currentTarget as HTMLElement).closest('.act-problem,.acttest-card');const url=root&&captureGraphics(root);if(url)window.dispatchEvent(new CustomEvent(snapEvent,{detail:url}));else setNone(true)}}>
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4z"/><circle cx="12" cy="13" r="4"/></svg></button>{none&&<span className="act-camera-note" role="status">{show('No graph on this question')}</span>}</span>
 }

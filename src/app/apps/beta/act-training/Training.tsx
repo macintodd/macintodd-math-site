@@ -14,6 +14,7 @@ import type {Choice,Step,TrainingQuestion} from '@/lib/act-training-day1'
 import {CorrectStamp,geometricBurst} from '../eoc-algebra-2-review/Celebrate'
 import {Basketball,BlueStar,GoldStar} from '../act-review/ActMarks'
 import DesmosWindow,{type CalcBox,type ToolTab,clampBox,defaultCalcBox} from './DesmosWindow'
+import {Icon} from './icons'
 import type {ScratchStroke} from '../../graph-linear/ScratchPad'
 
 /** One ACT Training Day: March Madness welcome and worked-example warm-up, then practice on an ACT-style test screen.
@@ -32,7 +33,6 @@ const clock=(ms:number)=>{const s=Math.max(0,Math.ceil(ms/1000));return `${Math.
 
 function ChoiceBody({c}:{c:Choice}){return c.math!==undefined?<Formula>{c.math}</Formula>:<span>{c.text}</span>}
 function StepLine({s}:{s:Step}){return s.math!==undefined?<div className="acttest-math"><Formula display>{s.math}</Formula></div>:<p>{s.text}</p>}
-const Icon={left:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg>,right:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>,list:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.5M3.5 12h.5M3.5 18h.5"/></svg>,bookmark:(on:boolean)=><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-5-6 5z" fill={on?'currentColor':'none'}/></svg>,pointer:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l12 10-5.5 1L15 21l-2.5 1-2.6-6.8L6 19z" fill="currentColor"/></svg>,calc:<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M8 6h8v3H8zM8 12.5h1M11.5 12.5h1M15 12.5h1M8 15.5h1M11.5 15.5h1M15 15.5h1M8 18.5h1M11.5 18.5h1M15 18.5h1"/></svg>,cross:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>,pencil:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16l-1 4zM14 7l3 3"/></svg>,person:<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4.2" fill="currentColor"/><path d="M3.5 21c.8-5 4.2-7.5 8.5-7.5s7.7 2.5 8.5 7.5z" fill="currentColor"/></svg>}
 
 export default function Training({config}:{config:DayConfig}){
  const {slug,types,warmup}=config,count=types.length

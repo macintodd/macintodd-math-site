@@ -93,6 +93,7 @@
 .hoop-intro-time b{font-size:2.2em;color:#c25e00}
 .hoop-intro-line{margin:0;font-size:1.25rem;font-weight:700}
 .hoop-intro-go{margin-top:8px;min-height:64px;min-width:200px;padding:10px 30px;border-radius:16px;border:3px solid #7a3a00;background:#ff8a1f;color:#fff;font:900 italic 2rem/1 "Futura-CondensedExtraBold",Impact,"Arial Black",sans-serif;letter-spacing:.04em;box-shadow:0 6px 0 #7a3a00;cursor:pointer}
+.hoop-intro-skip{margin-top:4px;min-height:48px;min-width:200px;font-size:1.15rem}
 .hoop-intro-go:active{transform:translateY(4px);box-shadow:0 2px 0 #7a3a00}
 
 /* Welcome: How to shoot replay */

@@ -15,7 +15,7 @@ export default function HoopRound({seconds,title,help,onDone,show}:{seconds:numb
  useEffect(()=>{if(!endAt||over)return;const id=window.setInterval(()=>setNow(Date.now()),250);return()=>window.clearInterval(id)},[endAt,over])
  useEffect(()=>{if(over&&!extra)send({type:'hoopshot-practice',on:false})},[over,extra])
  return <section className="acthoop" aria-label={show(title)}>
-  <header className="acthoop-head"><h2>{show(title)}</h2><p>{show(help)}</p><span className={`acthoop-clock ${left<=10&&!over?'acthoop-low':''}`} role="timer" aria-live="off">{extra?'∞':`0:${String(left).padStart(2,'0')}`}</span></header>
+  <header className="acthoop-head"><h2>{show(title)}</h2><p>{show(help)}</p><span className={`acthoop-clock ${left<=10&&!over?'acthoop-low':''}`} role="timer" aria-live="off">{extra?'∞':`0:${String(left).padStart(2,'0')}`}</span>{!over&&!extra&&<button type="button" className="act-btn" onClick={()=>{send({type:'hoopshot-practice',on:false});onDone()}}>{show('Skip shooting')}</button>}</header>
   <div className="acthoop-body">
    <aside className="acthoop-live" aria-label={show('Live scores')}><h3>{show('Live scores')}</h3><ol><li className="acthoop-me"><b>{show('You')}</b><span data-no-translate>{score.pts}</span></li></ol><p className="act-muted"><b data-no-translate>{score.made}</b> {show('makes')} · <b data-no-translate>{score.att}</b> {show('shots')}</p><p className="acthoop-soon">{show('Class live scores turn on with the team league.')}</p></aside>
    <div className="acthoop-game"><iframe ref={frame} src="/games/hoop-shot/index.html?embed=1" title="Hoop Shot" allow="autoplay"/>
