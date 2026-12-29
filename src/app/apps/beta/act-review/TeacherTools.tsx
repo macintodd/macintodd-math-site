@@ -3,25 +3,36 @@ import {useEffect,useRef,useState,type ReactNode} from 'react'
 import ScratchPad,{type ScratchStroke} from '../../graph-linear/ScratchPad'
 import GoWordPanel from '../a2-transformations-lesson/GoWordPanel'
 import {InkLayer,type InkStroke} from './InkLayer'
+import {actTeachers,connectActCodes,normalizeTeacherCode} from '@/lib/act-codes'
 
 /* Teacher version of the ACT review widgets (teacher request, December 19, 2026; sign-in changed December 28).
    The district does not allow any Google sign-in, so teacher mode opens with a teacher code instead. The code is checked
    on this device against a SHA-256 hash (the code itself is not in the code base) and nothing is sent anywhere.
    Teacher mode only adds classroom tools (scratch pad, go words, writing layer); it unlocks no student data or scores,
-   so device-side checking is enough. More codes can be added to teacherCodeHashes (e.g. one per teacher) once
-   student codes exist. Teacher mode stays on for this browser until Teacher sign out. */
+   so device-side checking is enough. Teacher mode stays on for this browser until Teacher sign out.
+   Dec 29 2026 (teacher: one code to remember): each teacher's Teacher Hub code also opens teacher mode. Those codes are
+   checked by the Firebase rules (teacherKeys), never hashed into this public code, because they also open the Hub; the
+   teacher sign-in is removed right after the check so a student iPad keeps no Hub access. */
 const flag='macintodd.actTeacher'
 const teacherCodeHashes=new Set(['0f11db5bcbf4403864549ce711b3e8b1f5b879b7d6e2b27ec7da6e9880293023'])
 const normalizeCode=(code:string)=>code.toUpperCase().replace(/[^A-Z0-9]/g,'')
 async function codeHash(code:string){const bytes=new TextEncoder().encode('macintodd-teacher:'+normalizeCode(code));const digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')}
+
+/** True when the code is one teacher's Teacher Hub code (the rules accept teacherAuth only for a matching code + teacher). */
+async function hubCodeWorks(code:string){
+ const key=normalizeTeacherCode(code);if(key.length<6||key.length>12)return false
+ const b=await connectActCodes()
+ for(const t of actTeachers)if(await b.signInTeacher(t.id,key)){await b.signOutTeacher().catch(()=>{});return true}
+ return false
+}
 
 export function useTeacher(){
  const [teacher,setTeacher]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState('')
  useEffect(()=>{let stored=false;try{stored=localStorage.getItem(flag)==='1'}catch{}if(stored)queueMicrotask(()=>setTeacher(true))},[])
  async function signIn(code:string){
   setBusy(true);setMessage('')
-  try{if(normalizeCode(code).length&&teacherCodeHashes.has(await codeHash(code))){try{localStorage.setItem(flag,'1')}catch{}setTeacher(true)}else setMessage('That teacher code did not work. Check it and try again.')}
-  catch{setMessage('This browser could not check the code. Try again.')}
+  try{if(normalizeCode(code).length&&(teacherCodeHashes.has(await codeHash(code))||await hubCodeWorks(code))){try{localStorage.setItem(flag,'1')}catch{}setTeacher(true)}else setMessage('That teacher code did not work. Check it and try again.')}
+  catch{setMessage('Could not reach the server to check the code. Check the internet connection and try again.')}
   setBusy(false)
  }
  function signOut(){try{localStorage.removeItem(flag);sessionStorage.removeItem(flag)}catch{}setTeacher(false)}
