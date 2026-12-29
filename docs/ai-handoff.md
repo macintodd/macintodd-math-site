@@ -1,3 +1,9 @@
+## Teacher writing layer for PreACT labs · December 28, 2026
+
+- Teacher request: in teacher mode, a floating pen button (bottom right) opens an invisible writing layer over the whole widget: dark blue pen, hot pink pen, object eraser (removes a whole stroke), Clear, Close. Close hides the layer and its writing; opening again brings the writing back. Strokes use page coordinates, so they stay on the problem while scrolling (scroll with the layer closed on iPad, because finger touches draw while it is open). Nothing saved or uploaded.
+- Code: `act-review/InkLayer.tsx` (portal into body, perfect-freehand SVG paths), rendered by the shared `TeacherBar`, so every PreACT lab's teacher mode gets it (Skills 1–5, 6–10, 11–36). Teacher mode still opens with Teacher sign-in (Google, extraPracticeTeachers flag; macintodd.net only). A teacher code can replace it once student codes exist.
+- Validation: typecheck, lint, Playwright check with teacher mode forced on locally (draw both colors, object erase, close/reopen keeps writing, widget clickable when closed, writing scrolls with the page, Clear), all CI steps, build.
+
 ## PreACT Skills 1–5 coaching redesign (Phase 1) · December 28, 2026
 
 - Teacher tested Skills 1–5 at student iPad size; consolidated edit list in project files (act-prep/edit-list.md). Design rule: must-read info has to be big and obvious.
