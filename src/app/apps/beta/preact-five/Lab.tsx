@@ -21,6 +21,8 @@ import type {CalculatorPreset} from './Calculator'
 import './coach.css'
 import {useActBridge,incomingState} from '../act-review/bridge'
 import {CameraButton,TeacherBar,TeacherSignIn,useTeacher} from '../act-review/TeacherTools'
+import {Scoreboard,usePreactBoard} from '../act-review/Scoreboard'
+import {boardName} from '@/lib/preact-board'
 import Calculator from './Calculator'
 import Graph from './Graph'
 const slug='beta/preact-five'
@@ -57,6 +59,9 @@ export default function Lab(){
  const dialog=useRef<HTMLDialogElement>(null),cleared=useRef(false),questionTop=useRef<HTMLElement>(null),hoop=useRef<HoopShotHandle>(null),tabBeforeShot=useRef<Tab|null>(null),toolTab=useRef<Tab>('scratch'),tutorialRound=useRef(false),presetCount=useRef(0),{translate:t,displayText}=useWidgetLanguage(),show=displayText??t
  const stat=s.topics[s.current]??blank(),q=(stat.bankVersion===1?legacyPreactQuestion:preactQuestion)(s.current,stat.version,s.seed),all=Array.from({length:5},(_,i)=>s.topics[i]??blank()),gold=all.filter(a=>a.best>=3).length,totalCorrect=all.reduce((n,a)=>n+a.correct,0),misses=all.reduce((n,a)=>n+a.missed,0),name=`${s.identity.first} ${s.identity.last}`.trim(),earned=secondsEarned(all)
  const readOnly=useActBridge({state:s,read:readState,snapshot,apply:next=>{setStamp('');setShooting(false);setS(new URLSearchParams(location.search).get('mathboardDisplay')==='1'?next:normalizeSave(next))}})
+ // Live scoreboard (Dec 28): name typed on the start screen (first name + last initial), class hour and scores.
+ const rounds=s.hoopRounds??[],boardMe=s.scene==='practice'&&s.identity.first.trim()?{first:s.identity.first,last:s.identity.last,name:boardName(s.identity.first,s.identity.last),hour:s.identity.hour,correct:totalCorrect,seconds:earned,points:rounds.reduce((n,r)=>n+r.points,0),made:rounds.reduce((n,r)=>n+r.made,0)}:null
+ const board=usePreactBoard('p5',boardMe,s.started,readOnly)
  useEffect(()=>{let active=true;void Promise.resolve().then(()=>{if(new URLSearchParams(location.search).get('mathboardDisplay')==='1')return;const d=loadProgress<State>(slug);if(active&&d?.data?.started&&d.data.current>=0&&d.data.current<5&&d.data.topics){setSaved(normalizeSave(d.data));setS(old=>({...old,identity:d.data.identity}))}});return()=>{active=false}},[])
  useEffect(()=>{if(readOnly)return;if(s.started&&s.scene!=='welcome'&&!cleared.current&&!saveProgress(slug,s))queueMicrotask(()=>setNotice('This browser could not save progress. Keep this page open until you finish.'))},[s,readOnly])
  useEffect(()=>{if(info&&!dialog.current?.open)dialog.current?.showModal();if(!info&&dialog.current?.open)dialog.current.close()},[info])
@@ -159,7 +164,7 @@ export default function Lab(){
      <section className="act-tab-panel" role="tabpanel" id="panel-explain" aria-labelledby="tab-explain" hidden={s.tab!=='explain'}><ExplainPanel key={q.id+String(stat.checked)} q={q} topic={s.current} checked={stat.checked} right={right} streak={stat.streak} gained={gained} show={show} onDesmos={seeInDesmos}/></section>
      <section className="act-tab-panel" role="tabpanel" id="panel-scratch" aria-labelledby="tab-scratch" hidden={s.tab!=='scratch'}><ScratchPad key={q.id} height={420} smooth strokes={stat.strokes} onStrokesChange={strokes=>updateTopic({strokes})} readOnly={readOnly}/></section>
      {s.tab==='desmos'&&<section className="act-tab-panel" role="tabpanel" id="panel-desmos" aria-labelledby="tab-desmos"><Calculator key={q.id} saved={stat.graph} onChange={graph=>updateTopic({graph})} preset={preset?.key.startsWith(q.id)?preset:null}/></section>}
-     <HoopShotPanel ref={hoop} hidden={s.tab!=='game'} readOnly={readOnly} live={s.hoopLive} onShot={onShot} onRoundEnd={roundEnd} fanName={s.identity.first} show={show} waitingHint={t(`Get 3 in a row to earn ${goldSeconds} seconds of shooting`)} overlay={tutorial==='practice'&&!readOnly?<HoopTutorial show={show} practice onPractice={practiceRound} onDone={finishTutorial}/>:null}/>
+     <HoopShotPanel ref={hoop} hidden={s.tab!=='game'} readOnly={readOnly} live={s.hoopLive} onShot={onShot} onRoundEnd={roundEnd} fanName={s.identity.first} show={show} waitingHint={t(`Get 3 in a row to earn ${goldSeconds} seconds of shooting`)} overlay={tutorial==='practice'&&!readOnly?<HoopTutorial show={show} practice onPractice={practiceRound} onDone={finishTutorial}/>:!readOnly&&!shooting&&!s.hoopLive?<div className="sb-cover"><Scoreboard entries={board.entries} status={board.status} mine={boardMe?{name:boardMe.name,hour:boardMe.hour}:undefined} show={show}/></div>:null}/>
      <section className="act-tab-panel act-save" role="tabpanel" id="panel-save" aria-labelledby="tab-save" hidden={s.tab!=='save'}><h3>{show('Your progress')}</h3><p className="act-save-name" data-no-translate>{name}</p><p className="act-muted">{show('Class hour')} <span data-no-translate>{s.identity.hour}</span></p><dl><div><dt>{show('Gold stars')}</dt><dd data-no-translate>{gold}/5</dd></div><div><dt>{show('Number correct')}</dt><dd data-no-translate>{totalCorrect}</dd></div><div><dt>{show('Misses')}</dt><dd data-no-translate>{misses}</dd></div><div><dt>{show('Shot seconds earned')}</dt><dd data-no-translate>{earned}</dd></div></dl><p>{show('Every skill has its own streak. You may move freely between them.')}</p><button type="button" className="act-btn act-btn-go" onClick={()=>setConfirm('stop')}>{show('Stop & resume later')}</button><button type="button" className="act-btn" onClick={report}>{show(reportLabel)}</button></section>
     </section>
    </div>

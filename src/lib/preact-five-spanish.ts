@@ -1,4 +1,17 @@
 export const preactSpanish=`
+Scoreboard	Marcador
+Loading…	Cargando…
+LIVE	EN VIVO
+Today	Hoy
+All time	De siempre
+Math score	Puntaje de matemáticas
+Shooting points	Puntos de tiro
+correct	correctas
+made	encestes
+Hr	Hora
+The scoreboard is offline.	El marcador no está conectado.
+No scores yet. Be the first!	¡Todavía no hay puntajes. Sé el primero!
+Math score = shot seconds earned. Get 3 in a row to earn shooting time.	Puntaje de matemáticas = segundos de tiro ganados. Logra 3 seguidas para ganar tiempo de tiro.
 No graph on this question\tEsta pregunta no tiene gráfica
 Teacher sign-in works on macintodd.net. This address is not approved for Google sign-in.\tEl acceso docente funciona en macintodd.net. Esta dirección no está aprobada para el inicio de sesión con Google.
 The browser blocked the sign-in window. Allow pop-ups for this site and try again.\tEl navegador bloqueó la ventana de inicio de sesión. Permite las ventanas emergentes para este sitio e inténtalo de nuevo.

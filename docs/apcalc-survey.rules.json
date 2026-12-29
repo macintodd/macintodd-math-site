@@ -229,6 +229,46 @@
           }
         }
       }
+    },
+    "preactBoard": {
+      ".read": "auth != null",
+      "$widget": {
+        ".validate": "$widget.length <= 12",
+        "$id": {
+          ".write": "auth != null && newData.exists() && newData.child('uid').val() === auth.uid && (!data.exists() || data.child('uid').val() === auth.uid)",
+          ".validate": "$id.length <= 40 && newData.hasChildren(['uid','name','hour','correct','seconds','points','made','day','updatedAt'])",
+          "uid": {
+            ".validate": "newData.isString()"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24"
+          },
+          "hour": {
+            ".validate": "newData.isString() && newData.val().length <= 2"
+          },
+          "correct": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000"
+          },
+          "seconds": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
+          },
+          "points": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000"
+          },
+          "made": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2000"
+          },
+          "day": {
+            ".validate": "newData.isString() && newData.val().length === 10"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        }
+      }
     }
   }
 }
