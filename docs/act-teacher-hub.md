@@ -16,3 +16,11 @@ Each teacher (Todd, Thornton, Blacketer) has their own teacher code. The codes a
 ## Rules
 
 `docs/apcalc-survey.rules.json` → `teacherKeys` (no access), `teacherAuth`, `studentCodes` (a single code is readable by any signed-in device so a widget can check it; the full list and all writes are teacher-only). The teacher must publish the rules in the Firebase console after changes.
+
+## Problem-type data and Analyze data (teacher request, December 29, 2026)
+
+- What is saved: `skillStats/<CODE>/<widget>/<session>` = `{uid, day, updatedAt, s: {<lab>_<n>: {a, m, h, r}}}`: questions tried, missed, questions where a hint was opened, and the last ten (`C` correct, `H` correct with a hint, `M` missed, `X` missed with a hint). Code only, never a name. Teacher mode and "no access code" send nothing. Hints exist only in ACT Pro modules 1–5.
+- Who sends it: Skills 1–5, every RoundLab (PreACT 6–36, ACT Pro 1–5), the ACT practice part of Training Days 1–8 (not the Playbook lesson), and Mixed Review after the test ends (answered questions only, counted toward the matching module's problem type; "Try one like this" is not counted). Hook: `act-review/useSkillStats.ts`. Names and ACT categories: `src/lib/act-skills.ts`. Add new labs there; `scripts/test-act-skills.mjs` checks the names against the widgets.
+- The Hub's **Download skill data** makes one row per code and problem type (`skillsCsv`). The sheet's **Access codes › Analyze data** rebuilds four tabs starting with "Analysis:" (Needs help, Students, Problem types, All results). "On their own" = correct with no hint out of the last ten; under 50% = Needs help, 80% or more = Strong, fewer than 3 tries = Not enough tries yet (constants at the top of `AccessCodes.gs`).
+- A session resumed after the browser closed is stored twice with the same start time; `newestSessions` counts only the newest copy, for skill data and for the scores file.
+- Publishing: the new `skillStats` rules must be deployed, or saves are refused silently and the Hub shows no data. Rules were checked in the Firebase database emulator.

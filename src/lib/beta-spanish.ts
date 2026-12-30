@@ -42,6 +42,8 @@ import {equationSpanish,equationTemplate} from './equation-spanish.ts'
 /** Reviewed, local classroom translations. Unknown copy stays in English rather than being sent to a service. */
 const rows=String.raw`Write the Linear Equation: Parallel and Perpendicular	Escribe la ecuación lineal: rectas paralelas y perpendiculares
 ← Beta apps	← Aplicaciones beta
+PreACT Labs	Laboratorios PreACT
+Training Days	Días de entrenamiento
 DISCOVER → EXPLAIN → PRACTICE	DESCUBRE → EXPLICA → PRACTICA
 Ready to explore?	¿Listo para explorar?
 Enter your name and hour, then explore what it means to draw a line through a point parallel to another line. Continue through parallel and perpendicular equation practice.	Escribe tu nombre y tu hora de clase. Después explora cómo trazar una recta que pase por un punto y sea paralela a otra. Luego practica las ecuaciones de rectas paralelas y perpendiculares.

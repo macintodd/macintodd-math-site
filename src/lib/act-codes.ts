@@ -6,6 +6,8 @@
 // client can read; the rules only let an anonymous user into teacherAuth/<uid> when its code + teacher pair matches.
 // Rules: docs/apcalc-survey.rules.json → teacherKeys, teacherAuth, studentCodes. Browser tests can set window.__actCodesMock.
 
+import type {SkillTree} from './act-skills.ts'
+
 export const actTeachers=[{id:'todd',name:'Todd',first:'S',last:'Todd'},{id:'thornton',name:'Thornton',first:'J',last:'Thornton'},{id:'blacketer',name:'Blacketer',first:'H',last:'Blacketer'}] as const
 export type TeacherId=typeof actTeachers[number]['id']
 export type StudentCode={section:string;teacher:string;addedAt:number}
@@ -51,6 +53,13 @@ export type ProgressSession={gold:number;of:number;correct:number;seconds:number
 export type ProgressTree=Record<string,Record<string,Record<string,ProgressSession>>>
 /** test: a timed test, so its correct-answers column is the best test, not a total over all sessions. */
 export const reportWidgets:{id:string;label:string;test?:boolean}[]=[{id:'p5',label:'PreACT 1–5'},{id:'p6',label:'PreACT 6–10'},{id:'p11',label:'PreACT 11–15'},{id:'p16',label:'PreACT 16–20'},{id:'p21',label:'PreACT 21–25'},{id:'p26',label:'PreACT 26–30'},{id:'p31',label:'PreACT 31–36'},{id:'pro1',label:'ACT Pro 1 Number & Quantity'},{id:'pro2',label:'ACT Pro 2 Algebra'},{id:'pro3',label:'ACT Pro 3 Functions'},{id:'pro4',label:'ACT Pro 4 Geometry'},{id:'pro5',label:'ACT Pro 5 Statistics'},{id:'pro6',label:'ACT Pro 6 Mixed Review 45 questions',test:true},{id:'pro6c',label:'ACT Pro 6 Mixed Review 25 questions',test:true}]
+/** One entry per practice session. A session resumed after the browser closed is saved again under a new device id with the
+ *  same start time (<device>-<start>), and the newer copy already holds the older one's work, so only the newest counts. */
+export function newestSessions<T extends {updatedAt:number}>(sessions:Record<string,T>|undefined):T[]{
+ const by=new Map<string,T>()
+ for(const [id,x] of Object.entries(sessions??{})){if(!x)continue;const start=id.slice(id.lastIndexOf('-')+1),old=by.get(start);if(!old||x.updatedAt>=old.updatedAt)by.set(start,x)}
+ return [...by.values()]
+}
 const csvCell=(v:string|number)=>{const t=String(v);return /[",\n]/.test(t)?`"${t.replace(/"/g,'""')}"`:t}
 /** Scores file for the sheet's "Import scores" menu. One row per code (every code on the list, even with no work yet);
  *  for each widget anyone has used: best gold stars, correct answers over all sessions, best shot seconds, best Hoop Shot
@@ -60,7 +69,7 @@ export function scoresCsv(codes:Record<string,StudentCode>,progress:ProgressTree
  const header=['Access code','Section',...used.flatMap(w=>{const of=Math.max(0,...Object.values(progress).flatMap(p=>Object.values(p?.[w.id]??{}).map(x=>x.of||0)))
   return [`${w.label}: gold stars (best session, of ${of||'?'})`,`${w.label}: correct answers (${w.test?'best test':'all sessions'})`,`${w.label}: shot seconds earned (best session)`,`${w.label}: Hoop Shot points (best session)`,`${w.label}: sessions`,`${w.label}: last worked`]})]
  const rows=Object.keys({...codes,...progress}).sort().map(code=>[code,codes[code]?.section??'',...used.flatMap(w=>{
-  const list=Object.values(progress[code]?.[w.id]??{});if(!list.length)return ['','','','','','']
+  const list=newestSessions(progress[code]?.[w.id]);if(!list.length)return ['','','','','','']
   return [Math.max(...list.map(x=>x.gold||0)),w.test?Math.max(...list.map(x=>x.correct||0)):list.reduce((n,x)=>n+(x.correct||0),0),Math.max(...list.map(x=>x.seconds||0)),Math.max(...list.map(x=>x.points||0)),list.length,list.map(x=>x.day).sort().at(-1)??'']})])
  return [header,...rows].map(r=>r.map(csvCell).join(',')).join('\n')+'\n'
 }
@@ -71,6 +80,8 @@ export type ActCodesBackend={
  saveCodes:(rows:CodeRow[])=>Promise<void>
  listCodes:()=>Promise<Record<string,StudentCode>>
  listProgress:()=>Promise<ProgressTree>
+ /** Tries, misses and hints by problem type (act-skills.ts). */
+ listSkills:()=>Promise<SkillTree>
  /** The code's section and teacher, null if it is not on the list. Throws when the server can't be reached. */
  checkCode:(code:string)=>Promise<StudentCode|null>
  now:()=>number
@@ -94,6 +105,7 @@ export function connectActCodes():Promise<ActCodesBackend>{
    saveCodes:rows=>{const at=now(),update:Record<string,StudentCode>={};for(const r of rows)update[`studentCodes/${r.code}`]={section:r.section,teacher:r.teacher,addedAt:at};return db.update(db.ref(database),update)},
    listCodes:async()=>(await db.get(db.ref(database,'studentCodes'))).val()??{},
    listProgress:async()=>(await db.get(db.ref(database,'progress'))).val()??{},
+   listSkills:async()=>(await db.get(db.ref(database,'skillStats'))).val()??{},
    checkCode:async code=>{const c=normalizeCode(code);if(!c)return null;return (await db.get(db.ref(database,`studentCodes/${c}`))).val()??null}}
  })()
  pending.catch(()=>{pending=null})

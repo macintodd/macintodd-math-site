@@ -7,6 +7,12 @@
 - Module 6 Mixed Review: `/apps/beta/act-pro-mixed`, scoreboard ids `pro6` (45 questions) and `pro6c` (25). Timed test with its own screen; new essential-skills questions in `src/lib/act-pro-essentials.ts`. Merging is publishing; wait for the teacher.
 - Validation: each module's test, typecheck, lint, related ACT/PreACT/directory/scorecard tests, Playwright at iPad landscape, portrait and in Spanish.
 
+## macintodd.net/act, ACT section on info.html, problem-type data (December 29, 2026, evening)
+
+- Teacher request: one short address for students and teachers. `/act` links to `/act/preact`, `/act/training`, `/act/pro` (same page as `/apps/beta/act-pro`) and Mixed Review. Cards: `src/lib/act-hub.ts`, `src/app/act/`. The labs' back links now go to these pages. `public/info.html` opens with an ACT section (Teacher Hub, student page, Training Day teacher pages).
+- New per-problem-type data for the teacher's Google Sheet: see "Problem-type data and Analyze data" in `docs/act-teacher-hub.md`. **The `skillStats` rules in `docs/apcalc-survey.rules.json` must be deployed when this is published.**
+- Same PR as Mixed Review (#49).
+
 ## 1st Semester Extra Practice without Google · December 28, 2026
 
 - Teacher: no Google authentication at all. Removed the Google/Firebase sign-in from `/apps/beta/s1-extra-practice`: big "Start practice" button, device-only saving (same local key as the old guest mode), completion record picture is the proof. "Teacher sign-in" uses the PreACT teacher code (`useTeacher`/`TeacherSignIn` from `act-review/TeacherTools.tsx`) to unlock all types + Reset. `/teacher` is an information page. `connectXp` removed from `s1-extra-practice-store.ts`; report helpers kept. Details in docs/s1-extra-practice.md.

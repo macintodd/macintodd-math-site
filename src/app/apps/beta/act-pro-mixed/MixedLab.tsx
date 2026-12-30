@@ -13,6 +13,7 @@ import type {ScratchStroke} from '../../graph-linear/ScratchPad'
 import CodeSignIn,{signInProblem,type CodeMode} from '../act-review/CodeSignIn'
 import {CameraButton,TeacherBar,TeacherSignIn,useTeacher} from '../act-review/TeacherTools'
 import {Scoreboard,usePreactBoard} from '../act-review/Scoreboard'
+import {useSkillStats} from '../act-review/useSkillStats'
 import {RoundExplain} from '../act-review/RoundExplain'
 import HoopShotPanel,{type HoopShotHandle} from '../act-review/HoopShotPanel'
 import {Basketball,GoldStar} from '../act-review/ActMarks'
@@ -56,6 +57,8 @@ export default function MixedLab(){
  const readOnly=useActBridge({state:s,read:readState,snapshot,apply:next=>{setTicking(0);setCourt('closed');setS(next)}})
  const me=over&&s.identity.code?{first:alias,last:'',name:alias,hour:s.identity.hour,code:s.identity.code,gold:stars,of:mixedCategories.length,correct:score.correct,seconds:shotSeconds,points:s.hoop?.points??0,made:s.hoop?.made??0}:null
  const board=usePreactBoard(s.form==='full'?'pro6':'pro6c',me,s.started,readOnly)
+ // Answered questions count toward their own module's problem type (blanks are left out). mixedCategories follow pro1 to pro6.
+ useSkillStats(s.form==='full'?'pro6':'pro6c',over?s.identity.code:undefined,items.flatMap((x,i)=>{const a=s.answers[i]??-1;return a<0?[]:[{id:`pro${x.cat+1}_${x.topic}`,tries:[{right:a===questions[i].answer}]}]}),s.started,readOnly)
  useEffect(()=>{let active=true;void Promise.resolve().then(()=>{if(new URLSearchParams(location.search).get('mathboardDisplay')==='1')return;const d=loadProgress<State>(slug);if(active&&d?.data?.started&&usable(d.data)){setSaved({...fresh(),...d.data});setS(old=>({...old,identity:d.data.identity}))}});return()=>{active=false}},[])
  useEffect(()=>{if(readOnly)return;if(s.started&&s.scene!=='welcome'&&!cleared.current&&!saveProgress(slug,s))queueMicrotask(()=>setNotice('This browser could not save progress. Keep this page open until you finish.'))},[s,readOnly])
  useEffect(()=>{const el=dialogRef.current;if(!el)return;if(dialog&&!el.open)el.showModal();if(!dialog&&el.open)el.close()},[dialog])
@@ -167,7 +170,7 @@ export default function MixedLab(){
     <div className="act-actions"><button type="button" className="act-btn act-btn-go" onClick={()=>setDialog('finish')}>{show('Finish test')}</button><button type="button" className="act-btn" onClick={()=>{setDialog(null);setConfirm('stop')}}>{show('Stop & resume later')}</button><button type="button" className="act-btn" onClick={()=>setDialog('info')}>{show('About this widget')}</button></div></>}
    <button type="button" className="act-btn" onClick={()=>setDialog(null)}>{show('Close')}</button>
   </dialog>
-  {s.scene==='welcome'&&<Link className="act-back" href="/apps/beta/act-pro">← {show('ACT Pro modules')}</Link>}
+  {s.scene==='welcome'&&<Link className="act-back" href="/act/pro">← {show('ACT Pro modules')}</Link>}
   {s.scene==='welcome'&&!readOnly&&!teacherMode.teacher&&<TeacherSignIn mode={teacherMode} show={show}/>}
  </main>
 }

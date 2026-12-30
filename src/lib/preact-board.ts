@@ -3,9 +3,10 @@
 // only, class hour, scores). Anonymous Firebase sign-in, the same way Speed Review and Card Clash connect: there is
 // no Google account sign-in. Rules: docs/apcalc-survey.rules.json → preactBoard (the teacher publishes them).
 // Browser tests can set window.__preactBoardMock.
+import type {SkillEntry} from './act-skills.ts'
 export type PreactBoardEntry={uid:string;name:string;hour:string;correct:number;seconds:number;points:number;made:number;day:string;updatedAt:number}
 export type ProgressEntry={uid:string;gold:number;of:number;correct:number;seconds:number;points:number;made:number;day:string;updatedAt:number}
-export type PreactBoardBackend={uid:string;save:(widget:string,id:string,entry:PreactBoardEntry)=>Promise<void>;saveProgress?:(code:string,widget:string,session:string,entry:ProgressEntry)=>Promise<void>;watch:(widget:string,listener:(entries:Record<string,PreactBoardEntry>)=>void)=>()=>void;now:()=>number}
+export type PreactBoardBackend={uid:string;save:(widget:string,id:string,entry:PreactBoardEntry)=>Promise<void>;saveProgress?:(code:string,widget:string,session:string,entry:ProgressEntry)=>Promise<void>;saveSkills?:(code:string,widget:string,session:string,entry:SkillEntry)=>Promise<void>;watch:(widget:string,listener:(entries:Record<string,PreactBoardEntry>)=>void)=>()=>void;now:()=>number}
 export type BoardRow={key:string;name:string;hour:string;value:number;detail:number;mine:boolean}
 
 /** "Maria Lopez" → "Maria L." (letters, digits, spaces, . ' - only; at most 24 characters). */
@@ -47,6 +48,8 @@ export function connectPreactBoard():Promise<PreactBoardBackend>{
    save:(widget:string,id:string,entry:PreactBoardEntry)=>db.set(db.ref(database,`preactBoard/${widget}/${id}`),entry),
    // Per-code scores for the teacher report (progress/<CODE>/<widget>/<session>): teacher-only reads, see act-codes.ts
    saveProgress:(code:string,widget:string,session:string,entry:ProgressEntry)=>db.set(db.ref(database,`progress/${code}/${widget}/${session}`),entry),
+   // Tries, misses and hints by problem type (skillStats/<CODE>/<widget>/<session>): teacher-only reads, see act-skills.ts
+   saveSkills:(code:string,widget:string,session:string,entry:SkillEntry)=>db.set(db.ref(database,`skillStats/${code}/${widget}/${session}`),entry),
    watch:(widget:string,listener:(entries:Record<string,PreactBoardEntry>)=>void)=>db.onValue(db.ref(database,`preactBoard/${widget}`),(s:{val:()=>Record<string,PreactBoardEntry>|null})=>listener(s.val()??{}),()=>listener({}))}
  })()
  pending.catch(()=>{pending=null})

@@ -1,6 +1,7 @@
 'use client'
 import {useEffect,useState} from 'react'
 import {actTeachers,codeSummary,connectActCodes,parseCodeList,scoresCsv,type ActCodesBackend,type CodeRow,type StudentCode,type TeacherId} from '@/lib/act-codes'
+import {skillsCsv} from '@/lib/act-skills'
 
 /* ACT Teacher Hub (teacher plan, Dec 29 2026). Each teacher signs in with their own teacher code (checked by the Firebase
    rules, not on the device), pastes the "Codes for app (no names)" list from their Google Sheet, and later downloads
@@ -9,7 +10,7 @@ const SESSION='act-teacher-hub'
 export default function Hub(){
  const [backend,setBackend]=useState<ActCodesBackend|null>(null),[status,setStatus]=useState<'connecting'|'ready'|'offline'>('connecting')
  const [teacher,setTeacher]=useState<TeacherId|null>(null),[pick,setPick]=useState<TeacherId>('todd'),[code,setCode]=useState(''),[error,setError]=useState('')
- const [paste,setPaste]=useState(''),[preview,setPreview]=useState<{rows:CodeRow[];bad:string[]}|null>(null),[codes,setCodes]=useState<Record<string,StudentCode>|null>(null),[note,setNote]=useState(''),[scoreNote,setScoreNote]=useState(''),[busy,setBusy]=useState(false)
+ const [paste,setPaste]=useState(''),[preview,setPreview]=useState<{rows:CodeRow[];bad:string[]}|null>(null),[codes,setCodes]=useState<Record<string,StudentCode>|null>(null),[note,setNote]=useState(''),[scoreNote,setScoreNote]=useState(''),[skillNote,setSkillNote]=useState(''),[busy,setBusy]=useState(false)
 
  useEffect(()=>{let live=true
   connectActCodes().then(async b=>{if(!live)return;setBackend(b);setStatus('ready')
@@ -29,12 +30,18 @@ export default function Hub(){
   catch{setNote('Could not save. Check your connection and that the Firebase rules are published, then try again.')}
   setBusy(false)}
 
+ function saveFile(name:string,csv:string){const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'})),a=document.createElement('a');a.href=url;a.download=`${name}-${new Date().toISOString().slice(0,10)}.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+ async function downloadSkills(){if(!backend||busy)return;setBusy(true);setSkillNote('')
+  try{const [list,tree]=await Promise.all([backend.listCodes(),backend.listSkills()]),n=Object.keys(tree).length
+   if(n){saveFile('act-skill-data',skillsCsv(list,tree));setSkillNote(`Downloaded skill data for ${n} student${n===1?'':'s'}. In your sheet choose Access codes › Analyze data and pick this file.`)}
+   else setSkillNote('No skill data yet. It starts when a student with an access code checks an answer.')
+  }catch{setSkillNote('Could not download. Check your connection and that the Firebase rules are published.')}
+  setBusy(false)}
+
  async function download(){if(!backend||busy)return;setBusy(true);setScoreNote('')
   try{
    const [list,progress]=await Promise.all([backend.listCodes(),backend.listProgress()])
-   const csv=scoresCsv(list,progress),day=new Date().toISOString().slice(0,10)
-   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'})),a=document.createElement('a')
-   a.href=url;a.download=`preact-scores-${day}.csv`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)
+   saveFile('preact-scores',scoresCsv(list,progress))
    setScoreNote(`Downloaded scores for ${Object.keys(list).length} codes. In your sheet choose Access codes › Import scores and pick this file.`)
   }catch{setScoreNote('Could not download. Check your connection and that the Firebase rules are published.')}
   setBusy(false)}
@@ -79,6 +86,12 @@ export default function Hub(){
    <p>Downloads a scores file (no names). In your Google Sheet choose <b>Access codes › Import scores</b> and pick the file: scores land next to each student’s name, with a header saying what each number is.</p>
    <button type="button" className="hub-btn hub-go" disabled={busy} onClick={()=>void download()}>{busy?'Working…':'Download scores'}</button>
    {scoreNote&&<p className="hub-ok" role="status">{scoreNote}</p>}
+  </section>
+  <section className="hub-card">
+   <h2>4. See who needs help with what</h2>
+   <p>Downloads tries, misses and hints for every problem type (no names). In your Google Sheet choose <b>Access codes › Analyze data</b> and pick the file.</p>
+   <button type="button" className="hub-btn hub-go" disabled={busy} onClick={()=>void downloadSkills()}>{busy?'Working…':'Download skill data'}</button>
+   {skillNote&&<p className="hub-ok" role="status">{skillNote}</p>}
   </section>
  </main>
 }
