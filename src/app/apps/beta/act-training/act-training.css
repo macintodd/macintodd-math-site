@@ -403,3 +403,38 @@
 .acttest-welcome:has(.acttest-roll) .skill-welcome-skills li{font-size:clamp(1.15rem,1.9vw,1.35rem)}
 .acttest-welcome:has(.acttest-roll) .skill-welcome-skills h2{margin-bottom:2px}
 .acttest-roll{z-index:2}
+/* Day 1, Dec 30 round 2: clock beside the tank, minutes dropped into x, Desmos wrap-up, practice splash */
+.acttank-cap{font-size:13px;font-weight:700;fill:#ffe9b0}.acttank-cap-p{margin:0;font:700 16px/1.2 var(--site-font);color:#ffe9b0;text-align:center}
+.acttank-time{font-size:30px;font-weight:800;fill:#fff}.acttank-time-s{font-size:20px}
+.actp-plug{margin:10px 0;padding:14px 18px;border:4px solid #7b3fb3;border-radius:16px;background:#fbf7ff;display:grid;gap:8px;justify-items:start}
+.actp-plug>p{margin:0;font-size:20px;font-weight:700;color:#5b2a8c}.actp-plug .actp-eq{font-size:clamp(32px,4.4vw,48px)}
+.actp-drop{color:#fff;background:#7b3fb3;border-radius:10px;padding:0 8px;animation:actp-drop .8s cubic-bezier(.3,1.6,.5,1)}
+@keyframes actp-drop{from{transform:translateY(-70px) scale(2);opacity:0}}
+.actp-plug-2,.actp-plug-3{visibility:hidden}.actp-plug-in{visibility:visible;animation:actp-in .5s ease-out both}.actp-plug-3.actp-plug-in{animation-delay:.6s}
+.actp-plug-3 strong{color:#13294b;background:#ffe27a;border-radius:10px;padding:0 10px}
+.actp-tally{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;font-size:19px;color:#13294b}.actp-tally span{padding:5px 12px;border-radius:999px;background:#eef3f8;border:2px solid #c9d6e3}.actp-tally .actp-tally-now{border-color:#7b3fb3;background:#f1e7fb}
+.actp-loud{font-weight:900;font-size:1.25em;letter-spacing:.03em;color:#b3261e}
+.actp-eq .actp-minus{color:#b3261e;font-size:1.3em;line-height:.8;border-radius:8px;padding:0 4px}
+.actw-calc{border:2px solid #b9c0c7;border-radius:12px;overflow:hidden;background:#fff;font-family:var(--site-font)}
+.actw-bar{display:flex;justify-content:space-between;align-items:center;padding:6px 14px;background:#2f2f2f;color:#fff;font-size:18px}.actw-wrench{font-size:22px;padding:2px 8px;border-radius:8px}.actw-wrench-on{background:#f2b632;animation:actp-flash .7s ease-in-out infinite alternate}
+.actw-rows{list-style:none;margin:0;padding:0}.actw-rows li{display:grid;grid-template-columns:28px 22px 1fr auto;align-items:center;gap:8px;min-height:46px;padding:2px 12px 2px 0;border-bottom:1px solid #d9dde1;font-size:24px}
+.actw-n{align-self:stretch;display:grid;place-items:center;background:#eef0f2;font-size:13px;color:#667}.actw-dot{width:20px;height:20px;border-radius:50%}.actw-tex{font-family:'Times New Roman',serif;font-size:27px;color:#111}
+.actw-val{padding:2px 12px;border:2px solid #2d70b3;border-radius:8px;background:#eaf3fc;color:#13294b;font-size:26px;animation:actp-in .5s ease-out}.actw-rows .actw-empty{min-height:30px}
+.actw-cursor{display:inline-block;width:2px;height:1em;background:#2d70b3;vertical-align:-.1em}
+.actw-set{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;padding:8px 14px;background:#fff8dc;border-bottom:2px solid #f2b632;font-size:18px;color:#13294b}
+.actw-calc svg{display:block;width:100%;max-height:46vh}.actw-tick{font-size:15px;fill:#444;font-weight:600}.actw-pt{font-size:19px;font-weight:800;fill:#111}
+.actw-draw{stroke-dasharray:1;animation:actw-draw 1.2s ease-out}@keyframes actw-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.actw-q{margin:10px 0 4px;padding:10px 14px;border-left:6px solid #1f5fc4;background:#e3ecfa;border-radius:8px;font-size:21px;line-height:1.3;color:#13294b}
+.actw-answer{margin:12px 0;padding:10px 18px;width:fit-content;border-radius:14px;background:#13294b;color:#ffe27a;font-size:34px;font-weight:800;line-height:1.1;animation:actp-in .5s ease-out}
+.actw-splash{max-width:980px;margin:14px auto;padding:26px 30px;border-radius:22px;border:4px solid #f2b632;background:radial-gradient(circle at 50% 0,#1f437d,#0f2140 75%);color:#fff;text-align:center;font-family:var(--site-font)}
+.actw-splash h2{margin:0 0 10px;color:#fff;font-size:clamp(28px,4.2vw,44px);line-height:1.12}
+.actw-types{margin:0 0 10px;font-size:22px;color:#ffe9b0;font-weight:700}
+.actw-splash ol{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;text-align:left}
+.actw-splash ol li{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:12px;background:#ffffff1c;font-size:19px;font-weight:700;animation:actp-in .45s ease-out both}.actw-splash ol b{display:grid;place-items:center;flex:0 0 32px;height:32px;border-radius:50%;background:#f2b632;color:#13294b}
+.actw-goal{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;margin:0 0 6px;padding:12px;border-radius:14px;background:#fff;color:#13294b;font-size:clamp(21px,2.8vw,28px);font-weight:800}.actw-goal .act-blue{width:32px;height:32px}.actw-goal .act-gold{width:54px;height:52px}
+.actw-mission{margin:10px 0;font-size:24px;font-weight:800;color:#ffe27a}
+.actw-splash ul{margin:0 auto 12px;padding-left:22px;list-style:disc;width:fit-content;text-align:left;font-size:18px;line-height:1.5}.actw-splash .act-actions{justify-content:center}
+.actw-word{margin-top:8px;min-height:44px;background:none;border:0;color:#c9d6e6;font:600 15px/1.2 var(--site-font);text-decoration:underline;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.actp-drop,.actp-plug-in,.actw-val,.actw-draw,.actw-answer,.actw-splash ol li,.actw-wrench-on{animation:none}}
+.actl-right .actp-plug{margin:4px 10px 8px;padding:10px 14px;gap:5px}.actl-right .actp-plug .actp-eq{font-size:clamp(28px,3.4vw,40px)}.actl-right .actp-tally{margin:0 10px 10px}
+@media(prefers-reduced-motion:no-preference){.actp-plug-3.actp-plug-in strong{animation:actp-lit .7s ease-in-out 1s 4 alternate}}

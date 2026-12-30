@@ -25,7 +25,8 @@ export function StepLines({lines,next,all=false,onLine,onDone}:{lines:string[];n
  useEffect(()=>{if(full)return;if(reduced()){queueMicrotask(()=>setN(size));return}const id=window.setInterval(()=>setN(v=>Math.min(size,v+1)),at===0?55:26);return()=>window.clearInterval(id)},[at,full,size])
  useEffect(()=>{if(!full||told.current===at)return;told.current=at;onLine?.(at);if(last)onDone?.()},[full,at,last,onLine,onDone])
  return <><ul className="actp-bullets" onClick={()=>setN(size)}>{lines.slice(0,at+1).map((l,i)=><li key={i} className={i===at?undefined:'actp-old'}><span className="actp-sr">{plain(l)}</span><span aria-hidden="true"><Bold text={l} n={i<at?Infinity:n}/>{i===at&&!full&&<span className="actl-caret"/>}</span></li>)}</ul>
-  {!last&&<Cue on={full}><button type="button" className="act-btn act-btn-go actp-step" disabled={!full} onClick={()=>{setAt(at+1);setN(0)}}>{next}</button></Cue>}</>
+  {/* gone while a line types: a faded button under the new words looked like a ghost */}
+  {!last&&full&&<Cue on><button type="button" className="act-btn act-btn-go actp-step" onClick={()=>{setAt(at+1);setN(0)}}>{next}</button></Cue>}</>
 }
 /** Bullets typed one after another. Tapping them shows everything at once. */
 export function TypedList({lines,onDone}:{lines:string[];onDone?:()=>void}){

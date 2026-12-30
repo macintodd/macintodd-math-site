@@ -7,13 +7,13 @@ export type TankSpot='gallons'|'minutes'|'rate'|null
 const top=60,bottom=350,tankL=70,tankR=250,gx0=360,gx1=730
 const fmt=(v:number)=>Number.isInteger(v)?String(v):v.toFixed(1)
 
-export default function TankScene({volume,capacity,inRate=0,outRate=0,minutes,graph,levels=[],spot=null,note,word,valveRate,pointer=null,onValve,valveLabel,origin,yAxis,pulse=false,blinkUnits=false,pointerLabel}:{
- /** The punch pulses to draw the eye. */pulse?:boolean;/** The word gallons at the top of the scale (or the IN label, for the rate) blinks. */blinkUnits?:boolean;/** Word above the flashing arrow. */pointerLabel?:string;
+export default function TankScene({volume,capacity,inRate=0,outRate=0,minutes,graph,levels=[],spot=null,note,word,valveRate,pointer=null,onValve,valveLabel,origin,yAxis,clock,pulse=false,blinkUnits=false,pointerLabel}:{
+ /** Caption over the time the valve has been open. The clock sits left of the tank, or over the graph. */clock?:string;/** The punch pulses to draw the eye. */pulse?:boolean;/** The word gallons at the top of the scale (or the IN label, for the rate) blinks. */blinkUnits?:boolean;/** Word above the flashing arrow. */pointerLabel?:string;
  /** Shown on the IN valve while it is closed, so the rate can be read before it opens. */valveRate?:number;/** A flashing arrow at the starting amount on the scale, or at the IN valve. */pointer?:'start'|'rate'|null;/** Makes the IN valve a button. */onValve?:()=>void;valveLabel?:string;/** Points at (0, 0) on the graph with this caption. */origin?:string;yAxis?:string;volume:number;capacity:number;inRate?:number;outRate?:number;minutes?:number;graph?:{xMax:number;lines:TankLine[]};levels?:number[];spot?:TankSpot;note?:string;word:(en:string)=>string}){
  const y=(v:number)=>bottom-(bottom-top)*Math.max(0,Math.min(capacity,v))/capacity,level=y(volume),ticks=[0,.2,.4,.6,.8,1].map(f=>f*capacity)
  const x=(t:number)=>graph?gx0+(gx1-gx0)*t/graph.xMax:0,width=graph?760:380,inOpen=inRate>0,shownRate=inRate||valveRate||0,outOpen=outRate>0,mid=note?bottom-50:(top+bottom)/2
  const label=`${word('Gallons in tank')}: ${fmt(volume)}. ${inOpen?`${word('IN')} ${word('open')} ${inRate} ${word('gal/min')}.`:''} ${outOpen?`${word('OUT')} ${word('open')} ${outRate} ${word('gal/min')}.`:''}`
- return <svg className="acttank" viewBox={`0 0 ${width} 430`} role="img" aria-label={label}>
+ return <svg className="acttank" viewBox={clock&&!graph?`-124 0 ${width+116} 430`:`0 0 ${width} 430`} role="img" aria-label={label}>
   <defs><linearGradient id="acttank-punch" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ff6b5f"/><stop offset="1" stopColor="#c8203a"/></linearGradient><clipPath id="acttank-clip"><rect x={tankL} y={top} width={tankR-tankL} height={bottom-top} rx="14"/></clipPath></defs>
   {/* IN pipe and valve */}
   <path d={`M 8 30 H 120 V ${top+2}`} fill="none" stroke="#8ea3b5" strokeWidth="18" strokeLinejoin="round"/><path d={`M 8 30 H 120 V ${top+2}`} fill="none" stroke="#e4ecf2" strokeWidth="10" strokeLinejoin="round"/>
@@ -34,7 +34,7 @@ export default function TankScene({volume,capacity,inRate=0,outRate=0,minutes,gr
    <text x={tankR+4} y={top-14} className={`acttank-axis ${blinkUnits&&pointer==='start'?'acttank-blink':''}`}>{word('gallons')}</text></g>
   <rect x={tankL+28} y={mid-34} width={tankR-tankL-56} height="64" rx="12" fill="#ffffffee"/>
   <text x={(tankL+tankR)/2} y={mid+2} textAnchor="middle" className="acttank-big">{fmt(volume)}</text><text x={(tankL+tankR)/2} y={mid+22} textAnchor="middle" className="acttank-small">{word('gallons')}</text>
-  {minutes!==undefined&&<g className={spot==='minutes'?'acttank-spot':''}><rect x={tankL} y={402} width="170" height="26" rx="8" fill="#13294b"/><text x={tankL+85} y={420} textAnchor="middle" className="acttank-clock">⏱ {minutes.toFixed(1)} {word('min')}</text></g>}
+  {minutes!==undefined&&(clock?<g transform={graph?`translate(${gx1-230} -2)`:`translate(-120 150)`}><rect width={graph?158:172} height={graph?46:104} rx="12" fill="#13294b"/>{graph?<><text x="79" y="16" textAnchor="middle" className="acttank-cap">{clock}</text><text x="79" y="39" textAnchor="middle" className="acttank-time acttank-time-s">{minutes.toFixed(1)} {word('min')}</text></>:<><foreignObject x="6" y="8" width="160" height="42"><p className="acttank-cap-p">{clock}</p></foreignObject><text x="86" y="86" textAnchor="middle" className="acttank-time">{minutes.toFixed(1)} {word('min')}</text></>}</g>:<g className={spot==='minutes'?'acttank-spot':''}><rect x={tankL} y={402} width="170" height="26" rx="8" fill="#13294b"/><text x={tankL+85} y={420} textAnchor="middle" className="acttank-clock">⏱ {minutes.toFixed(1)} {word('min')}</text></g>)}
   {spot==='rate'&&<rect x="2" y="0" width="230" height="44" rx="8" className="acttank-ring"/>}
   {spot==='gallons'&&<rect x={tankR-4} y={top-34} width="72" height={bottom-top+52} rx="10" className="acttank-ring"/>}
   {spot==='minutes'&&<rect x={tankL-4} y="398" width="178" height="34" rx="10" className="acttank-ring"/>}
