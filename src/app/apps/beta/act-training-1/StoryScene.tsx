@@ -1,5 +1,6 @@
 'use client'
 import {amountAt,storyAmount,type Story} from '@/lib/act-training-day1-opening'
+import Punch,{Glass,PipeFlow,Pour} from '../act-training/Punch'
 /** Right side of "Linear problems are everywhere": a picture that changes with x, and the graph of the same problem.
  *  The full line is dotted; the solid part and the big point follow the slider. The orange dot is the starting amount. */
 const top=54,bottom=330,gx0=350,gx1=730,H=400
@@ -21,10 +22,10 @@ export default function StoryScene({s,x,word}:{s:Story;x:number;word:(t:string)=
 function Picture({s,x,a,word}:{s:Story;x:number;a:number;word:(t:string)=>string}){
  const big=<><text x="140" y="374" textAnchor="middle" className="actp-amount">{storyAmount(s,x)}</text>{!s.money&&<text x="140" y="394" textAnchor="middle" className="actp-axis">{word('gallons')}</text>}</>
  if(s.key==='fill'||s.key==='drain'){const lvl=320-250*a/100,on=x>0&&!(s.key==='drain'&&a<=0)
-  return <g><defs><linearGradient id="actp-punch" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ff6b5f"/><stop offset="1" stopColor="#c8203a"/></linearGradient><clipPath id="actp-tank"><rect x="60" y="70" width="160" height="250" rx="14"/></clipPath></defs>
-   {s.key==='fill'&&<><path d="M 10 40 H 110 V 72" fill="none" stroke="#8ea3b5" strokeWidth="16" strokeLinejoin="round"/><circle cx="56" cy="40" r="13" fill={on?'#1f9d55':'#c0392b'} stroke="#fff" strokeWidth="3"/></>}
-   {s.key==='drain'&&<><path d="M 214 306 H 262 V 330" fill="none" stroke="#8ea3b5" strokeWidth="16" strokeLinejoin="round"/><circle cx="240" cy="306" r="13" fill={on?'#1f9d55':'#c0392b'} stroke="#fff" strokeWidth="3"/>{on&&<path className="acttank-stream" d="M 262 334 V 372" stroke="#ff5a4e" strokeWidth="9"/>}</>}
-   <rect x="60" y="70" width="160" height="250" rx="14" fill="#f3f7fb" stroke="#33506b" strokeWidth="4"/><g clipPath="url(#actp-tank)"><rect x="60" y={lvl} width="160" height={320-lvl} fill="url(#actp-punch)" className="actp-move"/>{s.key==='fill'&&on&&<path className="acttank-stream" d={`M 110 70 V ${Math.max(80,lvl)}`} stroke="#ff5a4e" strokeWidth="9"/>}</g>{big}</g>}
+  return <g><defs><clipPath id="actp-tank"><rect x="60" y="70" width="160" height="250" rx="14"/></clipPath></defs>
+   {s.key==='fill'&&<><path d="M 10 40 H 110 V 72" fill="none" stroke="#8ea3b5" strokeWidth="16" strokeLinejoin="round"/><path d="M 10 40 H 110 V 72" fill="none" stroke="#e4ecf2" strokeWidth="9" strokeLinejoin="round"/><PipeFlow d="M 10 40 H 110 V 72" on={on} width={9}/><circle cx="56" cy="40" r="13" fill={on?'#1f9d55':'#c0392b'} stroke="#fff" strokeWidth="3"/></>}
+   {s.key==='drain'&&<><path d="M 214 306 H 262 V 330" fill="none" stroke="#8ea3b5" strokeWidth="16" strokeLinejoin="round"/><path d="M 214 306 H 262 V 330" fill="none" stroke="#e4ecf2" strokeWidth="9" strokeLinejoin="round"/><PipeFlow d="M 214 306 H 262 V 330" on={on} width={9}/><circle cx="240" cy="306" r="13" fill={on?'#1f9d55':'#c0392b'} stroke="#fff" strokeWidth="3"/><Pour x={262} y={330} y1={396} rate={on?10:0}/></>}
+   <rect x="60" y="70" width="160" height="250" rx="14" fill="#f3f7fb" stroke="#33506b" strokeWidth="4"/><g clipPath="url(#actp-tank)"><Punch key={s.key} x0={60} x1={220} bottom={320} level={lvl} flow={s.key==='fill'?{x:110,y:70,rate:on?10:0}:undefined}/><Glass x0={60} x1={220} top={70} bottom={320}/></g><rect x="60" y="70" width="160" height="250" rx="14" fill="none" stroke="#33506b" strokeWidth="4"/>{big}</g>}
  if(s.key==='save'){const bills=Math.round(a/10)
   return <g><rect x="96" y="58" width="88" height="22" rx="8" fill="#8f3d0e"/><path d="M 84 88 Q 60 100 60 130 V 300 Q 60 326 88 326 H 192 Q 220 326 220 300 V 130 Q 220 100 196 88 Z" fill="#eef5fb" stroke="#33506b" strokeWidth="4"/>
    {Array.from({length:bills},(_,i)=><g key={i} transform={`translate(${i%2?142:74} ${306-Math.floor(i/2)*16})`}><rect width="64" height="14" rx="2" fill="#7cc79a" stroke="#14663a" strokeWidth="1.5"/><circle cx="32" cy="7" r="4" fill="#e9f7ee"/></g>)}{big}</g>}

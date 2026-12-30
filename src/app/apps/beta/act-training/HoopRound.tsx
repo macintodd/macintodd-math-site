@@ -27,3 +27,10 @@ export default function HoopRound({seconds,title,help,onDone,onLeft,show}:{/** T
   </div>
  </section>
 }
+/** One minute, never refilled: left = the seconds this student still has (saved with the lesson). A round that is under way
+ *  stays on screen until Next; opened again with no time left it only says so. */
+export function HoopOnce({left,onLeft,onDone,used,next,title,help,show}:{left:number;onLeft:(seconds:number)=>void;onDone:()=>void;used:string;next:string;title:string;help:string;show:(s:string)=>string}){
+ const [seconds]=useState(left)
+ if(seconds>0)return <HoopRound seconds={seconds} title={title} help={help} show={show} onLeft={onLeft} onDone={onDone}/>
+ return <section className="act-paper actl-card"><h2>{show(used)}</h2><button type="button" className="act-btn act-btn-go act-btn-big" onClick={onDone}>{show(next)}</button></section>
+}
