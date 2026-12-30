@@ -1,6 +1,6 @@
 'use client'
 import {type ComponentType,type ReactNode,useEffect,useRef,useState} from 'react'
-import {checkGoWord} from '@/lib/a2-go-word'
+import {checkDayWord} from '@/lib/act-day-word'
 import {pbCopy as C,skillPassPercent,type Drill,type Seg} from '@/lib/act-playbook'
 import {BlueStar,GoldStar} from '../act-review/ActMarks'
 import HoopRound from './HoopRound'
@@ -123,7 +123,7 @@ export function makePlaybook(cfg:PlaybookConfig){
 
   if(slide.kind==='skill'){const k=l.skill
    if(!l.code)return wrap(<><section className="act-paper actl-card actl-code"><h2>{show(C.skill)}</h2><p>{show(C.skillRule)}</p><p>{show(C.codeHelp)}</p>
-    <form onSubmit={e=>{e.preventDefault();if(checkGoWord(code,hour,cfg.codeWidget)){setCodeBad(false);set({code:true,skill:{...k,sets:Math.max(1,k.sets)}})}else setCodeBad(true)}}><label>{show(C.codeLabel)}<input value={code} onChange={e=>setCode(e.target.value)} autoCapitalize="characters" autoComplete="off" spellCheck={false} data-no-translate/></label><button type="submit" className="act-btn act-btn-go">{show(C.codeGo)}</button></form>
+    <form onSubmit={e=>{e.preventDefault();if(checkDayWord(code,hour,cfg.codeWidget)){setCodeBad(false);set({code:true,skill:{...k,sets:Math.max(1,k.sets)}})}else setCodeBad(true)}}><label>{show(C.codeLabel)}<input value={code} onChange={e=>setCode(e.target.value)} autoCapitalize="characters" autoComplete="off" spellCheck={false} data-no-translate/></label><button type="submit" className="act-btn act-btn-go">{show(C.codeGo)}</button></form>
     {codeBad&&<p className="act-notice" role="alert">{show(C.codeBad)}</p>}</section><div className="act-actions actl-nav"><button type="button" className="act-btn" onClick={()=>go(l.slide-1)}>{show(C.back)}</button></div></>)
    const qs=cfg.skillSet(k.seed)
    if(k.i>=qs.length){const pct=k.right*10,pass=pct>=skillPassPercent
