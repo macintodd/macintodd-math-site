@@ -6,18 +6,34 @@ import {opening as O,type Check} from '@/lib/act-training-day1-opening'
 export type Say=(s:string)=>string
 export const reduced=()=>typeof window!=='undefined'&&!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-/** "the **slope** is" with bold words; n = letters shown so far. */
+type Run={s:string;kind:'text'|'bold'|'hi'|'math'}
+/** Split a line at its marks: **bold**, ==number with units==, [[math]]. */
+const runsOf=(text:string):Run[]=>(text.match(/\*\*.+?\*\*|==.+?==|\[\[.+?\]\]|(?:(?!\*\*|==|\[\[)[\s\S])+/g)??[]).map(p=>p.startsWith('**')?{s:p.slice(2,-2),kind:'bold'}:p.startsWith('==')?{s:p.slice(2,-2),kind:'hi'}:p.startsWith('[[')?{s:p.slice(2,-2),kind:'math'}:{s:p,kind:'text'})
+/** The line as plain words, for its length and for screen readers. */
+export const plain=(text:string)=>runsOf(text).map(r=>r.s).join('')
+const letterColor:Record<string,string>={y:'find',b:'start',m:'rate',x:'x'}
+/** A marked-up line; n = letters shown so far. */
 export function Bold({text,n=Infinity}:{text:string;n?:number}){
- const parts=text.split('**'),from=parts.map((_,i)=>parts.slice(0,i).join('').length)
- return <>{parts.map((s,i)=>{const cut=s.slice(0,Math.max(0,n-from[i]));return cut?(i%2?<b key={i}>{cut}</b>:<span key={i}>{cut}</span>):null})}</>
+ const runs=runsOf(text),from=runs.map((_,i)=>runs.slice(0,i).reduce((a,r)=>a+r.s.length,0))
+ return <>{runs.map((r,i)=>{const cut=r.s.slice(0,Math.max(0,n-from[i]));if(!cut)return null
+  return r.kind==='bold'?<b key={i}>{cut}</b>:r.kind==='hi'?<mark key={i} className="actp-hi">{cut}</mark>:r.kind==='math'?<span key={i} className="actp-math">{[...cut].map((c,k)=>letterColor[c]?<span key={k} className={`actl-f-${letterColor[c]}`}>{c}</span>:c)}</span>:<span key={i}>{cut}</span>})}</>
+}
+/** Bullets that wait for the student: one line types, then Next types the following one. The first line is slower.
+ *  onLine fires as each line finishes; all = show everything (a view the student has already finished). */
+export function StepLines({lines,next,all=false,onLine,onDone}:{lines:string[];next:string;all?:boolean;onLine?:(i:number)=>void;onDone?:()=>void}){
+ const [at,setAt]=useState(all?lines.length-1:0),[n,setN]=useState(all?Infinity:0),size=plain(lines[at]).length,full=n>=size,last=at===lines.length-1,told=useRef(-1)
+ useEffect(()=>{if(full)return;if(reduced()){queueMicrotask(()=>setN(size));return}const id=window.setInterval(()=>setN(v=>Math.min(size,v+1)),at===0?55:26);return()=>window.clearInterval(id)},[at,full,size])
+ useEffect(()=>{if(!full||told.current===at)return;told.current=at;onLine?.(at);if(last)onDone?.()},[full,at,last,onLine,onDone])
+ return <><ul className="actp-bullets" onClick={()=>setN(size)}>{lines.slice(0,at+1).map((l,i)=><li key={i} className={i===at?undefined:'actp-old'}><span className="actp-sr">{plain(l)}</span><span aria-hidden="true"><Bold text={l} n={i<at?Infinity:n}/>{i===at&&!full&&<span className="actl-caret"/>}</span></li>)}</ul>
+  {!last&&<Cue on={full}><button type="button" className="act-btn act-btn-go actp-step" disabled={!full} onClick={()=>{setAt(at+1);setN(0)}}>{next}</button></Cue>}</>
 }
 /** Bullets typed one after another. Tapping them shows everything at once. */
 export function TypedList({lines,onDone}:{lines:string[];onDone?:()=>void}){
- const size=lines.map(l=>l.replace(/\*\*/g,'').length),total=size.reduce((a,c)=>a+c,0),[n,setN]=useState(0),done=n>=total,told=useRef(false)
+ const size=lines.map(l=>plain(l).length),total=size.reduce((a,c)=>a+c,0),[n,setN]=useState(0),done=n>=total,told=useRef(false)
  useEffect(()=>{if(done)return;if(reduced()){queueMicrotask(()=>setN(total));return}const id=window.setInterval(()=>setN(v=>Math.min(total,v+1)),24);return()=>window.clearInterval(id)},[total,done])
  useEffect(()=>{if(done&&!told.current){told.current=true;onDone?.()}},[done,onDone])
  return <ul className="actp-bullets" onClick={()=>setN(total)}>{lines.map((l,i)=>{const shown=n-size.slice(0,i).reduce((a,c)=>a+c,0);if(shown<=0&&!(i===0))return null
-  return <li key={i}><span className="actp-sr">{l.replace(/\*\*/g,'')}</span><span aria-hidden="true"><Bold text={l} n={shown}/>{shown<size[i]&&<span className="actl-caret"/>}</span></li>})}</ul>
+  return <li key={i}><span className="actp-sr">{plain(l)}</span><span aria-hidden="true"><Bold text={l} n={shown}/>{shown<size[i]&&<span className="actl-caret"/>}</span></li>})}</ul>
 }
 /** A number that glides from one value to another in ms milliseconds (jumps when motion is reduced). */
 export function useGlide(first:number){

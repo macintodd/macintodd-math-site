@@ -16,17 +16,20 @@ await p.goto(base+'/apps/beta/act-training-1');await btn('English').click().catc
 assert.equal(await p.locator('.act-header h1').count(),0,'no title on the student page')
 const signIn=async()=>{const i=p.locator('.code-signin input');await i.nth(0).fill('Test');await i.nth(1).fill('Student');await btn('No access code? Practice without saving scores').click()}
 await signIn()
-await btn('Start the Playbook').click()
+assert.equal(await p.locator('.skill-welcome-skills li').count(),6);assert.ok(await p.locator('.acttest-roll').count());await p.screenshot({path:shots+'/actl-0-start.png'});await btn('Start the Playbook').click()
 assert.equal((await p.locator('.actl-top-name').innerText()).trim(),'Test Student')
-const quick=async(q,shot)=>{const c=p.locator('.actp-check .actl-choice');await c.nth((q.answer+1)%4).click();await btn('Check').click();assert.ok(await p.locator('.actp-hint').count(),'a miss gives a hint');assert.ok(await btn('Next').isDisabled());await c.nth(q.answer).click();await btn('Check').click();assert.ok(await p.locator('.actp-yes').count());await p.screenshot({path:shots+shot});await btn('Next').click()}
+const quick=async(q,shot)=>{const c=p.locator('.actp-check .actl-choice');await c.nth((q.answer+1)%4).click();await btn('Check').click();assert.ok(await p.locator('.actp-hint').count(),'a miss gives a hint');for(const nx of await btn('Next').all())assert.ok(await nx.isDisabled());await c.nth(q.answer).click();await btn('Check').click();assert.ok(await p.locator('.actp-yes').count());await p.screenshot({path:shots+shot});await btn('Next').click()}
 const typed=async()=>{await p.locator('.actp-bullets').click();await p.waitForTimeout(150)}
 if(part==='1'){
-// Slide 1: meet y = 40 + 10x
-await p.screenshot({path:shots+'/actl-1a-meet.png'});await btn('Show me one').click();assert.ok(await btn('Why 10?').isDisabled(),'one idea at a time')
-await btn('Why 40?').click();await p.waitForTimeout(1500);await p.screenshot({path:shots+'/actl-1b-typing.png'});await typed();await p.screenshot({path:shots+'/actl-1b-why40.png'})
-await btn('Why 10?').click();await typed();await p.screenshot({path:shots+'/actl-1c-why10.png'});await p.locator('.actp-valve').click();await p.waitForTimeout(2300);assert.ok(await p.getByText('1 minute went by',{exact:false}).count())
-await btn('What is A?').click();await typed();for(const m of ['1 minute','2 minutes','3 minutes']){await btn(m).click();await p.waitForTimeout(3100)}
-assert.ok(await p.getByText('A = 40 + 10(3) = 70 gallons').count());await p.screenshot({path:shots+'/actl-1d-whatA.png'});await quick(checks.meet,'/actl-1e-check.png')
+// Slide 1: the two forms, the word problem, then why 40 / why 10 / what is y, one line at a time
+const lines=async n=>{for(let i=0;i<n;i++){await typed();if(i<n-1)await btn('Next').click()}assert.equal(await p.locator('.actp-bullets li').count(),n)}
+await p.screenshot({path:shots+'/actl-1a-meet.png'});await btn('See example').click();assert.equal(await btn('Why 40?').count(),0,'problem first');await p.waitForTimeout(2300);await p.screenshot({path:shots+'/actl-1b-problem.png'})
+await btn('← Back').click();assert.ok(await btn('See example').count(),'back to the previous view');await btn('See example').click();await p.waitForTimeout(5000);assert.ok(await btn('Why 10?').isDisabled(),'one idea at a time')
+await btn('Why 40?').click();await p.waitForTimeout(1200);assert.ok(await btn('Next').isDisabled(),'Next waits for the line');assert.equal(await p.locator('.acttank-point').count(),0,'arrow comes after the line');await typed();await p.waitForTimeout(400);assert.ok(await p.locator('.acttank-pulse').count());await p.waitForTimeout(1600);assert.ok(await p.locator('.acttank-point').count());assert.ok(await p.locator('.acttank-blink').count());await p.screenshot({path:shots+'/actl-1c-line1.png'})
+await btn('Next').click();for(let i=2;i<=4;i++){await typed();if(i<4)await btn('Next').click()}await p.screenshot({path:shots+'/actl-1c-why40.png'})
+await btn('Why 10?').click();await lines(4);await p.waitForTimeout(400);await p.screenshot({path:shots+'/actl-1d-why10.png'});await p.locator('.actp-valve').click();await p.waitForTimeout(2300);assert.ok(await p.getByText('1 minute went by',{exact:false}).count())
+await btn('What is y?').click();await lines(3);for(const m of ['1 minute','2 minutes','3 minutes']){await btn(m).click();await p.waitForTimeout(Number(m[0])*900+300)}
+assert.ok(await p.getByText('y = 40 + 10(3) = 70 gallons').count());await p.screenshot({path:shots+'/actl-1e-whatY.png'});await quick(checks.meet,'/actl-1f-check.png')
 // Slide 2: starting amounts
 for(const n of ['Start with 100 gallons','Start with 30 gallons','Start empty']){await btn(n).click();await p.waitForTimeout(900);if(n.includes('30'))await p.screenshot({path:shots+'/actl-2-start.png'})}
 await quick(checks.start,'/actl-2-check.png')
@@ -34,7 +37,7 @@ await quick(checks.start,'/actl-2-check.png')
 for(const r of [10,20,50]){await btn(`Fill at ${r} gal/min`).click();await typed();if(r===10)await p.screenshot({path:shots+'/actl-3-origin.png'});await (r===10?p.locator('.acttank-valve').click():p.locator('.actp-valve').click());await p.waitForTimeout(r===50?2500:4900);if(r===50){await p.screenshot({path:shots+'/actl-3-filling.png'});await p.waitForTimeout(2500)}}
 assert.deepEqual((await lesson()).rates,[10,20,50]);await p.screenshot({path:shots+'/actl-3-rate.png'});await quick(checks.rate,'/actl-3-check.png')
 // Slide 4: everyday problems, find A / b / m, then use the slider
-for(const [i,st] of stories.entries()){await p.locator('.actp-tabs button').nth(i).click();for(const n of ['What is A?','Starting amount (b)','Slope (m)'])await btn(n).click()
+for(const [i,st] of stories.entries()){await p.locator('.actp-tabs button').nth(i).click();for(const n of ['What is y?','Starting amount (b)','Slope (m)'])await btn(n).click()
  assert.equal(await p.locator('.actl-mark').count(),3);await btn('Check').click();assert.ok(await p.locator('.actp-hint').count());await p.locator('.actp-slide input').fill(String(st.target));if(i===0)await btn('More').click(),await btn('Less').click()
  await btn('Check').click();assert.ok(await p.locator('.actp-yes').count(),st.key);await p.screenshot({path:`${shots}/actl-4-${st.key}.png`})}
 await btn('Next').click()
