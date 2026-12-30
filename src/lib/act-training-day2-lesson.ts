@@ -41,7 +41,17 @@ export const unknownLines=[
  b('You **do not know how many** of each kind of thing','**No sabes cuántas** hay de cada tipo'),
  b('[[x]] = how many of kind A (how many ==2-point baskets==)','[[x]] = cuántas del tipo A (cuántas ==canastas de 2 puntos==)'),
  b('[[y]] = how many of kind B (how many ==3-point baskets==)','[[y]] = cuántas del tipo B (cuántas ==canastas de 3 puntos==)')]
+/** Typed bullets on the two clue slides (they replace the gray AKA paragraph; teacher, Dec 30 2026). */
+export const countLines=[
+ b('Clue words: **in all, total number, altogether, combined, sold a total of**','Palabras clave: **en total, número total, en conjunto, combinados, vendieron un total de**'),
+ b('Every basket **counts as 1**, no matter what kind','Cada canasta **cuenta como 1**, sin importar el tipo'),
+ b('[[x]] + [[y]] = total **number** of baskets','[[x]] + [[y]] = **número** total de canastas')]
+export const valueLines=[
+ b('Clue words: **total points, total cost, total sales, worth, earned**','Palabras clave: **puntos totales, costo total, ventas totales, vale, ganó**'),
+ b('Multiply: **how many** × **what each one is worth**','Multiplica: **cuántas** × **lo que vale cada una**'),
+ b('[[2x]] + [[3y]] = total **points**','[[2x]] + [[3y]] = **puntos** totales')]
 export const unknownCopy={
+ tapClue:b('Tap each button. Watch the problem and the picture.','Toca cada botón. Mira el problema y el dibujo.'),
  problem:b('The problem','El problema'),
  tap:b('Tap each button. Watch the problem and the court.','Toca cada botón. Mira el problema y la cancha.')}
 export const unknownButtons:{part:UnknownPart;label:string;pop:string}[]=[

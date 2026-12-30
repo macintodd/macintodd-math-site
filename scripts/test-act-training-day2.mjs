@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {day2Question,day2Types} from '../src/lib/act-training-day2.ts'
-import {beatDrill,beatKinds,day2SkillSet,spotDrill,ctxs,makeSys,sysDrill,scoutSetup,storyParts,day2Copy,unknownButtons,unknownCopy,unknownLines,unknownStory} from '../src/lib/act-training-day2-lesson.ts'
+import {beatDrill,beatKinds,day2SkillSet,spotDrill,ctxs,makeSys,sysDrill,scoutSetup,storyParts,countLines,valueLines,day2Copy,unknownButtons,unknownCopy,unknownLines,unknownStory} from '../src/lib/act-training-day2-lesson.ts'
 import {spanishText} from '../src/lib/beta-spanish.ts'
 // Independent checks: read the numbers back out of each prompt and recompute the answer.
 const nums=s=>(s.replace(/−/g,'-').match(/-?\$?\d[\d,]*/g)??[]).map(x=>Number(x.replace(/[$,]/g,'')))
@@ -45,6 +45,6 @@ assert.deepEqual(lit('a'),['made','2-pointers']);assert.deepEqual(lit('b'),['3-p
 assert.deepEqual(lit('a',spanishText(unknownStory)),['encestaron','dobles']);assert.deepEqual(lit('b',spanishText(unknownStory)),['triples','¿Cuántos triples'])
 for(const l of [unknownStory,spanishText(unknownStory)])for(const p of 'cxyv')assert.equal(lit(p,l).length,1,p)
 assert.deepEqual(['c','x','y','v'].flatMap(p=>lit(p)),['23 baskets','2-pointers','3-pointers','52 points'])
-assert.equal(unknownLines.length,4);for(const t of [...unknownLines,...Object.values(unknownCopy),...unknownButtons.flatMap(x=>[x.label,x.pop])])es(t,'slide 1')
+assert.equal(unknownLines.length,4);for(const t of [...unknownLines,...countLines,...valueLines,...Object.values(unknownCopy),...unknownButtons.flatMap(x=>[x.label,x.pop])])es(t,'slide 1')
 assert.equal(day2Types.length,6);assert.ok(ctxs.length>=5)
 console.log(`ACT Training Day 2: ${count} generated questions and ${drills} lesson drills checked`)

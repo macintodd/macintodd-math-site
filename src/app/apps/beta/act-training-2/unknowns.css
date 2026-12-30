@@ -19,6 +19,7 @@
 .pbu .actl-buttons{gap:8px}
 .pbu .actl-buttons .pbu-btn{padding-inline:13px;margin-right:0}
 .pbu .actl-buttons .pbu-btn[aria-pressed]:not(:focus-visible){outline:none}
+.actl .pbu-help~.actl-buttons{gap:8px}.actl .pbu-help~.actl-buttons .act-btn:not(.pbu-btn){padding-inline:9px;margin-right:0;font-size:15px}
 .pbu .pbu-btn-a{--pbu:var(--pbu-a)}.pbu .pbu-btn-b{--pbu:var(--pbu-b)}.pbu .pbu-btn-q{--pbu:var(--pbu-q)}
 .pbu .pbu-seen{border-color:var(--pbu);color:var(--pbu)}
 .pbu .pbu-btn[aria-pressed=true]{border-color:var(--pbu);background:var(--pbu);color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--pbu) 35%,transparent)}
