@@ -51,6 +51,13 @@ export const roundCoach:Record<string,SkillCoach[]>={
   c('I can divide polynomials.','Graph the expression from the question, then each answer choice. The matching graph is the answer.','Pick a number','Choose an easy value, like x = 2 (not one that makes a denominator 0).','Work out the original and each choice. The one with the same value is the answer.'),
  ],
  // ACT Pro Lab · Module 1 (Desmos lines come from proNumberDesmos; none for complex numbers and matrices)
+ 'act-pro-stats':[
+  c('I can find averages and compare spread.',undefined,'Is it in the middle?','A mean or median must be between the smallest and largest number.','Cross out choices that are too big or too small.'),
+  c('I can read tables, dot plots, box plots and histograms.',undefined,'Read the labels first','Put your finger on the row, bar or dot the question asks about.','Ask: out of how many? That is the bottom number.'),
+  c('I can use trend lines, correlation and samples.',undefined,'Tell the story','Say what x and y stand for in your own words.','Does each choice make sense in the story?'),
+  c('I can count the ways something can happen.',undefined,'Try a small case','Use only 3 people and list every way.','If trading places makes a new result, order matters.'),
+  c('I can find probabilities and expected value.',undefined,'Between 0 and 1','A probability is never more than 1. Cross those choices out.','“And” makes it smaller. “Or” makes it bigger.'),
+ ],
  'act-pro-geometry':[
   c('I can find missing angles and sides in triangles.',undefined,'Look at the size','Is the missing part bigger or smaller than the parts you know?','Cross out choices that cannot fit the picture.'),
   c('I can use right triangles and trig ratios.',undefined,'Longest side','The hypotenuse is always the longest side. A leg is always shorter.','Sine and cosine of an acute angle are always less than 1.'),
@@ -297,5 +304,25 @@ I can use distance and the equations of circles and ellipses.	Puedo usar la dist
 Make a quick sketch	Haz un dibujo rápido
 Plot the points or the center on scratch paper.	Marca los puntos o el centro en el papel borrador.
 Cross out choices in the wrong place or with the wrong size.	Tacha las opciones en el lugar equivocado o con el tamaño equivocado.
+I can find averages and compare spread.	Puedo hallar promedios y comparar la dispersión.
+Is it in the middle?	¿Está en el medio?
+A mean or median must be between the smallest and largest number.	Una media o mediana debe estar entre el número más pequeño y el más grande.
+Cross out choices that are too big or too small.	Tacha las opciones que son demasiado grandes o demasiado pequeñas.
+I can read tables, dot plots, box plots and histograms.	Puedo leer tablas, diagramas de puntos, diagramas de caja e histogramas.
+Read the labels first	Primero lee los rótulos
+Put your finger on the row, bar or dot the question asks about.	Pon el dedo en la fila, barra o punto que pide la pregunta.
+Ask: out of how many? That is the bottom number.	Pregunta: ¿de cuántos? Ese es el número de abajo.
+I can use trend lines, correlation and samples.	Puedo usar rectas de tendencia, correlación y muestras.
+Tell the story	Cuenta la historia
+Say what x and y stand for in your own words.	Di con tus propias palabras qué representan x y y.
+Does each choice make sense in the story?	¿Tiene sentido cada opción en la historia?
+I can count the ways something can happen.	Puedo contar las formas en que algo puede pasar.
+Try a small case	Prueba un caso pequeño
+Use only 3 people and list every way.	Usa solo 3 personas y haz una lista de todas las formas.
+If trading places makes a new result, order matters.	Si cambiar de lugar da un resultado nuevo, el orden importa.
+I can find probabilities and expected value.	Puedo hallar probabilidades y el valor esperado.
+Between 0 and 1	Entre 0 y 1
+A probability is never more than 1. Cross those choices out.	Una probabilidad nunca es mayor que 1. Tacha esas opciones.
+“And” makes it smaller. “Or” makes it bigger.	“Y” la hace más pequeña. “O” la hace más grande.
 Open Desmos	Abrir Desmos
 Goal: 3 correct in a row per skill	Meta: 3 correctas seguidas por habilidad`)
