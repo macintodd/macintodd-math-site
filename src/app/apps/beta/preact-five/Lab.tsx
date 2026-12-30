@@ -23,6 +23,7 @@ import './coach.css'
 import {useActBridge,incomingState} from '../act-review/bridge'
 import {CameraButton,TeacherBar,TeacherSignIn,useTeacher} from '../act-review/TeacherTools'
 import {Scoreboard,usePreactBoard} from '../act-review/Scoreboard'
+import {useSkillStats} from '../act-review/useSkillStats'
 import {actTeachers,codeName} from '@/lib/act-codes'
 import Calculator from './Calculator'
 import Graph from './Graph'
@@ -63,6 +64,7 @@ export default function Lab(){
  // Live scoreboard: the code's random code name, section and scores. The typed name never leaves the device.
  const rounds=s.hoopRounds??[],boardMe=s.scene==='practice'&&s.identity.code?{first:alias,last:'',name:alias,hour:s.identity.hour,code:s.identity.code,gold,of:5,correct:totalCorrect,seconds:earned,points:rounds.reduce((n,r)=>n+r.points,0),made:rounds.reduce((n,r)=>n+r.made,0)}:null
  const board=usePreactBoard('p5',boardMe,s.started,readOnly)
+ useSkillStats('p5',s.identity.code,all.map((a,i)=>({id:`p5_${i}`,tries:a.history})),s.scene==='welcome'?0:s.started,readOnly)
  useEffect(()=>{let active=true;void Promise.resolve().then(()=>{if(new URLSearchParams(location.search).get('mathboardDisplay')==='1')return;const d=loadProgress<State>(slug);if(active&&d?.data?.started&&d.data.current>=0&&d.data.current<5&&d.data.topics){setSaved(normalizeSave(d.data));const id=d.data.identity;setS(old=>({...old,identity:id.code&&!id.last&&id.first===codeName(id.code)?{...id,first:''}:id}))}});return()=>{active=false}},[])
  useEffect(()=>{if(readOnly)return;if(s.started&&s.scene!=='welcome'&&!cleared.current&&!saveProgress(slug,s))queueMicrotask(()=>setNotice('This browser could not save progress. Keep this page open until you finish.'))},[s,readOnly])
  useEffect(()=>{if(info&&!dialog.current?.open)dialog.current?.showModal();if(!info&&dialog.current?.open)dialog.current.close()},[info])
@@ -182,7 +184,7 @@ export default function Lab(){
   {notice&&<p className="act-notice" role="alert">{show(notice)}</p>}{confirm&&<LocalResumeConfirm kind={confirm} identity={saved?.identity??s.identity} onNo={()=>setConfirm(null)} onYes={confirm==='stop'?stop:resume}/>}
   {tutorial==='replay'&&<HoopTutorial show={show} practice={false} onPractice={()=>setTutorial(null)} onDone={()=>setTutorial(null)}/>}
   <dialog ref={dialog} className="act-dialog" onCancel={e=>{e.preventDefault();setInfo(false)}}><h2>{show(preactTitle)}</h2><ul>{preactInfo.map(b=><li key={b.label}><b>{show(b.label)}: </b>{show(b.value)}</li>)}</ul><button type="button" className="act-btn" onClick={()=>setInfo(false)}>{show('Close')}</button></dialog>
-  {s.scene==='welcome'&&<Link className="act-back" href="/apps/beta">← {show('Beta apps')}</Link>}
+  {s.scene==='welcome'&&<Link className="act-back" href="/act/preact">← {show('PreACT Labs')}</Link>}
   {s.scene==='welcome'&&!readOnly&&!teacherMode.teacher&&<TeacherSignIn mode={teacherMode} show={show}/>}
  </main>
 }

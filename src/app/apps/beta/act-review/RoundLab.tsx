@@ -19,6 +19,7 @@ import {HoopStrip,goldSeconds,hoopAfterCheck,hoopSeconds,normalizeHoop45,seconds
 import {useActBridge,incomingState} from './bridge'
 import {CameraButton,TeacherBar,TeacherSignIn,useTeacher} from './TeacherTools'
 import {Scoreboard,usePreactBoard} from './Scoreboard'
+import {useSkillStats} from './useSkillStats'
 import {RoundExplain} from './RoundExplain'
 import ActScreen,{freshView,type ActView} from './ActScreen'
 import {GoldSplash,HoopTutorial,LeaveWarning} from '../preact-five/Coach'
@@ -32,13 +33,16 @@ import type {RoundConfig} from '@/lib/preact-rounds'
  *  the scoreboard sends only first name + last initial, class hour and scores. Each round supplies a RoundConfig. */
 // Device flag only (no student data), shared with Skills 1–5: the first-time Hoop Shot tutorial has been shown on this iPad.
 const TUTORIAL_KEY='preact-five-hoop-tutorial-v1'
+/** A choice as plain text for the record sheet (also used by ACT Pro Mixed Review). */
+export const reportChoice=(text:string)=>text.replace(/\\begin\{bmatrix\}(.*?)\\end\{bmatrix\}/g,(_,m:string)=>`[${m.replace(/&/g,' ').replace(/\\\\/g,'; ')}]`).replace(/\\tfrac/g,'\\frac').replace(/\\langle\s*/g,'⟨').replace(/\\rangle/g,'⟩').replace(/\\times/g,'×').replace(/\\pm/g,'±').replace(/\\pi/g,'π').replace(/\\(sin|cos|tan)/g,'$1').replace(/\$/g,'').replace(/\\sqrt\{(\d+)\}/g,'√$1').replace(/\\overline\{([^}]+)\}/g,'$1').replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g,'($1)/($2)').replace(/\\le/g,'≤').replace(/\\ge/g,'≥').replace(/\\approx/g,'≈').replace(/\^\\circ/g,'°').replace(/\\mathrm\{([^}]+)\}/g,'$1').replace(/\\ /g,' ').replace(/\\,/g,' ').replace(/\s+/g,' ').trim()
+export function Rich({value}:{value:string}){return <>{value.split('$').map((s,i)=>i%2?<Formula key={i}>{s}</Formula>:<span key={i}>{s.split('**').map((t,j)=>j%2?<b key={j}>{t}</b>:t)}</span>)}</>}
 export default function makeRoundLab<F>(cfg:RoundConfig<F>){
 const {slug,app:APP,first,title:roundTitle,round:roundEyebrow,skillText,skills:roundSkills,info:roundInfo,question:roundQuestion,Figure,ChoiceFigure,Sketch,desmosTip}=cfg
 const actScreen=cfg.actScreen,roundNo=cfg.roundNo,N=roundSkills.length,six=N===6,coach=roundCoach[APP]??[],boardId=cfg.boardId??`p${first}`
 const affirmations=roundSkills.map((skill,i)=>coach[i]?.affirm??`I can solve "${skill}" questions.`)
 // Six-skill rounds (Skills 31–36) say six instead of five.
 const words={catch:six?'Six skills. Three in a row.':'Five skills. Three in a row.',goal:six?'Get a gold star on all 6 skills!':'Get a gold star on all 5 skills!',done:six?'Six gold stars. All six skills secured!':'Five gold stars. All five skills secured!',head:six?'All six skills secured.':'All five skills secured.',champ:six?'All six gold stars.':'All five gold stars.'}
-type Attempt={question:string;given:string[];selected:string;correct:string;right:boolean;at:number}
+type Attempt={question:string;given:string[];selected:string;correct:string;right:boolean;hint?:boolean;at:number}
 type Topic=Hoop45Topic&{version:number;selected:number;checked:boolean;streak:number;best:number;correct:number;missed:number;history:Attempt[];strokes:ScratchStroke[];graph?:unknown;hoopBonus?:number;hoopBonusOver?:boolean;hints?:number;crossed?:number[]}
 const blank=():Topic=>({version:0,selected:-1,checked:false,streak:0,best:0,correct:0,missed:0,history:[],strokes:[]})
 type Tab='explain'|'scratch'|'desmos'|'game'|'save'
@@ -58,8 +62,6 @@ function snapshot(s:State){
   customState:{state:s,liveView:{scene:s.scene,skill:s.current+1,version:stat.version+1,prompt,choices,selected:stat.selected>=0?'ABCD'[stat.selected]:'',checked:stat.checked,blueStars:Math.min(3,stat.streak),gold:stat.best>=3,tool:s.tab,shooting:s.hoopLive??null,goldStars:gold,numberCorrect:correct}}}
 }
 function readState(incoming:unknown):State|null{const v=incomingState(incoming,APP,N);if(!v)return null;const st=v as unknown as State;return {...fresh(),...st,topics:st.topics,tab:TABS.includes(st.tab)?st.tab:'scratch'}}
-const reportChoice=(text:string)=>text.replace(/\\begin\{bmatrix\}(.*?)\\end\{bmatrix\}/g,(_,m:string)=>`[${m.replace(/&/g,' ').replace(/\\\\/g,'; ')}]`).replace(/\\tfrac/g,'\\frac').replace(/\\langle\s*/g,'⟨').replace(/\\rangle/g,'⟩').replace(/\\times/g,'×').replace(/\\pm/g,'±').replace(/\\pi/g,'π').replace(/\\(sin|cos|tan)/g,'$1').replace(/\$/g,'').replace(/\\sqrt\{(\d+)\}/g,'√$1').replace(/\\overline\{([^}]+)\}/g,'$1').replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g,'($1)/($2)').replace(/\\le/g,'≤').replace(/\\ge/g,'≥').replace(/\\approx/g,'≈').replace(/\^\\circ/g,'°').replace(/\\mathrm\{([^}]+)\}/g,'$1').replace(/\\ /g,' ').replace(/\\,/g,' ').replace(/\s+/g,' ').trim()
-function Rich({value}:{value:string}){return <>{value.split('$').map((s,i)=>i%2?<Formula key={i}>{s}</Formula>:<span key={i}>{s.split('**').map((t,j)=>j%2?<b key={j}>{t}</b>:t)}</span>)}</>}
 const tabIcons:Record<Tab,ReactNode>={explain:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg>,desmos:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21C8 21 9 4 12 4S15 21 21 21M2 12.5H22M12 2V22"/></svg>,game:gameTabIcon,scratch:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16l-1 4zM14 7l3 3"/></svg>,save:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5zM8 3v6h8V3M8 21v-7h8v7"/></svg>}
 return function RoundLab(){
  const [s,setS]=useState<State>(fresh),[saved,setSaved]=useState<State|null>(null),[notice,setNotice]=useState(''),[confirm,setConfirm]=useState<'stop'|'resume'|null>(null),[info,setInfo]=useState(false),[pop,setPop]=useState<{n:number;at:number}|null>(null),[banner,setBanner]=useState<{text:string;at:number}|null>(null),[stamp,setStamp]=useState(''),[shooting,setShooting]=useState(false),teacherMode=useTeacher()
@@ -70,6 +72,7 @@ return function RoundLab(){
  // Live scoreboard: the code's random code name, section and scores. The typed name never leaves the device.
  const rounds=s.hoopRounds??[],boardMe=s.scene==='practice'&&s.identity.code?{first:alias,last:'',name:alias,hour:s.identity.hour,code:s.identity.code,gold,of:N,correct:totalCorrect,seconds:earned,points:rounds.reduce((n,r)=>n+r.points,0),made:rounds.reduce((n,r)=>n+r.made,0)}:null
  const board=usePreactBoard(boardId,boardMe,s.started,readOnly)
+ useSkillStats(boardId,s.identity.code,all.map((a,i)=>({id:`${boardId}_${i}`,tries:a.history})),s.scene==='welcome'?0:s.started,readOnly)
  useEffect(()=>{let active=true;void Promise.resolve().then(()=>{if(new URLSearchParams(location.search).get('mathboardDisplay')==='1')return;const d=loadProgress<State>(slug);if(active&&d?.data?.started&&d.data.current>=0&&d.data.current<N&&d.data.topics){setSaved(normalizeSave(d.data));const id=d.data.identity;setS(old=>({...old,identity:id.code&&!id.last&&id.first===codeName(id.code)?{...id,first:''}:id}))}});return()=>{active=false}},[])
  useEffect(()=>{if(readOnly)return;if(s.started&&s.scene!=='welcome'&&!cleared.current&&!saveProgress(slug,s))queueMicrotask(()=>setNotice('This browser could not save progress. Keep this page open until you finish.'))},[s,readOnly])
  useEffect(()=>{if(info&&!dialog.current?.open)dialog.current?.showModal();if(!info&&dialog.current?.open)dialog.current.close()},[info])
@@ -93,7 +96,7 @@ return function RoundLab(){
   const right=stat.selected===q.answer,helped=right&&!!stat.hints,streak=right?stat.streak+Number(!helped):0,newGold=stat.best<3&&streak>=3,n=s.current+first
   const h=helped?{patch:{},autoShoot:false,gained:0}:hoopAfterCheck(stat,right,newGold)
   // The explanation opens in its own tab; remember the tool tab to go back to on Next question.
-  setS(old=>{if(old.tab!=='explain'&&old.tab!=='game')toolTab.current=old.tab;return {...old,tab:'explain',...(actScreen?{act:{...(old.act??freshView()),open:true,auto:!old.act?.open||!!old.act.auto}}:{}),topics:{...old.topics,[old.current]:{...(old.topics[old.current]??blank()),checked:true,streak,best:Math.max(stat.best,Math.min(3,streak)),correct:stat.correct+Number(right),missed:stat.missed+Number(!right),history:[...stat.history,{question:q.prompt,given:q.givens,selected:label(stat.selected),correct:label(q.answer),right,at}],...h.patch}}}})
+  setS(old=>{if(old.tab!=='explain'&&old.tab!=='game')toolTab.current=old.tab;return {...old,tab:'explain',...(actScreen?{act:{...(old.act??freshView()),open:true,auto:!old.act?.open||!!old.act.auto}}:{}),topics:{...old.topics,[old.current]:{...(old.topics[old.current]??blank()),checked:true,streak,best:Math.max(stat.best,Math.min(3,streak)),correct:stat.correct+Number(right),missed:stat.missed+Number(!right),history:[...stat.history,{question:q.prompt,given:q.givens,selected:label(stat.selected),correct:label(q.answer),right,...(stat.hints?{hint:true}:{}),at}],...h.patch}}}})
   setGained(newGold?0:h.gained);setPing(at)
   if(h.autoShoot)window.setTimeout(()=>shoot(s.current,{...stat,...h.patch}),1300)
   if(!right)return
@@ -206,7 +209,7 @@ return function RoundLab(){
   {notice&&<p className="act-notice" role="alert">{show(notice)}</p>}{confirm&&<LocalResumeConfirm kind={confirm} identity={saved?.identity??s.identity} onNo={()=>setConfirm(null)} onYes={confirm==='stop'?stop:resume}/>}
   {tutorial==='replay'&&<HoopTutorial show={show} practice={false} onPractice={()=>setTutorial(null)} onDone={()=>setTutorial(null)}/>}
   <dialog ref={dialog} className="act-dialog" onCancel={e=>{e.preventDefault();setInfo(false)}}><h2>{show(roundTitle)}</h2><ul>{roundInfo.map(b=><li key={b.label}><b>{show(b.label)}: </b>{show(b.value)}</li>)}</ul><button type="button" className="act-btn" onClick={()=>setInfo(false)}>{show('Close')}</button></dialog>
-  {s.scene==='welcome'&&<Link className="act-back" href={cfg.back?.href??"/apps/beta"}>← {show(cfg.back?.label??'Beta apps')}</Link>}
+  {s.scene==='welcome'&&<Link className="act-back" href={cfg.back?.href??"/act/preact"}>← {show(cfg.back?.label??'PreACT Labs')}</Link>}
   {s.scene==='welcome'&&!readOnly&&!teacherMode.teacher&&<TeacherSignIn mode={teacherMode} show={show}/>}
  </main>
 }

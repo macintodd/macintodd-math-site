@@ -1,6 +1,6 @@
 # ACT Pro Lab
 
-Teacher request (December 29, 2026): a "Pro version" of ACT practice, one module per ACT reporting category plus a mixed review, all on one shared engine. Start page `/apps/beta/act-pro`; Module 1 (Number & Quantity) `/apps/beta/act-pro-number`, Module 2 (Algebra) `/apps/beta/act-pro-algebra`, Module 3 (Functions) `/apps/beta/act-pro-functions`, Module 4 (Geometry) `/apps/beta/act-pro-geometry`, Module 5 (Statistics & Probability) `/apps/beta/act-pro-stats`. Beta only, not in the ACT list.
+Teacher request (December 29, 2026): a "Pro version" of ACT practice, one module per ACT reporting category plus a mixed review, all on one shared engine. Start page `/apps/beta/act-pro`; Module 1 (Number & Quantity) `/apps/beta/act-pro-number`, Module 2 (Algebra) `/apps/beta/act-pro-algebra`, Module 3 (Functions) `/apps/beta/act-pro-functions`, Module 4 (Geometry) `/apps/beta/act-pro-geometry`, Module 5 (Statistics & Probability) `/apps/beta/act-pro-stats`, Module 6 (Mixed Review) `/apps/beta/act-pro-mixed`. Beta only, not in the ACT list.
 
 ## Blueprint (checked against act.org, December 29, 2026)
 
@@ -90,6 +90,24 @@ Tables and graphs are drawn from the question's numbers with the Module 4 drawin
 
 Shared pieces for every module (wrong-choice builder, fraction helpers, Pro screen Spanish) are in `src/lib/act-pro-kit.ts`; the tests share `scripts/tex-calc.mjs`.
 
-## Next
+## Module 6, Mixed Review · `src/lib/act-pro-mixed.ts`, `act-pro-mixed/MixedLab.tsx`
 
-Mixed Review: timed, about 67 s per question, results at the end, questions drawn by the percentages above.
+A timed test, so it has its own screen instead of RoundLab. It reuses the ACT look, Explain, Hoop Shot, codes, teacher tools and record sheet.
+
+- Two sizes at the ACT's pace: 45 questions in 50 minutes and 25 in 28 minutes (fits a class period). Counts per category: 5/9/8/8/6/9 and 3/5/5/4/3/5 (Number, Algebra, Functions, Geometry, Statistics, Essential Skills). Neighbors come from different categories.
+- During the test: no category name, no hints, nothing about right or wrong. Desmos, scratch paper, bookmarks and the eliminator work. The clock pauses for Stop & resume later, a closed page or a sleeping iPad (a gap over 15 s). At 0:00 the test ends by itself.
+- Results: score, time, category bars (gold star at 80%), "Practice this next" (lowest share correct; a tie goes to the category with more questions), a grid of every question, "Try one like this" (same kind of question, new numbers), one optional Hoop Shot round (1 s per correct answer, at least 10 s), record sheet.
+- Scoreboard ids `pro6` (45) and `pro6c` (25), sent only after the test. `gold` is categories at 80% or more out of 6, because the Firebase rule allows at most 10. The Teacher Hub CSV shows the best test's correct answers for these two (`test:true` in `reportWidgets`).
+- `scripts/test-act-pro-mixed.mjs` checks the shares, order, scoring, similar questions and that the six modules' Spanish still matches when loaded together.
+
+### Integrating Essential Skills · `src/lib/act-pro-essentials.ts`
+
+| Skill | Question kinds |
+|---|---|
+| Percents | discount then tax, price before an increase, percent change |
+| Rates | average speed, parts per hour, gas for a round trip |
+| Ratios and proportions | difference from a ratio, map scale, recipe |
+| Area and volume in steps | carpet in square yards, path around a pool, filling a tank |
+| Averages and fractions | drop the lowest score, gas tank fractions, money left |
+
+`scripts/test-act-pro-essentials.mjs` recomputes 15,000 answers by acting out each story forward.

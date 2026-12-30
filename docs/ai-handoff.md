@@ -1,11 +1,17 @@
-## ACT Pro Lab, Modules 1 to 5 · December 29, 2026
+## ACT Pro Lab, Modules 1 to 6 · December 29, 2026
 
 - Teacher request: a "Pro version" of ACT practice. Start page `/apps/beta/act-pro`; Number & Quantity (PR 43), Algebra (PR 45), Functions (PR 46), Geometry (`/apps/beta/act-pro-geometry`, scoreboard id `pro4`). Rules, recipe and question kinds: docs/act-pro.md.
 - Geometry drawings come from `src/lib/act-pro-draw.ts`. Every Pro module now mixes the A–D order: sorting number choices by size had put the answer of several question kinds at the same letter every time.
 - Teacher scratch pad crash fixed (all ACT Pro and PreACT labs, `act-review/TeacherTools.tsx`): dragging or resizing could read a cleared ref while React redrew. `scripts/test-floating-window-refs.mjs` guards against the pattern.
 - Module 5 Statistics & Probability: `/apps/beta/act-pro-stats`, scoreboard id `pro5`.
-- Next: the timed Mixed Review. Merging is publishing; wait for the teacher.
+- Module 6 Mixed Review: `/apps/beta/act-pro-mixed`, scoreboard ids `pro6` (45 questions) and `pro6c` (25). Timed test with its own screen; new essential-skills questions in `src/lib/act-pro-essentials.ts`. Merging is publishing; wait for the teacher.
 - Validation: each module's test, typecheck, lint, related ACT/PreACT/directory/scorecard tests, Playwright at iPad landscape, portrait and in Spanish.
+
+## macintodd.net/act, ACT section on info.html, problem-type data (December 29, 2026, evening)
+
+- Teacher request: one short address for students and teachers. `/act` links to `/act/preact`, `/act/training`, `/act/pro` (same page as `/apps/beta/act-pro`) and Mixed Review. Cards: `src/lib/act-hub.ts`, `src/app/act/`. The labs' back links now go to these pages. `public/info.html` opens with an ACT section (Teacher Hub, student page, Training Day teacher pages).
+- New per-problem-type data for the teacher's Google Sheet: see "Problem-type data and Analyze data" in `docs/act-teacher-hub.md`. **The `skillStats` rules in `docs/apcalc-survey.rules.json` must be deployed when this is published.**
+- Same PR as Mixed Review (#49).
 
 ## 1st Semester Extra Practice without Google · December 28, 2026
 

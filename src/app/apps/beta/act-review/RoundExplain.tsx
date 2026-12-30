@@ -17,13 +17,15 @@ function Rich({value,show}:{value:string;show:Show}){
 }
 export type DesmosTip={before:string;type:string[];after:string}
 
-export function RoundExplain<F>({q,coach,tip,sketch,checked,right,streak,gained,show,onDesmos,picked=-1,hints=0,onHint}:{q:RoundQuestion<F>;coach?:SkillCoach;tip?:DesmosTip|null;sketch?:ReactNode;checked:boolean;right:boolean;streak:number;gained:number;show:Show;onDesmos:()=>void;picked?:number;hints?:number;onHint?:()=>void}){
+export function RoundExplain<F>({q,coach,tip,sketch,checked,right,streak,gained,show,onDesmos,picked=-1,hints=0,onHint,praise}:{q:RoundQuestion<F>;coach?:SkillCoach;tip?:DesmosTip|null;sketch?:ReactNode;checked:boolean;right:boolean;streak:number;gained:number;show:Show;onDesmos:()=>void;picked?:number;hints?:number;onHint?:()=>void;
+ /** Mixed Review: replaces the streak message under CORRECT! (there are no streaks on the test). */
+ praise?:string}){
  const [open,setOpen]=useState(0)
  if(!checked&&q.hints&&onHint)return <HintPanel hints={q.hints} open={hints} show={show} onHint={onHint}/>
  if(!checked)return <div className="pe-empty"><span aria-hidden="true">💡</span><p>{show('Check an answer. The explanation shows up here.')}</p></div>
  const letter='ABCD'[q.answer],value=q.choiceFigures?<span>{show('Graph')} <span data-no-translate>{letter}</span></span>:q.textChoices?<Rich value={q.choices[q.answer]} show={show}/>:<Formula>{q.choices[q.answer]}</Formula>
  const why=!right?q.traps?.[picked]:undefined
- const cheer=hints?show('Correct, with a hint. Your streak is safe.'):gained?`+${gained} ${show('seconds!')}`:streak>=3?show('Gold star!'):streak===2?show('2 in a row. One more for gold!'):show('1 in a row. Keep going!')
+ const cheer=praise?show(praise):hints?show('Correct, with a hint. Your streak is safe.'):gained?`+${gained} ${show('seconds!')}`:streak>=3?show('Gold star!'):streak===2?show('2 in a row. One more for gold!'):show('1 in a row. Keep going!')
  const methods:{key:string;label:string;sub?:string;body:ReactNode}[]=[
   {key:'main',label:'Step by step',body:<>{sketch}<ol className="pe-steps">{q.solution.map((line,i)=><li key={i}><span><Rich value={line} show={show}/></span></li>)}</ol></>},
   ...(tip?[{key:'desmos',label:'Desmos',body:<div className="pe-desmos"><p>{show(tip.before)}</p><ul className="pe-type" data-no-translate>{tip.type.map((t,i)=><li key={i}><Formula>{t}</Formula></li>)}</ul><p>{show(tip.after)}</p><button type="button" className="act-btn act-btn-court act-btn-big" onClick={onDesmos}>{show('Open Desmos')}</button></div>}]:coach?.desmos?[{key:'desmos',label:'Desmos',body:<div className="pe-desmos"><p>{show(coach.desmos)}</p><button type="button" className="act-btn act-btn-court act-btn-big" onClick={onDesmos}>{show('Open Desmos')}</button></div>}]:[]),

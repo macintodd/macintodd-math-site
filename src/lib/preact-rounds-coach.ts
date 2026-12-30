@@ -51,6 +51,13 @@ export const roundCoach:Record<string,SkillCoach[]>={
   c('I can divide polynomials.','Graph the expression from the question, then each answer choice. The matching graph is the answer.','Pick a number','Choose an easy value, like x = 2 (not one that makes a denominator 0).','Work out the original and each choice. The one with the same value is the answer.'),
  ],
  // ACT Pro Lab · Module 1 (Desmos lines come from proNumberDesmos; none for complex numbers and matrices)
+ 'act-pro-essentials':[
+  c('I can solve percent problems with two steps.',undefined,'Up or down?','Decide first: should the answer be bigger or smaller than the number you start with?','Cross out choices that go the wrong way.'),
+  c('I can use rates and make the units match.',undefined,'Say the units out loud','Read each number with its unit: miles, hours, dollars.','Your answer must end in the unit the question asks for.'),
+  c('I can use ratios and proportions.',undefined,'Find one','Find the amount for just 1: one share, one inch, one cookie.','Then multiply by how many you need.'),
+  c('I can solve area and volume problems with several steps.',undefined,'Draw it','Sketch the shape and write every number on it.','Shade the part the question asks about.'),
+  c('I can work with averages and fractions of a whole.',undefined,'Test the choices','Put a choice into the story and see if it works.','Start with a middle number, then go up or down.'),
+ ],
  'act-pro-stats':[
   c('I can find averages and compare spread.',undefined,'Is it in the middle?','A mean or median must be between the smallest and largest number.','Cross out choices that are too big or too small.'),
   c('I can read tables, dot plots, box plots and histograms.',undefined,'Read the labels first','Put your finger on the row, bar or dot the question asks about.','Ask: out of how many? That is the bottom number.'),
@@ -324,5 +331,25 @@ I can find probabilities and expected value.	Puedo hallar probabilidades y el va
 Between 0 and 1	Entre 0 y 1
 A probability is never more than 1. Cross those choices out.	Una probabilidad nunca es mayor que 1. Tacha esas opciones.
 “And” makes it smaller. “Or” makes it bigger.	“Y” la hace más pequeña. “O” la hace más grande.
+I can solve percent problems with two steps.	Puedo resolver problemas de porcentaje de dos pasos.
+Up or down?	¿Sube o baja?
+Decide first: should the answer be bigger or smaller than the number you start with?	Decide primero: ¿la respuesta debe ser mayor o menor que el número con el que empiezas?
+Cross out choices that go the wrong way.	Tacha las opciones que van en la dirección equivocada.
+I can use rates and make the units match.	Puedo usar tasas y hacer que las unidades coincidan.
+Say the units out loud	Di las unidades en voz alta
+Read each number with its unit: miles, hours, dollars.	Lee cada número con su unidad: millas, horas, dólares.
+Your answer must end in the unit the question asks for.	Tu respuesta debe terminar en la unidad que pide la pregunta.
+I can use ratios and proportions.	Puedo usar razones y proporciones.
+Find one	Halla uno
+Find the amount for just 1: one share, one inch, one cookie.	Halla la cantidad para solo 1: una parte, una pulgada, una galleta.
+Then multiply by how many you need.	Luego multiplica por cuántos necesitas.
+I can solve area and volume problems with several steps.	Puedo resolver problemas de área y volumen de varios pasos.
+Draw it	Dibújalo
+Sketch the shape and write every number on it.	Dibuja la figura y escribe todos los números en ella.
+Shade the part the question asks about.	Sombrea la parte que pide la pregunta.
+I can work with averages and fractions of a whole.	Puedo trabajar con promedios y fracciones de un total.
+Test the choices	Prueba las opciones
+Put a choice into the story and see if it works.	Pon una opción en la historia y mira si funciona.
+Start with a middle number, then go up or down.	Empieza con un número del medio y luego sube o baja.
 Open Desmos	Abrir Desmos
 Goal: 3 correct in a row per skill	Meta: 3 correctas seguidas por habilidad`)

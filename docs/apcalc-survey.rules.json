@@ -313,6 +313,49 @@
         }
       }
     },
+    "skillStats": {
+      ".read": "auth != null && root.child('teacherAuth').child(auth.uid).exists()",
+      "$code": {
+        "$widget": {
+          "$session": {
+            ".write": "auth != null && root.child('studentCodes').child($code).exists() && newData.child('uid').val() === auth.uid && (!data.exists() || data.child('uid').val() === auth.uid)",
+            ".validate": "$widget.length <= 12 && $session.length <= 40 && newData.hasChildren(['uid','day','updatedAt','s'])",
+            "uid": {
+              ".validate": "newData.isString()"
+            },
+            "day": {
+              ".validate": "newData.isString() && newData.val().length === 10"
+            },
+            "updatedAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "s": {
+              "$skill": {
+                ".validate": "$skill.length <= 12 && newData.hasChildren(['a','m','h','r'])",
+                "a": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2000"
+                },
+                "m": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2000"
+                },
+                "h": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2000"
+                },
+                "r": {
+                  ".validate": "newData.isString() && newData.val().length <= 10"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
     "progress": {
       ".read": "auth != null && root.child('teacherAuth').child(auth.uid).exists()",
       "$code": {

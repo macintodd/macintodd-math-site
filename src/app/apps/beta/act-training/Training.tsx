@@ -13,6 +13,7 @@ import {clearProgress,loadProgress,saveProgress} from '@/lib/local-progress'
 import type {Choice,Step,TrainingQuestion} from '@/lib/act-training-day1'
 import {CorrectStamp,geometricBurst} from '../eoc-algebra-2-review/Celebrate'
 import {Basketball,BlueStar,GoldStar} from '../act-review/ActMarks'
+import {useSkillStats} from '../act-review/useSkillStats'
 import DesmosWindow,{type CalcBox,type ToolTab,clampBox,defaultCalcBox} from './DesmosWindow'
 import {Icon} from './icons'
 import type {ScratchStroke} from '../../graph-linear/ScratchPad'
@@ -39,6 +40,7 @@ export default function Training({config}:{config:DayConfig}){
  const [s,setS]=useState<State>(fresh),[saved,setSaved]=useState<State|null>(null),[notice,setNotice]=useState(''),[confirm,setConfirm]=useState<'stop'|'resume'|null>(null),[dialog,setDialog]=useState<'info'|'review'|'menu'|null>(null),[pop,setPop]=useState<number|null>(null),[banner,setBanner]=useState<{text:string;at:number}|null>(null),[stamp,setStamp]=useState(''),[now,setNow]=useState(0)
  const teacherMode=useTeacher(),dialogRef=useRef<HTMLDialogElement>(null),cleared=useRef(false),cardTop=useRef<HTMLElement>(null),{translate:t,displayText}=useWidgetLanguage(),show=displayText??t
  const stat=s.topics[s.current]??blank(),q=config.question(s.current,stat.version,s.seed),all=Array.from({length:count},(_,i)=>s.topics[i]??blank()),gold=all.filter(a=>a.best>=3).length,totalCorrect=all.reduce((n,a)=>n+a.correct,0),misses=all.reduce((n,a)=>n+a.missed,0),name=`${s.identity.first} ${s.identity.last}`.trim()
+ useSkillStats(`day${config.day}`,s.identity.code,all.map((a,i)=>({id:`day${config.day}_${i}`,tries:a.history})),s.scene==='welcome'?0:s.started)
  useEffect(()=>{let active=true;void Promise.resolve().then(()=>{const d=loadProgress<State>(slug);if(active&&d?.data?.started&&d.data.topics&&d.data.current>=0&&d.data.current<count){setSaved(d.data);setS(old=>({...old,identity:d.data.identity}))}});return()=>{active=false}},[slug,count])
  useEffect(()=>{if(s.started&&s.scene!=='welcome'&&!cleared.current&&!saveProgress(slug,s))queueMicrotask(()=>setNotice('This browser could not save progress. Keep this page open until you finish.'))},[s,slug])
  useEffect(()=>{const el=dialogRef.current;if(!el)return;if(dialog&&!el.open)el.showModal();if(!dialog&&el.open)el.close()},[dialog])
@@ -68,7 +70,7 @@ export default function Training({config}:{config:DayConfig}){
  return <main className={`act-app acttest-app acttest-${s.scene}`}>
   {s.scene==='welcome'&&<header className="act-header"><div><p className="act-eyebrow"><Basketball/>{show(config.eyebrow)}</p></div></header>}
   {s.scene==='welcome'&&<SkillWelcome catchphrase={config.catchphrase} skill={config.skill} visual={<div className="act-welcome-visual acttest-welcome-visual"><Basketball/><svg viewBox="0 0 150 90" aria-hidden="true"><rect x="4" y="4" width="142" height="82" rx="6" fill="#fff" stroke="#2b3d55" strokeWidth="2"/><rect x="4" y="4" width="142" height="14" rx="6" fill="#1f5fc4"/><path d="M4 18h142" stroke="#2b3d55"/><circle cx="20" cy="36" r="5" fill="none" stroke="#2b3d55" strokeWidth="2"/><circle cx="20" cy="52" r="5" fill="#2b3d55"/><circle cx="20" cy="68" r="5" fill="none" stroke="#2b3d55" strokeWidth="2"/><path d="M32 36h60M32 52h48M32 68h70" stroke="#8796a8" strokeWidth="4" strokeLinecap="round"/></svg></div>} goal={<><p className="act-welcome-goal"><span className="act-goal-stars"><BlueStar on/><BlueStar on/><BlueStar on/></span> <span aria-hidden="true">→</span> <GoldStar n={1}/></p><p>{show(`Earn a gold star on all ${count} question types.`)}<br/>{show('Three correct in a row, per type.')}</p></>} scoreNote={show(config.welcomeNote??'Start with a 5-minute warm-up, then practice on a screen that looks like the real ACT. A miss resets only that question type’s streak.')}>
-   {/* Same sign-in as the PreACT labs (Dec 29): student code, teacher entry or no code. Training Days send nothing yet. */}
+   {/* Same sign-in as the PreACT labs (Dec 29): student code, teacher entry or no code. Only tries and misses by question type go to the teacher report. */}
    <CodeSignIn value={s.identity} show={show} teacher={actTeachers.find(x=>x.id===teacherMode.who)??null} onChange={patch=>{setNotice('');setS(old=>({...old,identity:{...old.identity,...patch}}))}}/>
    <TeacherSignIn mode={teacherMode} show={show}/>
    <div className="act-actions"><button type="button" className="act-btn act-btn-go act-btn-big" onClick={()=>start(true)}>{show(config.startLabel??'Start Warm-Up')}</button><button type="button" className="act-btn" onClick={()=>start(false)}>{show('Skip to practice')}</button>{saved&&<><button type="button" className="act-btn" onClick={()=>setConfirm('resume')}>{show('Resume saved practice')}</button><button type="button" className="act-btn" onClick={()=>{if(!window.confirm(t('Start over and erase the saved practice?')))return;clearProgress(slug);setSaved(null);setNotice('')}}>{show('Start over')}</button></>}</div>
@@ -141,6 +143,6 @@ export default function Training({config}:{config:DayConfig}){
     <div className="act-actions"><button type="button" className="act-btn act-btn-go" onClick={report}>{show('Get grade report')}</button><button type="button" className="act-btn" onClick={()=>{setDialog(null);setConfirm('stop')}}>{show('Stop & resume later')}</button><button type="button" className="act-btn" onClick={()=>{setDialog(null);setS(old=>({...old,scene:'warmup'}))}}>{show('Back to the warm-up')}</button></div></>}
    <button type="button" className="act-btn" onClick={()=>setDialog(null)}>{show('Close')}</button>
   </dialog>
-  {s.scene==='welcome'&&<Link className="act-back" href="/apps/beta">← {show('Beta apps')}</Link>}
+  {s.scene==='welcome'&&<Link className="act-back" href="/act/training">← {show('Training Days')}</Link>}
  </main>
 }

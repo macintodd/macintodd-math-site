@@ -18,3 +18,5 @@
 .pro-off .pro-go{border-color:transparent;background:none;color:#5a6b7c;font-size:1rem;padding:0}
 .pro-note{margin:18px 0;max-width:62ch;font-size:1.05rem;color:#2b3d55}
 @media(max-width:820px){.pro-grid{grid-template-columns:1fr}.pro-card{grid-template-columns:84px minmax(0,1fr)}.pro-go{grid-column:2;justify-self:start}}
+.pro-count-range b{font-size:1.7rem;white-space:nowrap}
+.pro-grid+p{margin:18px 0}
