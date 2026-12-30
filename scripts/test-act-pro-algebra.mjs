@@ -17,9 +17,9 @@ const system=g=>g.replace('\\begin{cases}','').replace('\\end{cases}','').split(
 const cramer=([a,b,e],[c,d,f])=>{const D=a*d-b*c;return [(e*d-b*f)/D,(a*f-e*c)/D]}
 const flat=s=>s.replace(/\*\*/g,'').replace(/\s+/g,'').toLowerCase(),mixed=new Map()
 const pieces=line=>{const got=line.split('$').map((s,i)=>i%2?`$${s}$`:s.split('**').map(t=>/[a-z]{2}/i.test(t)?spanishText(t.trim()):t).join('')).join(''),want=spanishText(line);if(flat(got)!==flat(want))mixed.set(line.replace(/-?\d+/g,"#"),[line,want,got])}
-const seen=proAlgebraSkills.map(()=>new Set()),letters=[0,0,0,0],math=new Set();let checked=0
+const seen=proAlgebraSkills.map(()=>new Set()),letters=[0,0,0,0],spots={},math=new Set();let checked=0
 for(let seed=1;seed<=250;seed++)for(let topic=0;topic<5;topic++)for(let version=0;version<12;version++){
- const q=Q(topic,version,seed),A=q.choices[q.answer],g=q.givens[0]??'',label=`${q.variant} ${q.prompt} ${g} → ${A} | ${q.choices.join(' | ')}`;checked++;seen[topic].add(q.variant);letters[q.answer]++
+ const q=Q(topic,version,seed),A=q.choices[q.answer],g=q.givens[0]??'',label=`${q.variant} ${q.prompt} ${g} → ${A} | ${q.choices.join(' | ')}`;checked++;seen[topic].add(q.variant);letters[q.answer]++;(spots[q.variant]??=[0,0,0,0])[q.answer]++
  assert.equal(new Set(q.choices).size,4,label);assert.equal(q.traps.length,4);q.traps.forEach((t,i)=>assert.equal(!!t,i!==q.answer,label));assert.equal(new Set(q.traps).size,4,label);assert.equal(q.hints.length,2);assert(q.formula?.tex)
  const everything=[q.prompt,...q.givens,...q.solution,...q.hints,...q.traps,...q.choices].join(' ');assert(!/NaN|undefined|Infinity|(^|[^\d.])1[xyks]|\+-|--|\+\+|\+0(?!\.)|\.\d{3,}/.test(everything),everything)
  const only=f=>q.choices.forEach((c,i)=>assert.equal(!!f(c),i===q.answer,`${label} choice ${c}`))
@@ -61,4 +61,6 @@ assert.equal(mixed.size,0,mixed.size+'\n'+[...mixed.values()].slice(0,60).map(v=
 for(const t of math)katex.renderToString(t,{throwOnError:true,strict:'error'})
 assert.deepEqual(seen.map(s=>s.size),[4,4,4,4,4]);assert(letters.every(n=>n>checked*.12),String(letters))
 for(const s of [proAlgebraTitle,proAlgebraSkill,...proAlgebraSkills,...proAlgebraInfo.map(i=>i.value),...roundCoach['act-pro-algebra'].flatMap(c=>[c.affirm,c.sense.title,...c.sense.steps]),'ALGEBRA','Need a hint?','Not now'])assert.notEqual(spanishText(s),s,s)
+// no kind of question may favor one letter
+for(const [k,n] of Object.entries(spots)){const all=n.reduce((a,b)=>a+b);assert(all<60||n.every(x=>x>all*.1&&x<all*.45),`${k} answer letters ${n}`)}
 console.log(`PASS ${checked} ACT Pro Algebra questions recomputed from the printed problem; one correct choice each; ${math.size} formulas parse; answer letters A–D ${letters.join('/')}.`)

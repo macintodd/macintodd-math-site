@@ -51,6 +51,13 @@ export const roundCoach:Record<string,SkillCoach[]>={
   c('I can divide polynomials.','Graph the expression from the question, then each answer choice. The matching graph is the answer.','Pick a number','Choose an easy value, like x = 2 (not one that makes a denominator 0).','Work out the original and each choice. The one with the same value is the answer.'),
  ],
  // ACT Pro Lab · Module 1 (Desmos lines come from proNumberDesmos; none for complex numbers and matrices)
+ 'act-pro-geometry':[
+  c('I can find missing angles and sides in triangles.',undefined,'Look at the size','Is the missing part bigger or smaller than the parts you know?','Cross out choices that cannot fit the picture.'),
+  c('I can use right triangles and trig ratios.',undefined,'Longest side','The hypotenuse is always the longest side. A leg is always shorter.','Sine and cosine of an acute angle are always less than 1.'),
+  c('I can work with angles, arcs and chords in a circle.',undefined,'Part of a whole','Compare the angle to a quarter circle (90°) or a half circle (180°).','The answer should be about the same part of the whole circle.'),
+  c('I can find area, surface area and volume.',undefined,'Check the units','Area is in square units. Volume is in cubic units.','Think of a simple box around the shape. Is your answer too big?'),
+  c('I can use distance and the equations of circles and ellipses.',undefined,'Make a quick sketch','Plot the points or the center on scratch paper.','Cross out choices in the wrong place or with the wrong size.'),
+ ],
  'act-pro-functions':[
   c('I can read and use function notation.',undefined,'Input and output','The number inside the parentheses goes in for x. The answer that comes out is y.','For a function inside a function, start with the inside one.'),
   c('I can find domain and range.',undefined,'Test one number','Pick an easy x value and put it in the function.','If you get a negative under a root, or a zero on the bottom, that x is not allowed.'),
@@ -270,5 +277,25 @@ Graph the expression from the question, then each answer choice. The matching gr
 Choose an easy value, like x = 2 (not one that makes a denominator 0).	Elige un valor fácil, como x = 2 (no uno que haga 0 un denominador).
 Work out the original and each choice. The one with the same value is the answer.	Calcula la original y cada opción. La que tiene el mismo valor es la respuesta.
 Step by step	Paso a paso
+I can find missing angles and sides in triangles.	Puedo hallar ángulos y lados que faltan en triángulos.
+Look at the size	Mira el tamaño
+Is the missing part bigger or smaller than the parts you know?	¿La parte que falta es más grande o más pequeña que las que conoces?
+Cross out choices that cannot fit the picture.	Tacha las opciones que no pueden ir con el dibujo.
+I can use right triangles and trig ratios.	Puedo usar triángulos rectángulos y razones trigonométricas.
+Longest side	El lado más largo
+The hypotenuse is always the longest side. A leg is always shorter.	La hipotenusa siempre es el lado más largo. Un cateto siempre es más corto.
+Sine and cosine of an acute angle are always less than 1.	El seno y el coseno de un ángulo agudo siempre son menores que 1.
+I can work with angles, arcs and chords in a circle.	Puedo trabajar con ángulos, arcos y cuerdas en un círculo.
+Part of a whole	Parte de un entero
+Compare the angle to a quarter circle (90°) or a half circle (180°).	Compara el ángulo con un cuarto de círculo (90°) o medio círculo (180°).
+The answer should be about the same part of the whole circle.	La respuesta debe ser más o menos la misma parte del círculo completo.
+I can find area, surface area and volume.	Puedo hallar área, área de superficie y volumen.
+Check the units	Revisa las unidades
+Area is in square units. Volume is in cubic units.	El área está en unidades cuadradas. El volumen está en unidades cúbicas.
+Think of a simple box around the shape. Is your answer too big?	Imagina una caja sencilla alrededor de la figura. ¿Es demasiado grande tu respuesta?
+I can use distance and the equations of circles and ellipses.	Puedo usar la distancia y las ecuaciones de círculos y elipses.
+Make a quick sketch	Haz un dibujo rápido
+Plot the points or the center on scratch paper.	Marca los puntos o el centro en el papel borrador.
+Cross out choices in the wrong place or with the wrong size.	Tacha las opciones en el lugar equivocado o con el tamaño equivocado.
 Open Desmos	Abrir Desmos
 Goal: 3 correct in a row per skill	Meta: 3 correctas seguidas por habilidad`)

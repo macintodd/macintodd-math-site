@@ -61,6 +61,7 @@ jobs:
       - run: node --experimental-strip-types scripts/test-act-pro-number.mjs
       - run: node --experimental-strip-types scripts/test-act-pro-algebra.mjs
       - run: node --experimental-strip-types scripts/test-act-pro-functions.mjs
+      - run: node --experimental-strip-types scripts/test-act-pro-geometry.mjs
       - run: node --experimental-strip-types scripts/test-act-training.mjs
       - run: node --experimental-strip-types scripts/test-act-training-day2.mjs
       - run: node --experimental-strip-types scripts/test-act-training-day3.mjs

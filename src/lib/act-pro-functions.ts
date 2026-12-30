@@ -67,7 +67,7 @@ export function proFunctionsQuestion(topic:number,version:number,seed:number):FQ
    q.givens=[`f(x)=${quad(a,b,c)}`]
    q.hints=[es(`$f(${k})$ means: put $${k}$ in for **every** $x$.`,`$f(${k})$ significa: pon $${k}$ en lugar de **cada** $x$.`),es(`Use parentheses: $${f(String(k))}$. Do the square first.`,`Usa paréntesis: $${f(String(k))}$. Haz primero el cuadrado.`)]
    q.solution=[es(`**Substitute** $${k}$ for every $x$: $${f(String(k))}$`,`**Sustituye** $${k}$ en cada $x$: $${f(String(k))}$`),es(`Square first: $(${k})^2=${k*k}$`,`Primero el cuadrado: $(${k})^2=${k*k}$`),es(`Multiply: $${a*k*k}${plus(b*k)}${plus(c)}$`,`Multiplica: $${a*k*k}${plus(b*k)}${plus(c)}$`),es(`Add: $f(${k})=${v}$`,`Suma: $f(${k})=${v}$`)]
-   return finishTraps(q,String(v),traps,rotate,true)
+   return finishTraps(q,String(v),traps,rotate)
   }
   if(m===1)for(;;){
    const a=between(2,5),b=nonzero(7),c=nonzero(6),k=nonzero(4),gk=k*k+c,fk=a*k+b,v=a*gk+b
@@ -81,7 +81,7 @@ export function proFunctionsQuestion(topic:number,version:number,seed:number):FQ
    q.givens=[`f(x)=${lin(a,b)}`,`g(x)=x^2${plus(c)}`]
    q.hints=[es(`Start with the **inside function**. Find $g(${k})$ first.`,`Empieza por la **función de adentro**. Primero halla $g(${k})$.`),es(`$g(${k})=${gk}$. Now find $f(${gk})$.`,`$g(${k})=${gk}$. Ahora halla $f(${gk})$.`)]
    q.solution=[es(`Do the **inside function** first: $g(${k})=${p(k)}^2${plus(c)}=${gk}$`,`Haz primero la **función de adentro**: $g(${k})=${p(k)}^2${plus(c)}=${gk}$`),es(`Put $${gk}$ into $f$: $f(${gk})=${a}(${gk})${plus(b)}$`,`Pon $${gk}$ en $f$: $f(${gk})=${a}(${gk})${plus(b)}$`),es(`Simplify: $${a*gk}${plus(b)}=${v}$`,`Simplifica: $${a*gk}${plus(b)}=${v}$`)]
-   return finishTraps(q,String(v),traps,rotate,true)
+   return finishTraps(q,String(v),traps,rotate)
   }
   if(m===2)for(;;){
    const a=between(2,6),b=nonzero(7),c=between(2,6),d=nonzero(7),right=lin(a*c,a*d+b)
@@ -109,7 +109,7 @@ export function proFunctionsQuestion(topic:number,version:number,seed:number):FQ
    q.givens=[`f(x)=${lin(a,b)}`]
    q.hints=[es(`$${v}$ is the **output**. You are looking for the input.`,`$${v}$ es la **salida**. Buscas la entrada.`),es(`Solve $${lin(a,b,'k')}=${v}$.`,`Resuelve $${lin(a,b,'k')}=${v}$.`)]
    q.solution=[es(`Set the **rule equal to the output**: $${lin(a,b,'k')}=${v}$`,`Pon la **regla igual a la salida**: $${lin(a,b,'k')}=${v}$`),b>0?es(`Subtract $${b}$ from both sides: $${co(a,'k')}=${v-b}$`,`Resta $${b}$ de ambos lados: $${co(a,'k')}=${v-b}$`):es(`Add $${-b}$ to both sides: $${co(a,'k')}=${v-b}$`,`Suma $${-b}$ a ambos lados: $${co(a,'k')}=${v-b}$`),es(`Divide by $${a}$: $k=${k}$`,`Divide entre $${a}$: $k=${k}$`)]
-   return finishTraps(q,String(k),traps,rotate,true)
+   return finishTraps(q,String(k),traps,rotate)
   }
  }
 
@@ -240,7 +240,7 @@ export function proFunctionsQuestion(topic:number,version:number,seed:number):FQ
    q.givens=[`f(x)=\\begin{cases}${lin(a,b)},&x<${c}\\\\x^2${plus(d)},&x\\ge ${c}\\end{cases}`]
    q.hints=[es(`There are two rules. Only **one rule** works for $x=${k}$.`,`Hay dos reglas. Solo **una regla** sirve para $x=${k}$.`),k===c?es(`$x\\ge ${c}$ includes $${c}$ itself. Use that rule.`,`$x\\ge ${c}$ incluye al mismo $${c}$. Usa esa regla.`):low?es(`$${k}$ is less than $${c}$. Use the top rule.`,`$${k}$ es menor que $${c}$. Usa la regla de arriba.`):es(`$${k}$ is greater than $${c}$. Use the bottom rule.`,`$${k}$ es mayor que $${c}$. Usa la regla de abajo.`)]
    q.solution=[es(`**Pick the rule**: $${k}$ fits $x${low?'<':'\\ge '}${c}$, so use $${rule}$`,`**Elige la regla**: $${k}$ cumple $x${low?'<':'\\ge '}${c}$, así que usa $${rule}$`),es(`**Substitute** $${k}$ into that rule: $${work}$`,`**Sustituye** $${k}$ en esa regla: $${work}$`),es(`Simplify: $f(${k})=${v}$`,`Simplifica: $f(${k})=${v}$`)]
-   return finishTraps(q,String(v),traps,rotate,true)
+   return finishTraps(q,String(v),traps,rotate)
   }
   if(m===1)for(;;){
    const b=nonzero(5),c=nonzero(9),s=between(-3,3),t=s+between(2,5),f=(x:number)=>x*x+b*x+c,A=f(s),B=f(t),r=(B-A)/(t-s)
@@ -254,7 +254,7 @@ export function proFunctionsQuestion(topic:number,version:number,seed:number):FQ
    q.givens=[`f(x)=${quad(1,b,c)}`]
    q.hints=[es('**Average rate of change** is the slope between two points.','**Tasa de cambio promedio** es la pendiente entre dos puntos.'),es(`Find the two $y$ values: $f(${s})=${A}$ and $f(${t})=${B}$.`,`Halla los dos valores de $y$: $f(${s})=${A}$ y $f(${t})=${B}$.`)]
    q.solution=[es(`Find both $y$ values: $f(${s})=${A}$ and $f(${t})=${B}$`,`Halla los dos valores de $y$: $f(${s})=${A}$ y $f(${t})=${B}$`),es(`Change in $y$: $${B}-${p(A)}=${B-A}$`,`Cambio en $y$: $${B}-${p(A)}=${B-A}$`),es(`Change in $x$: $${t}-${p(s)}=${t-s}$`,`Cambio en $x$: $${t}-${p(s)}=${t-s}$`),es(`Divide to get the **slope**: $\\frac{${B-A}}{${t-s}}=${r}$`,`Divide para obtener la **pendiente**: $\\frac{${B-A}}{${t-s}}=${r}$`)]
-   return finishTraps(q,String(r),traps,rotate,true)
+   return finishTraps(q,String(r),traps,rotate)
   }
   if(m===2)for(;;){
    const a=pick([1,-1] as const),w=between(1,2),h=nonzero(4),r=h-w,s=h+w,k=-a*w*w
@@ -279,7 +279,7 @@ export function proFunctionsQuestion(topic:number,version:number,seed:number):FQ
    return finishTraps(q,String(n),[
     [String(2*n),es(`This divides $${b}$ by 16. The formula has $2a$ on the bottom, so divide by 32.`,`Esto divide $${b}$ entre 16. La fórmula tiene $2a$ abajo, así que divide entre 32.`)],
     [String(top),es('This is the greatest height, in feet. The question asks for the time.','Esta es la mayor altura, en pies. La pregunta pide el tiempo.')],
-    [String(c),es('This is the height at the start, when $t=0$. The question asks for the time.','Esta es la altura al inicio, cuando $t=0$. La pregunta pide el tiempo.')]],rotate,true)
+    [String(c),es('This is the height at the start, when $t=0$. The question asks for the time.','Esta es la altura al inicio, cuando $t=0$. La pregunta pide el tiempo.')]],rotate)
   }
  }
 
@@ -295,7 +295,7 @@ export function proFunctionsQuestion(topic:number,version:number,seed:number):FQ
   q.givens=[`\\log_{${b}}(x${plus(c)})=${n}`]
   q.hints=[es('Every **logarithm** is an exponent. Rewrite it without the log.','Todo **logaritmo** es un exponente. Escríbelo sin el log.'),es(`The base is $${b}$ and the exponent is $${n}$: $${b}^{${n}}=x${plus(c)}$.`,`La base es $${b}$ y el exponente es $${n}$: $${b}^{${n}}=x${plus(c)}$.`)]
   q.solution=[es(`Rewrite it as an **exponent**: $${b}^{${n}}=x${plus(c)}$`,`Escríbelo como un **exponente**: $${b}^{${n}}=x${plus(c)}$`),es(`Work out the power: $${b}^{${n}}=${P}$`,`Calcula la potencia: $${b}^{${n}}=${P}$`),es(`Solve $${P}=x${plus(c)}$: $x=${x}$`,`Resuelve $${P}=x${plus(c)}$: $x=${x}$`)]
-  return finishTraps(q,String(x),traps,rotate,true)
+  return finishTraps(q,String(x),traps,rotate)
  }
  if(m===1)for(;;){
   const u=between(2,7),v=between(2,9),w=between(2,3),div=next(2)===1,value=div?w*u-v:w*u+v,pow=u**w
@@ -312,7 +312,7 @@ export function proFunctionsQuestion(topic:number,version:number,seed:number):FQ
   q.prompt=es(`If $\\log_b x=${u}$ and $\\log_b y=${v}$, what is the value of $\\log_b ${inside}$?`,`Si $\\log_b x=${u}$ y $\\log_b y=${v}$, ¿cuál es el valor de $\\log_b ${inside}$?`)
   q.hints=[div?es('**Split** the log. Division inside becomes subtraction outside.','**Separa** el logaritmo. Una división adentro se vuelve resta afuera.'):es('**Split** the log. Multiplication inside becomes addition outside.','**Separa** el logaritmo. Una multiplicación adentro se vuelve suma afuera.'),es(`You get $\\log_b x^${w}${sign}\\log_b y$. The exponent $${w}$ comes down in front.`,`Obtienes $\\log_b x^${w}${sign}\\log_b y$. El exponente $${w}$ baja al frente.`)]
   q.solution=[es(`**Split** the log: $\\log_b x^${w}${sign}\\log_b y$`,`**Separa** el logaritmo: $\\log_b x^${w}${sign}\\log_b y$`),es(`Bring the **exponent** down: $${w}\\log_b x${sign}\\log_b y$`,`Baja el **exponente**: $${w}\\log_b x${sign}\\log_b y$`),es(`Put in the values: $${w}(${u})${sign}${v}=${value}$`,`Pon los valores: $${w}(${u})${sign}${v}=${value}$`)]
-  return finishTraps(q,String(value),traps,rotate,true)
+  return finishTraps(q,String(value),traps,rotate)
  }
  if(m===2)for(;;){
   const a=between(2,20)*(next(4)?1:-1),d=nonzero(9),n=between(15,40),v=a+(n-1)*d
@@ -326,7 +326,7 @@ export function proFunctionsQuestion(topic:number,version:number,seed:number):FQ
   q.givens=[[0,1,2,3].map(i=>a+i*d).join(',\\ ')+',\\ \\ldots']
   q.hints=[es('Find the **common difference**. What do you add each time?','Halla la **diferencia común**. ¿Qué sumas cada vez?'),es(`You add $${d}$ each time. To get to term $${n}$, you take $${n-1}$ steps.`,`Sumas $${d}$ cada vez. Para llegar al término $${n}$, das $${n-1}$ pasos.`)]
   q.solution=[es(`Find the **common difference**: $${a+d}-${p(a)}=${d}$`,`Halla la **diferencia común**: $${a+d}-${p(a)}=${d}$`),es(`To get to term $${n}$, take $${n-1}$ steps: $${n-1}\\cdot ${p(d)}=${(n-1)*d}$`,`Para llegar al término $${n}$, da $${n-1}$ pasos: $${n-1}\\cdot ${p(d)}=${(n-1)*d}$`),es(`Add the first term: $${a}${plus((n-1)*d)}=${v}$`,`Suma el primer término: $${a}${plus((n-1)*d)}=${v}$`)]
-  return finishTraps(q,String(v),traps,rotate,true)
+  return finishTraps(q,String(v),traps,rotate)
  }
  for(;;){
   const a=between(2,9),r=between(2,5),e=(base:number,up:string)=>`${a}(${base})^{${up}}`;if(a===r)continue

@@ -90,7 +90,7 @@ export function proNumberQuestion(topic:number,version:number,seed:number):ProQu
     [ratio(base*a,b),es(`The base was multiplied by the exponent: $${base}\\cdot ${e}$. An exponent is not multiplication.`,`Se multiplicó la base por el exponente: $${base}\\cdot ${e}$. Un exponente no es una multiplicación.`)],
     [String(root*a),es(`The root is right, but $${root}$ was multiplied by $${a}$. Raise it to the power instead.`,`La raíz está bien, pero $${root}$ se multiplicó por $${a}$. Mejor elévalo a la potencia.`)],
     [String(root),es(`The root is right, but the power $${a}$ on top was left out.`,`La raíz está bien, pero faltó la potencia $${a}$ de arriba.`)],
-    [String(base**a),es(`The power was used, but the ${rootEn} was left out.`,`Se usó la potencia, pero faltó la ${rootSp}.`)]],rotate,true)
+    [String(base**a),es(`The power was used, but the ${rootEn} was left out.`,`Se usó la potencia, pero faltó la ${rootSp}.`)]],rotate)
   }
   q.variant='negative-exponent';q.formula=F.negative;q.givens=[`${base}^{-${e}}`]
   q.hints=[es('**Negative exponent** means one over, or **reciprocal**.','**Exponente negativo** significa uno sobre, o **recíproco**.'),es(`Rewrite it as $\\frac{1}{${base}^{${e}}}$. Then do the ${rootEn} first.`,`Escríbelo como $\\frac{1}{${base}^{${e}}}$. Luego haz primero la ${rootSp}.`)]
@@ -98,7 +98,7 @@ export function proNumberQuestion(topic:number,version:number,seed:number):ProQu
   return finishTraps(q,frac(1,value),[
    [String(-value),es('A negative exponent does not make the answer negative. It means one over.','Un exponente negativo no hace negativa la respuesta. Significa uno sobre.')],
    [String(value),es('The negative sign in the exponent was ignored. It means one over.','Se ignoró el signo negativo del exponente. Significa uno sobre.')],
-   [frac(1,root),es(`The power $${a}$ on top was left out after taking the root.`,`Faltó la potencia $${a}$ de arriba después de sacar la raíz.`)]],rotate,true)
+   [frac(1,root),es(`The power $${a}$ on top was left out after taking the root.`,`Faltó la potencia $${a}$ de arriba después de sacar la raíz.`)]],rotate)
  }
 
  if(topic===1){

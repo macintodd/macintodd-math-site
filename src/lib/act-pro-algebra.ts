@@ -82,7 +82,7 @@ export function proAlgebraQuestion(topic:number,version:number,seed:number):ProQ
     c>0?es(`Subtract $${co(c)}$ from both sides: $${lin(D,a*b)}=${d}$`,`Resta $${co(c)}$ de ambos lados: $${lin(D,a*b)}=${d}$`):es(`Add $${co(-c)}$ to both sides: $${lin(D,a*b)}=${d}$`,`Suma $${co(-c)}$ a ambos lados: $${lin(D,a*b)}=${d}$`),
     b>0?es(`Subtract $${a*b}$ from both sides: $${co(D)}=${L}$`,`Resta $${a*b}$ de ambos lados: $${co(D)}=${L}$`):es(`Add $${-a*b}$ to both sides: $${co(D)}=${L}$`,`Suma $${-a*b}$ a ambos lados: $${co(D)}=${L}$`),
     es(`Divide both sides by $${D}$: $x=${x}$`,`Divide ambos lados entre $${D}$: $x=${x}$`)]
-   return finishTraps(q,String(x),traps,rotate,true)
+   return finishTraps(q,String(x),traps,rotate)
   }
   if(m===1){
    const a=between(2,9),k=nonzero(8),b=nonzero(12),c=b-a*k,op=pick(['<','>','\\le','\\ge'] as const),flip={'<':'>','>':'<','\\le':'\\ge','\\ge':'\\le'}[op]
@@ -148,7 +148,7 @@ export function proAlgebraQuestion(topic:number,version:number,seed:number):ProQ
    return finishTraps(q,String(x),[
     [String(b-a),es(`This is how far apart the plans start. Plan A catches up $${d}$ dollars each month, so divide by $${d}$.`,`Esto es la diferencia al empezar. El plan A alcanza $${d}$ dólares cada mes, así que divide entre $${d}$.`)],
     [String((a+b)/d),es('The two starting costs were added. Subtract them to find how far apart they are.','Se sumaron los dos costos iniciales. Réstalos para hallar la diferencia.')],
-    [String(d),es('This is the difference between the monthly costs. It is one step, not the number of months.','Esto es la diferencia entre los costos mensuales. Es un paso, no el número de meses.')]],rotate,true)
+    [String(d),es('This is the difference between the monthly costs. It is one step, not the number of months.','Esto es la diferencia entre los costos mensuales. Es un paso, no el número de meses.')]],rotate)
   }
   if(m===2){
    const even=next(2)===1,mid=between(6,40)*2+(even?0:1),S=3*mid,big=next(2)===1,word=even?['even','pares']:['odd','impares']
@@ -160,7 +160,7 @@ export function proAlgebraQuestion(topic:number,version:number,seed:number):ProQ
    return finishTraps(q,String(ans),[
     [String(other),big?es('This is the least of the three. The question asks for the greatest.','Este es el menor de los tres. La pregunta pide el mayor.'):es('This is the greatest of the three. The question asks for the least.','Este es el mayor de los tres. La pregunta pide el menor.')],
     [String(mid),es(`This is the middle one: $${S}\\div 3$. Go one more step.`,`Este es el del medio: $${S}\\div 3$. Da un paso más.`)],
-    [String(big?mid+1:mid-1),es(`This goes up by 1 each time. Consecutive ${word[0]} integers go up by 2.`,`Esto sube de 1 en 1. Los enteros ${word[1]} consecutivos suben de 2 en 2.`)]],rotate,true)
+    [String(big?mid+1:mid-1),es(`This goes up by 1 each time. Consecutive ${word[0]} integers go up by 2.`,`Esto sube de 1 en 1. Los enteros ${word[1]} consecutivos suben de 2 en 2.`)]],rotate)
   }
   for(;;){
    const o=pick(outings),r=between(4,12),f=between(5,20),n=between(5,14),left=between(1,r-1),b=r*n+f+left
@@ -173,7 +173,7 @@ export function proAlgebraQuestion(topic:number,version:number,seed:number):ProQ
    return finishTraps(q,String(n),[
     [String(n+1),es(`This rounds up. But $${n+1}$ would cost $${r*(n+1)+f}$ dollars, more than $${b}$.`,`Esto redondea hacia arriba. Pero $${n+1}$ costarían $${r*(n+1)+f}$ dólares, más que $${b}$.`)],
     [String(free),es(`This forgets the one-time cost of $${f}$ dollars. Subtract it first.`,`Esto olvida el costo único de $${f}$ dólares. Réstalo primero.`)],
-    [String(added),es(`The one-time cost of $${f}$ dollars was added to the money. It uses up money, so subtract it.`,`El costo único de $${f}$ dólares se sumó al dinero. Gasta dinero, así que réstalo.`)]],rotate,true)
+    [String(added),es(`The one-time cost of $${f}$ dollars was added to the money. It uses up money, so subtract it.`,`El costo único de $${f}$ dólares se sumó al dinero. Gasta dinero, así que réstalo.`)]],rotate)
   }
  }
 
@@ -190,7 +190,7 @@ export function proAlgebraQuestion(topic:number,version:number,seed:number):ProQ
    q.givens=[cases(`${co(a)}${more(b,'y')}=${e}`,`${co(c)}${more(-b,'y')}=${f}`)]
    q.hints=[es(`Look at $${more(b,'y')}$ and $${more(-b,'y')}$. What happens if you **add the equations**?`,`Mira $${more(b,'y')}$ y $${more(-b,'y')}$. ¿Qué pasa al **sumar las ecuaciones**?`),es(`Adding gives $${co(a+c)}=${e+f}$. Find $x$, then put it back to find $y$.`,`Al sumar queda $${co(a+c)}=${e+f}$. Halla $x$ y luego ponlo de nuevo para hallar $y$.`)]
    q.solution=[es(`**Add** the equations. The $y$ terms cancel: $${co(a+c)}=${e+f}$`,`**Suma** las ecuaciones. Los términos con $y$ se cancelan: $${co(a+c)}=${e+f}$`),es(`Divide by $${a+c}$: $x=${x}$`,`Divide entre $${a+c}$: $x=${x}$`),es(`**Substitute** $x=${x}$ in the first equation: $${a*x}${more(b,'y')}=${e}$`,`**Sustituye** $x=${x}$ en la primera ecuación: $${a*x}${more(b,'y')}=${e}$`),es(`Solve: $${co(b,'y')}=${e-a*x}$, so $y=${y}$`,`Resuelve: $${co(b,'y')}=${e-a*x}$, así que $y=${y}$`)]
-   return finishTraps(q,String(y),traps,rotate,true)
+   return finishTraps(q,String(y),traps,rotate)
   }
   if(m===1)for(;;){
    const a=between(2,7),b=between(1,6),x=nonzero(8),y=nonzero(8),S=x+y,e=a*x+b*y,f=b*x+a*y
@@ -203,7 +203,7 @@ export function proAlgebraQuestion(topic:number,version:number,seed:number):ProQ
    return finishTraps(q,String(S),[
     [String(e+f),es(`The equations were added, but not divided. This is $${a+b}(x+y)$.`,`Se sumaron las ecuaciones, pero no se dividió. Esto es $${a+b}(x+y)$.`)],
     [String(x),es('This is only $x$. The question asks for $x+y$.','Esto es solo $x$. La pregunta pide $x+y$.')],
-    [String(y),es('This is only $y$. The question asks for $x+y$.','Esto es solo $y$. La pregunta pide $x+y$.')]],rotate,true)
+    [String(y),es('This is only $y$. The question asks for $x+y$.','Esto es solo $y$. La pregunta pide $x+y$.')]],rotate)
   }
   if(m===2)for(;;){
    const a=between(2,5),b=nonzero(7),n=between(2,5),c=nonzero(9),d=nonzero(15),k=n*b,added=b+(n-1)*a
@@ -216,7 +216,7 @@ export function proAlgebraQuestion(topic:number,version:number,seed:number):ProQ
    return finishTraps(q,String(k),[
     [String(b),es(`This copies the $${b}$. The $x$ number was multiplied by $${n}$, so $${b}$ must be too.`,`Esto copia el $${b}$. El número de $x$ se multiplicó por $${n}$, así que $${b}$ también.`)],
     [String(-k),es('The size is right, but the sign is wrong. Parallel lines need the same sign pattern.','El tamaño está bien, pero el signo no. Las rectas paralelas necesitan el mismo patrón de signos.')],
-    [String(added),es(`This adds $${(n-1)*a}$ to $${b}$. The equations match by **multiplying**, not adding.`,`Esto suma $${(n-1)*a}$ a $${b}$. Las ecuaciones coinciden al **multiplicar**, no al sumar.`)]],rotate,true)
+    [String(added),es(`This adds $${(n-1)*a}$ to $${b}$. The equations match by **multiplying**, not adding.`,`Esto suma $${(n-1)*a}$ a $${b}$. Las ecuaciones coinciden al **multiplicar**, no al sumar.`)]],rotate)
   }
   for(;;){
    const show=pick(shows).place,A=between(7,15),d=between(2,6),S=A-d,half=between(20,60),N=half*2,s=between(15,N-15),ad=N-s,R=A*ad+S*s
@@ -228,7 +228,7 @@ export function proAlgebraQuestion(topic:number,version:number,seed:number):ProQ
    return finishTraps(q,String(s),[
     [String(ad),es('This is the number of adult tickets. The question asks for student tickets.','Este es el número de boletos de adulto. La pregunta pide los de estudiante.')],
     [String(d*s),es(`This is $${A*N}-${R}$. One more step: divide by the price difference, $${d}$.`,`Esto es $${A*N}-${R}$. Falta un paso: divide entre la diferencia de precio, $${d}$.`)],
-    [String(half),es(`This splits the $${N}$ tickets evenly. The money has to match too.`,`Esto reparte los $${N}$ boletos por igual. El dinero también tiene que coincidir.`)]],rotate,true)
+    [String(half),es(`This splits the $${N}$ tickets evenly. The money has to match too.`,`Esto reparte los $${N}$ boletos por igual. El dinero también tiene que coincidir.`)]],rotate)
   }
  }
 
@@ -259,7 +259,7 @@ export function proAlgebraQuestion(topic:number,version:number,seed:number):ProQ
    q.givens=[`${quad(a,b,c)}=0`]
    q.hints=[es(`Multiply the first and last numbers: $${a}\\cdot ${p(c)}=${a*c}$. Find two numbers that multiply to $${a*c}$ and add to $${b}$.`,`Multiplica el primer y el último número: $${a}\\cdot ${p(c)}=${a*c}$. Halla dos números que multiplicados den $${a*c}$ y sumados den $${b}$.`),es(`You get $(${lin(a,-n)})(${lin(1,-w)})=0$. Set **each factor** equal to 0.`,`Obtienes $(${lin(a,-n)})(${lin(1,-w)})=0$. Iguala **cada factor** a 0.`)]
    q.solution=[es(`Find two numbers that multiply to $${a}\\cdot ${p(c)}=${a*c}$ and add to $${b}$: $${-a*w}$ and $${-n}$`,`Halla dos números que multiplicados den $${a}\\cdot ${p(c)}=${a*c}$ y sumados den $${b}$: $${-a*w}$ y $${-n}$`),es(`**Factor the left side**: $(${lin(a,-n)})(${lin(1,-w)})=0$`,`**Factoriza el lado izquierdo**: $(${lin(a,-n)})(${lin(1,-w)})=0$`),es(`Set **each factor** equal to 0: $x=${ans}$ or $x=${w}$`,`Iguala **cada factor** a 0: $x=${ans}$ o $x=${w}$`),n>0?es(`The positive one is $${ans}$`,`La positiva es $${ans}$`):es(`The negative one is $${ans}$`,`La negativa es $${ans}$`)]
-   return finishTraps(q,ans,traps,rotate,true)
+   return finishTraps(q,ans,traps,rotate)
   }
   if(m===2)for(;;){
    const b=nonzero(4)*2+(next(2)?1:-1),c=nonzero(6),D=b*b-4*c,E=b*b+4*c
@@ -284,7 +284,7 @@ export function proAlgebraQuestion(topic:number,version:number,seed:number):ProQ
   return finishTraps(q,String(K),[
    [String(Math.abs(h)),es(`This is half of the middle number. **Square** it to get $k$.`,`Esto es la mitad del número del medio. Elévalo **al cuadrado** para obtener $k$.`)],
    [String(b*b),es(`This is $${p(b)}^2$. It still needs to be divided by 4.`,`Esto es $${p(b)}^2$. Todavía hay que dividirlo entre 4.`)],
-   [String(-K),es(`The sign is wrong. Moving $4k$ to the other side makes it positive: $4k=${b*b}$.`,`El signo está mal. Al pasar $4k$ al otro lado queda positivo: $4k=${b*b}$.`)]],rotate,true)
+   [String(-K),es(`The sign is wrong. Moving $4k$ to the other side makes it positive: $4k=${b*b}$.`,`El signo está mal. Al pasar $4k$ al otro lado queda positivo: $4k=${b*b}$.`)]],rotate)
  }
 
  if(m===0)for(;;){
@@ -299,7 +299,7 @@ export function proAlgebraQuestion(topic:number,version:number,seed:number):ProQ
   q.givens=[`\\sqrt{${lin(a,b)}}${plus(c)}=${d}`]
   q.hints=[es('Get the **square root** alone on one side first.','Primero deja sola la **raíz cuadrada** en un lado.'),es(`You get $\\sqrt{${lin(a,b)}}=${t}$. Now **square both sides**.`,`Obtienes $\\sqrt{${lin(a,b)}}=${t}$. Ahora **eleva al cuadrado ambos lados**.`)]
   q.solution=[c>0?es(`Subtract $${c}$ from both sides: $\\sqrt{${lin(a,b)}}=${t}$`,`Resta $${c}$ de ambos lados: $\\sqrt{${lin(a,b)}}=${t}$`):es(`Add $${-c}$ to both sides: $\\sqrt{${lin(a,b)}}=${t}$`,`Suma $${-c}$ a ambos lados: $\\sqrt{${lin(a,b)}}=${t}$`),es(`**Square both sides**: $${lin(a,b)}=${t*t}$`,`**Eleva al cuadrado ambos lados**: $${lin(a,b)}=${t*t}$`),es(`Solve: $${co(a)}=${t*t-b}$, so $x=${x}$`,`Resuelve: $${co(a)}=${t*t-b}$, así que $x=${x}$`)]
-  return finishTraps(q,String(x),traps,rotate,true)
+  return finishTraps(q,String(x),traps,rotate)
  }
  if(m===1)for(;;){
   // √(x+b) = x − c. The squared equation gives r (works) and w = c + 1 − t (the root would be negative, so it fails).
@@ -331,7 +331,7 @@ export function proAlgebraQuestion(topic:number,version:number,seed:number):ProQ
   q.givens=[`${base}^{${lin(a,h)}}=${big}^{${n}}`]
   q.hints=[es('Write both sides with the **same base**.','Escribe ambos lados con la **misma base**.'),es(`$${big}=${base}^{${k}}$. So the right side is $(${base}^{${k}})^{${n}}$.`,`$${big}=${base}^{${k}}$. Así que el lado derecho es $(${base}^{${k}})^{${n}}$.`)]
   q.solution=[es(`Use the **same base**: $${big}=${base}^{${k}}$`,`Usa la **misma base**: $${big}=${base}^{${k}}$`),es(`**Multiply** the exponents: $(${base}^{${k}})^{${n}}=${base}^{${k*n}}$`,`**Multiplica** los exponentes: $(${base}^{${k}})^{${n}}=${base}^{${k*n}}$`),es(`Set the exponents equal: $${lin(a,h)}=${k*n}$`,`Iguala los exponentes: $${lin(a,h)}=${k*n}$`),es(`Solve: $x=${x}$`,`Resuelve: $x=${x}$`)]
-  return finishTraps(q,String(x),traps,rotate,true)
+  return finishTraps(q,String(x),traps,rotate)
  }
  const g=pick(growing),P=between(4,19)*50,r=between(2,g.max),s=g.up?1:-1,f=(100+s*r)/100,grow=(v:number)=>`${P}(${v})^t`
  q.variant='percent-change';q.data={P,r,up:g.up};q.formula=F.growth

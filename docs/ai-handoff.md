@@ -1,3 +1,10 @@
+## ACT Pro Lab, Modules 1 to 4 · December 29, 2026
+
+- Teacher request: a "Pro version" of ACT practice. Start page `/apps/beta/act-pro`; Number & Quantity (PR 43), Algebra (PR 45), Functions (PR 46), Geometry (`/apps/beta/act-pro-geometry`, scoreboard id `pro4`). Rules, recipe and question kinds: docs/act-pro.md.
+- Geometry drawings come from `src/lib/act-pro-draw.ts`. Every Pro module now mixes the A–D order: sorting number choices by size had put the answer of several question kinds at the same letter every time.
+- Next: Module 5 Statistics & Probability, then the timed Mixed Review. Merging is publishing; wait for the teacher.
+- Validation: each module's test, typecheck, lint, related ACT/PreACT/directory/scorecard tests, Playwright at iPad landscape, portrait and in Spanish.
+
 ## 1st Semester Extra Practice without Google · December 28, 2026
 
 - Teacher: no Google authentication at all. Removed the Google/Firebase sign-in from `/apps/beta/s1-extra-practice`: big "Start practice" button, device-only saving (same local key as the old guest mode), completion record picture is the proof. "Teacher sign-in" uses the PreACT teacher code (`useTeacher`/`TeacherSignIn` from `act-review/TeacherTools.tsx`) to unlock all types + Reset. `/teacher` is an information page. `connectXp` removed from `s1-extra-practice-store.ts`; report helpers kept. Details in docs/s1-extra-practice.md.

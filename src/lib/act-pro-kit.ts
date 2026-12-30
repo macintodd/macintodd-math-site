@@ -1,15 +1,15 @@
 // Shared by the ACT Pro modules: choices tied to a named mistake, number formatting, and the Spanish for the Pro screen.
 import {esRows} from './generated-spanish.ts'
-import {frac,gcd,numberOf,type RoundQuestion} from './preact-rounds.ts'
+import {frac,gcd,type RoundQuestion} from './preact-rounds.ts'
 
 export type ProQuestion<F=never>=RoundQuestion<F>
 export type Trap=[choice:string,why:string]
-/** Four distinct choices, each wrong one with its trap. order 'numeric' sorts number choices the way the ACT does. */
-export function finishTraps<F=never>(q:ProQuestion<F>,correct:string,traps:Trap[],rotate:number,numeric=false):ProQuestion<F>{
+/** Four distinct choices, each wrong one with its trap. The order is mixed on purpose: sorting by size put some answers at the same letter every time. */
+export function finishTraps<F=never>(q:ProQuestion<F>,correct:string,traps:Trap[],rotate:number):ProQuestion<F>{
  const seen=new Set([correct]),used=traps.filter(([c])=>!seen.has(c)&&!!seen.add(c)).slice(0,3)
  if(used.length!==3)throw Error('Question needs four unique choices: '+q.id+' '+q.variant)
  const all:Trap[]=[[correct,''],...used]
- const list=numeric?[...all].sort((a,b)=>numberOf(a[0])-numberOf(b[0])):[...all.slice(rotate%4),...all.slice(0,rotate%4)]
+ const list=[...all.slice(rotate%4),...all.slice(0,rotate%4)]
  q.choices=list.map(x=>x[0]);q.traps=list.map(x=>x[1]);q.answer=q.choices.indexOf(correct);return q
 }
 export const distinct=(correct:string,traps:Trap[])=>new Set([correct,...traps.map(t=>t[0])]).size>=4
