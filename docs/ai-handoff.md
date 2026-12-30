@@ -1,3 +1,9 @@
+## ACT Training Day 1, teacher corrections · December 30, 2026
+
+- Round 2 (PR 53, published): clock beside the tank, no ghost Next button, shoot-around then a Desmos wrap-up and the "entering the practice" screen; "keep shooting" removed on every Training Day.
+- Round 3: the equation is built with What is y? b? m? x? buttons, real Desmos in the wrap-up, one basketball minute per student, the teacher's car in the ride problem. Details in docs/act-training.md. Merging is publishing; wait for the teacher.
+- Validation: data test, typecheck, lint, browser walkthrough (PART=1 and PART=2). The wrap-up was also run against the live desmos.com: typed by hand, by button, pinch and drag, tapping the intersection. Not tried on a real iPad.
+
 ## ACT Training Day 2, clue slides · December 30, 2026
 
 - Same day, teacher also said yes to typed bullets in place of the gray AKA paragraph on both clue slides (`ClueLines.tsx`).

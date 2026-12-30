@@ -6,6 +6,7 @@ import {useWidgetLanguage} from '@/components/practice/BilingualWidget'
 import type {} from '../systems-desmos/DesmosPanel'
 let loading:Promise<void>|null=null
 function load(){if(window.Desmos)return Promise.resolve();if(!loading)loading=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=desmosScript;script.onload=()=>window.Desmos?resolve():reject(Error());script.onerror=()=>{loading=null;script.remove();reject(Error())};document.head.append(script)});return loading}
+export {load as loadDesmos}
 /** preset (PreACT 1–5 "See it in Desmos"): when its key changes, these lines are typed into Desmos and saved like a student edit. */
 export type CalculatorPreset={key:string;lines:string[];bounds?:{left:number;right:number;bottom:number;top:number}}
 export default function Calculator({saved,onChange,preset}:{saved?:unknown;onChange:(state:unknown)=>void;preset?:CalculatorPreset|null}){

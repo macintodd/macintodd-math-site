@@ -6,17 +6,17 @@ import {opening as O,type Check} from '@/lib/act-training-day1-opening'
 export type Say=(s:string)=>string
 export const reduced=()=>typeof window!=='undefined'&&!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-type Run={s:string;kind:'text'|'bold'|'hi'|'math'}
-/** Split a line at its marks: **bold**, ==number with units==, [[math]]. */
-const runsOf=(text:string):Run[]=>(text.match(/\*\*.+?\*\*|==.+?==|\[\[.+?\]\]|(?:(?!\*\*|==|\[\[)[\s\S])+/g)??[]).map(p=>p.startsWith('**')?{s:p.slice(2,-2),kind:'bold'}:p.startsWith('==')?{s:p.slice(2,-2),kind:'hi'}:p.startsWith('[[')?{s:p.slice(2,-2),kind:'math'}:{s:p,kind:'text'})
+type Run={s:string;kind:'text'|'bold'|'hi'|'math'|'frac'}
+/** Split a line at its marks: **bold**, ==number with units==, [[math]], {{top|bottom}} fraction. */
+const runsOf=(text:string):Run[]=>(text.match(/\*\*.+?\*\*|==.+?==|\[\[.+?\]\]|\{\{.+?\}\}|(?:(?!\*\*|==|\[\[|\{\{)[\s\S])+/g)??[]).map(p=>p.startsWith('**')?{s:p.slice(2,-2),kind:'bold'}:p.startsWith('==')?{s:p.slice(2,-2),kind:'hi'}:p.startsWith('[[')?{s:p.slice(2,-2),kind:'math'}:p.startsWith('{{')?{s:p.slice(2,-2).replace('|','/'),kind:'frac'}:{s:p,kind:'text'})
 /** The line as plain words, for its length and for screen readers. */
 export const plain=(text:string)=>runsOf(text).map(r=>r.s).join('')
-const letterColor:Record<string,string>={y:'find',b:'start',m:'rate',x:'x'}
+const letterColor:Record<string,string>={y:'find',A:'find',b:'start',m:'rate',x:'x',t:'x'}
 /** A marked-up line; n = letters shown so far. */
 export function Bold({text,n=Infinity}:{text:string;n?:number}){
  const runs=runsOf(text),from=runs.map((_,i)=>runs.slice(0,i).reduce((a,r)=>a+r.s.length,0))
  return <>{runs.map((r,i)=>{const cut=r.s.slice(0,Math.max(0,n-from[i]));if(!cut)return null
-  return r.kind==='bold'?<b key={i}>{cut}</b>:r.kind==='hi'?<mark key={i} className="actp-hi">{cut}</mark>:r.kind==='math'?<span key={i} className="actp-math">{[...cut].map((c,k)=>letterColor[c]?<span key={k} className={`actl-f-${letterColor[c]}`}>{c}</span>:c)}</span>:<span key={i}>{cut}</span>})}</>
+  return r.kind==='bold'?<b key={i}>{cut}</b>:r.kind==='hi'?<mark key={i} className="actp-hi">{cut}</mark>:r.kind==='math'?<span key={i} className="actp-math">{[...cut].map((c,k)=>letterColor[c]?<span key={k} className={`actl-f-${letterColor[c]}`}>{c}</span>:c)}</span>:r.kind==='frac'?<span key={i} className="actp-frac"><span>{cut.split('/')[0]}</span><span>{cut.split('/')[1]??'\u00a0'}</span></span>:<span key={i}>{cut}</span>})}</>
 }
 /** Bullets that wait for the student: one line types, then Next types the following one. The first line is slower.
  *  onLine fires as each line finishes; all = show everything (a view the student has already finished). */
