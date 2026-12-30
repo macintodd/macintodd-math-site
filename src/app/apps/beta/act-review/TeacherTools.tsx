@@ -85,7 +85,13 @@ function TeacherPad({width,height,background}:{width:number;height:number;backgr
 function FloatingWindow({title,onClose,start,children}:{title:ReactNode;onClose:()=>void;start:{x:number;y:number;w:number;h:number};children:(bodyWidth:number,bodyHeight:number)=>ReactNode}){
  const [box,setBox]=useState(start),drag=useRef<{dx:number;dy:number}|null>(null),size=useRef<{x:number;y:number;w:number;h:number}|null>(null)
  const clamp=(b:typeof box)=>({w:Math.max(300,Math.min(b.w,window.innerWidth-16)),h:Math.max(220,Math.min(b.h,window.innerHeight-16)),x:Math.max(8-b.w+80,Math.min(b.x,window.innerWidth-80)),y:Math.max(8,Math.min(b.y,window.innerHeight-48))})
- function move(e:React.PointerEvent){if(drag.current)setBox(b=>clamp({...b,x:e.clientX-drag.current!.dx,y:e.clientY-drag.current!.dy}));if(size.current)setBox(b=>clamp({...b,w:size.current!.w+e.clientX-size.current!.x,h:size.current!.h+e.clientY-size.current!.y}))}
+ // Read the refs and the pointer now, not inside setBox: React may run the updater after the release has cleared the refs,
+ // which crashed the whole page (teacher report, December 29, 2026).
+ function move(e:React.PointerEvent){
+  const d=drag.current,s=size.current,px=e.clientX,py=e.clientY
+  if(d)setBox(b=>clamp({...b,x:px-d.dx,y:py-d.dy}))
+  else if(s)setBox(b=>clamp({...b,w:s.w+px-s.x,h:s.h+py-s.y}))
+ }
  function end(){drag.current=null;size.current=null}
  return <div className="act-float" style={{left:box.x,top:box.y,width:box.w,height:box.h}} role="dialog" aria-label={typeof title==='string'?title:undefined} onPointerMove={move} onPointerUp={end} onPointerCancel={end}>
   <div className="act-float-head" onPointerDown={e=>{if((e.target as HTMLElement).closest('button'))return;(e.currentTarget.parentElement as HTMLElement).setPointerCapture(e.pointerId);drag.current={dx:e.clientX-box.x,dy:e.clientY-box.y}}}><span>{title}</span><button type="button" aria-label="Close" onClick={onClose}>×</button></div>

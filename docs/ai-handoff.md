@@ -2,6 +2,7 @@
 
 - Teacher request: a "Pro version" of ACT practice. Start page `/apps/beta/act-pro`; Number & Quantity (PR 43), Algebra (PR 45), Functions (PR 46), Geometry (`/apps/beta/act-pro-geometry`, scoreboard id `pro4`). Rules, recipe and question kinds: docs/act-pro.md.
 - Geometry drawings come from `src/lib/act-pro-draw.ts`. Every Pro module now mixes the A–D order: sorting number choices by size had put the answer of several question kinds at the same letter every time.
+- Teacher scratch pad crash fixed (all ACT Pro and PreACT labs, `act-review/TeacherTools.tsx`): dragging or resizing could read a cleared ref while React redrew. `scripts/test-floating-window-refs.mjs` guards against the pattern.
 - Next: Module 5 Statistics & Probability, then the timed Mixed Review. Merging is publishing; wait for the teacher.
 - Validation: each module's test, typecheck, lint, related ACT/PreACT/directory/scorecard tests, Playwright at iPad landscape, portrait and in Spanish.
 
