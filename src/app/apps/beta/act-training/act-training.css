@@ -330,3 +330,45 @@
 /* Day 5: tiny svg labels and the model line */
 .pb-svg-tiny{font:700 12px var(--site-font)}
 .pb-model{margin:0;font:800 46px var(--site-font);color:#13294b}.pb-model span{border-radius:6px;padding:0 4px;transition:background .3s}.pb-model sup{font-size:26px}
+/* Day 1 opening slides (actp): orange = starting amount, green = rate, purple = x, blue = A */
+.actp-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.actp-lead{margin:0 0 6px;font-size:clamp(24px,3vw,32px);line-height:1.2;font-weight:800;color:#13294b}
+.actp-say{margin:6px 0;font-size:20px;color:#1d2b3c}
+.actp-big{margin:12px 0;font-size:20px;line-height:1.4;color:#13294b}
+.actp-eq{display:inline-flex;align-items:center;gap:5px;font-size:clamp(28px,3.6vw,40px);font-weight:800;line-height:1.2;color:#13294b;white-space:nowrap}
+.actp-eq i{font-style:normal}
+.actp-forms{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:10px 0}.actp-forms em{font-size:20px;color:#4b5b6e}
+.actp-eqline{margin:8px 0 12px}
+.actp-lit{animation:actp-lit .7s ease-in-out 4 alternate;box-shadow:0 0 0 3px #f2b632}
+@keyframes actp-lit{to{box-shadow:0 0 0 8px #f2b63255}}
+.actp-cue{display:inline-flex;align-items:center;gap:6px}
+.actp-arrow{font-size:30px;line-height:1;color:#d9621f;animation:actp-nudge .6s ease-in-out infinite alternate}
+.actp-cue-on .act-btn{animation:actp-flash .7s ease-in-out infinite alternate}
+@keyframes actp-nudge{from{transform:translateX(-7px)}to{transform:translateX(3px)}}
+@keyframes actp-flash{to{box-shadow:0 0 0 6px #f2b632}}
+.actp-valve{background:#c0392b;border-color:#8a1f14;color:#fff;font-size:19px;min-height:54px}
+.actl{font-variant-ligatures:none;font-feature-settings:'calt' 0,'liga' 0} /* the site font turns 10x into 10× */
+.actp-bullets{list-style:disc;margin:10px 0;padding-left:24px;display:grid;gap:9px;font-size:20px;line-height:1.38;color:#1d2b3c;cursor:pointer}
+.actp-bullets li::marker{color:#d9621f}
+.actp-check{margin:14px 0;padding:14px;border:3px solid #1f5fc4;border-radius:14px;background:#f4f8ff}
+.actp-check h3{margin:0 0 8px;font-size:20px;line-height:1.35;color:#13294b}
+.actp-check-tag{margin:0 0 4px;font-weight:800;color:#1f5fc4}
+.actp-yes,.actp-hint{margin:8px 0 0;font-size:18px;line-height:1.4;color:#13294b}
+.actp-yes{color:#14663a}
+@media(max-width:900px){.actp .actl-right{order:-1;position:static}.actp .actl-right:has(.actp-slide){order:0}.actp .acttank,.actp-scene{max-height:40vh}}
+.actp-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.actp-tabs button{min-height:44px;padding:8px 13px;border:2px solid #b9c7d6;border-radius:10px;background:#fff;font:700 16px/1.2 var(--site-font);color:#13294b;cursor:pointer;touch-action:manipulation}
+.actp-tabs button[aria-selected=true]{background:#13294b;border-color:#13294b;color:#fff}
+.actp-part-find{background:#e3ecfa}.actp-part-start{background:#ffe0c7}.actp-part-rate{background:#d9f2e3}
+.actp-slide{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:12px;align-items:center;padding:4px 10px}
+.actp-slide .act-btn{min-height:50px;padding:0;font-size:28px;line-height:1}
+.actp-slide label{display:block}.actp-slide input{display:block;width:100%;height:44px;margin:0;accent-color:#d9621f;cursor:pointer;touch-action:pan-y}
+.actp-read{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:4px 0 8px;font-size:21px;font-weight:800}
+.actp-scene{display:block;width:100%;height:auto;max-height:60vh;font-family:var(--site-font)}
+.actp-tick{font-size:17px;font-weight:700;fill:#13294b}.actp-axis{font-size:16px;font-weight:700;fill:#33506b}
+.actp-pt{font-size:20px;font-weight:800;fill:#1f4fa8;paint-order:stroke;stroke:#fff;stroke-width:5px}
+.actp-amount{font-size:34px;font-weight:800;fill:#13294b}.actp-meter{font-size:44px;font-weight:800;fill:#ffd977}.actp-meter-tag{font-size:18px;font-weight:700;fill:#fff}.actp-bill{font-size:15px;font-weight:800;fill:#0d4a29}
+.actp-move{transition:all .25s ease-out}
+.acttank-valve{cursor:pointer}.acttank-point{animation:actp-blink .6s ease-in-out infinite alternate}.acttank-origin{font-size:22px;font-weight:800;fill:#13294b}
+@keyframes actp-blink{to{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.actp-lit,.actp-arrow,.actp-cue-on .act-btn,.acttank-point{animation:none}.actp-cue-on .act-btn{box-shadow:0 0 0 4px #f2b632}.actp-move{transition:none}}

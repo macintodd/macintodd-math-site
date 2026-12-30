@@ -1,54 +1,71 @@
-// Browser walkthrough of the ACT Training Day 1 lesson ("The Playbook"): tank slides, spot the parts,
-// basketball round, equation examples, guided problems, Skill Practice word + 10 questions, then the ACT screen.
-// Run against a started site: BASE_URL (default http://localhost:3024). Takes about 3 minutes (two 1-minute rounds).
+// Browser walkthrough of the ACT Training Day 1 lesson ("The Playbook"): meet y = 40 + 10x, starting
+// amounts, fill rates, everyday problems, spot the parts, basketball round, guided problems, Skill Practice word + 10 questions, then the ACT screen.
+// Run against a started site: BASE_URL (default http://localhost:3024). PART=1 (default) walks the opening slides, PART=2 the rest (starting from work saved in the old format).
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
 import {idKinds,idQuestion,guidedKinds,skillSet,skillCodeWidget} from '../src/lib/act-training-day1-lesson.ts'
+import {checks,stories} from '../src/lib/act-training-day1-opening.ts'
 import {goWord,localDateKey} from '../src/lib/a2-go-word.ts'
 const require=createRequire(import.meta.url),{chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright')
 const base=process.env.BASE_URL||'http://localhost:3024',shots=process.env.SHOTS||'/tmp'
-const b=await chromium.launch(),p=await b.newPage({viewport:{width:1180,height:820},hasTouch:true}),errors=[]
+const b=await chromium.launch(),p=await b.newPage({viewport:{width:1180,height:820},hasTouch:true}),errors=[],part=process.env.PART||'1';p.setDefaultTimeout(12000)
 p.on('pageerror',e=>errors.push(e.message))
 const lesson=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('macintodd.progress.beta/act-training-1')).data.lesson)
 const btn=name=>p.getByRole('button',{name,exact:true})
 await p.goto(base+'/apps/beta/act-training-1');await btn('English').click().catch(()=>{})
 assert.equal(await p.locator('.act-header h1').count(),0,'no title on the student page')
-await p.getByLabel('First name').fill('Test');await p.getByLabel('Last name').fill('Student');await p.getByLabel('Class hour').selectOption('3')
+const signIn=async()=>{const i=p.locator('.code-signin input');await i.nth(0).fill('Test');await i.nth(1).fill('Student');await btn('No access code? Practice without saving scores').click()}
+await signIn()
 await btn('Start the Playbook').click()
 assert.equal((await p.locator('.actl-top-name').innerText()).trim(),'Test Student')
-// Slide 1: what are you finding
-for(const n of ['How much drink is in the cooler?','How long has it been filling?','How fast is it filling?'])await btn(n).click()
-await p.waitForTimeout(1200);await p.screenshot({path:shots+'/actl-1-find.png'});await btn('Next').click()
-// Slide 2: starting amount
-for(const n of ['Start with 100 gallons','Start with 30 gallons','Start empty']){await btn(n).click();await p.waitForTimeout(1500)}
-assert.ok(await p.getByText('starts at ground level',{exact:false}).count(),'zero AKA note');await p.screenshot({path:shots+'/actl-2-start.png'});await btn('Next').click()
-// Slide 3: rate with the graph
-for(const r of [10,20,50]){await btn(`Fill at ${r} gal/min`).click();await p.waitForTimeout(r===50?2500:5000)}
-await p.waitForTimeout(2600);assert.deepEqual((await lesson()).rates.sort((a,c)=>a-c),[10,20,50]);await p.screenshot({path:shots+'/actl-3-rate.png'});await btn('Next').click()
-// Slide 4: spot the parts, a hint first (does not count), then 3 in a row
+const quick=async(q,shot)=>{const c=p.locator('.actp-check .actl-choice');await c.nth((q.answer+1)%4).click();await btn('Check').click();assert.ok(await p.locator('.actp-hint').count(),'a miss gives a hint');assert.ok(await btn('Next').isDisabled());await c.nth(q.answer).click();await btn('Check').click();assert.ok(await p.locator('.actp-yes').count());await p.screenshot({path:shots+shot});await btn('Next').click()}
+const typed=async()=>{await p.locator('.actp-bullets').click();await p.waitForTimeout(150)}
+if(part==='1'){
+// Slide 1: meet y = 40 + 10x
+await p.screenshot({path:shots+'/actl-1a-meet.png'});await btn('Show me one').click();assert.ok(await btn('Why 10?').isDisabled(),'one idea at a time')
+await btn('Why 40?').click();await p.waitForTimeout(1500);await p.screenshot({path:shots+'/actl-1b-typing.png'});await typed();await p.screenshot({path:shots+'/actl-1b-why40.png'})
+await btn('Why 10?').click();await typed();await p.screenshot({path:shots+'/actl-1c-why10.png'});await p.locator('.actp-valve').click();await p.waitForTimeout(2300);assert.ok(await p.getByText('1 minute went by',{exact:false}).count())
+await btn('What is A?').click();await typed();for(const m of ['1 minute','2 minutes','3 minutes']){await btn(m).click();await p.waitForTimeout(3100)}
+assert.ok(await p.getByText('A = 40 + 10(3) = 70 gallons').count());await p.screenshot({path:shots+'/actl-1d-whatA.png'});await quick(checks.meet,'/actl-1e-check.png')
+// Slide 2: starting amounts
+for(const n of ['Start with 100 gallons','Start with 30 gallons','Start empty']){await btn(n).click();await p.waitForTimeout(900);if(n.includes('30'))await p.screenshot({path:shots+'/actl-2-start.png'})}
+await quick(checks.start,'/actl-2-check.png')
+// Slide 3: pick a rate, meet (0, 0), tap the red valve on the drawing, fill for 10 minutes
+for(const r of [10,20,50]){await btn(`Fill at ${r} gal/min`).click();await typed();if(r===10)await p.screenshot({path:shots+'/actl-3-origin.png'});await (r===10?p.locator('.acttank-valve').click():p.locator('.actp-valve').click());await p.waitForTimeout(r===50?2500:4900);if(r===50){await p.screenshot({path:shots+'/actl-3-filling.png'});await p.waitForTimeout(2500)}}
+assert.deepEqual((await lesson()).rates,[10,20,50]);await p.screenshot({path:shots+'/actl-3-rate.png'});await quick(checks.rate,'/actl-3-check.png')
+// Slide 4: everyday problems, find A / b / m, then use the slider
+for(const [i,st] of stories.entries()){await p.locator('.actp-tabs button').nth(i).click();for(const n of ['What is A?','Starting amount (b)','Slope (m)'])await btn(n).click()
+ assert.equal(await p.locator('.actl-mark').count(),3);await btn('Check').click();assert.ok(await p.locator('.actp-hint').count());await p.locator('.actp-slide input').fill(String(st.target));if(i===0)await btn('More').click(),await btn('Less').click()
+ await btn('Check').click();assert.ok(await p.locator('.actp-yes').count(),st.key);await p.screenshot({path:`${shots}/actl-4-${st.key}.png`})}
+await btn('Next').click()
+assert.equal((await lesson()).slide,4)
+// Spanish and iPad portrait on the graph slide
+await btn('Back').click();await btn('Español').click();await p.setViewportSize({width:820,height:1180});await p.waitForTimeout(300);assert.ok(await p.getByRole('heading',{name:'Los problemas lineales están en todas partes'}).count());await p.screenshot({path:shots+'/actl-es-portrait.png'})
+}else{
+// Work saved before the Dec 29 2026 rewrite (slide 3 was "Spot the parts") opens on the same activity
+await p.evaluate(()=>{const k='macintodd.progress.beta/act-training-1',s=JSON.parse(localStorage.getItem(k)),l=s.data.lesson;s.data.lesson={slide:3,found:[0,1,2],starts:[100,30,0],vol:0,rates:[10,20,50],examples:[],id:l.id,guided:l.guided,code:false,skill:l.skill};localStorage.setItem(k,JSON.stringify(s))})
+await p.reload();await btn('Resume saved practice').click();await p.getByRole('button',{name:/Yes/}).first().click({timeout:3000}).catch(()=>{})
+// Slide 5: spot the parts, a hint first (does not count), then 3 in a row
 let l=await lesson(),q=idQuestion(idKinds[0],l.id.seed*13);await btn('Highlight it for me').click();assert.ok(await p.locator('.actl-mark').count())
-await p.locator('.actl-choice').nth(q.answer).click();await btn('Check').click();assert.equal((await lesson()).id.streak,0);await p.screenshot({path:shots+'/actl-4-spot.png'});await btn('Next question').click()
+await p.locator('.actl-choice').nth(q.answer).click();await btn('Check').click();assert.equal((await lesson()).id.streak,0);await p.screenshot({path:shots+'/actl-5-spot.png'});await btn('Next question').click()
 for(let k=1;k<=3;k++){l=await lesson();q=idQuestion(idKinds[l.id.n%3],l.id.seed*13+l.id.n);await p.locator('.actl-choice').nth(q.answer).click();await btn('Check').click();if(k<3)await btn('Next question').click()}
 assert.ok((await lesson()).id.done);await p.getByRole('button',{name:/Basketball practice/}).click()
-// Slide 5: basketball, 1 minute
-await p.waitForSelector('.acthoop iframe');await p.waitForTimeout(3000);await p.screenshot({path:shots+'/actl-5-hoop.png'})
-await p.waitForSelector('.acthoop-over',{timeout:70000});await p.screenshot({path:shots+'/actl-5-hoop-over.png'});await btn('Next').click()
-// Slide 6: build the equation
-for(const e of ['Example 1','Example 2','Example 3']){await btn(e).click();await p.waitForTimeout(e==='Example 1'?1200:400);if(e==='Example 1')await p.screenshot({path:shots+'/actl-6-build.png'});await p.waitForFunction(n=>JSON.parse(localStorage.getItem('macintodd.progress.beta/act-training-1')).data.lesson.examples.length>=n,['Example 1','Example 2','Example 3'].indexOf(e)+1,{timeout:15000})}
-await p.waitForTimeout(400);await p.screenshot({path:shots+'/actl-6-formula.png'});await btn('Next').click()
+// Slide 6: basketball, 1 minute
+await p.waitForSelector('.acthoop iframe');await p.waitForTimeout(3000);await p.screenshot({path:shots+'/actl-6-hoop.png'})
+await btn('Skip shooting').click()
 // Slide 7: two guided problems, five parts each
 for(let pr=0;pr<2;pr++)for(let part=0;part<5;part++){l=await lesson();q=idQuestion(guidedKinds[part],l.id.seed*7+500+pr*41);await p.locator('.actl-choice').nth(q.answer).click();await btn('Check').click()
  if(pr===1&&part===3)await p.screenshot({path:shots+'/actl-7-guided.png'})
  await (part<4?btn('Next'):pr===0?btn('Problem 2'):btn('Skill Practice')).click()}
 // Slide 8: Skill Practice word (a wrong word is refused), then 10 questions
 await p.getByLabel('Skill Practice word').fill('NOPE');await btn('Start Skill Practice').click();assert.ok(await p.getByRole('alert').filter({hasText:'not today'}).count())
-await p.getByLabel('Skill Practice word').fill(goWord(localDateKey(),'3',skillCodeWidget).toLowerCase());await btn('Start Skill Practice').click()
+await p.getByLabel('Skill Practice word').fill(goWord(localDateKey(),'9',skillCodeWidget).toLowerCase());await btn('Start Skill Practice').click()
 l=await lesson();const set=skillSet(l.skill.seed)
 for(let i=0;i<10;i++){await p.locator('.actl-choice').nth(i<3?(set[i].answer+1)%4:set[i].answer).click();await btn('Check').click();if(i===0)await p.screenshot({path:shots+'/actl-8-skill.png'});await btn('Next').click()}
 await p.screenshot({path:shots+'/actl-8-result.png'});l=await lesson();assert.equal(l.skill.best,7);assert.ok(l.skill.passed)
-await p.getByRole('button',{name:/Basketball practice/}).click();await p.waitForSelector('.acthoop-over',{timeout:75000});await btn('Next').click()
+await p.getByRole('button',{name:/Basketball practice/}).click();await btn('Skip shooting').click()
 await p.waitForSelector('.acttest-card');await p.screenshot({path:shots+'/actl-9-act.png'})
+}
 // iPad portrait: lesson slide fits without sideways scrolling
-await p.setViewportSize({width:768,height:1024});await p.goto(base+'/apps/beta/act-training-1');await btn('Resume saved practice').click();await p.getByRole('button',{name:/Yes/}).first().click()
-await p.evaluate(()=>0);const over=await p.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);assert.ok(over<=1,'no horizontal overflow '+over)
+await p.setViewportSize({width:768,height:1024});const over=await p.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);assert.ok(over<=1,'no horizontal overflow '+over)
 assert.deepEqual(errors,[]);await b.close();console.log('ACT Training Day 1 lesson walkthrough passed')

@@ -1,3 +1,8 @@
+## ACT Training Day 1 Playbook, new opening · December 29, 2026 (late evening)
+
+- Teacher request: introduce the problem type before asking "what are you finding". Slides 1–4 rewritten; details in docs/act-training.md. The old "build the equation" slide is gone (slide 4 covers it). Also: Skill Practice words now cover section 9 and people without a section, on all Training Days. Merging is publishing; wait for the teacher.
+- Validation: opening data test, Day 1 tests, typecheck, lint, browser walkthrough (PART=1 and PART=2), Spanish in iPad portrait.
+
 ## ACT Pro Lab, Modules 1 to 6 · December 29, 2026
 
 - Teacher request: a "Pro version" of ACT practice. Start page `/apps/beta/act-pro`; Number & Quantity (PR 43), Algebra (PR 45), Functions (PR 46), Geometry (`/apps/beta/act-pro-geometry`, scoreboard id `pro4`). Rules, recipe and question kinds: docs/act-pro.md.

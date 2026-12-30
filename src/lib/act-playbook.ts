@@ -56,7 +56,7 @@ export const pbCopy={
  skill:b('Skill Practice','Práctica de destrezas'),
  codeHelp:b('Type the word your teacher shows on the board.','Escribe la palabra que tu maestro muestra en la pizarra.'),
  codeLabel:b('Skill Practice word','Palabra de práctica de destrezas'),codeGo:b('Start Skill Practice','Empezar práctica de destrezas'),
- codeBad:b('That is not today’s word for your class hour. Check the board.','Esa no es la palabra de hoy para tu hora de clase. Revisa la pizarra.'),
+ codeBad:b('That is not today’s word for your section. Check the board.','Esa no es la palabra de hoy para tu sección. Revisa la pizarra.'),
  skillRule:b('10 questions. Get 70% (7 of 10) to pass and earn a basketball round.','10 preguntas. Saca 70% (7 de 10) para pasar y ganar una ronda de básquetbol.'),
  passed:b('You passed Skill Practice!','¡Pasaste la práctica de destrezas!'),
  notPassed:b('Not 70% yet. Repeat the skill with a new set of 10.','Todavía no llegas a 70%. Repite la destreza con un nuevo grupo de 10.'),
