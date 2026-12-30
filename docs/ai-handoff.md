@@ -1,3 +1,9 @@
+## ACT Training Day 2 Playbook, slide 1 · December 30, 2026
+
+- Teacher corrections to "Name the two unknowns": problem always on screen, typed bullets instead of the paragraph, one color per button (Unknown #2 used to turn orange). Teacher asked for it to be published. Details in docs/act-training.md.
+- `scripts/test-act-playbook-browser.mjs` now signs in with "No access code? Practice without saving scores" (the old Class hour menu is gone).
+- Validation: Day 2 data test, typecheck, lint, full Day 2 browser walkthrough, slide 1 at iPad landscape, portrait, phone size and in Spanish. Not tried on a real iPad.
+
 ## ACT Training Day 1 Playbook, new opening · December 29, 2026 (late evening)
 
 - Teacher request: introduce the problem type before asking "what are you finding". Slides 1–4 rewritten; details in docs/act-training.md. The old "build the equation" slide is gone (slide 4 covers it). Also: Skill Practice words now cover section 9 and people without a section, on all Training Days. Merging is publishing; wait for the teacher.

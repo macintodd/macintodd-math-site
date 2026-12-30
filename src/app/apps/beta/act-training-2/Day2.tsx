@@ -4,15 +4,13 @@ import {makePlaybook} from '../act-training/Playbook'
 import {day2Eyebrow,day2Info,day2Question,day2Skill,day2Title,day2Types,day2Warmup} from '@/lib/act-training-day2'
 import {beatDrill,beatKinds,day2CodeWidget,day2Copy as C,day2SkillSet,day2Steps,scoutSetup,spotDrill} from '@/lib/act-training-day2-lesson'
 import {bilingual as b} from '@/lib/act-training-spanish'
-import {BoxScore,CountScene,CourtScene,CrossScene,StackScene,SwapScene,ValueScene} from './Scenes'
+import {BoxScore,CountScene,CrossScene,StackScene,SwapScene,ValueScene} from './Scenes'
+import Unknowns from './Unknowns'
 
 const playbook=makePlaybook({day:2,title:C.title,defense:C.defense,steps:day2Steps,
  scout:{setup:scoutSetup,question:C.scoutQ,wants:C.wants,trap:C.trap,Visual:BoxScore},
  slides:[{kind:'scout'},
-  {kind:'concept',step:0,title:b('Two unknowns on one court','Dos incógnitas en una cancha'),help:b('Tap each button. Watch which shots each letter counts.','Toca cada botón. Mira qué tiros cuenta cada letra.'),Scene:CourtScene,buttons:[
-   {label:b('Unknown #1','Incógnita 1'),pop:b('x = how many 2-pointers (shots inside the arc).','x = cuántos dobles (tiros dentro del arco).')},
-   {label:b('Unknown #2','Incógnita 2'),pop:b('y = how many 3-pointers (shots outside the arc).','y = cuántos triples (tiros fuera del arco).')},
-   {label:b('What does the question want?','¿Qué pide la pregunta?'),pop:b('It asks for y, a number of SHOTS. 52 is points, not shots.','Pide y, un número de TIROS. 52 son puntos, no tiros.')}]},
+  {kind:'custom',Slide:Unknowns},
   {kind:'concept',step:1,title:b('Clue 1: count them','Pista 1: cuéntalas'),help:b('Every basket counts as 1, no matter what kind.','Cada canasta cuenta como 1, sin importar el tipo.'),Scene:CountScene,buttons:[
    {label:b('Count every basket','Cuenta cada canasta'),pop:b('23 baskets in all.','23 canastas en total.')},
    {label:b('Split into two kinds','Sepáralas en dos tipos'),pop:b('Some are 2-pointers (x), the rest are 3-pointers (y).','Algunas son dobles (x) y las demás triples (y).')},

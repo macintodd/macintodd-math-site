@@ -7,7 +7,7 @@ import {bilingual as b} from './act-training-spanish.ts'
 import {makeDrill,num,rng,shuffle,same,type Drill,type Pair,type SegPair} from './act-playbook.ts'
 
 export const day2Steps=[
- {n:1,title:b('Name the two unknowns.','Nombra las dos incógnitas.'),aka:b('Two kinds of things, and you do not know how many of each. Let x = how many of one kind, y = how many of the other. (Count things, not prices.)','Dos tipos de cosas y no sabes cuántas hay de cada una. Sea x = cuántas de un tipo, y = cuántas del otro. (Cuenta cosas, no precios.)')},
+ {n:1,title:b('Name the two unknowns.','Nombra las dos incógnitas.'),aka:b('Two kinds of things. You do not know how many of each kind.','Dos tipos de cosas. No sabes cuántas hay de cada tipo.')},
  {n:2,title:b('Write the COUNT clue.','Escribe la pista de CONTEO.'),aka:b('AKA: in all, total number, altogether, combined, sold a total of. Every thing counts as 1: x + y = total.','También: en total, número total, en conjunto, combinados, vendieron un total de. Cada cosa cuenta como 1: x + y = total.')},
  {n:3,title:b('Write the VALUE clue.','Escribe la pista de VALOR.'),aka:b('AKA: total points, total cost, total sales, worth, earned. Each thing times what it is worth: 2x + 3y = total points.','También: puntos totales, costo total, ventas totales, vale, ganó. Cada cosa por lo que vale: 2x + 3y = puntos totales.')},
  {n:4,title:b('Solve, then answer the question asked.','Resuelve y responde la pregunta que se hizo.'),aka:b('Swap, find where the lines cross, or stack and subtract. Then check: did they ask for x, y, or something else?','Intercambia, busca dónde se cruzan las rectas o apila y resta. Luego revisa: ¿pidieron x, y u otra cosa?')}
@@ -24,6 +24,27 @@ export const day2Copy={
 /** The scouted problem: 23 baskets, 52 points → 17 twos and 6 threes. */
 export const scoutSegs:SegPair[]=[['The Generals made ','Los Generals encestaron '],['23 baskets','23 canastas','count'],[' tonight, all ',' esta noche, todas '],['2-pointers','dobles','a'],[' and ',' y '],['3-pointers','triples','b'],[', for a total of ',', para un total de '],['52 points','52 puntos','value'],['. ','. ']]
 export const scoutSetup=scoutSegs.map(([en,es,tag])=>({t:b(en,es),tag}))
+
+/** Slide 1 "Name the two unknowns" (teacher rewrite, Dec 30 2026): the scouted problem stays on screen, cut so each
+ *  button can light its own words. a = Unknown #1, b = Unknown #2, q = what the question wants. */
+export type UnknownPart='a'|'b'|'q'
+/** One whole line (so the Spanish cannot pick up a shared translation of a single word); [parts|words] lights up. */
+export const unknownStory=b('The Generals [a|made] 23 baskets tonight, all [a|2-pointers] and [b|3-pointers], for a total of 52 points. [bq|How many 3-pointers][q| did they make?]',
+ 'Los Generals [a|encestaron] 23 canastas esta noche, todas [a|dobles] y [b|triples], para un total de 52 puntos. [bq|¿Cuántos triples][q| encestaron?]')
+export const storyParts=(line:string):{t:string;on:string}[]=>line.split(/(\[\w+\|[^\]]*\])/).filter(Boolean).map(p=>{const m=p.match(/^\[(\w+)\|(.*)\]$/);return m?{t:m[2],on:m[1]}:{t:p,on:''}})
+/** Typed one line at a time. **bold**, ==kind of basket==, [[letter]] (marks from act-training-1/Bits). */
+export const unknownLines=[
+ b('**Two kinds** of things: number of ==2-point baskets== and number of ==3-point baskets==','**Dos tipos** de cosas: número de ==canastas de 2 puntos== y número de ==canastas de 3 puntos=='),
+ b('You **do not know how many** of each kind of thing','**No sabes cuántas** hay de cada tipo'),
+ b('[[x]] = how many of kind A (how many ==2-point baskets==)','[[x]] = cuántas del tipo A (cuántas ==canastas de 2 puntos==)'),
+ b('[[y]] = how many of kind B (how many ==3-point baskets==)','[[y]] = cuántas del tipo B (cuántas ==canastas de 3 puntos==)')]
+export const unknownCopy={
+ problem:b('The problem','El problema'),
+ tap:b('Tap each button. Watch the problem and the court.','Toca cada botón. Mira el problema y la cancha.')}
+export const unknownButtons:{part:UnknownPart;label:string;pop:string}[]=[
+ {part:'a',label:b('Unknown #1','Incógnita 1'),pop:b('x = how many 2-pointers (shots inside the arc).','x = cuántos dobles (tiros dentro del arco).')},
+ {part:'b',label:b('Unknown #2','Incógnita 2'),pop:b('y = how many 3-pointers (shots outside the arc).','y = cuántos triples (tiros fuera del arco).')},
+ {part:'q',label:b('What does the question want?','¿Qué pide la pregunta?'),pop:b('It asks for y, a number of SHOTS. 52 is points, not shots.','Pide y, un número de TIROS. 52 son puntos, no tiros.')}]
 
 // ---------- contexts: a = the cheaper kind, b = the pricier kind ----------
 type Ctx={key:string;pa:number[];pb:number[];money:boolean
