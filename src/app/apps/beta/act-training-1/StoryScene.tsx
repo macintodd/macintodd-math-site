@@ -4,7 +4,7 @@ import {amountAt,storyAmount,type Story} from '@/lib/act-training-day1-opening'
  *  The full line is dotted; the solid part and the big point follow the slider. The orange dot is the starting amount. */
 const top=54,bottom=330,gx0=350,gx1=730,H=400
 export default function StoryScene({s,x,word}:{s:Story;x:number;word:(t:string)=>string}){
- const a=amountAt(s.start,s.rate,x),X=(v:number)=>gx0+(gx1-gx0)*v/s.xMax,Y=(v:number)=>bottom-(bottom-top)*v/s.yMax,ticks=[0,1,2,3,4,5].map(i=>s.yMax*i/5),xStep=s.xMax>10?4:s.xMax===8?1:2,xs=Array.from({length:s.xMax/xStep+1},(_,i)=>i*xStep),money=(v:number)=>s.money?`$${v}`:String(v),left=X(x)>gx1-110
+ const a=amountAt(s.start,s.rate,x),X=(v:number)=>gx0+(gx1-gx0)*v/s.xMax,Y=(v:number)=>bottom-(bottom-top)*v/s.yMax,ticks=[0,1,2,3,4,5].map(i=>s.yMax*i/5),xStep=s.xMax>10?4:s.xMax===8?1:2,xs=Array.from({length:s.xMax/xStep+1},(_,i)=>i*xStep),money=(v:number)=>s.money?`$${v}`:String(v),left=X(x)>gx1-110,crowded=!left&&Y(a)<top+24
  return <svg className="actp-scene" viewBox={`0 0 760 ${H}`} role="img" aria-label={`${word(s.label)}. x = ${x} ${word(s.xWord)}, y = ${storyAmount(s,x)}`}>
   <Picture s={s} x={x} a={a} word={word}/>
   <g>{ticks.map(v=><g key={v}><path d={`M ${gx0} ${Y(v)} H ${gx1}`} stroke="#dbe4ec"/><text x={gx0-10} y={Y(v)+6} textAnchor="end" className="actp-tick">{money(v)}</text></g>)}
@@ -15,7 +15,7 @@ export default function StoryScene({s,x,word}:{s:Story;x:number;word:(t:string)=
    <path d={`M ${X(x)} ${bottom} V ${Y(a)} H ${gx0}`} fill="none" stroke="#1f5fc4" strokeWidth="2" strokeDasharray="6 5"/>
    <path d={`M ${X(0)} ${Y(s.start)} L ${X(x)} ${Y(a)}`} stroke="#14663a" strokeWidth="5" strokeLinecap="round"/>
    <circle cx={X(0)} cy={Y(s.start)} r="8" fill="#d9621f" stroke="#fff" strokeWidth="2.5"/><circle cx={X(x)} cy={Y(a)} r="9" fill="#1f5fc4" stroke="#fff" strokeWidth="3"/>
-   <text x={X(x)+(left?-14:14)} y={Y(a)+(s.rate<0?-14:left?-14:24)} textAnchor={left?'end':'start'} className="actp-pt">({x}, {a})</text></g>
+   <text x={X(x)+(left?-14:crowded?24:14)} y={Y(a)+(crowded?2:s.rate<0?-14:left?-14:24)} textAnchor={left?'end':'start'} className="actp-pt">({x}, {a})</text></g>
  </svg>
 }
 function Picture({s,x,a,word}:{s:Story;x:number;a:number;word:(t:string)=>string}){
