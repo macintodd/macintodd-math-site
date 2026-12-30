@@ -34,7 +34,7 @@ export function usePreactBoard(widget:string,me:MyScore|null,session:number,off=
 /** "Cosmic Panda" → ["Cosmic", "Panda"]: first word on line 1, the rest on line 2. */
 const nameLines=(name:string)=>{const i=name.indexOf(' ');return i<0?[name]:[name.slice(0,i),name.slice(i+1)]}
 
-export function Scoreboard({entries,status,mine,show,title}:{entries:Record<string,PreactBoardEntry>;status:'connecting'|'live'|'offline';mine?:{name:string;hour:string};show:(s:string)=>ReactNode;title?:ReactNode}){
+export function Scoreboard({entries,status,mine,show,title,note='Math score = shot seconds earned. Get 3 in a row to earn shooting time.'}:{entries:Record<string,PreactBoardEntry>;status:'connecting'|'live'|'offline';mine?:{name:string;hour:string};show:(s:string)=>ReactNode;title?:ReactNode;note?:string}){
  const [range,setRange]=useState<'today'|'all'>('today')
  const [today]=useState(()=>boardDay(Date.now()))
  const opts={day:range==='today'?today:undefined,mine:mine?personKey(mine.name,mine.hour):undefined}
@@ -48,6 +48,6 @@ export function Scoreboard({entries,status,mine,show,title}:{entries:Record<stri
   <div className="sb-head"><h3>{title??show('Scoreboard')}</h3>{status==='live'&&<span className="sb-live">● {show('LIVE')}</span>}
    <div className="sb-range" role="group" aria-label="Scoreboard time range"><button type="button" aria-pressed={range==='today'} onClick={()=>setRange('today')}>{show('Today')}</button><button type="button" aria-pressed={range==='all'} onClick={()=>setRange('all')}>{show('All time')}</button></div></div>
   <div className="sb-boards">{board('Math score','s','correct',math)}{board('Shooting points','pts','made',shots)}</div>
-  <p className="sb-note">{show('Math score = shot seconds earned. Get 3 in a row to earn shooting time.')}</p>
+  <p className="sb-note">{show(note)}</p>
  </section>
 }

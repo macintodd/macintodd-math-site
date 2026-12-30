@@ -1,0 +1,68 @@
+/* ACT Pro Mixed Review: choosing the test, the results page and the question grid. Everything else is shared ACT Pro CSS.
+   Teacher rules: big and short; misses stay gentle (white with a blue edge, no red). */
+.mix-forms{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px;padding:0;border:0}
+.mix-forms h3{grid-column:1/-1;margin:0;font:600 1.5rem/1.2 'Newsreader',serif;color:#0f3460}
+.mix-forms button{position:relative;text-align:left;font-family:inherit;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 16px;padding:12px 16px;border:3px solid #9fb6d3;border-radius:14px;background:#fff;color:#0f3460;font-size:1.1rem;cursor:pointer}
+.mix-forms button.mix-on{border-color:#c25e00;background:#fff3e2}
+.mix-forms button:focus-visible{outline:3px solid #f0a33a;outline-offset:2px}
+.mix-forms i{position:absolute;right:12px;top:12px;width:22px;height:22px;box-sizing:border-box;border:2px solid #6d84a3;border-radius:50%}
+.mix-on i{border-color:#c25e00;background:radial-gradient(circle,#c25e00 0 45%,#fff 50%)}
+.mix-forms b{flex:1 0 100%;font-size:1.25rem}
+.mix-forms strong{font-size:1.5rem}
+.mix-clock{display:flex;align-items:center;justify-content:center;gap:14px}
+.mix-clock svg{width:72px;height:72px}
+.mix-clock b{padding:8px 18px;border-radius:12px;background:#14233a;color:#ffb347;font:700 2.6rem/1.1 'Helvetica Neue',Arial,sans-serif;font-variant-numeric:tabular-nums}
+.acttest-timer{font-variant-numeric:tabular-nums}
+.acttest-timer.mix-low{padding:0 12px;border-radius:8px;background:#c25e00;color:#fff;font-weight:700}
+.mix-explain{max-width:1170px;margin:16px auto 0;padding:18px 20px;box-sizing:border-box;background:#fff;border-radius:3px;box-shadow:0 2px 8px #0003}
+.mix-results{max-width:1100px;margin:0 auto}
+.mix-results h2{margin:26px 0 10px;font:600 1.7rem/1.2 'Newsreader',serif;color:#0f3460}
+.mix-timeup{margin:0 0 12px;padding:12px 18px;border-radius:12px;background:#0f3460;color:#fff;font-size:1.4rem;font-weight:700}
+.mix-top{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.mix-score,.mix-next{display:grid;align-content:center;justify-items:center;gap:6px;padding:18px;border-radius:16px;text-align:center;font-size:1.2rem;font-weight:700;color:#0f3460}
+.mix-score{background:#fff;border:4px solid #0f3460}
+.mix-score strong{font:700 5rem/1 'Newsreader',serif}
+.mix-score strong small{font-size:2.6rem;color:#4a6484}
+.mix-score p{margin:0;font-weight:600}
+.mix-next{background:#fff3e2;border:4px solid #c25e00}
+.mix-next strong{font:700 2.1rem/1.15 'Newsreader',serif}
+.mix-next small{font-size:1.15rem}
+.mix-cats{list-style:none;margin:0;padding:0;border:2px solid #9fb6d3;border-radius:14px;overflow:hidden;background:#fff}
+.act-app .mix-cats li{display:grid;grid-template-columns:36px minmax(0,1.2fr) minmax(80px,1fr) 62px 158px;align-items:center;gap:12px;margin:0;padding:8px 14px;font-size:1.2rem;color:#0f3460}
+.mix-cats li:nth-child(even){background:#eef4fd}
+.mix-cats li>strong{font-size:1.4rem;text-align:right}
+.mix-cats .act-btn{justify-content:center;text-align:center}
+.mix-star svg{width:34px;height:33px;display:block}
+.mix-bar{height:18px;border-radius:9px;background:#d3e0f1;overflow:hidden}
+.mix-bar i{display:block;height:100%;border-radius:9px;background:#1f5fc4}
+.mix-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}
+.act-app .mix-grid li{margin:0}
+.mix-grid button{position:relative;display:grid;place-items:center;align-content:center;width:100%;min-height:58px;padding:4px;border:3px solid #1f5fc4;border-radius:12px;font:700 1.25rem/1.1 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.mix-grid button:focus-visible{outline:3px solid #f0a33a;outline-offset:2px}
+.mix-grid button>span{font-size:1.1rem;line-height:1}
+.mix-hit,.mix-done{background:#1f5fc4;color:#fff}
+.mix-miss,.mix-todo{background:#fff;color:#123f86}
+.mix-grid button.mix-blank,.mix-grid button.mix-todo{border-style:dashed}
+.mix-blank{background:#eef2f7;color:#46586e}
+.mix-grid button[aria-current=step]{outline:4px solid #f0a33a;outline-offset:1px}
+.mix-grid .mix-flag{position:absolute;right:-3px;top:-6px}
+.mix-flag svg{width:22px;height:22px;stroke:#c25e00;color:#c25e00;stroke-width:2}
+.mix-key{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:12px 0;font-size:1.05rem;font-weight:600;color:#0f3460}
+.mix-key>span{display:inline-grid;place-items:center;width:32px;height:32px;border:2px solid #1f5fc4;border-radius:8px}
+.mix-key>span:not(:first-child){margin-left:12px}
+.mix-key>.mix-blank,.mix-key>.mix-todo{border-style:dashed}
+.mix-key>.mix-flag{border:0}
+.mix-blanks{margin:6px 0;font-size:1.6rem;font-weight:700;color:#0f3460}
+.mix-blanks b{font-size:2.6rem;color:#c25e00}
+.mix-actions{margin:22px 0}
+.mix-hoop{display:inline-flex;align-items:center;gap:8px;font-size:1.3rem;font-weight:700;color:#8f3d0e}
+.mix-hoop svg{width:34px;height:34px}
+.mix-court .acttest-calc-bar{cursor:default;touch-action:auto}
+.mix-court .acttest-calc-bar h2{margin:0;color:#333;font-weight:600}
+@media(max-width:820px){.act-app .mix-cats li{grid-template-columns:32px minmax(0,1fr) 56px 150px;gap:8px}.mix-bar{display:none}}
+@media(max-width:560px){.mix-top,.mix-forms{grid-template-columns:1fr}.act-app .mix-cats li{grid-template-columns:28px minmax(0,1fr) 50px;font-size:1.05rem}.mix-cats li>.act-btn{grid-column:2/-1}}
+.mix-dialog{margin:auto}
+.mix-wide{max-width:min(860px,94vw);width:860px}
+.mix-shoot{white-space:nowrap}
+.mix-actions .act-btn svg{flex:none;width:26px;height:26px}
+.acttest-card .pe-status.miss{color:#123f86}
