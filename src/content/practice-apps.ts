@@ -8,6 +8,7 @@ import {round5Title,round5Info} from '../lib/preact-21-25.ts'
 import {round6Title,round6Info} from '../lib/preact-26-30.ts'
 import {round7Title,round7Info} from '../lib/preact-31-36.ts'
 import {actProTitle,actProInfo} from '../lib/act-pro.ts'
+import {proGeometryTitle,proGeometryInfo} from '../lib/act-pro-geometry.ts'
 import {proFunctionsTitle,proFunctionsInfo} from '../lib/act-pro-functions.ts'
 import {proAlgebraTitle,proAlgebraInfo} from '../lib/act-pro-algebra.ts'
 import {proNumberTitle,proNumberInfo} from '../lib/act-pro-number.ts'
@@ -73,6 +74,7 @@ export const practiceApps:PracticeApp[]=[
  {slug:'beta/act-pro-number',title:proNumberTitle,description:proNumberInfo.map(b=>`${b.label}: ${b.value}`).join(' '),descriptionBullets:proNumberInfo,category:'ACT',courses:['algebra-2','precalculus'],lessons:[],note:'Beta · ACT Pro Module 1 · five skills · hints and wrong-choice feedback · three-in-a-row gold stars · Internet required for Desmos'},
  {slug:'beta/act-pro-algebra',title:proAlgebraTitle,description:proAlgebraInfo.map(b=>`${b.label}: ${b.value}`).join(' '),descriptionBullets:proAlgebraInfo,category:'ACT',courses:['algebra-2','precalculus'],lessons:[],note:'Beta · ACT Pro Module 2 · five skills · hints and wrong-choice feedback · three-in-a-row gold stars · Internet required for Desmos'},
  {slug:'beta/act-pro-functions',title:proFunctionsTitle,description:proFunctionsInfo.map(b=>`${b.label}: ${b.value}`).join(' '),descriptionBullets:proFunctionsInfo,category:'ACT',courses:['algebra-2','precalculus'],lessons:[],note:'Beta · ACT Pro Module 3 · five skills · hints and wrong-choice feedback · three-in-a-row gold stars · Internet required for Desmos'},
+ {slug:'beta/act-pro-geometry',title:proGeometryTitle,description:proGeometryInfo.map(b=>`${b.label}: ${b.value}`).join(' '),descriptionBullets:proGeometryInfo,category:'ACT',courses:['algebra-2','precalculus'],lessons:[],note:'Beta · ACT Pro Module 4 · five skills · hints and wrong-choice feedback · three-in-a-row gold stars · Internet required for Desmos'},
  {slug:'beta/act-training-1',title:day1Title,description:day1Info.map(b=>`${b.label}: ${b.value}`).join(' '),descriptionBullets:day1Info,category:'ACT',courses:['algebra-2','precalculus'],lessons:[],note:'Beta · ACT Training Day 1 (Lesson 1) · worked-example warm-up · ACT-style test screen · six question types · three-in-a-row gold stars · Internet required for Desmos'},
  {slug:'beta/act-training-2',title:day2Title,description:day2Info.map(b=>`${b.label}: ${b.value}`).join(' '),descriptionBullets:day2Info,category:'ACT',courses:['algebra-2','precalculus'],lessons:[],note:'Beta · ACT Training Day 2 (Lesson 3) · Playbook: Two Clues · ACT-style test screen · six question types · three-in-a-row gold stars · Internet required for Desmos'},
  {slug:'beta/act-training-3',title:day3Title,description:day3Info.map(b=>`${b.label}: ${b.value}`).join(' '),descriptionBullets:day3Info,category:'ACT',courses:['algebra-2','precalculus'],lessons:[],note:'Beta · ACT Training Day 3 (Lesson 5) · Playbook: Read the Line · ACT-style test screen · six question types · three-in-a-row gold stars · Internet required for Desmos'},

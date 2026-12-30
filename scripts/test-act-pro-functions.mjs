@@ -14,9 +14,9 @@ const region=c=>{let m=c.match(/^([xy])(<|>|\\le|\\ge)\s*(-?\d+)$/);if(m)return 
 const grid=Array.from({length:161},(_,i)=>(i-80)/4)
 const flat=s=>s.replace(/\*\*/g,'').replace(/\s+/g,'').toLowerCase(),mixed=new Map()
 const pieces=line=>{const got=line.split('$').map((s,i)=>i%2?`$${s}$`:s.split('**').map(t=>/[a-z]{2}/i.test(t)?spanishText(t.trim()):t).join('')).join(''),want=spanishText(line);if(flat(got)!==flat(want))mixed.set(line.replace(/-?\d+/g,'#'),[line,want,got])}
-const seen=proFunctionsSkills.map(()=>new Set()),letters=[0,0,0,0],math=new Set();let checked=0
+const seen=proFunctionsSkills.map(()=>new Set()),letters=[0,0,0,0],spots={},math=new Set();let checked=0
 for(let seed=1;seed<=250;seed++)for(let topic=0;topic<5;topic++)for(let version=0;version<12;version++){
- const q=Q(topic,version,seed),A=q.choices[q.answer],g=q.givens[0]??'',label=`${q.variant} ${q.prompt} ${q.givens} ${JSON.stringify(q.figure)??''} → ${A} | ${q.choices.join(' | ')}`;checked++;seen[topic].add(q.variant);letters[q.answer]++
+ const q=Q(topic,version,seed),A=q.choices[q.answer],g=q.givens[0]??'',label=`${q.variant} ${q.prompt} ${q.givens} ${JSON.stringify(q.figure)??''} → ${A} | ${q.choices.join(' | ')}`;checked++;seen[topic].add(q.variant);letters[q.answer]++;(spots[q.variant]??=[0,0,0,0])[q.answer]++
  assert.equal(new Set(q.choices).size,4,label);q.traps.forEach((t,i)=>assert.equal(!!t,i!==q.answer,label));assert.equal(q.traps.length,4);assert.equal(new Set(q.traps).size,4,label);assert.equal(q.hints.length,2);assert(q.formula?.tex)
  const everything=[q.prompt,...q.givens,...q.solution,...q.hints,...q.traps,...q.choices].join(' ');assert(!/NaN|undefined|Infinity|(^|[^\d.])1[xyks](?!\w)|\+-|--|\+\+|\+0(?!\.)|\.\d{3,}/.test(everything),everything)
  const only=f=>q.choices.forEach((c,i)=>assert.equal(!!f(c),i===q.answer,`${label} choice ${c}`)),ask=Number(q.prompt.match(/f\((?:g\()?(-?\d+)\)/)?.[1])
@@ -60,4 +60,6 @@ assert.equal(mixed.size,0,mixed.size+'\n'+[...mixed.values()].map(v=>v.join('\n 
 for(const t of math)katex.renderToString(t,{throwOnError:true,strict:'error'})
 assert.deepEqual(seen.map(s=>s.size),[4,4,4,5,5]);assert(letters.every(n=>n>checked*.12),String(letters))
 for(const s of [proFunctionsTitle,proFunctionsSkill,...proFunctionsSkills,...proFunctionsInfo.map(i=>i.value),...roundCoach['act-pro-functions'].flatMap(c=>[c.affirm,c.sense.title,...c.sense.steps]),'FUNCTIONS','A graph on a grid from negative 8 to 8'])assert.notEqual(spanishText(s),s,s)
+// no kind of question may favor one letter
+for(const [k,n] of Object.entries(spots)){const all=n.reduce((a,b)=>a+b);assert(all<60||n.every(x=>x>all*.1&&x<all*.45),`${k} answer letters ${n}`)}
 console.log(`PASS ${checked} ACT Pro Functions questions recomputed from the printed problem; one correct choice each; ${math.size} formulas parse; answer letters A–D ${letters.join('/')}.`)

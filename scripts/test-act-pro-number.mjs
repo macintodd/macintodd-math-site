@@ -19,10 +19,10 @@ const vecs=s=>[...s.matchAll(/\\langle (-?\d+),\\,(-?\d+)\\rangle/g)].map(m=>m.s
 const flat=s=>s.replace(/\*\*/g,'').replace(/\s+/g,'').toLowerCase(),mixed=new Map()
 const pieces=line=>{const got=line.split('$').map((s,i)=>i%2?`$${s}$`:s.split('**').map(t=>/[a-z]{2}/i.test(t)?spanishText(t.trim()):t).join('')).join(''),want=spanishText(line);if(flat(got)!==flat(want))mixed.set(line.replace(/-?\d+/g,'#'),[want,got])}
 const seen=proNumberSkills.map(()=>new Set());let checked=0
-const letters=[0,0,0,0]
+const letters=[0,0,0,0],spots={}
 const math=new Set()
 for(let seed=1;seed<=300;seed++)for(let topic=0;topic<5;topic++)for(let version=0;version<12;version++){
- const q=Q(topic,version,seed),A=q.choices[q.answer],label=`${q.variant} ${q.prompt} ${q.givens} → ${A} | ${q.choices.join(' | ')}`;checked++;seen[topic].add(q.variant);letters[q.answer]++
+ const q=Q(topic,version,seed),A=q.choices[q.answer],label=`${q.variant} ${q.prompt} ${q.givens} → ${A} | ${q.choices.join(' | ')}`;checked++;seen[topic].add(q.variant);letters[q.answer]++;(spots[q.variant]??=[0,0,0,0])[q.answer]++
  assert.equal(new Set(q.choices).size,4,label);assert.equal(q.traps.length,4);q.traps.forEach((t,i)=>assert.equal(!!t,i!==q.answer,label));assert.equal(q.hints.length,2);assert(q.formula?.tex)
  const everything=[q.prompt,...q.givens,...q.solution,...q.hints,...q.traps,...q.choices].join(' ');assert(!/NaN|undefined|(^|[^\d.])1i|\+-|--|\+\+/.test(everything),everything)
  if(topic===0){
@@ -65,4 +65,6 @@ assert.equal(mixed.size,0,[...mixed.values()].slice(0,14).map(v=>v.join('\n   ')
 for(const t of math)katex.renderToString(t,{throwOnError:true,strict:'error'})
 assert.deepEqual(seen.map(s=>s.size),[4,4,4,4,5]);assert(letters.every(n=>n>checked*.12),String(letters))
 for(const s of [...proNumberSkills.filter(s=>s!=='Matrices'),...proNumberInfo.map(i=>i.value),...roundCoach['act-pro-number'].flatMap(c=>[c.affirm,c.sense.title,...c.sense.steps]),'Need a hint?','Show hint 1','Formula to know','Practice this next'])assert.notEqual(spanishText(s),s,s)
+// no kind of question may favor one letter
+for(const [k,n] of Object.entries(spots)){const all=n.reduce((a,b)=>a+b);assert(all<60||n.every(x=>x>all*.1&&x<all*.45),`${k} answer letters ${n}`)}
 console.log(`PASS ${checked} ACT Pro Number & Quantity questions recomputed from the printed problem; one correct choice each; ${math.size} formulas parse; answer letters A–D ${letters.join('/')}.`)

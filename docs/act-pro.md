@@ -1,6 +1,6 @@
 # ACT Pro Lab
 
-Teacher request (December 29, 2026): a "Pro version" of ACT practice, one module per ACT reporting category plus a mixed review, all on one shared engine. Start page `/apps/beta/act-pro`; Module 1 (Number & Quantity) `/apps/beta/act-pro-number`, Module 2 (Algebra) `/apps/beta/act-pro-algebra`, Module 3 (Functions) `/apps/beta/act-pro-functions`. Beta only, not in the ACT list.
+Teacher request (December 29, 2026): a "Pro version" of ACT practice, one module per ACT reporting category plus a mixed review, all on one shared engine. Start page `/apps/beta/act-pro`; Module 1 (Number & Quantity) `/apps/beta/act-pro-number`, Module 2 (Algebra) `/apps/beta/act-pro-algebra`, Module 3 (Functions) `/apps/beta/act-pro-functions`, Module 4 (Geometry) `/apps/beta/act-pro-geometry`. Beta only, not in the ACT list.
 
 ## Blueprint (checked against act.org, December 29, 2026)
 
@@ -13,7 +13,7 @@ Teacher request (December 29, 2026): a "Pro version" of ACT practice, one module
 - `q.traps` (same order as `choices`, `''` for the answer): the named mistake behind each wrong choice. After a miss the Explain tab shows "What happened with B".
 - `q.formula`: "Formula to know", shown only after the answer is checked (the ACT gives no formula sheet).
 - `q.hints` (two): offered in the Explain tab before checking. A correct answer with a hint counts as correct and keeps the run, but adds no blue star and no shot seconds. A miss resets the run as usual.
-- `cfg.boardId` (`pro1`, `pro2`, `pro3`), `cfg.champion`, `cfg.back`, `cfg.practiceNext` (report button that opens the weakest missed skill).
+- `cfg.boardId` (`pro1`, `pro2`, `pro3`, `pro4`), `cfg.champion`, `cfg.back`, `cfg.practiceNext` (report button that opens the weakest missed skill).
 
 Codes, scoreboard, Teacher Hub scores (`reportWidgets`), Hoop Shot, teacher tools, resume, Spanish and the MathBoard bridge are the shared ones. No Firebase rule change is needed.
 
@@ -64,8 +64,20 @@ ACT Pro practice looks like the real ACT test screen from Training Day 1; the Pr
 
 Graphs are drawn by `act-pro-functions/Figure.tsx`. `scripts/test-act-pro-functions.mjs` works like the Algebra test.
 
+## Module 4 · `src/lib/act-pro-geometry.ts`
+
+| Skill | Question kinds |
+|---|---|
+| Triangles and similarity | exterior angle, isosceles triangle, missing side in similar triangles, areas of similar triangles |
+| Right triangles and trig | sin/cos/tan from two legs, which expression gives x, 45-45-90 and 30-60-90, ladder or diagonal |
+| Circles | arc length, sector area, inscribed angle, length of a chord |
+| Area and volume | L-shaped floor, cylinder from its diameter, cone, surface area of a box |
+| Coordinate geometry | distance, equation of a circle on a grid, major axis of an ellipse, center by completing the square |
+
+Drawings are built to scale in `src/lib/act-pro-draw.ts` (solids are sketches) and drawn by `act-pro-geometry/Figure.tsx`. `scripts/test-act-pro-geometry.mjs` recomputes answers from the printed numbers, compares them with the labels in the drawing, and checks that labels do not touch.
+
 Shared pieces for every module (wrong-choice builder, fraction helpers, Pro screen Spanish) are in `src/lib/act-pro-kit.ts`; the tests share `scripts/tex-calc.mjs`.
 
 ## Next
 
-Modules 4–5 in the same format, then Mixed Review: timed, about 67 s per question, results at the end, questions drawn by the percentages above.
+Module 5 in the same format, then Mixed Review: timed, about 67 s per question, results at the end, questions drawn by the percentages above.
