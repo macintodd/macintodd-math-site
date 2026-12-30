@@ -1,6 +1,7 @@
-// Drawings for ACT Pro Geometry: plain lines, dots and labels in SVG units (y goes down). act-pro-geometry/Figure.tsx draws them.
+// Drawings for ACT Pro Geometry and Statistics: plain lines, dots and labels in SVG units (y goes down).
+// act-pro-geometry/Figure.tsx draws them. words: translated label; turn: reads upward beside an axis.
 export type Pt=readonly [number,number]
-export type GeoItem={t:'path';d:string;fill?:boolean;dash?:boolean;thin?:boolean;strong?:boolean}|{t:'dot';at:Pt}|{t:'text';at:Pt;s:string;letter?:boolean}
+export type GeoItem={t:'path';d:string;fill?:boolean;dash?:boolean;thin?:boolean;strong?:boolean}|{t:'dot';at:Pt;r?:number}|{t:'text';at:Pt;s:string;letter?:boolean;words?:boolean;turn?:boolean}
 export type GeoFigure={w:number;h:number;alt:string;items:GeoItem[]}
 
 const f=(n:number)=>n.toFixed(1),at=(q:Pt)=>`${f(q[0])} ${f(q[1])}`

@@ -3,6 +3,7 @@ import {practiceApps} from '@/content/practice-apps'
 export const reportColors={activity:'#174d8c',student:'#653d91',score:'#087366',text:'#111111',muted:'#425466',paper:'#ffffff'}
 const skills:Record<string,string>={
  'beta/act-pro-algebra':'Solve equations, inequalities, systems and quadratics, and turn words into equations.',
+ 'beta/act-pro-stats':'Find averages and spread, read tables and graphs, use trend lines and samples, count outcomes, and find probabilities.',
  'beta/act-pro-geometry':'Find missing angles and sides, use trig ratios, and work with circles, area, volume and the coordinate plane.',
  'beta/act-pro-functions':'Read function notation, find domain and range, move graphs, and use logarithms and sequences.',
  'beta/act-pro-number':'Use rational exponents, complex numbers, matrices, scientific notation and vectors.',

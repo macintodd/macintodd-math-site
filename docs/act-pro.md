@@ -1,6 +1,6 @@
 # ACT Pro Lab
 
-Teacher request (December 29, 2026): a "Pro version" of ACT practice, one module per ACT reporting category plus a mixed review, all on one shared engine. Start page `/apps/beta/act-pro`; Module 1 (Number & Quantity) `/apps/beta/act-pro-number`, Module 2 (Algebra) `/apps/beta/act-pro-algebra`, Module 3 (Functions) `/apps/beta/act-pro-functions`, Module 4 (Geometry) `/apps/beta/act-pro-geometry`. Beta only, not in the ACT list.
+Teacher request (December 29, 2026): a "Pro version" of ACT practice, one module per ACT reporting category plus a mixed review, all on one shared engine. Start page `/apps/beta/act-pro`; Module 1 (Number & Quantity) `/apps/beta/act-pro-number`, Module 2 (Algebra) `/apps/beta/act-pro-algebra`, Module 3 (Functions) `/apps/beta/act-pro-functions`, Module 4 (Geometry) `/apps/beta/act-pro-geometry`, Module 5 (Statistics & Probability) `/apps/beta/act-pro-stats`. Beta only, not in the ACT list.
 
 ## Blueprint (checked against act.org, December 29, 2026)
 
@@ -13,7 +13,7 @@ Teacher request (December 29, 2026): a "Pro version" of ACT practice, one module
 - `q.traps` (same order as `choices`, `''` for the answer): the named mistake behind each wrong choice. After a miss the Explain tab shows "What happened with B".
 - `q.formula`: "Formula to know", shown only after the answer is checked (the ACT gives no formula sheet).
 - `q.hints` (two): offered in the Explain tab before checking. A correct answer with a hint counts as correct and keeps the run, but adds no blue star and no shot seconds. A miss resets the run as usual.
-- `cfg.boardId` (`pro1`, `pro2`, `pro3`, `pro4`), `cfg.champion`, `cfg.back`, `cfg.practiceNext` (report button that opens the weakest missed skill).
+- `cfg.boardId` (`pro1`, `pro2`, `pro3`, `pro4`, `pro5`), `cfg.champion`, `cfg.back`, `cfg.practiceNext` (report button that opens the weakest missed skill).
 
 Codes, scoreboard, Teacher Hub scores (`reportWidgets`), Hoop Shot, teacher tools, resume, Spanish and the MathBoard bridge are the shared ones. No Firebase rule change is needed.
 
@@ -76,8 +76,20 @@ Graphs are drawn by `act-pro-functions/Figure.tsx`. `scripts/test-act-pro-functi
 
 Drawings are built to scale in `src/lib/act-pro-draw.ts` (solids are sketches) and drawn by `act-pro-geometry/Figure.tsx`. `scripts/test-act-pro-geometry.mjs` recomputes answers from the printed numbers, compares them with the labels in the drawing, and checks that labels do not touch.
 
+## Module 5 · `src/lib/act-pro-stats.ts`
+
+| Skill | Question kinds |
+|---|---|
+| Averages and spread | score needed for a mean, mean of two classes, median of a list, largest or smallest standard deviation |
+| Reading data | two-way table, median of a dot plot, interquartile range of a box plot, fraction from a histogram |
+| Trends and samples | points above a line of best fit, meaning of its slope, correlation from a scatterplot, estimate from a sample or best sampling plan |
+| Counting outcomes | counting principle, permutations, combinations, a team from two groups |
+| Probability | A or B with overlap, two dice, two picks without replacement, at least one, expected value |
+
+Tables and graphs are drawn from the question's numbers with the Module 4 drawing pieces; scatterplots have exactly the stated correlation. `scripts/test-act-pro-stats.mjs` reads the numbers back from the drawing and counts outcomes one by one instead of using formulas.
+
 Shared pieces for every module (wrong-choice builder, fraction helpers, Pro screen Spanish) are in `src/lib/act-pro-kit.ts`; the tests share `scripts/tex-calc.mjs`.
 
 ## Next
 
-Module 5 in the same format, then Mixed Review: timed, about 67 s per question, results at the end, questions drawn by the percentages above.
+Mixed Review: timed, about 67 s per question, results at the end, questions drawn by the percentages above.
