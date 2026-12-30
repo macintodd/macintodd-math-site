@@ -2,12 +2,16 @@
 import Training,{type DayConfig} from '../act-training/Training'
 import {makePlaybook} from '../act-training/Playbook'
 import {day2Eyebrow,day2Info,day2Question,day2Skill,day2Title,day2Types,day2Warmup} from '@/lib/act-training-day2'
-import {beatDrill,beatKinds,countLit,valueLit,day2CodeWidget,day2Copy as C,day2SkillSet,day2Steps,scoutSetup,spotDrill} from '@/lib/act-training-day2-lesson'
+import {beatDrill,beatKinds,countLines,countLit,unknownCopy as U,valueLines,valueLit,day2CodeWidget,day2Copy as C,day2SkillSet,day2Steps,scoutSetup,spotDrill} from '@/lib/act-training-day2-lesson'
 import {bilingual as b} from '@/lib/act-training-spanish'
 import {BoxScore,CountScene,CrossScene,StackScene,SwapScene,ValueScene} from './Scenes'
+import ClueLines from './ClueLines'
 import StoryProblem from './StoryProblem'
 import Unknowns from './Unknowns'
 
+type LinesProps={read:boolean;onDone:()=>void}
+const CountLines=(p:LinesProps)=><ClueLines lines={countLines} {...p}/>
+const ValueLines=(p:LinesProps)=><ClueLines lines={valueLines} {...p}/>
 const CountTop=({active}:{active:number|null})=><StoryProblem lit={active===null?'':countLit[active]}/>
 const ValueTop=({active}:{active:number|null})=><StoryProblem lit={active===null?'':valueLit[active]}/>
 
@@ -15,11 +19,11 @@ const playbook=makePlaybook({day:2,title:C.title,defense:C.defense,steps:day2Ste
  scout:{setup:scoutSetup,question:C.scoutQ,wants:C.wants,trap:C.trap,Visual:BoxScore},
  slides:[{kind:'scout'},
   {kind:'custom',Slide:Unknowns},
-  {kind:'concept',step:1,title:b('Clue 1: count them','Pista 1: cuéntalas'),help:b('Every basket counts as 1, no matter what kind.','Cada canasta cuenta como 1, sin importar el tipo.'),Scene:CountScene,Top:CountTop,buttons:[
+  {kind:'concept',step:1,title:b('Clue 1: count them','Pista 1: cuéntalas'),help:U.tapClue,Scene:CountScene,Top:CountTop,Lines:CountLines,buttons:[
    {label:b('Count every basket','Cuenta cada canasta'),pop:b('23 baskets in all.','23 canastas en total.')},
    {label:b('Split into two kinds','Sepáralas en dos tipos'),pop:b('Some are 2-pointers (x), the rest are 3-pointers (y).','Algunas son dobles (x) y las demás triples (y).')},
    {label:b('Write the count clue','Escribe la pista de conteo'),pop:b('x + y = 23. No 2s or 3s in this one.','x + y = 23. Aquí no van los 2 ni los 3.')}]},
-  {kind:'concept',step:2,title:b('Clue 2: what they are worth','Pista 2: lo que valen'),help:b('Now each basket is worth its points.','Ahora cada canasta vale sus puntos.'),Scene:ValueScene,Top:ValueTop,buttons:[
+  {kind:'concept',step:2,title:b('Clue 2: what they are worth','Pista 2: lo que valen'),help:U.tapClue,Scene:ValueScene,Top:ValueTop,Lines:ValueLines,buttons:[
    {tone:'pbu-a',label:b('2-pointers are worth 2','Los dobles valen 2'),pop:b('x baskets × 2 points = 2x points.','x canastas × 2 puntos = 2x puntos.')},
    {tone:'pbu-b',label:b('3-pointers are worth 3','Los triples valen 3'),pop:b('y baskets × 3 points = 3y points.','y canastas × 3 puntos = 3y puntos.')},
    {label:b('Write the value clue','Escribe la pista de valor'),pop:b('2x + 3y = 52. Price × how many, added up.','2x + 3y = 52. Precio × cuántos, sumado.')}]},

@@ -1,5 +1,6 @@
 ## ACT Training Day 2, clue slides · December 30, 2026
 
+- Same day, teacher also said yes to typed bullets in place of the gray AKA paragraph on both clue slides (`ClueLines.tsx`).
 - Teacher said yes to keeping the word problem on the count and value clue slides too (`StoryProblem.tsx`). Buttons light the matching words; "3-pointers are worth 3" is now blue, not orange.
 - `test-act-playbook-browser.mjs` handles the typed bullets now that Next disappears while a line types (#53).
 
