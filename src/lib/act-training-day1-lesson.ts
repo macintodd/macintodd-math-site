@@ -90,6 +90,7 @@ export const lessonCopy={
  check:b('Check','Revisar'),nextQ:b('Next question','Siguiente pregunta'),tryAgain:b('Try again','Intenta otra vez'),
  right:b('Correct!','¡Correcto!'),wrong:b('Not quite.','Todavía no.'),
  ball:b('Basketball practice: 1 minute','Práctica de básquetbol: 1 minuto'),
+ ballUsed:b('Basketball practice: minute used','Práctica de básquetbol: minuto usado'),
  ballHelp:b('Tap the court to place the ball, then tap again to shoot. No shot clock this round.','Toca la cancha para colocar el balón y toca otra vez para tirar. En esta ronda no hay reloj de tiro.'),
  guided:b('Warm-up problems','Problemas de calentamiento'),
  guidedHelp:b('Two problems, one part at a time.','Dos problemas, una parte a la vez.'),

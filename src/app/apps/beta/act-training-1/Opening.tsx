@@ -1,6 +1,6 @@
 'use client'
 import {useEffect,useRef,useState,type ReactNode} from 'react'
-import {amountAt,checks,eqText,fillMinutes,filledLine,meetMinutes,meetRate,meetStart,opening as O,originLines,rateChoices,slideHint,slideRight,startChoices,stories,storiesNeeded,storyAmount,meetProblem,modelsBelow,whatY,why10,why40,type StoryPart} from '@/lib/act-training-day1-opening'
+import {amountAt,checks,eqText,fillMinutes,filledLine,meetMinutes,meetRate,meetStart,opening as O,originLines,rateChoices,slideHint,slideRight,startChoices,stories,storiesNeeded,storyAmount,meetProblem,meetSteps,modelsBelow,bClues,swapLabel,type StoryPart} from '@/lib/act-training-day1-opening'
 import {lessonCopy as C} from '@/lib/act-training-day1-lesson'
 import TankScene,{type TankLine} from '../act-training/TankScene'
 import {Bold,Cue,QuickCheck,StepLines,TypedList,reduced,useGlide,type Say} from './Bits'
@@ -12,13 +12,13 @@ export const freshOpening=():OpeningState=>({meet:0,filled:[],quick:[],starts:[]
 type Props={l:OpeningState;set:(p:Partial<OpeningState>)=>void;t:Say;go:(slide:number)=>void;slide:number}
 const lineColor:Record<number,string>={10:'#1f5fc4',20:'#d9731a',50:'#7b3fb3'}
 
-function Eq({start,rate,name='y',x='x',on}:{start:number;rate:number;name?:string;x?:string;on?:'start'|'rate'|'find'}){
+function Eq({start,rate,name='A',x='t',on}:{start:number;/** No rate yet = a question mark. */rate?:number;name?:string;x?:string;on?:'start'|'rate'|'find'}){
  const c=(k:string)=>`actl-f-${k} ${on===k?'actp-lit':''}`
- return <span className="actp-eq" role="math" aria-label={`${name} = ${eqText(start,rate,x)}`}><span className={c('find')}>{name}</span><i>=</i><span className={c('start')}>{start}</span><i>{rate<0?'−':'+'}</i><span className={c('rate')}>{Math.abs(rate)}</span><span className="actl-f-x">{x}</span></span>
+ return <span className="actp-eq" role="math" aria-label={`${name} = ${rate===undefined?`${start} + ? ${x}`:eqText(start,rate,x)}`}><span className={c('find')}>{name}</span><i>=</i><span className={c('start')}>{start}</span><i>{(rate??0)<0?'−':'+'}</i><span className={c('rate')}>{rate===undefined?'?':Math.abs(rate)}</span><span className="actl-f-x">{x}</span></span>
 }
-function Shell({title,help,left,right,wide}:{title:string;help?:string;left:ReactNode;right:ReactNode;wide?:boolean}){
+function Shell({title,help,top:banner,left,right,wide}:{title:string;help?:string;/** Full width, above both columns. */top?:ReactNode;left:ReactNode;right:ReactNode;wide?:boolean}){
  const top=useRef<HTMLDivElement>(null);useEffect(()=>{top.current?.scrollIntoView({block:'nearest'})},[])
- return <div className="actl actp" ref={top} data-no-translate><header className="actl-head"><h2>{title}</h2>{help&&<p>{help}</p>}</header><div className={`actl-grid ${wide?'actl-grid-wide':''}`}><section className="act-paper actl-left">{left}</section><aside className="actl-right">{right}</aside></div></div>
+ return <div className="actl actp" ref={top} data-no-translate><header className="actl-head"><h2>{title}</h2>{help&&<p>{help}</p>}</header>{banner}<div className={`actl-grid ${wide?'actl-grid-wide':''}`}><section className="act-paper actl-left">{left}</section><aside className="actl-right">{right}</aside></div></div>
 }
 function Nav({t,go,slide,ok,note}:{t:Say;go:(n:number)=>void;slide:number;ok:boolean;note?:string}){
  return <div className="act-actions actl-nav">{slide>0&&<button type="button" className="act-btn" onClick={()=>go(slide-1)}>{t(C.back)}</button>}<button type="button" className="act-btn act-btn-go act-btn-big" disabled={!ok} onClick={()=>go(slide+1)}>{t(C.next)}</button>{!ok&&note&&<span className="act-note">{note}</span>}</div>
@@ -32,50 +32,63 @@ function EqRow({cells,on,label}:{cells:[Cell,Cell,Cell];on?:'start'|'rate'|'find
 }
 const Y:Cell={k:'find',s:'y'},B:Cell={k:'start',s:'b'},MX:Cell={k:'rate',s:'m',x:true}
 
-/** The minutes drop into x, big, while the tank fills: y = 40 + 10(2), then y = 40 + 20, then y = 60 gallons. */
-function PlugIn({mins,full,t}:{mins:number;full:boolean;t:Say}){
- return <div className="actp-plug" role="status"><p>{t(O.plug)}</p>
-  <div className="actp-eq"><span className="actl-f-find">y</span><i>=</i><span className="actl-f-start">{meetStart}</span><i>+</i><span className="actl-f-rate">{meetRate}</span><span className="actp-drop">({mins})</span></div>
-  <div className={`actp-eq actp-plug-2 ${full?'actp-plug-in':''}`}><span className="actl-f-find">y</span><i>=</i><span className="actl-f-start">{meetStart}</span><i>+</i><span className="actl-f-rate">{meetRate*mins}</span></div>
-  <div className={`actp-eq actp-plug-3 ${full?'actp-plug-in':''}`}><span className="actl-f-find">y</span><i>=</i><strong>{amountAt(meetStart,meetRate,mins)} {t(O.gallons)}</strong></div></div>
+/** "This tank", one piece per substitution, in the same columns as the model above it. */
+function BuildRow({n,t}:{n:number;t:Say}){
+ const now=(k:number)=>n===k?'actp-land':''
+ return <div className="actp-row actp-eq" role="math" aria-label={['','A =',`A = ${meetStart} ${t(O.gallons)}`,`A = ${meetStart} + ${meetRate}x`,`A = ${meetStart} + ${meetRate}t`][n]}>
+  {n>=1&&<><span className={`actp-slot ${now(1)}`}><span className="actl-f-find">A</span></span><i>=</i></>}
+  {n>=2&&<span className={`actp-slot ${now(2)}`}><span className="actl-f-start">{meetStart}</span></span>}{n===2&&<span className="actp-row-unit">{t(O.gallons)}</span>}
+  {n>=3&&<><i>+</i><span className="actp-slot"><span className={`actl-f-rate ${now(3)}`}>{meetRate}</span><span key={n} className={`actl-f-x ${now(3)} ${now(4)}`}>{n>=4?'t':'x'}</span></span></>}</div>
 }
-/** Slide 1, one view at a time: 0 the two forms · 1 the word problem, the model, then y = 40 + 10x · 2 why 40 · 3 why 10 · 4 what is y. */
+/** The minutes drop into t, big, while the tank fills: A = 40 + 10(2), then A = 40 + 20, then A = 60 gallons. */
+function PlugIn({mins,full,t}:{mins:number;full:boolean;t:Say}){
+ const box=useRef<HTMLDivElement>(null);useEffect(()=>{box.current?.scrollIntoView({block:'nearest',behavior:reduced()?'auto':'smooth'})},[])
+ return <div className="actp-plug" ref={box} role="status"><p>{t(O.plug)}</p>
+  <div className="actp-eq"><span className="actl-f-find">A</span><i>=</i><span className="actl-f-start">{meetStart}</span><i>+</i><span className="actl-f-rate">{meetRate}</span><span className="actp-drop">({mins})</span></div>
+  <div className={`actp-eq actp-plug-2 ${full?'actp-plug-in':''}`}><span className="actl-f-find">A</span><i>=</i><span className="actl-f-start">{meetStart}</span><i>+</i><span className="actl-f-rate">{meetRate*mins}</span></div>
+  <div className={`actp-eq actp-plug-3 ${full?'actp-plug-in':''}`}><span className="actl-f-find">A</span><i>=</i><strong>{amountAt(meetStart,meetRate,mins)} {t(O.gallons)}</strong></div></div>
+}
+/** Slide 1. l.meet = how far the student got: 0 the two forms · 1 the problem and the model · 2 to 5 the pieces A, 40, 10, t are in.
+ *  view 2 to 5 = the question that is open (What is y? b? m? x?). Each one types its lines, then a button puts its piece into the equation. */
 export function Meet({l,set,t,go,slide}:Props){
- const [view,setView]=useState(l.meet),[typed,setTyped]=useState(false),[shown,setShown]=useState(l.meet?3:0),[focus,setFocus]=useState(0),[poured,setPoured]=useState(false),[mins,setMins]=useState(0),time=useGlide(0),timers=useRef<number[]>([])
- const x=time.v,amount=amountAt(meetStart,meetRate,x),allFilled=meetMinutes.every(m=>l.filled.includes(m)),checked=l.quick.includes('meet')
+ const got=l.meet,[view,setView]=useState(got),[typed,setTyped]=useState(false),[at,setAt]=useState(0),[shown,setShown]=useState(got?2:0),[clues,setClues]=useState(got>3),[filling,setFilling]=useState(got>4),[mins,setMins]=useState(0),time=useGlide(0),timers=useRef<number[]>([]),poured=useRef(false)
+ const x=time.v,step=view>=2?meetSteps[view-2]:undefined,swapped=got>=view,checked=l.quick.includes('meet')
  const later=(f:()=>void,ms:number)=>{timers.current.push(window.setTimeout(f,reduced()?0:ms))},stopTimers=()=>{timers.current.forEach(window.clearTimeout);timers.current=[]}
  useEffect(()=>()=>timers.current.forEach(window.clearTimeout),[])
- // View 1 builds itself: problem, then the model, then this tank's equation, then the buttons.
- const build=()=>{setShown(0);[1600,3400,4800].forEach((ms,i)=>later(()=>setShown(i+1),ms))}
- const show=(n:number)=>{stopTimers();time.glide(0,0,0);setView(n);setTyped(false);setFocus(0);setPoured(false);setMins(0);if(n===1&&l.meet<2)build();else setShown(3);if(n>l.meet)set({meet:n})}
- // After the first line: the punch pulses (focus 1), then the arrow and the word gallons (focus 2).
- const lineDone=(i:number)=>{if((i===0||l.meet>view||checked)&&focus===0){setFocus(1);later(()=>setFocus(2),view===2?1700:300)}}
- const pour=()=>{if(time.busy)return;setPoured(false);time.glide(0,1,1800,()=>setPoured(true))}
+ // The problem comes alone first, then the model, then the first button.
+ const show=(n:number)=>{stopTimers();time.glide(0,0,0);poured.current=false;setView(n);setTyped(false);setAt(0);setMins(0);setFilling(false);if(n===1&&got<2){setShown(0);later(()=>setShown(1),2600);later(()=>setShown(2),4200)}else setShown(2);if(n===1&&got<1)set({meet:1})}
+ // "The tank fills at 10 gallons / 1 minute": the valve opens for one minute by itself.
+ const lineDone=(i:number)=>{setAt(i+1);if(view===4&&i>=1&&!poured.current){poured.current=true;later(()=>time.glide(0,1,1800),300)}}
+ const swap=()=>{set({meet:view});if(view===5){setFilling(true);time.glide(0,0,0)}}
  const fill=(m:number)=>{setMins(m);time.glide(0,m,m*900,()=>{if(!l.filled.includes(m))set({filled:[...l.filled,m]})})}
- const next=view===1&&shown>=3?2:view===2&&typed?3:view===3&&poured?4:0,on=view===2?'start':view===3?'rate':view===4?'find':undefined
- const steps=[{n:2,label:O.why40},{n:3,label:O.why10},{n:4,label:O.whatY}]
- return <Shell title={t(C.playbook)} right={<><TankScene volume={view===0?meetStart:amount} capacity={100} inRate={time.busy?meetRate:0} valveRate={meetRate} minutes={view>=3?x:undefined} clock={t(O.openFor)} pulse={view===2&&focus>=1} blinkUnits={focus>=2} pointerLabel={view===2?t(O.gallons):view===3?`${meetRate} ${t('gal/min')}`:undefined} pointer={view===2&&focus>=2?'start':view===3&&focus>=2&&!time.busy&&!poured?'rate':null} onValve={view===3&&typed&&!time.busy?pour:undefined} valveLabel={t(O.openValve)} word={t}/>
-    {view===4&&<>{mins>0&&<PlugIn key={mins} mins={mins} full={!time.busy} t={t}/>}
-     {l.filled.length>0&&<p className="actp-tally">{meetMinutes.filter(m=>l.filled.includes(m)).map(m=><span key={m} className={m===mins?'actp-tally-now':undefined}>{m} {t('min')} → <b>{amountAt(meetStart,meetRate,m)}</b></span>)}</p>}</>}</>} left={<>
+ const lit=(k?:string)=>{const i=meetSteps.findIndex(s=>s.k===k);if(i<0)return undefined;const open=view===i+2&&at>meetSteps[i].litAt;return open||got>=i+2?`actl-mark actl-mark-${k} ${open&&got<i+2?'actp-lit':''}`:undefined}
+ const ready=(n:number)=>shown>=2&&got>=n-1&&(n!==4||clues||got>3),nextQ=Math.max(2,got+1),say=(ask:boolean)=>meetProblem.filter(g=>!!g.ask===ask).map((g,i)=><span key={i}><span className={lit(g.tag)}>{t(g.t)}</span> </span>)
+ const cells:[Cell,Cell,Cell]=[Y,B,MX],on=view===2?'find':view===3?'start':view===4?'rate':undefined
+ return <Shell title={t(C.playbook)} top={view>0?<section className={`actp-problem ${filling?'actp-problem-small':''}`}><p>{say(false)}</p><p className="actp-problem-ask">{say(true)}</p></section>:undefined}
+  right={<><TankScene volume={amountAt(meetStart,meetRate,x)} capacity={100} inRate={time.busy?meetRate:0} valveRate={meetRate} minutes={view>=3?x:undefined} clock={t(O.openFor)} pulse={view===3&&at>=1} blinkUnits={view===3&&at>=3||view===4&&at>=2} pointerLabel={view===3?t(O.gallons):view===4?`${meetRate} ${t('gal/min')}`:undefined} pointer={view===3&&at>=3?'start':view===4&&at>=2&&!time.busy?'rate':null} word={t}/>
+    {filling&&<>{l.filled.length>0&&<p className="actp-tally">{meetMinutes.filter(m=>l.filled.includes(m)).map(m=><span key={m} className={m===mins?'actp-tally-now':undefined}>{m} {t('min')} → <b>{amountAt(meetStart,meetRate,m)}</b></span>)}</p>}</>}</>} left={<>
   {view===0?<><p className="actp-lead">{t(O.intro)}</p><p className="actp-say">{t(O.look)}</p>
     <div className="actp-stack"><EqRow cells={[Y,MX,B]} label="y = mx + b"/><em>{t(O.or)}</em><EqRow cells={[Y,B,MX]} label="y = b + mx"/></div>
     <p className="actp-say">{t(O.same)}</p><Cue on><button type="button" className="act-btn act-btn-go act-btn-big" onClick={()=>show(1)}>{t(O.example)}</button></Cue></>
-  :<><p className="actl-problem actp-story">{meetProblem.map((g,i)=><span key={i}><span className={shown>=2&&g.tag&&(!on||on===g.tag)?`actl-mark actl-mark-${g.tag}`:undefined}>{t(g.t)}</span> </span>)}</p>{shown>=1&&<p className="actp-say">{t(modelsBelow)}</p>}
-    <div className="actp-stack actp-stack-tight">{shown>=1&&<div className="actp-named"><span>{t(O.modelIs)}</span><EqRow cells={[Y,B,MX]} on={on} label="y = b + mx"/></div>}{shown>=2&&<div className="actp-named"><span>{t(O.thisTank)}</span><EqRow cells={[Y,{k:'start',s:meetStart},{k:'rate',s:meetRate,x:true}]} on={on} label={`y = ${eqText(meetStart,meetRate)}`}/></div>}</div>
-    {shown>=3&&<div className="actl-buttons">{steps.map(b=><Cue key={b.n} on={next===b.n}><button type="button" className={`act-btn ${view===b.n?'act-btn-court':''}`} aria-pressed={view===b.n} disabled={b.n>l.meet&&next!==b.n} onClick={()=>show(b.n)}>{t(b.label)}</button></Cue>)}</div>}
-    {view>1&&<StepLines key={view} lines={(view===2?why40:view===3?why10:whatY).map(t)} next={t(C.next)} all={l.meet>view||checked} onLine={lineDone} onDone={()=>setTyped(true)}/>}
-    {view===3&&typed&&!poured&&!time.busy&&<div><Cue on><button type="button" className="act-btn actp-valve" onClick={pour}>{t(O.openValve)}</button></Cue></div>}
-    {view===3&&poured&&<p className="actl-unit" role="status"><Bold text={t(O.oneMinute)}/></p>}
-    {view===4&&typed&&<><p className="actp-say">{t(O.fillFor)}</p><div className="actl-buttons">{meetMinutes.map(m=><button key={m} type="button" className="act-btn" aria-pressed={l.filled.includes(m)} disabled={time.busy} onClick={()=>fill(m)}>{m} {t(m===1?O.minute:O.minutes)}</button>)}</div></>}
-    {view===4&&typed&&allFilled&&!time.busy&&<QuickCheck q={checks.meet} done={checked} onDone={()=>set({quick:[...l.quick,'meet']})} t={t}/>}
-    <div className="act-actions actl-nav"><button type="button" className="act-btn" onClick={()=>show(view-1)}>← {t(C.back)}</button>{view===4&&checked&&<button type="button" className="act-btn act-btn-go act-btn-big" onClick={()=>go(slide+1)}>{t(C.next)}</button>}</div></>}
+  :<>{shown>=1&&view===1&&<p className="actp-say">{t(modelsBelow)}</p>}
+    <div className="actp-stack actp-stack-tight">{shown>=1&&<div className="actp-named"><span>{t(O.modelIs)}</span><EqRow cells={cells} on={on} label="y = b + mx"/></div>}{got>=2&&<div className="actp-named"><span>{t(O.thisTank)}</span><BuildRow n={got-1} t={t}/></div>}</div>
+    <div className="actl-buttons">{meetSteps.map((s,i)=>i+2).filter(ready).map(n=><Cue key={n} on={n===nextQ&&view!==n}><button type="button" className={`act-btn ${view===n?'act-btn-court':''}`} aria-pressed={view===n} onClick={()=>show(n)}>{t(meetSteps[n-2].button)}</button></Cue>)}</div>
+    {step&&!filling&&!(view===3&&swapped&&clues)&&<StepLines key={view} lines={step.lines.map(t)} next={t(C.next)} all={swapped} onLine={lineDone} onDone={()=>setTyped(true)}/>}
+    {step&&typed&&!swapped&&<Cue on><button type="button" className={`act-btn act-btn-big actp-swap actp-part-${step.k}`} aria-label={t(swapLabel(step))} onClick={swap}>{t(swapLabel(step))}</button></Cue>}
+    {view===3&&swapped&&!clues&&<Cue on><button type="button" className="act-btn act-btn-go actp-step" onClick={()=>setClues(true)}>{t(O.nextClues)}</button></Cue>}
+    {view===3&&swapped&&clues&&<div className="actp-clues"><h3>{t(O.clueTitle)}</h3><TypedList lines={bClues.map(t)}/></div>}
+    {view===5&&swapped&&!filling&&<button type="button" className="act-btn act-btn-go" onClick={()=>{setFilling(true);time.glide(0,0,0)}}>{t(O.fillBtn)}</button>}
+    {filling&&<><p className="actp-say">{t(O.fillFor)}</p><div className="actl-buttons">{meetMinutes.map(m=><Cue key={m} on={!time.busy&&!l.filled.includes(m)&&meetMinutes.find(k=>!l.filled.includes(k))===m}><button type="button" className="act-btn act-btn-big" aria-pressed={l.filled.includes(m)} disabled={time.busy} onClick={()=>fill(m)}>{m} {t(m===1?O.minute:O.minutes)}</button></Cue>)}</div>{mins>0&&<PlugIn key={mins} mins={mins} full={!time.busy} t={t}/>}</>}
+    {filling&&meetMinutes.every(m=>l.filled.includes(m))&&!time.busy&&<QuickCheck q={checks.meet} done={checked} onDone={()=>set({quick:[...l.quick,'meet']})} t={t}/>}
+    <div className="act-actions actl-nav"><button type="button" className="act-btn" onClick={()=>show(view-1)}>← {t(C.back)}</button>{filling&&checked&&<button type="button" className="act-btn act-btn-go act-btn-big" onClick={()=>go(slide+1)}>{t(C.next)}</button>}</div></>}
  </>}/>
 }
 
 /** Slide 2: same rate, three starting amounts. The level is simply there; the valve stays closed. */
 export function Starts({l,set,t,go,slide}:Props){
  const [gal,setGal]=useState<number|null>(null),level=useGlide(meetStart),all=l.starts.length>=3,start=gal??meetStart
- return <Shell title={t(O.startTitle)} help={t(O.startHelp)} right={<TankScene volume={Math.round(level.v)} capacity={100} valveRate={meetRate} pointer={gal!==null&&!level.busy?'start':null} word={t}/>} left={<>
+ return <Shell title={t(O.startTitle)} right={<TankScene volume={Math.round(level.v)} capacity={100} valveRate={meetRate} pointer={gal!==null&&!level.busy?'start':null} word={t}/>} left={<>
+  <p className="actp-lead">{t(O.startHelp)}</p>
   <p className="actp-eqline"><Eq key={start} start={start} rate={meetRate} on={gal===null?undefined:'start'}/></p>
   <div className="actl-buttons">{startChoices.map(c=><button key={c.gal} type="button" className="act-btn" aria-pressed={l.starts.includes(c.gal)} onClick={()=>{level.glide(level.v,c.gal,700);setGal(c.gal);if(!l.starts.includes(c.gal))set({starts:[...l.starts,c.gal]})}}>{t(c.label)}</button>)}</div>
   {gal!==null&&<p className="actl-unit" role="status"><Bold text={t(gal===0?O.zeroNote:O.startNote)}/></p>}
@@ -90,10 +103,10 @@ export function Rates({l,set,t,go,slide}:Props){
  const open=()=>{if(time.busy||full||!rate)return;time.glide(0,fillMinutes,4500,()=>{setFull(true);if(!l.rates.includes(rate))set({rates:[...l.rates,rate]})})}
  const lines:TankLine[]=[...l.rates.filter(r=>r!==rate||!started).map(r=>({start:0,rate:r,tEnd:fillMinutes,color:lineColor[r],end:`(10, ${r*fillMinutes})`})),...(rate&&started?[{start:0,rate,tEnd:x,color:lineColor[rate],live:true,end:full?`(10, ${rate*fillMinutes})`:undefined}]:[])]
  const all=l.rates.length>=3
- return <Shell wide title={t(O.rateTitle)} help={t(O.rateHelp)} right={<TankScene volume={rate*x} capacity={500} inRate={time.busy?rate:0} valveRate={rate||undefined} minutes={x} clock={t(O.openFor)} graph={{xMax:10,lines}} yAxis={t(O.amountAxis)} origin={rate&&!started?t(O.origin):undefined} onValve={ready&&!started?open:undefined} valveLabel={t(O.openValve)} word={t}/>} left={<>
-  <p className="actp-say">{t(O.pickRate)}</p>
+ return <Shell wide title={t(O.rateTitle)} right={<TankScene volume={rate*x} capacity={500} inRate={time.busy?rate:0} valveRate={rate||undefined} minutes={x} clock={t(O.openFor)} graph={{xMax:10,lines}} yAxis={t(O.amountAxis)} origin={rate&&!started?t(O.origin):undefined} onValve={ready&&!started?open:undefined} valveLabel={t(O.openValve)} word={t}/>} left={<>
+  <p className="actp-lead">{t(O.pickRate)}</p><p className="actp-say">{t(O.rateHelp)}</p>
+  <p className="actp-eqline"><Eq key={rate} start={0} rate={rate||undefined} on={rate?'rate':undefined}/></p>
   <div className="actl-buttons">{rateChoices.map(c=><Cue key={c.rate} on={!time.busy&&(rate===0||full)&&!l.rates.includes(c.rate)&&rateChoices.find(r=>!l.rates.includes(r.rate))?.rate===c.rate}><button type="button" className="act-btn" style={{borderColor:lineColor[c.rate]}} aria-pressed={l.rates.includes(c.rate)} disabled={time.busy} onClick={()=>pick(c.rate)}><span className="actl-swatch" style={{background:lineColor[c.rate]}}/>{t(c.label)}</button></Cue>)}</div>
-  {rate>0&&<p className="actp-eqline"><Eq key={rate} start={0} rate={rate} on="rate"/></p>}
   {rate>0&&!started&&<TypedList key={rate} lines={originLines(rate,firstTime).map(t)} onDone={()=>setReady(true)}/>}
   {rate>0&&ready&&!started&&<Cue on><button type="button" className="act-btn actp-valve" onClick={open}>{t(O.openValve)}</button></Cue>}
   {full&&<p className="actl-unit" role="status"><Bold text={t(filledLine(rate))}/></p>}

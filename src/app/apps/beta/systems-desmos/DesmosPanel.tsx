@@ -2,7 +2,8 @@
 import {useEffect,useRef,useState} from 'react'
 import {desmosScript} from '@/lib/desmos-config'
 import {pairEquations,type Slide} from '@/lib/systems-desmos'
-type Calculator={updateSettings:(s:Record<string,unknown>)=>void;destroy:()=>void;resize:()=>void;getState:()=>unknown;setState:(s:unknown)=>void;setExpressions:(s:{id:string;latex:string;color?:string;showLabel?:boolean;label?:string}[])=>void;setBlank:()=>void;setMathBounds:(b:{left:number;right:number;bottom:number;top:number})=>void;observeEvent:(name:string,fn:(name:string,event:{isUserInitiated?:boolean})=>void)=>void}
+type Bounds={left:number;right:number;bottom:number;top:number}
+export type Calculator={getExpressions:()=>{id?:string;type:string;latex?:string}[];setExpression:(s:Record<string,unknown>)=>void;removeExpression:(s:{id:string})=>void;observe:(name:string,fn:()=>void)=>void;graphpaperBounds:{mathCoordinates:Bounds};updateSettings:(s:Record<string,unknown>)=>void;destroy:()=>void;resize:()=>void;getState:()=>unknown;setState:(s:unknown)=>void;setExpressions:(s:{id:string;latex:string;color?:string;showLabel?:boolean;label?:string}[])=>void;setBlank:()=>void;setMathBounds:(b:{left:number;right:number;bottom:number;top:number})=>void;observeEvent:(name:string,fn:(name:string,event:{isUserInitiated?:boolean})=>void)=>void}
 declare global{interface Window{Desmos?:{GraphingCalculator:(el:HTMLElement,options:Record<string,unknown>)=>Calculator}}}
 let loading:Promise<void>|null=null
 function load(){if(window.Desmos)return Promise.resolve();if(loading)return loading;loading=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=desmosScript;s.async=true;s.onload=()=>window.Desmos?resolve():reject(Error('Desmos unavailable'));s.onerror=()=>{s.remove();loading=null;reject(Error('Desmos unavailable'))};document.head.appendChild(s)});return loading}

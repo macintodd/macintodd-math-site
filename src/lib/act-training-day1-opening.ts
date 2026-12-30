@@ -1,8 +1,8 @@
 /** ACT Training Day 1, opening slides of the Playbook (teacher rewrite, Dec 29 2026):
- *  1 meet a linear problem (y = 40 + 10x on the tank: why 40, why 10, what is y) · 2 change the starting amount ·
+ *  1 meet a linear problem and build A = 40 + 10t (what is y, b, m, x) · 2 change the starting amount ·
  *  3 change the fill rate and read the graph · 4 linear problems all around (tank, savings, ride, job) with a slider.
  *  Marks inside a line: **word** key vocabulary (bold), ==40 gallons== number with units (highlighter),
- *  [[y = b + mx]] math in the colors of the parent equation, never split across lines. Every line is registered in both languages; original problems only. */
+ *  {{top|bottom}} a fraction, [[y = b + mx]] math in the colors of the parent equation, never split across lines. Every line is registered in both languages; original problems only. */
 import {bilingual as b} from './act-training-spanish.ts'
 
 export type Check={id:string;ask:string;choices:string[];answer:number;right:string;help:string}
@@ -17,24 +17,22 @@ export const opening={
  same:b('Same equation, just turned around.','Es la misma ecuación, solo al revés.'),
  example:b('See example','Ver ejemplo'),
  modelIs:b('The model:','El modelo:'),thisTank:b('This tank:','Este tanque:'),
- why40:b('Why 40?','¿Por qué 40?'),why10:b('Why 10?','¿Por qué 10?'),whatY:b('What is y?','¿Qué es y?'),
- tapNext:b('Tap the flashing button','Toca el botón que parpadea'),
+ nextClues:b('Next','Siguiente'),clueTitle:b('Clues that a number is b:','Pistas de que un número es b:'),
  openValve:b('Open the valve','Abrir la válvula'),
- oneMinute:b('1 minute went by. The tank went from 40 to 50 gallons. **That is +10.**','Pasó 1 minuto. El tanque pasó de 40 a 50 galones. **Eso es +10.**'),
- fillFor:b('Fill it. Tap each one:','Llénalo. Toca cada uno:'),
- openFor:b('Time valve is open','Tiempo con la válvula abierta'),plug:b('Put the minutes in for x:','Pon los minutos en lugar de x:'),
+ fillFor:b('Now put in the minutes. The longer it is open, the more it fills. Tap each one:','Ahora pon los minutos. Mientras más tiempo está abierta, más se llena. Toca cada uno:'),fillBtn:b('Fill the tank','Llenar el tanque'),
+ openFor:b('Time valve is open','Tiempo con la válvula abierta'),plug:b('Put the minutes in for t:','Pon los minutos en lugar de t:'),
  gallons:b('gallons','galones'),minute:b('minute','minuto'),minutes:b('minutes','minutos'),
  quick:b('Quick check','Pregunta rápida'),
  checkBtn:b('Check','Revisar'),again:b('Try again','Intenta otra vez'),
  right:b('Correct!','¡Correcto!'),notYet:b('Not yet.','Todavía no.'),
  skipType:b('Tap the text to show it all.','Toca el texto para verlo todo.'),
  startTitle:b('Change the starting amount','Cambia la cantidad inicial'),
- startHelp:b('Tap all three. Watch which number changes.','Toca las tres. Mira qué número cambia.'),
+ startHelp:b('Click the starting amounts to see how the equation would change.','Haz clic en las cantidades iniciales para ver cómo cambiaría la ecuación.'),
  startNote:b('Only the **starting amount** changed. The rate is still 10 gallons per minute.','Solo cambió la **cantidad inicial**. La razón sigue siendo 10 galones por minuto.'),
- zeroNote:b('An empty tank starts at 0, so y = 0 + 10x. You can just write **y = 10x**.','Un tanque vacío empieza en 0, así que y = 0 + 10x. Puedes escribir solo **y = 10x**.'),
+ zeroNote:b('An empty tank starts at 0, so A = 0 + 10t. You can just write **A = 10t**.','Un tanque vacío empieza en 0, así que A = 0 + 10t. Puedes escribir solo **A = 10t**.'),
  rateTitle:b('Change the fill rate','Cambia la razón de llenado'),
  rateHelp:b('Each tank starts empty and fills for only 10 minutes.','Cada tanque empieza vacío y se llena por solo 10 minutos.'),
- pickRate:b('Pick a fill rate:','Elige una razón de llenado:'),
+ pickRate:b('Click the fill rates to see how the equation would change.','Haz clic en las razones de llenado para ver cómo cambiaría la ecuación.'),
  origin:b('0 minutes, 0 gallons','0 minutos, 0 galones'),
  amountAxis:b('Amount (gallons)','Cantidad (galones)'),
  faster:b('**Faster rate = steeper line.** In the same 10 minutes, the faster tank gets more gallons, so its line goes higher on the y-axis.','**Razón más rápida = línea más inclinada.** En los mismos 10 minutos, el tanque más rápido recibe más galones, así que su línea sube más en el eje y.'),
@@ -45,28 +43,40 @@ export const opening={
  solved:b('You got it! Pick another problem.','¡Lo lograste! Elige otro problema.'),
  less:b('Less','Menos'),more:b('More','Más'),slideHere:b('Slide to change x','Desliza para cambiar x')
 }
-/** The word problem behind y = 40 + 10x, written the way the ACT would ask it. */
-export const meetProblem:StorySeg[]=([
- ['A tank contains','Un tanque contiene'],['40 gallons of fruit punch.','40 galones de ponche de frutas.','start'],['More punch is added at a constant rate of','Se agrega más ponche a una razón constante de'],['10 gallons per minute.','10 galones por minuto.','rate']
-] as [string,string,StoryPart?][]).map(([en,es,tag])=>({t:b(en,es),tag}))
-export const modelsBelow=b('The general model for linear equations and the model for this tank are shown below.','Abajo están el modelo general de las ecuaciones lineales y el modelo de este tanque.')
-export const why40=[
- b('**40 gallons** of fruit punch are in the tank before the valve opens.','Hay **40 galones** de ponche en el tanque antes de abrir la válvula.'),
- b('This is the **starting amount**. This is the [[b]] in [[y = b + mx]].','Esta es la **cantidad inicial**. Esta es la [[b]] en [[y = b + mx]].'),
- b('It is also called the **initial amount**. In money problems it can be called a **flat fee**, an **initial fee** or a **sign-up fee**.','También se llama **valor inicial**. En problemas de dinero puede llamarse **tarifa fija**, **cuota inicial** o **cuota de inscripción**.'),
- b('Other clues: **base price**, **one-time fee**, **deposit**, **already has**, **starts with**, **begins at**.','Otras pistas: **precio base**, **pago único**, **depósito**, **ya tiene**, **empieza con**, **comienza en**.'),
- b('Always say the number AND the units: ==40 gallons==, not just 40.','Di siempre el número Y las unidades: ==40 galones==, no solo 40.')
+/** The word problem behind A = 40 + 10t, question included. "ask" parts sit on the question line. */
+export type MeetPart=StoryPart|'x'
+export const meetProblem:{t:string;tag?:MeetPart;ask?:boolean}[]=([
+ ['A tank contains','Un tanque contiene'],['40 gallons of fruit punch.','40 galones de ponche de frutas.','start'],['More punch is added at a constant rate of','Se agrega más ponche a una razón constante de'],['10 gallons per minute.','10 galones por minuto.','rate'],
+ ['Write the model that','Escribe el modelo que','',1],['determines the amount of fruit punch, A,','determina la cantidad de ponche, A,','find',1],['in the tank after','en el tanque después de que'],['the valve is open t minutes.','la válvula está abierta t minutos.','x',1]
+] as [string,string,(MeetPart|'')?,number?][]).map(([en,es,tag],i)=>({t:b(en,es),tag:tag||undefined,ask:i>3}))
+export const modelsBelow=b('The general model for linear equations is below. Now build the model for this tank.','Abajo está el modelo general de las ecuaciones lineales. Ahora construye el modelo de este tanque.')
+/** The four questions, in the order of the equation (teacher, Dec 30): each ends with a button that puts its piece into "This tank".
+ *  A line may hold {{top|bottom}}, a fraction written the proper way. litAt = the line that lights up the words in the problem. */
+export type MeetStep={k:MeetPart;button:string;lines:string[];from:string;to:string;litAt:number}
+export const meetSteps:MeetStep[]=[
+ {k:'find',button:b('What is y?','¿Qué es y?'),from:'A',to:'y',litAt:1,lines:[
+  b('[[y]] is what the equation **calculates**.','[[y]] es lo que la ecuación **calcula**.'),
+  b('In this problem, that is [[A]], the **amount of fruit punch** in the tank.','En este problema, es [[A]], la **cantidad de ponche** en el tanque.')]},
+ {k:'start',button:b('What is b?','¿Qué es b?'),from:'40',to:'b',litAt:2,lines:[
+  b('[[b]] is how much is **already in the tank**.','[[b]] es cuánto **ya hay en el tanque**.'),
+  b('If time is 0, the valve has been open for 0 minutes, so [[A = b]].','Si el tiempo es 0, la válvula ha estado abierta 0 minutos, así que [[A = b]].'),
+  b('In this problem, [[b]] is ==40 gallons==.','En este problema, [[b]] es ==40 galones==.')]},
+ {k:'rate',button:b('What is m?','¿Qué es m?'),from:'10',to:'m',litAt:1,lines:[
+  b('[[m]] is the **rate** at which [[A]] changes.','[[m]] es la **razón** a la que cambia [[A]].'),
+  b('When the valve is open, the tank fills at {{10 gallons|1 minute}}.','Cuando la válvula está abierta, el tanque se llena a {{10 galones|1 minuto}}.'),
+  b('The amount in the tank, [[A]], **INCREASES** by ==10 gallons/minute==, so this would **ADD** to the amount in the tank.','La cantidad en el tanque, [[A]], **AUMENTA** ==10 galones/minuto==, así que esto se **SUMA** a la cantidad en el tanque.')]},
+ {k:'x',button:b('What is x?','¿Qué es x?'),from:'t',to:'x',litAt:2,lines:[
+  b('==10 gallons/minute== is **NOT** an amount.','==10 galones/minuto== **NO** es una cantidad.'),
+  b('It **MUST** be multiplied by the **NUMBER OF MINUTES** the valve is open to find how many gallons it adds.','Se **DEBE** multiplicar por el **NÚMERO DE MINUTOS** que la válvula está abierta para saber cuántos galones agrega.'),
+  b('The problem says the valve is open [[t]] **minutes**.','El problema dice que la válvula está abierta [[t]] **minutos**.')]}
 ]
-export const why10=[
- b('When the valve opens, **10 gallons** go in every **1 minute**.','Cuando se abre la válvula, entran **10 galones** cada **1 minuto**.'),
- b('This is the **rate of change**, also called the **slope**. This is the [[m]] in [[y = b + mx]].','Esta es la **razón de cambio**, también llamada **pendiente**. Esta es la [[m]] en [[y = b + mx]].'),
- b('It is multiplied by [[x]] because it happens again every minute.','Se multiplica por [[x]] porque se repite cada minuto.'),
- b('The rate tells you what [[x]] counts: ==10 gallons per minute==, so [[x]] = **minutes**.','La razón te dice qué cuenta [[x]]: ==10 galones por minuto==, así que [[x]] = **minutos**.')
-]
-export const whatY=[
- b('[[y]] is the **number of gallons in the tank** after [[x]] minutes.','[[y]] es el **número de galones en el tanque** después de [[x]] minutos.'),
- b('It is **what you are finding**. On the ACT, the question tells you.','Es **lo que buscas**. En el ACT, la pregunta te lo dice.'),
- b('Every minute, [[y]] goes up ==10 gallons==.','Cada minuto, [[y]] sube ==10 galones==.')
+/** "Substitute 40 → b" */
+export const swapLabel=(s:MeetStep)=>b(`Substitute ${s.from} → ${s.to}`,`Sustituye ${s.from} → ${s.to}`)
+export const bClues=[
+ b('The **initial amount** is $40 [[(b = 40)]]','La **cantidad inicial** es $40 [[(b = 40)]]'),
+ b('It **started** 20 feet high [[(b = 20)]]','**Empezó** a 20 pies de altura [[(b = 20)]]'),
+ b('A **flat fee** of $5 [[(b = 5)]]','Una **tarifa fija** de $5 [[(b = 5)]]'),
+ b('A **sign-up fee** of $25 [[(b = 25)]]','Una **cuota de inscripción** de $25 [[(b = 25)]]')
 ]
 export const meetMinutes=[1,2,3]
 export const startChoices=[{gal:100,label:b('Start with 100 gallons','Empezar con 100 galones')},{gal:30,label:b('Start with 30 gallons','Empezar con 30 galones')},{gal:0,label:b('Start empty','Empezar vacío')}]
@@ -82,10 +92,10 @@ export const filledLine=(rate:number)=>b(`After 10 minutes: **${rate*fillMinutes
 
 const ck=(id:string,ask:[string,string],choices:[string,string][],answer:number,right:[string,string],help:[string,string]):Check=>({id,ask:b(...ask),choices:choices.map(c=>b(...c)),answer,right:b(...right),help:b(...help)})
 export const checks={
- meet:ck('meet',['Another tank has the equation y = 25 + 5x. What does the 5 tell you?','Otro tanque tiene la ecuación y = 25 + 5x. ¿Qué te dice el 5?'],
+ meet:ck('meet',['Another tank has the equation A = 25 + 5t. What does the 5 tell you?','Otro tanque tiene la ecuación A = 25 + 5t. ¿Qué te dice el 5?'],
   [['The tank starts with 5 gallons.','El tanque empieza con 5 galones.'],['The tank fills for 5 minutes.','El tanque se llena por 5 minutos.'],['5 gallons go in every minute.','Entran 5 galones cada minuto.'],['The tank holds 5 gallons.','Al tanque le caben 5 galones.']],2,
-  ['The 5 is multiplied by x, so it is the rate: 5 gallons every minute.','El 5 se multiplica por x, así que es la razón: 5 galones cada minuto.'],['Which number is multiplied by x? That number happens again every minute.','¿Qué número se multiplica por x? Ese número se repite cada minuto.']),
- start:ck('start',['A tank has the equation y = 75 + 10x. How much is in the tank at 0 minutes?','Un tanque tiene la ecuación y = 75 + 10x. ¿Cuánto hay en el tanque a los 0 minutos?'],
+  ['The 5 is multiplied by t, so it is the rate: 5 gallons every minute.','El 5 se multiplica por t, así que es la razón: 5 galones cada minuto.'],['Which number is multiplied by t? That number happens again every minute.','¿Qué número se multiplica por t? Ese número se repite cada minuto.']),
+ start:ck('start',['A tank has the equation A = 75 + 10t. How much is in the tank at 0 minutes?','Un tanque tiene la ecuación A = 75 + 10t. ¿Cuánto hay en el tanque a los 0 minutos?'],
   [['10 gallons','10 galones'],['75 gallons','75 galones'],['85 gallons','85 galones'],['0 gallons','0 galones']],1,
   ['At 0 minutes nothing has been added yet, so you have the starting amount: 75 gallons.','A los 0 minutos todavía no se ha agregado nada, así que tienes la cantidad inicial: 75 galones.'],['0 minutes means the valve has not opened yet. What was already in the tank?','0 minutos quiere decir que la válvula no se ha abierto. ¿Qué había ya en el tanque?']),
  rate:ck('rate',['A new tank starts empty and fills at 30 gal/min. Where would its line be?','Un tanque nuevo empieza vacío y se llena a 30 gal/min. ¿Dónde estaría su línea?'],
