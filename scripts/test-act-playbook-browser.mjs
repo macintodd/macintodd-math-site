@@ -25,8 +25,8 @@ for(let guard=0;guard<30;guard++){
  const l=await lesson()
  if(await p.locator('.pb-jumbo').count()){await p.waitForTimeout(2500);await snap('scout');await btn('🏀 Learn the play').click();continue}
  // Bullets typed one at a time (Day 2 slide 1): Next until the buttons appear.
- while(await p.locator('.actp-step').count()){await p.locator('.actp-step').click();await p.waitForTimeout(100)}
- if(await p.locator('.pbu').count())await p.locator('.actl-buttons').waitFor()
+ // The step button is gone while a line types; a tap on the list shows the whole line.
+ if(await p.locator('.pbu').count())while(!await p.locator('.actl-buttons').count()){await p.locator('.actp-bullets').click();const step=p.locator('.actp-step');if(await step.count())await step.click();await p.waitForTimeout(60)}
  if(await p.locator('.actl-right').count()&&await p.locator('.actl-buttons .act-btn').count()){
   const n=await p.locator('.actl-buttons .act-btn').count()
   for(let i=0;i<n;i++){await p.locator('.actl-buttons .act-btn').nth(i).click();await p.waitForTimeout(i===n-1?3200:1600)}

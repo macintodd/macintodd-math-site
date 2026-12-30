@@ -1,3 +1,8 @@
+## ACT Training Day 2, clue slides · December 30, 2026
+
+- Teacher said yes to keeping the word problem on the count and value clue slides too (`StoryProblem.tsx`). Buttons light the matching words; "3-pointers are worth 3" is now blue, not orange.
+- `test-act-playbook-browser.mjs` handles the typed bullets now that Next disappears while a line types (#53).
+
 ## ACT Training Day 2 Playbook, slide 1 · December 30, 2026
 
 - Teacher corrections to "Name the two unknowns": problem always on screen, typed bullets instead of the paragraph, one color per button (Unknown #2 used to turn orange). Teacher asked for it to be published. Details in docs/act-training.md.

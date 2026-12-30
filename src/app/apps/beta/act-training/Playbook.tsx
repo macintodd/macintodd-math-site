@@ -18,7 +18,8 @@ import type {LessonProps} from './Training'
  *   final   – basketball round if passed, then the ACT practice screen
  *  Lesson state is saved with the rest of the practice on the device. Nothing is uploaded. */
 export type SceneProps={active:number|null;seen:number[];stamp:number;show:(s:string)=>string}
-export type ConceptSlide={kind:'concept';title:string;help:string;step?:number;buttons:{label:string;pop?:string}[];Scene:ComponentType<SceneProps>;wide?:boolean}
+/** Top = something kept above the slide (Day 2: the word problem). tone = a color class for a button and its pop-up. */
+export type ConceptSlide={kind:'concept';title:string;help:string;step?:number;buttons:{label:string;pop?:string;tone?:string}[];Scene:ComponentType<SceneProps>;wide?:boolean;Top?:ComponentType<{active:number|null}>}
 export type CustomProps={seen:number[];onSeen:(i:number)=>void;show:(s:string)=>string;head:ReactNode;back:()=>void;next:()=>void}
 export type Slide={kind:'scout'}|ConceptSlide|{kind:'custom';Slide:ComponentType<CustomProps>}|{kind:'spot'}|{kind:'hoop'}|{kind:'beat'}|{kind:'skill'}|{kind:'final'}
 export type PlaybookConfig={
@@ -86,13 +87,13 @@ export function makePlaybook(cfg:PlaybookConfig){
     <div className="act-actions"><button type="button" className="act-btn act-btn-go act-btn-big" onClick={next}>🏀 {show(C.learn)}</button></div>
    </section>)}
 
-  if(slide.kind==='concept'){const key=String(l.slide),seen=l.seen[key]??[],S=slide.Scene,pop=active!==null?slide.buttons[active.i]?.pop:undefined
+  if(slide.kind==='concept'){const key=String(l.slide),seen=l.seen[key]??[],S=slide.Scene,Top=slide.Top,tone=active!==null?slide.buttons[active.i]?.tone:undefined,pop=active!==null?slide.buttons[active.i]?.pop:undefined
    const press=(i:number)=>{setActive(old=>({i,at:(old?.at??0)+1}));if(!seen.includes(i))set({seen:{...l.seen,[key]:[...seen,i]}})}
-   return wrap(<>{head}<div className={`actl-grid ${slide.wide?'actl-grid-wide':''}`}><section className="act-paper actl-left">
+   return wrap(<>{head}{Top&&<Top active={active?.i??null}/>}<div className={`actl-grid ${slide.wide?'actl-grid-wide':''}`}><section className="act-paper actl-left">
      {slide.step!==undefined?<Steps steps={cfg.steps} upto={slide.step} show={show}/>:<h3 className="pb-concept-title">{show(slide.title)}</h3>}
      {slide.step!==undefined&&<h3 className="pb-concept-sub">{show(slide.title)}</h3>}<p className="pb-concept-help">{show(slide.help)}</p>
-     <div className="actl-buttons">{slide.buttons.map((b,i)=><button key={i} type="button" className={`act-btn ${active?.i===i?'act-btn-court':''}`} aria-pressed={seen.includes(i)} onClick={()=>press(i)}>{show(b.label)}</button>)}</div>
-     {pop&&<p className="actl-unit pb-pop" key={active?.at} role="status">{show(pop)}</p>}{nav(seen.length>=slide.buttons.length)}</section>
+     <div className="actl-buttons">{slide.buttons.map((b,i)=><button key={i} type="button" className={`act-btn ${active?.i===i?(b.tone?`pb-tone ${b.tone}`:'act-btn-court'):''}`} aria-pressed={seen.includes(i)} onClick={()=>press(i)}>{show(b.label)}</button>)}</div>
+     {pop&&<p className={`actl-unit pb-pop ${tone?`pb-tone ${tone}`:''}`} key={active?.at} role="status">{show(pop)}</p>}{nav(seen.length>=slide.buttons.length)}</section>
     <aside className="actl-right"><S active={active?.i??null} seen={seen} stamp={active?.at??0} show={show}/></aside></div></>)}
 
   if(slide.kind==='custom'){const key=String(l.slide),seen=l.seen[key]??[],S=slide.Slide

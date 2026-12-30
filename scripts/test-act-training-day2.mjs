@@ -43,6 +43,8 @@ assert.equal(joined(spanishText),squash(scoutSetup.map(g=>spanishText(g.t)).join
 const lit=(p,line=unknownStory)=>storyParts(line).filter(g=>g.on.includes(p)).map(g=>g.t.trim())
 assert.deepEqual(lit('a'),['made','2-pointers']);assert.deepEqual(lit('b'),['3-pointers','How many 3-pointers']);assert.deepEqual(lit('q'),['How many 3-pointers','did they make?'])
 assert.deepEqual(lit('a',spanishText(unknownStory)),['encestaron','dobles']);assert.deepEqual(lit('b',spanishText(unknownStory)),['triples','¿Cuántos triples'])
+for(const l of [unknownStory,spanishText(unknownStory)])for(const p of 'cxyv')assert.equal(lit(p,l).length,1,p)
+assert.deepEqual(['c','x','y','v'].flatMap(p=>lit(p)),['23 baskets','2-pointers','3-pointers','52 points'])
 assert.equal(unknownLines.length,4);for(const t of [...unknownLines,...Object.values(unknownCopy),...unknownButtons.flatMap(x=>[x.label,x.pop])])es(t,'slide 1')
 assert.equal(day2Types.length,6);assert.ok(ctxs.length>=5)
 console.log(`ACT Training Day 2: ${count} generated questions and ${drills} lesson drills checked`)
