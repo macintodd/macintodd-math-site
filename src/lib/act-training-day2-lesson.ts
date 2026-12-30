@@ -28,9 +28,12 @@ export const scoutSetup=scoutSegs.map(([en,es,tag])=>({t:b(en,es),tag}))
 /** Slide 1 "Name the two unknowns" (teacher rewrite, Dec 30 2026): the scouted problem stays on screen, cut so each
  *  button can light its own words. a = Unknown #1, b = Unknown #2, q = what the question wants. */
 export type UnknownPart='a'|'b'|'q'
-/** One whole line (so the Spanish cannot pick up a shared translation of a single word); [parts|words] lights up. */
-export const unknownStory=b('The Generals [a|made] 23 baskets tonight, all [a|2-pointers] and [b|3-pointers], for a total of 52 points. [bq|How many 3-pointers][q| did they make?]',
- 'Los Generals [a|encestaron] 23 canastas esta noche, todas [a|dobles] y [b|triples], para un total de 52 puntos. [bq|¿Cuántos triples][q| encestaron?]')
+/** One whole line (so the Spanish cannot pick up a shared translation of a single word); [parts|words] lights up.
+ *  Slide 1: a, b, q. Clue slides: x = 2-pointers, y = 3-pointers, c = the count, v = the value. */
+export const unknownStory=b('The Generals [a|made] [c|23 baskets] tonight, all [ax|2-pointers] and [by|3-pointers], for a total of [v|52 points]. [bq|How many 3-pointers][q| did they make?]',
+ 'Los Generals [a|encestaron] [c|23 canastas] esta noche, todas [ax|dobles] y [by|triples], para un total de [v|52 puntos]. [bq|¿Cuántos triples][q| encestaron?]')
+/** What each button lights in the problem on the two clue slides. */
+export const countLit=['c','xy','cxy'],valueLit=['x','y','vxy']
 export const storyParts=(line:string):{t:string;on:string}[]=>line.split(/(\[\w+\|[^\]]*\])/).filter(Boolean).map(p=>{const m=p.match(/^\[(\w+)\|(.*)\]$/);return m?{t:m[2],on:m[1]}:{t:p,on:''}})
 /** Typed one line at a time. **bold**, ==kind of basket==, [[letter]] (marks from act-training-1/Bits). */
 export const unknownLines=[

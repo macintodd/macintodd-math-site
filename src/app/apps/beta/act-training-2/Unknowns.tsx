@@ -2,10 +2,11 @@
 import {useState} from 'react'
 import {useWidgetLanguage} from '@/components/practice/BilingualWidget'
 import {pbCopy as C} from '@/lib/act-playbook'
-import {day2Steps,storyParts,unknownButtons,unknownCopy as U,unknownLines,unknownStory} from '@/lib/act-training-day2-lesson'
+import {day2Steps,unknownButtons,unknownCopy as U,unknownLines} from '@/lib/act-training-day2-lesson'
 import {Cue,StepLines} from '../act-training-1/Bits'
 import {Typed,type CustomProps} from '../act-training/Playbook'
 import {CourtScene} from './Scenes'
+import StoryProblem from './StoryProblem'
 import './unknowns.css'
 /** Slide 1 of the Day 2 Playbook, "Name the two unknowns" (teacher rewrite, Dec 30 2026).
  *  The problem stays at the top of the slide. Four bullets type one at a time, then three buttons each light the same
@@ -17,8 +18,7 @@ export default function Unknowns({seen,onSeen,head,back,next}:CustomProps){
  const [active,setActive]=useState<number|null>(null),[read,setRead]=useState(seen.length>0),[all]=useState(seen.length>0)
  const on=active===null?null:unknownButtons[active],ready=seen.length>=unknownButtons.length,cue=unknownButtons.findIndex((_,i)=>!seen.includes(i))
  return <div className="pbu">{head}<div data-no-translate>
-  <section className="pbu-problem" aria-label={show(U.problem)}><b className="pbu-tag">{show(U.problem)}</b><p>{storyParts(show(unknownStory)).map((g,i)=>{const lit=on&&g.on.includes(on.part),q=g.on.includes('q')
-   return lit?<mark key={i} className={`pbu-lit pbu-${on.part} ${q?'pbu-q-text':''}`}>{g.t}</mark>:<span key={i} className={q?'pbu-q-text':undefined}>{g.t}</span>})}</p></section>
+  <StoryProblem lit={on?.part??''}/>
   <div className="actl-grid"><section className="act-paper actl-left">
    <h3 className="pbu-title"><span className="actl-num">1</span><Typed key={show(day2Steps[0].title)} text={show(day2Steps[0].title)}/></h3>
    <div className="pbu-lines"><StepLines key={show(unknownLines[0])} lines={unknownLines.map(show)} next={show(C.next)} all={all||read} onDone={()=>setRead(true)}/></div>
