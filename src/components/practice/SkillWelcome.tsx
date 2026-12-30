@@ -24,7 +24,7 @@ export default function SkillWelcome({catchphrase, skill, visual, goal, scoreNot
     <aside className="skill-welcome-aside">
       {!goalFirst && <div className="skill-welcome-visual">{visual}</div>}
       <div className="skill-welcome-goal"><h3>{show('Goal:')}</h3>{goal}</div>
-      {goalFirst && <div className="skill-welcome-visual">{visual}</div>}
+      {goalFirst && visual && <div className="skill-welcome-visual">{visual}</div>}
     </aside>
     {scoreNote && <p className="skill-welcome-score-note">{scoreNote}</p>}
   </section>

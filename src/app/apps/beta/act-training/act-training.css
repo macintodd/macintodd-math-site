@@ -372,3 +372,34 @@
 .acttank-valve{cursor:pointer}.acttank-point{animation:actp-blink .6s ease-in-out infinite alternate}.acttank-origin{font-size:22px;font-weight:800;fill:#13294b}
 @keyframes actp-blink{to{opacity:.35}}
 @media(prefers-reduced-motion:reduce){.actp-lit,.actp-arrow,.actp-cue-on .act-btn,.acttank-point{animation:none}.actp-cue-on .act-btn{box-shadow:0 0 0 4px #f2b632}.actp-move{transition:none}}
+/* Day 1 changes, Dec 30: equations in columns, one line at a time, start screen like the PreACT labs */
+.actp-stack{display:grid;justify-content:start;justify-items:center;gap:2px;margin:10px 0}.actp-stack em{font-size:22px;color:#4b5b6e}
+.actp-stack-tight{justify-items:start;gap:8px}.actp-stack-tight .actp-row{font-size:clamp(24px,3vw,32px)}
+.actp-row{display:grid;grid-template-columns:1.5em 1em 2.6em 1em 2.6em;gap:0;justify-items:center}
+.actp-slot{display:inline-flex;gap:3px}
+.actp-named{display:grid;grid-template-columns:112px auto;align-items:center;animation:actp-in .5s ease-out}.actp-named>span{font-size:18px;font-weight:700;color:#4b5b6e}
+@keyframes actp-in{from{opacity:0;transform:translateY(8px)}}
+.actp-story{font-size:19px;line-height:1.5;margin-bottom:6px}
+.actp-math{white-space:nowrap;font-weight:800}.actp-math>span{padding:0 4px;border-radius:5px}
+.actp-hi{background:#ffe27a;color:#13294b;font-weight:800;padding:1px 5px;border-radius:5px;border-bottom:3px solid #d9621f;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.actp-old{opacity:.75}
+.actp-step{min-height:48px;min-width:110px}
+.acttank-pulse{animation:acttank-pulse .7s ease-in-out infinite alternate}@keyframes acttank-pulse{to{opacity:.45}}
+.acttank-blink{animation:actp-blink .6s ease-in-out infinite alternate;fill:#d9621f!important}
+.acttank-ptr{font-size:18px;font-weight:800;fill:#b84c10}.acttank-ptr-rate{fill:#14663a}
+.acttest-goals{list-style:none;margin:0;padding:0;display:grid;gap:12px;text-align:left}
+.acttest-goals li{display:flex;gap:10px;align-items:center;font-size:clamp(1.2rem,2.1vw,1.5rem);font-weight:700;color:#0F3460;line-height:1.2}
+.acttest-goals li::before{content:"";flex:0 0 14px;height:14px;border-radius:50%;background:#A65324}
+.acttest-goals .act-gold{width:32px;height:31px;flex:none}
+.acttest-welcome{overflow-x:clip}
+.acttest-roll{position:sticky;bottom:0;height:54px;margin:8px calc(50% - 50vw) 0;overflow:hidden;pointer-events:none;border-bottom:4px solid #c9b48c}
+.acttest-roll span{position:absolute;bottom:0;left:-56px;width:48px;height:48px;animation:acttest-roll 8s linear infinite}
+.acttest-roll .act-ball{display:block;width:48px;height:48px;animation:acttest-spin 1s linear infinite}
+@keyframes acttest-roll{to{transform:translateX(calc(100vw + 60px))}}@keyframes acttest-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.actp-named,.acttank-pulse,.acttank-blink,.acttest-roll span,.acttest-roll .act-ball{animation:none}.acttest-roll span{left:calc(50% - 24px)}}
+/* start screen: goals at the top right; tighter list so the ball rolls below the buttons on an iPad */
+.acttest-welcome:has(.acttest-roll) .skill-welcome-aside{align-self:start}
+.acttest-welcome:has(.acttest-roll) .skill-welcome-skills ol{gap:2px;margin-bottom:12px}
+.acttest-welcome:has(.acttest-roll) .skill-welcome-skills li{font-size:clamp(1.15rem,1.9vw,1.35rem)}
+.acttest-welcome:has(.acttest-roll) .skill-welcome-skills h2{margin-bottom:2px}
+.acttest-roll{z-index:2}

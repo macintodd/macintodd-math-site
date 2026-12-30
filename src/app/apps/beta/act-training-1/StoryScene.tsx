@@ -5,7 +5,7 @@ import {amountAt,storyAmount,type Story} from '@/lib/act-training-day1-opening'
 const top=54,bottom=330,gx0=350,gx1=730,H=400
 export default function StoryScene({s,x,word}:{s:Story;x:number;word:(t:string)=>string}){
  const a=amountAt(s.start,s.rate,x),X=(v:number)=>gx0+(gx1-gx0)*v/s.xMax,Y=(v:number)=>bottom-(bottom-top)*v/s.yMax,ticks=[0,1,2,3,4,5].map(i=>s.yMax*i/5),xStep=s.xMax>10?4:s.xMax===8?1:2,xs=Array.from({length:s.xMax/xStep+1},(_,i)=>i*xStep),money=(v:number)=>s.money?`$${v}`:String(v),left=X(x)>gx1-110
- return <svg className="actp-scene" viewBox={`0 0 760 ${H}`} role="img" aria-label={`${word(s.label)}. x = ${x} ${word(s.xWord)}, A = ${storyAmount(s,x)}`}>
+ return <svg className="actp-scene" viewBox={`0 0 760 ${H}`} role="img" aria-label={`${word(s.label)}. x = ${x} ${word(s.xWord)}, y = ${storyAmount(s,x)}`}>
   <Picture s={s} x={x} a={a} word={word}/>
   <g>{ticks.map(v=><g key={v}><path d={`M ${gx0} ${Y(v)} H ${gx1}`} stroke="#dbe4ec"/><text x={gx0-10} y={Y(v)+6} textAnchor="end" className="actp-tick">{money(v)}</text></g>)}
    {xs.map(v=><g key={v}><path d={`M ${X(v)} ${top} V ${bottom}`} stroke="#dbe4ec"/><text x={X(v)} y={bottom+24} textAnchor="middle" className="actp-tick">{v}</text></g>)}

@@ -5,8 +5,8 @@ import {spanishText} from '../src/lib/beta-spanish.ts'
 import {actSections,checkDayWord} from '../src/lib/act-day-word.ts'
 import {goWord,localDateKey} from '../src/lib/a2-go-word.ts'
 let lines=0
-const spanish=s=>{const es=spanishText(s);assert.ok(!/[a-z]/i.test(s)||es!==s,'Spanish: '+s);for(const t of [s,es])assert.equal((t.match(/\*\*/g)??[]).length%2,0,'bold pairs: '+t);const n=t=>(t.replace(/40 \+ 10x/g,'').match(/\d+/g)??[]).sort().join();assert.equal(n(es),n(s),'same numbers in Spanish: '+s);lines++}
-Object.values(M.opening).forEach(spanish);[...M.why40,...M.why10,...M.whatA].forEach(spanish)
+const spanish=s=>{const es=spanishText(s);assert.ok(!/[a-z]/i.test(s)||es!==s,'Spanish: '+s);for(const t of [s,es]){assert.equal((t.match(/\*\*/g)??[]).length%2,0,'bold pairs: '+t);assert.equal((t.match(/==/g)??[]).length%2,0,'highlight pairs: '+t);assert.equal((t.match(/\[\[/g)??[]).length,(t.match(/\]\]/g)??[]).length,'math marks: '+t)}const n=t=>(t.replace(/40 \+ 10x/g,'').match(/\d+/g)??[]).sort().join();assert.equal(n(es),n(s),'same numbers in Spanish: '+s);lines++}
+Object.values(M.opening).forEach(spanish);[...M.why40,...M.why10,...M.whatY,...M.meetProblem.map(g=>g.t)].forEach(spanish)
 for(const c of M.startChoices)spanish(c.label)
 for(const c of M.rateChoices){spanish(c.label);spanish(M.filledLine(c.rate));for(const f of [true,false])M.originLines(c.rate,f).forEach(spanish)}
 for(const q of Object.values(M.checks)){[q.ask,q.right,q.help].forEach(spanish);assert.equal(q.choices.length,4);q.choices.forEach(spanish);assert.ok(q.answer>=0&&q.answer<4)}
