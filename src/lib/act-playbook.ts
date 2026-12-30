@@ -45,6 +45,7 @@ export const pbCopy={
  right:b('Correct!','¡Correcto!'),wrong:b('Not quite.','Todavía no.'),
  hint:b('Highlight it for me','Resáltalo por mí'),hintNote:b('Hint used: this one does not count toward the streak.','Usaste una pista: esta no cuenta para la racha.'),
  ball:b('Basketball practice: 1 minute','Práctica de básquetbol: 1 minuto'),
+ ballUsed:b('Basketball practice: minute used','Práctica de básquetbol: minuto usado'),
  ballHelp:b('Tap the court to place the ball, then tap again to shoot. No shot clock this round.','Toca la cancha para colocar el balón y toca otra vez para tirar. En esta ronda no hay reloj de tiro.'),
  beatTitle:b('Beat the Defense','Vence a la defensa'),
  beatHelp:b('Every part you get right scores 2 for you. Every miss scores 2 for the defense. Fix it and keep going.','Cada parte correcta te da 2 puntos. Cada error le da 2 puntos a la defensa. Corrígelo y sigue.'),

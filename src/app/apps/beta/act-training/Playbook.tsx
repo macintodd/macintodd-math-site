@@ -3,7 +3,7 @@ import {type ComponentType,type ReactNode,useEffect,useRef,useState} from 'react
 import {checkDayWord} from '@/lib/act-day-word'
 import {pbCopy as C,skillPassPercent,type Drill,type Seg} from '@/lib/act-playbook'
 import {BlueStar,GoldStar} from '../act-review/ActMarks'
-import HoopRound from './HoopRound'
+import {HoopOnce} from './HoopRound'
 import type {LessonProps} from './Training'
 
 /** Shared "Playbook" lesson engine for Training Days 2–8 (Day 1 keeps its own tank lesson).
@@ -32,7 +32,7 @@ export type PlaybookConfig={
  beatParts:number;beat:(game:number,part:number,seed:number)=>Drill
  skillSet:(seed:number)=>Drill[];codeWidget:number
 }
-type PBState={slide:number;seen:Record<string,number[]>
+type PBState={/** Seconds of basketball left: [after Spot it, after Skill Practice]. One minute each, never refilled (teacher, Dec 30). Missing in older saves. */hoop?:[number,number];slide:number;seen:Record<string,number[]>
  spot:{seed:number;n:number;streak:number;pick:number;checked:boolean;hint:boolean;done:boolean}
  beat:{game:number;part:number;pick:number;checked:boolean;missed:boolean;you:number;def:number;over:boolean}
  code:boolean;skill:{seed:number;i:number;pick:number;checked:boolean;right:number;sets:number;best:number;passed:boolean}}
@@ -64,7 +64,7 @@ function Choices({q,pick,checked,onPick,show}:{q:Drill;pick:number;checked:boole
 }
 
 export function makePlaybook(cfg:PlaybookConfig){
- const freshLesson=(seed:number):PBState=>({slide:0,seen:{},spot:{seed,n:0,streak:0,pick:-1,checked:false,hint:false,done:false},beat:{game:0,part:0,pick:-1,checked:false,missed:false,you:0,def:0,over:false},code:false,skill:{seed:seed+11,i:0,pick:-1,checked:false,right:0,sets:0,best:-1,passed:false}})
+ const freshLesson=(seed:number):PBState=>({hoop:[60,60],slide:0,seen:{},spot:{seed,n:0,streak:0,pick:-1,checked:false,hint:false,done:false},beat:{game:0,part:0,pick:-1,checked:false,missed:false,you:0,def:0,over:false},code:false,skill:{seed:seed+11,i:0,pick:-1,checked:false,right:0,sets:0,best:-1,passed:false}})
  function lessonDetails(v:unknown):string[]{const l=v as PBState|undefined;if(!l?.skill)return[];return [`Lesson slide reached: ${l.slide+1} of ${cfg.slides.length}`,l.beat?.over?`Beat the Defense: ${l.beat.you}–${l.beat.def}`:'Beat the Defense not finished',l.skill.best>=0?`Skill Practice best: ${l.skill.best}/10 (${l.skill.passed?'passed':'not passed yet'}) · sets tried: ${l.skill.sets}`:'Skill Practice not started']}
 
  function Lesson({value,onChange,name,hour,show,onFinish}:LessonProps){
@@ -73,7 +73,11 @@ export function makePlaybook(cfg:PlaybookConfig){
   const top=useRef<HTMLDivElement>(null)
   useEffect(()=>{top.current?.scrollIntoView({block:'nearest'})},[l.slide])
   const slide=cfg.slides[l.slide]??cfg.slides[0],go=(n:number)=>{setActive(null);set({slide:Math.max(0,Math.min(cfg.slides.length-1,n))})},next=()=>go(l.slide+1)
-  const nav=(ok:boolean)=><div className="act-actions actl-nav">{l.slide>0&&<button type="button" className="act-btn" onClick={()=>go(l.slide-1)}>{show(C.back)}</button>}<button type="button" className="act-btn act-btn-go act-btn-big" disabled={!ok} onClick={next}>{show(C.next)}</button>{!ok&&<span className="act-note">{show(C.tryAll)}</span>}</div>
+  // Work saved before the limit: a student already past the first round has used it.
+  const hoop:[number,number]=l.hoop??[l.slide>cfg.slides.findIndex(s=>s.kind==='hoop')?0:60,60]
+  // No Back button on the slide after basketball, so a student cannot return to it.
+  const back=l.slide>0&&cfg.slides[l.slide-1].kind!=='hoop'&&<button type="button" className="act-btn" onClick={()=>go(l.slide-1)}>{show(C.back)}</button>
+  const nav=(ok:boolean)=><div className="act-actions actl-nav">{back}<button type="button" className="act-btn act-btn-go act-btn-big" disabled={!ok} onClick={next}>{show(C.next)}</button>{!ok&&<span className="act-note">{show(C.tryAll)}</span>}</div>
   const head=<header className="actl-head"><h2>{show(cfg.title)}</h2><p>{show(cfg.defense)}</p></header>
   const wrap=(body:ReactNode)=><div className="actl" ref={top}>{body}</div>
 
@@ -95,7 +99,7 @@ export function makePlaybook(cfg:PlaybookConfig){
      {Lines&&<Lines key={'lines'+key} read={read} onDone={()=>setReadAt(l.slide)}/>}
      {slide.step!==undefined&&!Lines&&<h3 className="pb-concept-sub">{show(slide.title)}</h3>}{read&&<><p className={Lines?'pbu-help':'pb-concept-help'}>{show(slide.help)}</p>
      <div className="actl-buttons">{slide.buttons.map((b,i)=><button key={i} type="button" className={`act-btn ${active?.i===i?(b.tone?`pb-tone ${b.tone}`:'act-btn-court'):''}`} aria-pressed={seen.includes(i)} onClick={()=>press(i)}>{show(b.label)}</button>)}</div></>}
-     {pop&&<p className={`actl-unit pb-pop ${tone?`pb-tone ${tone}`:''}`} key={active?.at} role="status">{show(pop)}</p>}{read?nav(seen.length>=slide.buttons.length):<div className="act-actions actl-nav"><button type="button" className="act-btn" onClick={()=>go(l.slide-1)}>{show(C.back)}</button></div>}</section>
+     {pop&&<p className={`actl-unit pb-pop ${tone?`pb-tone ${tone}`:''}`} key={active?.at} role="status">{show(pop)}</p>}{read?nav(seen.length>=slide.buttons.length):<div className="act-actions actl-nav">{back}</div>}</section>
     <aside className="actl-right"><S active={active?.i??null} seen={seen} stamp={active?.at??0} show={show}/></aside></div></>)}
 
   if(slide.kind==='custom'){const key=String(l.slide),seen=l.seen[key]??[],S=slide.Slide
@@ -109,12 +113,12 @@ export function makePlaybook(cfg:PlaybookConfig){
      {!sp.checked?<div className="act-actions"><button type="button" className="act-btn act-btn-court" disabled={sp.pick<0} onClick={check}>{show(C.check)}</button>{!sp.hint&&q.tag&&<button type="button" className="act-btn" onClick={()=>set({spot:{...sp,hint:true}})}>{show(C.hint)}</button>}{sp.hint&&<span className="act-note">{show(C.hintNote)}</span>}</div>
       :<div className={`act-feedback ${right?'act-feedback-right':'act-feedback-miss'}`} role="status"><strong>{show(right?C.right:C.wrong)}</strong><p>{show(q.why)}</p>{right&&sp.hint&&<p className="act-note">{show(C.hintNote)}</p>}
        <div className="act-actions">{sp.done?<button type="button" className="act-btn act-btn-go act-btn-big" onClick={next}>🏀 {show(C.ball)}</button>:<button type="button" className="act-btn act-btn-go" onClick={()=>set({spot:{...sp,n:sp.n+1,pick:-1,checked:false,hint:false}})}>{show(C.nextQ)}</button>}</div></div>}
-    </section><div className="act-actions actl-nav"><button type="button" className="act-btn" onClick={()=>go(l.slide-1)}>{show(C.back)}</button></div></>)}
+    </section><div className="act-actions actl-nav">{back}</div></>)}
 
-  if(slide.kind==='hoop')return wrap(<HoopRound seconds={60} title={C.ball} help={C.ballHelp} show={show} onDone={next}/>)
+  if(slide.kind==='hoop')return wrap(<HoopOnce key="first" left={hoop[0]} onLeft={n=>set({hoop:[n,hoop[1]]})} onDone={next} used={C.ballUsed} next={C.next} title={C.ball} help={C.ballHelp} show={show}/>)
 
   if(slide.kind==='beat'){const g=l.beat
-   if(g.over)return wrap(<section className={`pb-final ${g.you>g.def?'pb-final-win':''}`} role="status"><span className="pb-led-label">{show(C.final)}</span><Scoreboard you={g.you} def={g.def} show={show}/><p>{show(g.you>g.def?C.beaten:C.close)}</p><div className="act-actions"><button type="button" className="act-btn act-btn-go act-btn-big" onClick={next}>{show(C.toSkill)}</button><button type="button" className="act-btn" onClick={()=>go(l.slide-1)}>{show(C.back)}</button></div></section>)
+   if(g.over)return wrap(<section className={`pb-final ${g.you>g.def?'pb-final-win':''}`} role="status"><span className="pb-led-label">{show(C.final)}</span><Scoreboard you={g.you} def={g.def} show={show}/><p>{show(g.you>g.def?C.beaten:C.close)}</p><div className="act-actions"><button type="button" className="act-btn act-btn-go act-btn-big" onClick={next}>{show(C.toSkill)}</button>{back}</div></section>)
    const q=cfg.beat(g.game,g.part,l.spot.seed),right=g.checked&&g.pick===q.answer,lastPart=g.part===cfg.beatParts-1
    const done=[...Array(g.part)].map((_,k)=>{const pq=cfg.beat(g.game,k,l.spot.seed);return {ask:pq.ask,ans:pq.choices[pq.answer]}})
    const check=()=>{const ok=g.pick===q.answer;set({beat:{...g,checked:true,you:g.you+(ok&&!g.missed?2:0),def:g.def+(ok?0:2),missed:g.missed||!ok}})}
@@ -127,12 +131,12 @@ export function makePlaybook(cfg:PlaybookConfig){
      {!g.checked?<div className="act-actions"><button type="button" className="act-btn act-btn-court" disabled={g.pick<0} onClick={check}>{show(C.check)}</button></div>
       :<div className={`act-feedback ${right?'act-feedback-right':'act-feedback-miss'}`} role="status"><strong>{show(right?C.right:C.wrong)}</strong><p>{show(q.why)}</p><div className="act-actions">
        {right?<button type="button" className="act-btn act-btn-go" onClick={advance}>{show(C.next)}</button>:<button type="button" className="act-btn act-btn-go" onClick={()=>set({beat:{...g,pick:-1,checked:false}})}>{show(C.tryAgain)}</button>}</div></div>}
-    </section><div className="act-actions actl-nav"><button type="button" className="act-btn" onClick={()=>go(l.slide-1)}>{show(C.back)}</button></div></>)}
+    </section><div className="act-actions actl-nav">{back}</div></>)}
 
   if(slide.kind==='skill'){const k=l.skill
    if(!l.code)return wrap(<><section className="act-paper actl-card actl-code"><h2>{show(C.skill)}</h2><p>{show(C.skillRule)}</p><p>{show(C.codeHelp)}</p>
     <form onSubmit={e=>{e.preventDefault();if(checkDayWord(code,hour,cfg.codeWidget)){setCodeBad(false);set({code:true,skill:{...k,sets:Math.max(1,k.sets)}})}else setCodeBad(true)}}><label>{show(C.codeLabel)}<input value={code} onChange={e=>setCode(e.target.value)} autoCapitalize="characters" autoComplete="off" spellCheck={false} data-no-translate/></label><button type="submit" className="act-btn act-btn-go">{show(C.codeGo)}</button></form>
-    {codeBad&&<p className="act-notice" role="alert">{show(C.codeBad)}</p>}</section><div className="act-actions actl-nav"><button type="button" className="act-btn" onClick={()=>go(l.slide-1)}>{show(C.back)}</button></div></>)
+    {codeBad&&<p className="act-notice" role="alert">{show(C.codeBad)}</p>}</section><div className="act-actions actl-nav">{back}</div></>)
    const qs=cfg.skillSet(k.seed)
    if(k.i>=qs.length){const pct=k.right*10,pass=pct>=skillPassPercent
     return wrap(<section className={`act-paper actl-card actl-result ${pass?'actl-pass':''}`}><h2>{show(C.skill)}</h2><Scoreboard you={k.right} def={qs.length-k.right} show={show}/><p className="actl-score"><b data-no-translate>{k.right}/10</b> · <span data-no-translate>{pct}%</span></p><p>{show(pass?C.passed:C.notPassed)}</p>
@@ -145,7 +149,7 @@ export function makePlaybook(cfg:PlaybookConfig){
       :<div className={`act-feedback ${right?'act-feedback-right':'act-feedback-miss'}`} role="status"><strong>{show(right?C.right:C.wrong)}</strong><p>{show(q.why)}</p><div className="act-actions"><button type="button" className="act-btn act-btn-go" onClick={()=>set({skill:{...k,i:k.i+1,pick:-1,checked:false}})}>{show(C.next)}</button></div></div>}
     </section></>)}
 
-  return wrap(<>{l.skill.passed?<HoopRound seconds={60} title={C.ball} help={C.ballHelp} show={show} onDone={onFinish}/>:<section className="act-paper actl-card"><button type="button" className="act-btn act-btn-go act-btn-big" onClick={onFinish}>{show(C.toAct)}</button></section>}<p className="act-muted" data-no-translate>{name}</p></>)
+  return wrap(<>{l.skill.passed?<HoopOnce key="last" left={hoop[1]} onLeft={n=>set({hoop:[hoop[0],n]})} onDone={onFinish} used={C.ballUsed} next={C.toAct} title={C.ball} help={C.ballHelp} show={show}/>:<section className="act-paper actl-card"><button type="button" className="act-btn act-btn-go act-btn-big" onClick={onFinish}>{show(C.toAct)}</button></section>}<p className="act-muted" data-no-translate>{name}</p></>)
  }
  return {Lesson,freshLesson,lessonDetails}
 }

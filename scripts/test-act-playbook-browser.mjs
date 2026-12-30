@@ -2,7 +2,7 @@
 // Spot it (3 in a row), basketball round, Beat the Defense (both games), Skill Practice word + 10 questions,
 // second basketball round, then the ACT practice screen (one correct answer), Spanish and an iPad portrait check.
 // Usage: DAY=2 BASE_URL=http://localhost:3024 node --experimental-strip-types scripts/test-act-playbook-browser.mjs
-// Takes about 3 minutes (two 1-minute rounds). Screenshots go to SHOTS (default /tmp).
+// Takes about 3 minutes (two 1-minute rounds); ROUNDS=skip presses Skip shooting instead. Screenshots go to SHOTS (default /tmp).
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
 import {goWord,localDateKey} from '../src/lib/a2-go-word.ts'
@@ -19,6 +19,9 @@ const pickText=async text=>{await p.locator('.actl-choice').filter({hasText:new 
 await p.goto(`${base}/apps/${slug}`);await btn('English').click().catch(()=>{})
 await p.getByLabel('First name').fill('Test');await p.getByLabel('Last name').fill('Student');await btn('No access code? Practice without saving scores').click()
 await btn('Start the Playbook').click()
+const skip=process.env.ROUNDS==='skip',endRound=async()=>{if(skip){await p.waitForTimeout(3500);await btn('Skip shooting').click();return}await p.getByRole('button',{name:'Next',exact:true}).waitFor({timeout:75000});await btn('Next').click()}
+// Reopen the saved lesson with some fields changed
+const reopen=async patch=>{await p.evaluate(([s,d])=>{const k='macintodd.progress.'+s,v=JSON.parse(localStorage.getItem(k));Object.assign(v.data.lesson,d);localStorage.setItem(k,JSON.stringify(v))},[slug,patch]);await p.reload();await btn('Resume saved practice').click();await p.getByRole('button',{name:/Yes/}).first().click({timeout:3000}).catch(()=>{})}
 let shot=0
 const snap=async name=>{await p.screenshot({path:`${shots}/pb${day}-${String(++shot).padStart(2,'0')}-${name}.png`})}
 for(let guard=0;guard<30;guard++){
@@ -31,14 +34,17 @@ for(let guard=0;guard<30;guard++){
   const n=await p.locator('.actl-buttons .act-btn').count()
   for(let i=0;i<n;i++){await p.locator('.actl-buttons .act-btn').nth(i).click();await p.waitForTimeout(i===n-1?3200:1600)}
   await snap('concept');await btn('Next').click();continue}
- if(await p.locator('.acthoop').count()){await p.waitForTimeout(3000);await snap('hoop');await p.getByRole('button',{name:'Next',exact:true}).waitFor({timeout:75000});await btn('Next').click();continue}
+ if(await p.locator('.acthoop').count()){await p.waitForTimeout(3000);await snap('hoop');const at=(await lesson()).slide;await endRound()
+  // One minute only: the time left is saved, there is no way back, and a used minute opens no court
+  const now=await lesson();assert.equal(now.slide,at+1);assert.ok(skip?now.hoop[0]<60:now.hoop[0]===0,'time left '+now.hoop[0]);assert.equal(await btn('Back').count(),0,'no way back to basketball')
+  await reopen({slide:at,hoop:[0,60]});assert.equal(await p.locator('.acthoop').count(),0);assert.ok(await p.getByText('Basketball practice: minute used').count());await snap('hoop-used');await btn('Next').click();continue}
  if(await p.getByRole('heading',{name:/Beat the Defense|Spot/}).count()===0&&await p.locator('.actl-code').count()){
   await p.getByLabel('Skill Practice word').fill(goWord(localDateKey(),'3',L[`day${day}CodeWidget`]));await snap('code');await btn('Start Skill Practice').click();continue}
  if(await p.locator('.pb-final').count()){await snap('beat-final');await btn('Go to Skill Practice').click();continue}
  const h=(await p.locator('.actl-head h2').first().innerText().catch(()=>'')).trim()
  if(/^Skill Practice/.test(h)){const qs=L[`day${day}SkillSet`](l.skill.seed);for(let i=0;i<10;i++){const q=qs[i];await pickText(q.choices[q.answer]);if(i===0)await snap('skill');await btn('Check').click();await btn('Next').click()}
   assert.ok(await p.getByText('You passed Skill Practice!').count());await snap('skill-pass');await btn('🏀 Basketball practice: 1 minute').click()
-  await p.waitForTimeout(2000);await p.getByRole('button',{name:'Next',exact:true}).waitFor({timeout:75000});await btn('Next').click();break}
+  await p.waitForTimeout(2000);await endRound();assert.ok((await lesson()).hoop[1]<60);break}
  if(/Beat the Defense/.test(h)){for(let game=0;game<2;game++)for(let part=0;part<L.beatKinds.length;part++){const q=L.beatDrill(game,part,l.spot.seed)
    if(game===0&&part===0){await pickText(q.choices[(q.answer+1)%4]);await btn('Check').click();await snap('beat-miss');await btn('Try again').click()}
    await pickText(q.choices[q.answer]);await btn('Check').click();if(game===1&&part===L.beatKinds.length-1)await snap('beat');await btn('Next').click()}
