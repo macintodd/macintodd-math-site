@@ -210,8 +210,6 @@
 .acttank-pt{font-size:14px;font-weight:800;fill:#13294b;paint-order:stroke;stroke:#fff;stroke-width:4px}
 .acttank-ring{fill:none;stroke:#f2b632;stroke-width:4;animation:actl-ring 1s ease-in-out infinite alternate}
 @keyframes actl-ring{to{stroke-opacity:.35}}
-.acttank-stream{stroke-dasharray:12 8;animation:acttank-flow .5s linear infinite}
-@keyframes acttank-flow{to{stroke-dashoffset:-20}}
 .acttank-note{margin:0;padding:8px 10px;border-radius:10px;background:#fff8dc;border:2px solid #f2b632;font:700 14px/1.35 var(--site-font);color:#13294b}
 /* basketball round */
 .acthoop-head{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;margin-bottom:8px}
@@ -237,7 +235,7 @@
 .actl-teacher-word{min-height:110px;display:grid;place-items:center;gap:4px;margin:12px 0 0;padding:12px;border-radius:14px;background:#13294b;color:#fff;text-align:center}
 .actl-teacher-word strong{font-size:clamp(48px,9vw,96px);letter-spacing:.1em}
 @media(max-width:900px){.actl-top{margin-right:0;padding-top:52px;grid-template-columns:1fr}.actl-top-name{text-align:left}.actl-top-actions{justify-content:flex-start}.actl-grid,.actl-grid-wide{grid-template-columns:1fr}.actl-right{position:static}.acthoop-body{grid-template-columns:1fr}.acthoop-live{order:2}}
-@media(prefers-reduced-motion:reduce){.actl-build span,.actl-pop{animation:none;opacity:1}.acttank-stream,.acttank-ring,.actl-caret{animation:none}.actl-steps li{transition:none}}
+@media(prefers-reduced-motion:reduce){.actl-build span,.actl-pop{animation:none;opacity:1}.acttank-ring,.actl-caret{animation:none}.actl-steps li{transition:none}}
 .actl-choice:disabled{opacity:1;color:#13294b}.actl-choice:disabled:not(.actl-right):not(.actl-wrong){opacity:.6}
 
 /* ===== Playbook engine (Training Days 2–8, Dec 20) ===== */
@@ -448,3 +446,7 @@
 .actl button{font-variant-ligatures:none;font-feature-settings:'calt' 0,'liga' 0}
 .actp-lead+.actp-eqline,.actp-say+.actp-eqline{margin-top:14px}.actp-eqline .actp-eq{gap:9px}
 .actp-problem-small{padding:8px 16px;margin-bottom:10px}.actp-problem.actp-problem-small p{font-size:20px;line-height:1.35}.actp-problem-small .actp-problem-ask{margin-top:2px}
+/* punch in the pipes (Punch.tsx draws the tank and the pour) */
+.punch-pipe{opacity:0;transition:opacity .18s}.punch-pipe-on{opacity:1}
+.punch-pipe-glint{stroke-dasharray:14 30;stroke-linecap:round;opacity:.55}.punch-pipe-on .punch-pipe-glint{animation:punch-pipe .55s linear infinite}@keyframes punch-pipe{to{stroke-dashoffset:-44}}
+@media(prefers-reduced-motion:reduce){.punch-pipe-glint{animation:none!important}.punch-pipe{transition:none}}

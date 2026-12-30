@@ -2,6 +2,7 @@
 
 - Round 2 (PR 53, published): clock beside the tank, no ghost Next button, shoot-around then a Desmos wrap-up and the "entering the practice" screen; "keep shooting" removed on every Training Day.
 - Round 3: the equation is built with What is y? b? m? x? buttons, real Desmos in the wrap-up, one basketball minute per student, the teacher's car in the ride problem. Details in docs/act-training.md. Published (PR 56). The teacher then asked for the one-minute basketball limit on every Training Day (Days 2–8, shared Playbook engine).
+- Round 4 (PR 57): realistic fruit punch, `act-training/Punch.tsx`. Ran at 60 frames a second in a production build with the processor slowed 4 times; not tried on a real iPad.
 - Validation: data test, typecheck, lint, browser walkthrough (PART=1 and PART=2). The wrap-up was also run against the live desmos.com: typed by hand, by button, pinch and drag, tapping the intersection. Not tried on a real iPad.
 
 ## ACT Training Day 2, clue slides · December 30, 2026

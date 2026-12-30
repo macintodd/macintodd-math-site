@@ -1,4 +1,5 @@
 'use client'
+import Punch,{Glass,PipeFlow,Pour} from './Punch'
 /** Lesson tank with an optional volume-vs-time graph drawn in the SAME svg, so the tank's gallon scale and the
  *  graph's y-axis line up exactly. Big, easy-to-read labels; IN (top) and OUT (bottom) valves show a moving
  *  stream while they are open. Pure drawing: the parent owns the time and the volume. */
@@ -14,26 +15,26 @@ export default function TankScene({volume,capacity,inRate=0,outRate=0,minutes,gr
  const x=(t:number)=>graph?gx0+(gx1-gx0)*t/graph.xMax:0,width=graph?760:380,inOpen=inRate>0,shownRate=inRate||valveRate||0,outOpen=outRate>0,mid=note?bottom-50:(top+bottom)/2
  const label=`${word('Gallons in tank')}: ${fmt(volume)}. ${inOpen?`${word('IN')} ${word('open')} ${inRate} ${word('gal/min')}.`:''} ${outOpen?`${word('OUT')} ${word('open')} ${outRate} ${word('gal/min')}.`:''}`
  return <svg className="acttank" viewBox={clock&&!graph?`-124 0 ${width+116} 430`:`0 0 ${width} 430`} role="img" aria-label={label}>
-  <defs><linearGradient id="acttank-punch" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ff6b5f"/><stop offset="1" stopColor="#c8203a"/></linearGradient><clipPath id="acttank-clip"><rect x={tankL} y={top} width={tankR-tankL} height={bottom-top} rx="14"/></clipPath></defs>
+  <defs><clipPath id="acttank-clip"><rect x={tankL} y={top} width={tankR-tankL} height={bottom-top} rx="14"/></clipPath></defs>
   {/* IN pipe and valve */}
-  <path d={`M 8 30 H 120 V ${top+2}`} fill="none" stroke="#8ea3b5" strokeWidth="18" strokeLinejoin="round"/><path d={`M 8 30 H 120 V ${top+2}`} fill="none" stroke="#e4ecf2" strokeWidth="10" strokeLinejoin="round"/>
+  <path d={`M 8 30 H 120 V ${top+2}`} fill="none" stroke="#8ea3b5" strokeWidth="18" strokeLinejoin="round"/><path d={`M 8 30 H 120 V ${top+2}`} fill="none" stroke="#e4ecf2" strokeWidth="10" strokeLinejoin="round"/><PipeFlow d={`M 8 30 H 120 V ${top+2}`} on={inOpen}/>
   <g transform="translate(60,30)"><circle r="15" fill={inOpen?'#1f9d55':'#c0392b'} stroke="#fff" strokeWidth="3"/><path d="M -9 0 H 9" stroke="#fff" strokeWidth="4" transform={`rotate(${inOpen?90:0})`}/></g>
   <text x="8" y="14" className={`acttank-tag ${blinkUnits&&pointer==='rate'?'acttank-blink':''}`}>{word('IN')} · {word(inOpen?'open':'closed')}{shownRate?` · ${shownRate} ${word('gal/min')}`:''}</text>
   {onValve&&<g role="button" tabIndex={0} aria-label={valveLabel} className="acttank-valve" onClick={onValve} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onValve()}}}><circle cx="60" cy="30" r="26" fill="transparent"/><circle cx="60" cy="30" r="15" className="acttank-ring"/></g>}
   {/* tank body */}
   <rect x={tankL} y={top} width={tankR-tankL} height={bottom-top} rx="14" fill="#f3f7fb" stroke="#33506b" strokeWidth="4"/>
-  <g clipPath="url(#acttank-clip)"><rect x={tankL} y={level} width={tankR-tankL} height={bottom-level} fill="url(#acttank-punch)" className={pulse?'acttank-pulse':undefined}/>{volume>0&&<path d={`M ${tankL} ${level+2} Q ${tankL+45} ${level-4} ${tankL+90} ${level+2} T ${tankR} ${level+2}`} stroke="#ffc2bb" strokeWidth="3" fill="none"/>}
-   {inOpen&&<path className="acttank-stream" d={`M 120 ${top} V ${Math.max(top+10,level)}`} stroke="#ff5a4e" strokeWidth="10"/>}</g>
+  <g clipPath="url(#acttank-clip)"><Punch x0={tankL} x1={tankR} bottom={bottom} level={level} flow={{x:120,y:top,rate:inOpen?inRate:0}} pulse={pulse}/><Glass x0={tankL} x1={tankR} top={top} bottom={bottom}/></g>
+  <rect x={tankL} y={top} width={tankR-tankL} height={bottom-top} rx="14" fill="none" stroke="#33506b" strokeWidth="4"/>
   {/* OUT pipe and valve at the bottom */}
   <path d={`M 110 ${bottom-2} V 380 H 10`} fill="none" stroke="#8ea3b5" strokeWidth="18" strokeLinejoin="round"/><path d={`M 110 ${bottom-2} V 380 H 10`} fill="none" stroke="#e4ecf2" strokeWidth="10" strokeLinejoin="round"/>
-  {outOpen&&<path className="acttank-stream" d="M 14 388 V 425" stroke="#ff5a4e" strokeWidth="10"/>}
+  <PipeFlow d={`M 110 ${bottom-2} V 380 H 10`} on={outOpen}/><Pour x={14} y={386} y1={430} rate={outRate}/>
   <g transform="translate(60,380)"><circle r="15" fill={outOpen?'#1f9d55':'#c0392b'} stroke="#fff" strokeWidth="3"/><path d="M -9 0 H 9" stroke="#fff" strokeWidth="4" transform={`rotate(${outOpen?90:0})`}/></g>
   <text x="140" y="386" className="acttank-tag">{word('OUT')} · {word(outOpen?'open':'closed')}{outOpen?` · ${outRate} ${word('gal/min')}`:''}</text>
   {/* gallon scale on the right edge of the tank, shared with the graph */}
   <g className={spot==='gallons'?'acttank-spot':''}>{ticks.map(v=><g key={v}><path d={`M ${tankR} ${y(v)} h 14`} stroke="#33506b" strokeWidth="2"/><text x={tankR+18} y={y(v)+6} className="acttank-scale">{fmt(v)}</text></g>)}
    <text x={tankR+4} y={top-14} className={`acttank-axis ${blinkUnits&&pointer==='start'?'acttank-blink':''}`}>{word('gallons')}</text></g>
-  <rect x={tankL+28} y={mid-34} width={tankR-tankL-56} height="64" rx="12" fill="#ffffffee"/>
-  <text x={(tankL+tankR)/2} y={mid+2} textAnchor="middle" className="acttank-big">{fmt(volume)}</text><text x={(tankL+tankR)/2} y={mid+22} textAnchor="middle" className="acttank-small">{word('gallons')}</text>
+  <rect x={tankL+71} y={mid-34} width="100" height="64" rx="12" fill="#ffffffee"/>
+  <text x={tankL+121} y={mid+2} textAnchor="middle" className="acttank-big">{fmt(volume)}</text><text x={tankL+121} y={mid+22} textAnchor="middle" className="acttank-small">{word('gallons')}</text>
   {minutes!==undefined&&(clock?<g transform={graph?`translate(${gx1-230} -2)`:`translate(-120 150)`}><rect width={graph?158:172} height={graph?46:104} rx="12" fill="#13294b"/>{graph?<><text x="79" y="16" textAnchor="middle" className="acttank-cap">{clock}</text><text x="79" y="39" textAnchor="middle" className="acttank-time acttank-time-s">{minutes.toFixed(1)} {word('min')}</text></>:<><foreignObject x="6" y="8" width="160" height="42"><p className="acttank-cap-p">{clock}</p></foreignObject><text x="86" y="86" textAnchor="middle" className="acttank-time">{minutes.toFixed(1)} {word('min')}</text></>}</g>:<g className={spot==='minutes'?'acttank-spot':''}><rect x={tankL} y={402} width="170" height="26" rx="8" fill="#13294b"/><text x={tankL+85} y={420} textAnchor="middle" className="acttank-clock">⏱ {minutes.toFixed(1)} {word('min')}</text></g>)}
   {spot==='rate'&&<rect x="2" y="0" width="230" height="44" rx="8" className="acttank-ring"/>}
   {spot==='gallons'&&<rect x={tankR-4} y={top-34} width="72" height={bottom-top+52} rx="10" className="acttank-ring"/>}
