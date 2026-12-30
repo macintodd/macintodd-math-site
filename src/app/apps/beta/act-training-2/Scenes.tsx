@@ -3,7 +3,7 @@ import {useProgress,type SceneProps} from '../act-training/Playbook'
 
 /** Training Day 2 scenes: the Generals box score (23 baskets, 52 points → 17 twos, 6 threes).
  *  Orange = 2-pointers (x), blue = 3-pointers (y). Every scene is a pure drawing driven by the three buttons. */
-const ORANGE='#e06a26',BLUE='#1f5fc4',GOLD='#f2b632',NAVY='#13294b'
+const ORANGE='#e06a26',BLUE='#1f5fc4',GOLD='#f2b632',NAVY='#13294b',SKY='#0b74b3'
 const N=23,TWOS=17,THREES=6
 
 /** Jumbotron box score for the scouting report. */
@@ -21,19 +21,21 @@ export function BoxScore({show}:{show:(s:string)=>string}){
 const inside=[[150,80],[215,72],[385,72],[450,80],[110,140],[175,128],[425,128],[490,140],[300,112],[248,168],[352,168],[150,200],[450,200],[215,250],[385,250],[300,290],[300,215]]
 const outside=[[50,250],[550,250],[95,345],[505,345],[205,385],[395,385]]
 const ARC='M 28 40 L 28 140 A 300 300 0 0 0 572 140 L 572 40'
-export function CourtScene({active,seen,show}:SceneProps){
- const twos=seen.includes(0),threes=seen.includes(1),ask=active===2
- const ball=(x:number,y:number,color:string|null,k:string)=><g key={k} transform={`translate(${x},${y})`}><circle r="12" fill={color??'#c7cfd8'} stroke="#fff" strokeWidth="2.5"/>{!color&&<text y="5" textAnchor="middle" className="pb-svg-q">?</text>}</g>
+/** The part being talked about is bright and the other part fades. SKY = what the question wants (still the 3-pointers). */
+export function CourtScene({active,seen,show}:Omit<SceneProps,'stamp'>){
+ const twos=seen.includes(0),threes=seen.includes(1)||active===2,ask=active===2,outer=ask?SKY:BLUE
+ const ball=(x:number,y:number,color:string|null,k:string,dim:boolean)=><g key={k} transform={`translate(${x},${y})`} opacity={dim?.35:1} className="pb-fade"><circle r={dim||active===null?12:15} fill={color??'#c7cfd8'} stroke="#fff" strokeWidth="2.5"/>{!color&&<text y="5" textAnchor="middle" className="pb-svg-q">?</text>}</g>
+ const tag=(x:number,on:boolean,color:string,text:string)=><g className="pb-tag"><rect x={x} y="418" width="290" height="38" rx="10" fill={on?color:'#fff'} stroke={color} strokeWidth="3"/><text x={x+145} y="443" textAnchor="middle" className="pb-svg-label" fill={on?'#fff':color}>{show(text)}</text></g>
  return <svg className="pb-svg" viewBox="0 0 600 500" role="img" aria-label={`${show('x = number of 2-pointers')}. ${show('y = number of 3-pointers')}.`}>
-  <rect x="0" y="0" width="600" height="410" rx="14" fill={active===1?'#9db9ea':threes?'#c9d9f3':'#e9c89a'} className="pb-fade"/>
-  <path d={`${ARC} Z`} fill={active===0?'#f3a777':twos?'#f8d2b6':'#f1d6b0'} className="pb-fade"/>
+  <rect x="0" y="0" width="600" height="410" rx="14" fill={ask?'#8fcbee':active===1?'#8eaee8':active===0?'#e9edf2':threes?'#c9d9f3':'#e9c89a'} className="pb-fade"/>
+  <path d={`${ARC} Z`} fill={active===0?'#f39a5f':active!==null?'#f3ede6':twos?'#f8d2b6':'#f1d6b0'} className="pb-fade"/>
   <path d={ARC} fill="none" stroke="#fff" strokeWidth="5"/>
   <rect x="240" y="40" width="120" height="170" fill="none" stroke="#fff" strokeWidth="5"/><circle cx="300" cy="210" r="60" fill="none" stroke="#fff" strokeWidth="5"/>
   <path d="M 0 40 H 600" stroke="#fff" strokeWidth="6"/><rect x="270" y="30" width="60" height="6" fill={NAVY}/><circle cx="300" cy="52" r="13" fill="none" stroke={ORANGE} strokeWidth="5"/>
-  {inside.map(([x,y],i)=>ball(x,y,twos?ORANGE:null,'i'+i))}{outside.map(([x,y],i)=>ball(x,y,threes?BLUE:null,'o'+i))}
-  {twos&&<g className="pb-tag"><rect x="6" y="418" width="290" height="38" rx="10" fill="#fff" stroke={ORANGE} strokeWidth="3"/><text x="151" y="443" textAnchor="middle" className="pb-svg-label" fill={ORANGE}>{show('x = number of 2-pointers')}</text></g>}
-  {threes&&<g className="pb-tag"><rect x="304" y="418" width="290" height="38" rx="10" fill="#fff" stroke={ask?GOLD:BLUE} strokeWidth={ask?6:3}/><text x="449" y="443" textAnchor="middle" className="pb-svg-label" fill={BLUE}>{show('y = number of 3-pointers')}</text></g>}
-  {ask&&<g className="pb-tag"><rect x="6" y="462" width="588" height="34" rx="10" fill={NAVY}/><text x="300" y="485" textAnchor="middle" className="pb-svg-note">{show('The question asks for y: a number of shots, not points.')}</text></g>}
+  {inside.map(([x,y],i)=>ball(x,y,twos?'#c2540f':null,'i'+i,active===1||ask))}{outside.map(([x,y],i)=>ball(x,y,threes?outer:null,'o'+i,active===0))}
+  {twos&&tag(6,active===0,'#b9500f','x = number of 2-pointers')}
+  {threes&&tag(304,active===1||ask,outer,'y = number of 3-pointers')}
+  {ask&&<g className="pb-tag"><rect x="6" y="462" width="588" height="34" rx="10" fill={SKY}/><text x="300" y="485" textAnchor="middle" className="pb-svg-note">{show('The question asks for y: a number of shots, not points.')}</text></g>}
  </svg>
 }
 

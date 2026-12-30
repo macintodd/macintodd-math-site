@@ -10,6 +10,7 @@ import type {LessonProps} from './Training'
  *  A day lists its slides in order:
  *   scout   – "Tonight's Defense": the problem the student will beat, shown big on a jumbotron with a scouting report
  *   concept – a teaching slide: the numbered steps on the left, three buttons that drive the day's animated scene
+ *   custom  – a teaching slide the day draws itself (same three-button "seen" record and Next rule as concept)
  *   spot    – 3 in a row on quick drills (a highlight hint does not count toward the run)
  *   hoop    – 1-minute basketball round
  *   beat    – "Beat the Defense": the scouted problem one part at a time, then a rematch, with a You vs Defense scoreboard
@@ -18,7 +19,8 @@ import type {LessonProps} from './Training'
  *  Lesson state is saved with the rest of the practice on the device. Nothing is uploaded. */
 export type SceneProps={active:number|null;seen:number[];stamp:number;show:(s:string)=>string}
 export type ConceptSlide={kind:'concept';title:string;help:string;step?:number;buttons:{label:string;pop?:string}[];Scene:ComponentType<SceneProps>;wide?:boolean}
-export type Slide={kind:'scout'}|ConceptSlide|{kind:'spot'}|{kind:'hoop'}|{kind:'beat'}|{kind:'skill'}|{kind:'final'}
+export type CustomProps={seen:number[];onSeen:(i:number)=>void;show:(s:string)=>string;head:ReactNode;back:()=>void;next:()=>void}
+export type Slide={kind:'scout'}|ConceptSlide|{kind:'custom';Slide:ComponentType<CustomProps>}|{kind:'spot'}|{kind:'hoop'}|{kind:'beat'}|{kind:'skill'}|{kind:'final'}
 export type PlaybookConfig={
  day:number;title:string;defense:string
  steps:{n:number;title:string;aka:string}[]
@@ -92,6 +94,9 @@ export function makePlaybook(cfg:PlaybookConfig){
      <div className="actl-buttons">{slide.buttons.map((b,i)=><button key={i} type="button" className={`act-btn ${active?.i===i?'act-btn-court':''}`} aria-pressed={seen.includes(i)} onClick={()=>press(i)}>{show(b.label)}</button>)}</div>
      {pop&&<p className="actl-unit pb-pop" key={active?.at} role="status">{show(pop)}</p>}{nav(seen.length>=slide.buttons.length)}</section>
     <aside className="actl-right"><S active={active?.i??null} seen={seen} stamp={active?.at??0} show={show}/></aside></div></>)}
+
+  if(slide.kind==='custom'){const key=String(l.slide),seen=l.seen[key]??[],S=slide.Slide
+   return wrap(<S key={key} seen={seen} onSeen={i=>{if(!seen.includes(i))set({seen:{...l.seen,[key]:[...seen,i]}})}} show={show} head={head} back={()=>go(l.slide-1)} next={next}/>)}
 
   if(slide.kind==='spot'){const sp=l.spot,q=cfg.spot(sp.n,sp.seed*13+sp.n),right=sp.checked&&sp.pick===q.answer
    const check=()=>{const ok=sp.pick===q.answer,streak=ok?(sp.hint?sp.streak:sp.streak+1):0;set({spot:{...sp,checked:true,streak,done:sp.done||streak>=3}})}

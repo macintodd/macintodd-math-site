@@ -17,13 +17,16 @@ const btn=name=>p.getByRole('button',{name,exact:true})
 const esc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
 const pickText=async text=>{await p.locator('.actl-choice').filter({hasText:new RegExp(`^[A-D]${esc(text)}$`)}).first().click()}
 await p.goto(`${base}/apps/${slug}`);await btn('English').click().catch(()=>{})
-await p.getByLabel('First name').fill('Test');await p.getByLabel('Last name').fill('Student');await p.getByLabel('Class hour').selectOption('3')
+await p.getByLabel('First name').fill('Test');await p.getByLabel('Last name').fill('Student');await btn('No access code? Practice without saving scores').click()
 await btn('Start the Playbook').click()
 let shot=0
 const snap=async name=>{await p.screenshot({path:`${shots}/pb${day}-${String(++shot).padStart(2,'0')}-${name}.png`})}
 for(let guard=0;guard<30;guard++){
  const l=await lesson()
  if(await p.locator('.pb-jumbo').count()){await p.waitForTimeout(2500);await snap('scout');await btn('🏀 Learn the play').click();continue}
+ // Bullets typed one at a time (Day 2 slide 1): Next until the buttons appear.
+ while(await p.locator('.actp-step').count()){await p.locator('.actp-step').click();await p.waitForTimeout(100)}
+ if(await p.locator('.pbu').count())await p.locator('.actl-buttons').waitFor()
  if(await p.locator('.actl-right').count()&&await p.locator('.actl-buttons .act-btn').count()){
   const n=await p.locator('.actl-buttons .act-btn').count()
   for(let i=0;i<n;i++){await p.locator('.actl-buttons .act-btn').nth(i).click();await p.waitForTimeout(i===n-1?3200:1600)}

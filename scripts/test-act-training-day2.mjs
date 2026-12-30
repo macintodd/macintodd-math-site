@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {day2Question,day2Types} from '../src/lib/act-training-day2.ts'
-import {beatDrill,beatKinds,day2SkillSet,spotDrill,ctxs,makeSys,sysDrill} from '../src/lib/act-training-day2-lesson.ts'
+import {beatDrill,beatKinds,day2SkillSet,spotDrill,ctxs,makeSys,sysDrill,scoutSetup,storyParts,day2Copy,unknownButtons,unknownCopy,unknownLines,unknownStory} from '../src/lib/act-training-day2-lesson.ts'
 import {spanishText} from '../src/lib/beta-spanish.ts'
 // Independent checks: read the numbers back out of each prompt and recompute the answer.
 const nums=s=>(s.replace(/−/g,'-').match(/-?\$?\d[\d,]*/g)??[]).map(x=>Number(x.replace(/[$,]/g,'')))
@@ -36,5 +36,13 @@ for(let seed=1;seed<300;seed++){for(const kind of ['unknown','count','value','sy
   if(kind==='swap')assert.equal(ans,s.c.money?'$'+(s.pa*s.N).toLocaleString('en-US'):String(s.pa*s.N));drills++}
  for(let n=0;n<3;n++)spotDrill(n,seed);for(let g=0;g<2;g++)for(let k=0;k<beatKinds.length;k++)beatDrill(g,k,seed);assert.equal(day2SkillSet(seed).length,10)}
 assert.equal(Number(beatDrill(0,4,1).choices[beatDrill(0,4,1).answer]),6,'scouted problem answer: 6 three-pointers')
+// Slide 1: the problem kept on screen is the scouted problem, in both languages, and each button lights the right words.
+const squash=s=>s.replace(/\s+/g,' ').trim(),joined=f=>squash(storyParts(f(unknownStory)).map(g=>g.t).join(''))
+assert.equal(joined(t=>t),squash(scoutSetup.map(g=>g.t).join('')+day2Copy.scoutQ))
+assert.equal(joined(spanishText),squash(scoutSetup.map(g=>spanishText(g.t)).join('')+spanishText(day2Copy.scoutQ)))
+const lit=(p,line=unknownStory)=>storyParts(line).filter(g=>g.on.includes(p)).map(g=>g.t.trim())
+assert.deepEqual(lit('a'),['made','2-pointers']);assert.deepEqual(lit('b'),['3-pointers','How many 3-pointers']);assert.deepEqual(lit('q'),['How many 3-pointers','did they make?'])
+assert.deepEqual(lit('a',spanishText(unknownStory)),['encestaron','dobles']);assert.deepEqual(lit('b',spanishText(unknownStory)),['triples','¿Cuántos triples'])
+assert.equal(unknownLines.length,4);for(const t of [...unknownLines,...Object.values(unknownCopy),...unknownButtons.flatMap(x=>[x.label,x.pop])])es(t,'slide 1')
 assert.equal(day2Types.length,6);assert.ok(ctxs.length>=5)
 console.log(`ACT Training Day 2: ${count} generated questions and ${drills} lesson drills checked`)
