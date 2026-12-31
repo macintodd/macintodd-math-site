@@ -7,7 +7,7 @@ import {BlueStar,GoldStar} from '../act-review/ActMarks'
 import HoopRound from '../act-training/HoopRound'
 import type {LessonProps} from '../act-training/Training'
 import {Splash,Wrapup} from './Wrapup'
-import {Meet,Rates,Starts,Stories,freshOpening,type OpeningState} from './Opening'
+import {CountX,Meet,Rates,Starts,Stories,freshOpening,type OpeningState} from './Opening'
 
 /** Training Day 1 lesson ("The Playbook"). Opening rewritten by teacher request Dec 29 2026 (Opening.tsx):
  *  0 meet y = 40 + 10x · 1 change the starting amount · 2 change the rate, with the graph · 3 linear problems all around ·
@@ -48,7 +48,7 @@ export default function Lesson({value,onChange,name,hour,show,onFinish}:LessonPr
  if(l.slide===0)return <Meet {...opened}/>
  if(l.slide===1)return <Starts {...opened}/>
  if(l.slide===2)return <Rates {...opened}/>
- if(l.slide===3)return <Stories {...opened}/>
+ if(l.slide===3)return (l.counted??l.storyDone.length>0)?<Stories {...opened}/>:<CountX {...opened}/>
 
  if(l.slide===4){const id=l.id,q=idQuestion(idKinds[id.n%idKinds.length],id.seed*13+id.n),right=id.checked&&id.pick===q.answer
   const check=()=>{const ok=id.pick===q.answer,streak=ok?(id.hint?id.streak:id.streak+1):0;set({id:{...id,checked:true,streak,done:id.done||streak>=3}})}

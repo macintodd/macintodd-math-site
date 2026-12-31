@@ -62,7 +62,7 @@ await p.getByRole('button',{name:'English',exact:true}).click().catch(()=>{})
 await p.getByRole('button',{name:'Get my completion record',exact:true}).click();await p.waitForTimeout(300)
 await p.screenshot({path:shots+'/act1-report.png'})
 // iPad portrait
-await p.setViewportSize({width:768,height:1024});await p.goto(base+'/apps/beta/act-training-1');await p.getByRole('button',{name:'Resume saved practice',exact:true}).click();await p.getByRole('button',{name:/Yes/}).first().click()
+await p.setViewportSize({width:768,height:1024});await p.goto(base+'/apps/beta/act-training-1');await p.getByRole('button',{name:'Resume saved practice',exact:true}).click();await p.getByRole('button',{name:'I don’t have a code',exact:true}).click();await p.getByRole('button',{name:/Yes/}).first().click()
 await p.getByRole('button',{name:'Continue practice',exact:true}).click()
 await p.waitForSelector('.acttest-card');const over=await p.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);assert.ok(over<=1,'no horizontal overflow '+over)
 await p.screenshot({path:shots+'/act1-portrait.png'})

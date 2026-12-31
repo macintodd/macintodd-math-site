@@ -37,14 +37,14 @@ export const opening={
  amountAxis:b('Amount (gallons)','Cantidad (galones)'),
  faster:b('**Faster rate = steeper line.** In the same 10 minutes, the faster tank gets more gallons, so its line goes higher on the y-axis.','**Razón más rápida = línea más inclinada.** En los mismos 10 minutos, el tanque más rápido recibe más galones, así que su línea sube más en el eje y.'),
  storyTitle:b('Linear problems are everywhere','Los problemas lineales están en todas partes'),
- storyHelp:b('Pick a problem. Find y, the start and the slope. Then use the slider.','Elige un problema. Encuentra y, el inicio y la pendiente. Luego usa el deslizador.'),
+ storyHelp:b('Pick a problem. Find y, b, m and what x counts. Then use the slider.','Elige un problema. Encuentra y, b, m y qué cuenta x. Luego usa el deslizador.'),
  storyGate:b('Finish any 3 to go on.','Termina 3 para seguir.'),
- findA:b('What is y?','¿Qué es y?'),findStart:b('Starting amount (b)','Cantidad inicial (b)'),findRate:b('Slope (m)','Pendiente (m)'),
+ findA:b('What is y?','¿Qué es y?'),findStart:b('Starting amount (b)','Cantidad inicial (b)'),findRate:b('Slope (m)','Pendiente (m)'),findX:b('What is x?','¿Qué es x?'),
  solved:b('You got it! Pick another problem.','¡Lo lograste! Elige otro problema.'),
  less:b('Less','Menos'),more:b('More','Más'),slideHere:b('Slide to change x','Desliza para cambiar x')
 }
 /** The word problem behind A = 40 + 10t, question included. "ask" parts sit on the question line. */
-export type MeetPart=StoryPart|'x'
+export type MeetPart=StoryPart
 export const meetProblem:{t:string;tag?:MeetPart;ask?:boolean}[]=([
  ['A tank contains','Un tanque contiene'],['40 gallons of fruit punch.','40 galones de ponche de frutas.','start'],['More punch is added at a constant rate of','Se agrega más ponche a una razón constante de'],['10 gallons per minute.','10 galones por minuto.','rate'],
  ['Write the model that','Escribe el modelo que','',1],['determines the amount of fruit punch, A,','determina la cantidad de ponche, A,','find',1],['in the tank after','en el tanque después de que'],['the valve is open t minutes.','la válvula está abierta t minutos.','x',1]
@@ -103,32 +103,61 @@ export const checks={
   ['30 is between 20 and 50, so the line is between them. It ends at 300 gallons.','30 está entre 20 y 50, así que la línea queda entre ellas. Termina en 300 galones.'],['Faster means steeper. Is 30 faster than 20? Is it faster than 50?','Más rápido quiere decir más inclinada. ¿30 es más rápido que 20? ¿Es más rápido que 50?'])
 }
 
-export type StoryPart='find'|'start'|'rate'
+export type StoryPart='find'|'start'|'rate'|'x'
 export type StorySeg={t:string;tag?:StoryPart;/** Always big and bold: the word that decides the sign. */loud?:boolean}
 export type Story={key:'fill'|'drain'|'save'|'ride'|'job';label:string;segs:StorySeg[];start:number;rate:number;money:boolean;xMax:number;yMax:number;xAxis:string;yAxis:string;xWord:string;notes:Record<StoryPart,string>;ask:string;target:number}
 type Raw=[string,string,StoryPart?]
 const segs=(raw:Raw[]):StorySeg[]=>raw.map(([en,es,tag])=>({t:b(en,es),tag,...(en==='DRAINS'?{loud:true}:{})}))
 export const stories:Story[]=[
  {key:'fill',label:b('Fill a tank','Llenar un tanque'),start:30,rate:5,money:false,xMax:10,yMax:100,xAxis:b('Time (minutes)','Tiempo (minutos)'),yAxis:b('Amount (gallons)','Cantidad (galones)'),xWord:b('minutes','minutos'),
-  segs:segs([['A tank','Un tanque'],['starts with 30 gallons of punch','empieza con 30 galones de ponche','start'],['and fills at','y se llena a'],['5 gallons per minute.','5 galones por minuto.','rate'],['How many gallons are in the tank after x minutes?','¿Cuántos galones hay en el tanque después de x minutos?','find']]),
-  notes:{find:b('y = **gallons in the tank**. The question at the end tells you.','y = **galones en el tanque**. La pregunta del final te lo dice.'),start:b('b = **30 gallons**. That is in the tank at 0 minutes.','b = **30 galones**. Eso hay en el tanque a los 0 minutos.'),rate:b('m = **5 gallons per minute**. The word “per” is a clue.','m = **5 galones por minuto**. La palabra “por” es una pista.')},
+  segs:segs([['A tank','Un tanque'],['starts with 30 gallons of punch','empieza con 30 galones de ponche','start'],['and fills at','y se llena a'],['5 gallons per minute.','5 galones por minuto.','rate'],['How many gallons are in the tank after','¿Cuántos galones hay en el tanque después de','find'],['x minutes?','x minutos?','x']]),
+  notes:{find:b('y = **gallons in the tank**. The question at the end tells you.','y = **galones en el tanque**. La pregunta del final te lo dice.'),start:b('b = **30 gallons**. That is in the tank at 0 minutes.','b = **30 galones**. Eso hay en el tanque a los 0 minutos.'),rate:b('m = **5 gallons per minute**. The word “per” is a clue.','m = **5 galones por minuto**. La palabra “por” es una pista.'),x:b('x = the **NUMBER OF MINUTES** the tank fills. The rate is per **minute**.','x = el **NÚMERO DE MINUTOS** que se llena el tanque. La razón es por **minuto**.')},
   ask:b('Slide until the tank has 60 gallons.','Desliza hasta que el tanque tenga 60 galones.'),target:6},
  {key:'drain',label:b('Empty a tank','Vaciar un tanque'),start:100,rate:-5,money:false,xMax:20,yMax:100,xAxis:b('Time (minutes)','Tiempo (minutos)'),yAxis:b('Amount (gallons)','Cantidad (galones)'),xWord:b('minutes','minutos'),
-  segs:segs([['A full tank has','Un tanque lleno tiene'],['100 gallons of punch.','100 galones de ponche.','start'],['It','El tanque'],['DRAINS','SE VACÍA','rate'],['5 gallons every minute.','5 galones cada minuto.','rate'],['How many gallons are left after x minutes?','¿Cuántos galones quedan después de x minutos?','find']]),
-  notes:{find:b('y = **gallons left in the tank**.','y = **galones que quedan en el tanque**.'),start:b('b = **100 gallons**. The tank starts full.','b = **100 galones**. El tanque empieza lleno.'),rate:b('**DRAINS** means the amount goes DOWN, so use a minus sign: m = **−5 gallons per minute**.','**SE VACÍA** quiere decir que la cantidad BAJA, así que usa el signo menos: m = **−5 galones por minuto**.')},
+  segs:segs([['A full tank has','Un tanque lleno tiene'],['100 gallons of punch.','100 galones de ponche.','start'],['It','El tanque'],['DRAINS','SE VACÍA','rate'],['5 gallons every minute.','5 galones cada minuto.','rate'],['How many gallons are left after','¿Cuántos galones quedan después de','find'],['x minutes?','x minutos?','x']]),
+  notes:{find:b('y = **gallons left in the tank**.','y = **galones que quedan en el tanque**.'),start:b('b = **100 gallons**. The tank starts full.','b = **100 galones**. El tanque empieza lleno.'),rate:b('**DRAINS** means the amount goes DOWN, so use a minus sign: m = **−5 gallons per minute**.','**SE VACÍA** quiere decir que la cantidad BAJA, así que usa el signo menos: m = **−5 galones por minuto**.'),x:b('x = the **NUMBER OF MINUTES** the tank drains. It loses 5 gallons every **minute**.','x = el **NÚMERO DE MINUTOS** que se vacía el tanque. Pierde 5 galones cada **minuto**.')},
   ask:b('Slide until 40 gallons are left.','Desliza hasta que queden 40 galones.'),target:12},
  {key:'save',label:b('Savings account','Cuenta de ahorros'),start:50,rate:20,money:true,xMax:10,yMax:250,xAxis:b('Time (weeks)','Tiempo (semanas)'),yAxis:b('Savings (dollars)','Ahorros (dólares)'),xWord:b('weeks','semanas'),
-  segs:segs([['You','Tú'],['open','abres','start'],['a savings account','una cuenta de ahorros'],['with $50.','con $50.','start'],['You add','Agregas'],['$20 every week.','$20 cada semana.','rate'],['How much money is in the account after x weeks?','¿Cuánto dinero hay en la cuenta después de x semanas?','find']]),
-  notes:{find:b('y = **dollars in the account**.','y = **dólares en la cuenta**.'),start:b('b = **$50**. “Open” and “with” tell you it is the initial value, at week 0.','b = **$50**. “Abres” y “con” te dicen que es el valor inicial, en la semana 0.'),rate:b('m = **$20 per week**. The word “every” is a clue.','m = **$20 por semana**. La palabra “cada” es una pista.')},
+  segs:segs([['You','Tú'],['open','abres','start'],['a savings account','una cuenta de ahorros'],['with $50.','con $50.','start'],['You add','Agregas'],['$20 every week.','$20 cada semana.','rate'],['How much money is in the account after','¿Cuánto dinero hay en la cuenta después de','find'],['x weeks?','x semanas?','x']]),
+  notes:{find:b('y = **dollars in the account**.','y = **dólares en la cuenta**.'),start:b('b = **$50**. “Open” and “with” tell you it is the initial value, at week 0.','b = **$50**. “Abres” y “con” te dicen que es el valor inicial, en la semana 0.'),rate:b('m = **$20 per week**. The word “every” is a clue.','m = **$20 por semana**. La palabra “cada” es una pista.'),x:b('x = the **NUMBER OF WEEKS** you save. You add $20 every **week**.','x = el **NÚMERO DE SEMANAS** que ahorras. Agregas $20 cada **semana**.')},
   ask:b('Slide until you have $150.','Desliza hasta que tengas $150.'),target:5},
  {key:'ride',label:b('Ride like Uber','Viaje tipo Uber'),start:4,rate:2,money:true,xMax:10,yMax:25,xAxis:b('Distance (miles)','Distancia (millas)'),yAxis:b('Cost (dollars)','Costo (dólares)'),xWord:b('miles','millas'),
-  segs:segs([['A ride costs','Un viaje cuesta'],['a flat fee of $4','una tarifa fija de $4','start'],['plus','más'],['$2 per mile.','$2 por milla.','rate'],['How much does a ride of x miles cost?','¿Cuánto cuesta un viaje de x millas?','find']]),
-  notes:{find:b('y = **cost of the ride in dollars**.','y = **costo del viaje en dólares**.'),start:b('b = **$4**. You pay the flat fee even for 0 miles.','b = **$4**. Pagas la tarifa fija aun por 0 millas.'),rate:b('m = **$2 per mile**. This time x counts **miles**, not time.','m = **$2 por milla**. Esta vez x cuenta **millas**, no tiempo.')},
+  segs:segs([['A ride costs','Un viaje cuesta'],['a flat fee of $4','una tarifa fija de $4','start'],['plus','más'],['$2 per mile.','$2 por milla.','rate'],['How much does it cost to ride','¿Cuánto cuesta un viaje de','find'],['x miles?','x millas?','x']]),
+  notes:{find:b('y = **cost of the ride in dollars**.','y = **costo del viaje en dólares**.'),start:b('b = **$4**. You pay the flat fee even for 0 miles.','b = **$4**. Pagas la tarifa fija aun por 0 millas.'),rate:b('m = **$2 per mile**. The word “per” is a clue.','m = **$2 por milla**. La palabra “por” es una pista.'),x:b('x = the **NUMBER OF MILES** you ride. This time x counts miles, **not time**.','x = el **NÚMERO DE MILLAS** que viajas. Esta vez x cuenta millas, **no tiempo**.')},
   ask:b('You have $16. Slide to how far you can go.','Tienes $16. Desliza hasta dónde puedes llegar.'),target:6},
  {key:'job',label:b('Hourly job','Trabajo por hora'),start:0,rate:15,money:true,xMax:8,yMax:150,xAxis:b('Time (hours)','Tiempo (horas)'),yAxis:b('Pay (dollars)','Pago (dólares)'),xWord:b('hours','horas'),
-  segs:segs([['You','Tú'],['start','empiezas','start'],['a new job','un trabajo nuevo'],['with $0 earned.','con $0 ganados.','start'],['You make','Ganas'],['$15 an hour.','$15 por hora.','rate'],['How much money do you make in x hours?','¿Cuánto dinero ganas en x horas?','find']]),
-  notes:{find:b('y = **dollars you earn**.','y = **dólares que ganas**.'),start:b('b = **$0**. No hours worked, no money yet.','b = **$0**. Sin horas trabajadas, todavía no hay dinero.'),rate:b('m = **$15 per hour**. “An hour” means “per hour.”','m = **$15 por hora**. Eso ganas cada hora que trabajas.')},
+  segs:segs([['You start','Empiezas','start'],['a new job','un trabajo nuevo'],['with $0 earned.','con $0 ganados.','start'],['You make','Ganas'],['$15 an hour.','$15 por hora.','rate'],['How much money do you make in','¿Cuánto dinero ganas en','find'],['x hours?','x horas?','x']]),
+  notes:{find:b('y = **dollars you earn**.','y = **dólares que ganas**.'),start:b('b = **$0**. No hours worked, no money yet.','b = **$0**. Sin horas trabajadas, todavía no hay dinero.'),rate:b('m = **$15 per hour**. “An hour” means “per hour.”','m = **$15 por hora**. Eso ganas cada hora que trabajas.'),x:b('x = the **NUMBER OF HOURS** you work. You make $15 every **hour**.','x = el **NÚMERO DE HORAS** que trabajas. Ganas $15 cada **hora**.')},
   ask:b('Slide until you make $90.','Desliza hasta que ganes $90.'),target:6}
+]
+/** Before the five problems (teacher, Dec 31 2026): students were never taught what x is counting.
+ *  A babysitting job: tap to work each hour and watch x count, then say what x counts in three new problems. */
+export const countPay=12,countTaps=3,countMax=5
+export const countX={
+ title:b('What is x counting?','¿Qué está contando x?'),
+ told:b('You get $12 for every hour you babysit.','Ganas $12 por cada hora que cuidas niños.'),
+ asks:[b('How much money do you make in','¿Cuánto dinero ganas en'),b('x hours?','x horas?')],
+ lines:[
+  b('[[x]] is a **count**. It tells you **HOW MANY**.','[[x]] es un **conteo**. Te dice **CUÁNTOS**.'),
+  b('How many of what? You get $12 every **hour**, so [[x]] counts **hours**.','¿Cuántos de qué? Ganas $12 cada **hora**, así que [[x]] cuenta **horas**.'),
+  b('Here, [[x]] = the **NUMBER OF HOURS** you babysit.','Aquí, [[x]] = el **NÚMERO DE HORAS** que cuidas niños.')],
+ tap:b('Now make x count. Work 3 hours, one at a time.','Ahora haz que x cuente. Trabaja 3 horas, una a la vez.'),
+ work:b('Work 1 hour','Trabajar 1 hora'),more:b('Work 1 more hour','Trabajar 1 hora más'),
+ hour:b('hour','hora'),hours:b('hours','horas'),
+ same:b('**x changed** each time: 1, 2, 3. The **$12 stayed the same**.','**x cambió** cada vez: 1, 2, 3. Los **$12 no cambiaron**.'),
+ clue:b('**Clue:** look at the rate, {{$12|1 hour}}. The **bottom** is what [[x]] counts.','**Pista:** mira la razón, {{$12|1 hora}}. Lo de **abajo** es lo que cuenta [[x]].'),
+ next:b('Next question','Siguiente pregunta'),go:b('Go to the problems','Ir a los problemas')
+}
+export const countChecks:Check[]=[
+ ck('count1',['Tickets are $3 per ticket. The total cost is y = 3x. What does x count?','Los boletos cuestan $3 por boleto. El costo total es y = 3x. ¿Qué cuenta x?'],
+  [['The dollars you spend','Los dólares que gastas'],['The number of tickets','El número de boletos'],['The price of one ticket','El precio de un boleto']],1,
+  ['You pay $3 again for each ticket, so x counts tickets.','Pagas $3 otra vez por cada boleto, así que x cuenta boletos.'],['The rate is $3 per WHAT? That is what x counts.','La razón es $3 ¿por QUÉ? Eso es lo que cuenta x.']),
+ ck('count2',['A car goes 60 miles every hour. The distance is y = 60x. What does x count?','Un carro recorre 60 millas cada hora. La distancia es y = 60x. ¿Qué cuenta x?'],
+  [['The number of hours','El número de horas'],['The number of miles','El número de millas'],['The speed of the car','La velocidad del carro']],0,
+  ['The car goes 60 more miles each hour, so x counts hours. The miles are y.','El carro recorre 60 millas más cada hora, así que x cuenta horas. Las millas son y.'],['60 miles every WHAT? The miles are y, what the equation calculates.','60 millas ¿cada QUÉ? Las millas son y, lo que la ecuación calcula.']),
+ ck('count3',['At the fair you pay $10 to get in, plus $2 per ride. The cost is y = 10 + 2x. What does x count?','En la feria pagas $10 para entrar, más $2 por juego. El costo es y = 10 + 2x. ¿Qué cuenta x?'],
+  [['The dollars you spend','Los dólares que gastas'],['The $10 to get in','Los $10 para entrar'],['The number of rides','El número de juegos']],2,
+  ['You pay $2 again for each ride, so x counts rides. You pay the $10 only once.','Pagas $2 otra vez por cada juego, así que x cuenta juegos. Los $10 se pagan solo una vez.'],['Look at the number next to x. It is $2 per WHAT?','Mira el número junto a x. Son $2 ¿por QUÉ?'])
 ]
 export const storiesNeeded=3
 export const storyAmount=(s:Story,x:number)=>(s.money?'$':'')+amountAt(s.start,s.rate,x)

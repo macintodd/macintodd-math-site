@@ -13,7 +13,7 @@ for(const q of Object.values(M.checks)){[q.ask,q.right,q.help].forEach(spanish);
 const num=s=>Number(s.match(/\d+/)[0])
 for(const s of M.stories){
  [s.label,s.xAxis,s.yAxis,s.xWord,s.ask,...Object.values(s.notes),...s.segs.map(g=>g.t)].forEach(spanish)
- const seg=k=>s.segs.filter(g=>g.tag===k);for(const k of ['find','start','rate'])assert.ok(seg(k).length>=1,s.key+' '+k);const said=k=>num(seg(k).map(g=>g.t).join(' '))
+ const seg=k=>s.segs.filter(g=>g.tag===k);for(const k of ['find','start','rate','x'])assert.ok(seg(k).length>=1,s.key+' '+k);const said=k=>num(seg(k).map(g=>g.t).join(' '))
  assert.equal(said('start'),s.start,s.key);assert.equal(said('rate'),Math.abs(s.rate),s.key)
  const goal=s.key==='ride'?16:num(s.ask);assert.equal(M.amountAt(s.start,s.rate,s.target),goal,s.key+' slider answer');assert.ok(s.target>0&&s.target<s.xMax)
  for(let x=0;x<=s.xMax;x++){const a=M.amountAt(s.start,s.rate,x);assert.ok(a>=0&&a<=s.yMax,s.key+' stays on the graph');spanish(M.slideHint(s,x))}
