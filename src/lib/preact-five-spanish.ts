@@ -25,6 +25,11 @@ Your scores will not be saved, but you can still print your record sheet at the 
 I have an access code	Tengo un código de acceso
 No access code? Practice without saving scores	¿No tienes código? Practica sin guardar puntajes
 Teacher	Maestro
+Do you have an access code?	¿Tienes un código de acceso?
+With your code, your saved practice counts and your scores are recorded.	Con tu código, tu práctica guardada cuenta y tus puntajes se registran.
+I don’t have a code	No tengo código
+I have a code	Tengo un código
+Type your access code, then press Resume saved practice.	Escribe tu código de acceso y luego presiona Reanudar la práctica guardada.
 Enter your first and last name.	Escribe tu nombre y apellido.
 Your name stays on this iPad. It is never sent anywhere.	Tu nombre se queda en este iPad. Nunca se envía a ningún lugar.
 Your scoreboard name	Tu nombre en el marcador
