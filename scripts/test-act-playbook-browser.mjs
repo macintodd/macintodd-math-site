@@ -21,7 +21,7 @@ await p.getByLabel('First name').fill('Test');await p.getByLabel('Last name').fi
 await btn('Start the Playbook').click()
 const skip=process.env.ROUNDS==='skip',endRound=async()=>{if(skip){await p.waitForTimeout(3500);await btn('Skip shooting').click();return}await p.getByRole('button',{name:'Next',exact:true}).waitFor({timeout:75000});await btn('Next').click()}
 // Reopen the saved lesson with some fields changed
-const reopen=async patch=>{await p.evaluate(([s,d])=>{const k='macintodd.progress.'+s,v=JSON.parse(localStorage.getItem(k));Object.assign(v.data.lesson,d);localStorage.setItem(k,JSON.stringify(v))},[slug,patch]);await p.reload();await btn('Resume saved practice').click();await p.getByRole('button',{name:/Yes/}).first().click({timeout:3000}).catch(()=>{})}
+const reopen=async patch=>{await p.evaluate(([s,d])=>{const k='macintodd.progress.'+s,v=JSON.parse(localStorage.getItem(k));Object.assign(v.data.lesson,d);localStorage.setItem(k,JSON.stringify(v))},[slug,patch]);await p.reload();await btn('Resume saved practice').click();await btn('I don’t have a code').click();await p.getByRole('button',{name:/Yes/}).first().click({timeout:3000}).catch(()=>{})}
 let shot=0
 const snap=async name=>{await p.screenshot({path:`${shots}/pb${day}-${String(++shot).padStart(2,'0')}-${name}.png`})}
 for(let guard=0;guard<30;guard++){
