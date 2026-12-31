@@ -41,9 +41,10 @@ export function ScoutPhone({show}:{show:(s:string)=>string}){
  </svg>
 }
 
-/** Step 1: the starting value. Unplug at 100, 60 or 96 percent; the start lands on the y-axis. */
-export function StartScene({active,seen,stamp,show}:SceneProps){
- const p=useProgress(stamp,900),starts=[100,60,96],cur=active===null?null:starts[active],level=cur===null?0:cur*p
+/** The starting level is simply there, never filled up: filling is a slope idea (teacher, Dec 31 2026).
+ *  Step 1: the starting value. Unplug at 100, 60 or 96 percent; the start lands on the y-axis. */
+export function StartScene({active,seen,show}:SceneProps){
+ const starts=[100,60,96],cur=active===null?null:starts[active],level=cur??0
  return <svg className="pb-svg" viewBox="0 0 620 400" role="img" aria-label={cur===null?show('Battery'):`${show('start: 96% at h = 0')}`}>
   <rect width="620" height="400" rx="14" fill="#fff"/>
   <Phone x={20} y={60} level={level} w={130}/>

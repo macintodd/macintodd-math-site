@@ -3,6 +3,7 @@ import {type ComponentType,type ReactNode,useEffect,useRef,useState} from 'react
 import {checkDayWord} from '@/lib/act-day-word'
 import {pbCopy as C,skillPassPercent,type Drill,type Seg} from '@/lib/act-playbook'
 import {BlueStar,GoldStar} from '../act-review/ActMarks'
+import BackArrow from './BackArrow'
 import {HoopOnce} from './HoopRound'
 import type {LessonProps} from './Training'
 
@@ -20,7 +21,7 @@ import type {LessonProps} from './Training'
 export type SceneProps={active:number|null;seen:number[];stamp:number;show:(s:string)=>string}
 /** Top = something kept above the slide (Day 2: the word problem). Lines = typed bullets instead of the step's AKA text
  *  and the subtitle; the buttons wait until they are read. tone = a color class for a button and its pop-up. */
-export type ConceptSlide={kind:'concept';title:string;help:string;step?:number;buttons:{label:string;pop?:string;tone?:string}[];Scene:ComponentType<SceneProps>;wide?:boolean;Top?:ComponentType<{active:number|null}>;Lines?:ComponentType<{read:boolean;onDone:()=>void}>}
+export type ConceptSlide={kind:'concept';title:string;help:string;step?:number;buttons:{label:string;pop?:string;tone?:string}[];/** Buttons whose drawing moves: a Replay button under the drawing plays it again. */replay?:number[];Scene:ComponentType<SceneProps>;wide?:boolean;Top?:ComponentType<{active:number|null}>;Lines?:ComponentType<{read:boolean;onDone:()=>void}>}
 export type CustomProps={seen:number[];onSeen:(i:number)=>void;show:(s:string)=>string;head:ReactNode;back:()=>void;next:()=>void}
 export type Slide={kind:'scout'}|ConceptSlide|{kind:'custom';Slide:ComponentType<CustomProps>}|{kind:'spot'}|{kind:'hoop'}|{kind:'beat'}|{kind:'skill'}|{kind:'final'}
 export type PlaybookConfig={
@@ -76,8 +77,8 @@ export function makePlaybook(cfg:PlaybookConfig){
   // Work saved before the limit: a student already past the first round has used it.
   const hoop:[number,number]=l.hoop??[l.slide>cfg.slides.findIndex(s=>s.kind==='hoop')?0:60,60]
   // No Back button on the slide after basketball, so a student cannot return to it.
-  const back=l.slide>0&&cfg.slides[l.slide-1].kind!=='hoop'&&<button type="button" className="act-btn" onClick={()=>go(l.slide-1)}>{show(C.back)}</button>
-  const nav=(ok:boolean)=><div className="act-actions actl-nav">{back}<button type="button" className="act-btn act-btn-go act-btn-big" disabled={!ok} onClick={next}>{show(C.next)}</button>{!ok&&<span className="act-note">{show(C.tryAll)}</span>}</div>
+  const back=l.slide>0&&cfg.slides[l.slide-1].kind!=='hoop'&&<BackArrow label={show(C.back)} onClick={()=>go(l.slide-1)}/>
+  const nav=(ok:boolean)=><div className="act-actions actl-nav"><button type="button" className="act-btn act-btn-go act-btn-big" disabled={!ok} onClick={next}>{show(C.next)}</button>{!ok&&<span className="act-note">{show(C.tryAll)}</span>}</div>
   const head=<header className="actl-head"><h2>{show(cfg.title)}</h2><p>{show(cfg.defense)}</p></header>
   const wrap=(body:ReactNode)=><div className="actl" ref={top}>{body}</div>
 
@@ -94,13 +95,13 @@ export function makePlaybook(cfg:PlaybookConfig){
 
   if(slide.kind==='concept'){const key=String(l.slide),seen=l.seen[key]??[],S=slide.Scene,Top=slide.Top,Lines=slide.Lines,read=!Lines||readAt===l.slide||seen.length>0,tone=active!==null?slide.buttons[active.i]?.tone:undefined,pop=active!==null?slide.buttons[active.i]?.pop:undefined
    const press=(i:number)=>{setActive(old=>({i,at:(old?.at??0)+1}));if(!seen.includes(i))set({seen:{...l.seen,[key]:[...seen,i]}})}
-   return wrap(<>{head}{Top&&<Top active={active?.i??null}/>}<div className={`actl-grid ${slide.wide?'actl-grid-wide':''}`}><section className="act-paper actl-left">
+   return wrap(<>{head}{Top&&<Top active={active?.i??null}/>}<div className={`actl-grid ${slide.wide?'actl-grid-wide':''}`}><section className="act-paper actl-left">{back}
      {slide.step!==undefined?<Steps steps={cfg.steps} upto={slide.step} show={show} aka={!Lines}/>:<h3 className="pb-concept-title">{show(slide.title)}</h3>}
      {Lines&&<Lines key={'lines'+key} read={read} onDone={()=>setReadAt(l.slide)}/>}
      {slide.step!==undefined&&!Lines&&<h3 className="pb-concept-sub">{show(slide.title)}</h3>}{read&&<><p className={Lines?'pbu-help':'pb-concept-help'}>{show(slide.help)}</p>
      <div className="actl-buttons">{slide.buttons.map((b,i)=><button key={i} type="button" className={`act-btn ${active?.i===i?(b.tone?`pb-tone ${b.tone}`:'act-btn-court'):''}`} aria-pressed={seen.includes(i)} onClick={()=>press(i)}>{show(b.label)}</button>)}</div></>}
-     {pop&&<p className={`actl-unit pb-pop ${tone?`pb-tone ${tone}`:''}`} key={active?.at} role="status">{show(pop)}</p>}{read?nav(seen.length>=slide.buttons.length):<div className="act-actions actl-nav">{back}</div>}</section>
-    <aside className="actl-right"><S active={active?.i??null} seen={seen} stamp={active?.at??0} show={show}/></aside></div></>)}
+     {pop&&<p className={`actl-unit pb-pop ${tone?`pb-tone ${tone}`:''}`} key={active?.at} role="status">{show(pop)}</p>}{read&&nav(seen.length>=slide.buttons.length)}</section>
+    <aside className="actl-right"><S active={active?.i??null} seen={seen} stamp={active?.at??0} show={show}/>{active!==null&&slide.replay?.includes(active.i)&&<div className="pb-replay"><button type="button" className="act-btn" onClick={()=>press(active.i)}><span aria-hidden="true">↻</span> {show(C.replay)}</button></div>}</aside></div></>)}
 
   if(slide.kind==='custom'){const key=String(l.slide),seen=l.seen[key]??[],S=slide.Slide
    return wrap(<S key={key} seen={seen} onSeen={i=>{if(!seen.includes(i))set({seen:{...l.seen,[key]:[...seen,i]}})}} show={show} head={head} back={()=>go(l.slide-1)} next={next}/>)}
@@ -108,35 +109,35 @@ export function makePlaybook(cfg:PlaybookConfig){
   if(slide.kind==='spot'){const sp=l.spot,q=cfg.spot(sp.n,sp.seed*13+sp.n),right=sp.checked&&sp.pick===q.answer
    const check=()=>{const ok=sp.pick===q.answer,streak=ok?(sp.hint?sp.streak:sp.streak+1):0;set({spot:{...sp,checked:true,streak,done:sp.done||streak>=3}})}
    return wrap(<><header className="actl-head"><h2>{show(cfg.spotTitle)}</h2><p>{show(cfg.spotHelp)}</p><span className="act-run" aria-label={`${Math.min(3,sp.streak)} / 3`}>{sp.done?<GoldStar n={1} pop/>:[0,1,2].map(i=><BlueStar key={i} on={i<sp.streak}/>)}</span></header>
-    <section className="act-paper actl-card"><Problem segs={q.segs} mark={sp.hint||sp.checked} tag={q.tag} show={show}/><h3 className="actl-ask">{show(q.ask)}</h3>
+    <section className="act-paper actl-card">{back}<Problem segs={q.segs} mark={sp.hint||sp.checked} tag={q.tag} show={show}/><h3 className="actl-ask">{show(q.ask)}</h3>
      <Choices q={q} pick={sp.pick} checked={sp.checked} onPick={i=>set({spot:{...sp,pick:i}})} show={show}/>
      {!sp.checked?<div className="act-actions"><button type="button" className="act-btn act-btn-court" disabled={sp.pick<0} onClick={check}>{show(C.check)}</button>{!sp.hint&&q.tag&&<button type="button" className="act-btn" onClick={()=>set({spot:{...sp,hint:true}})}>{show(C.hint)}</button>}{sp.hint&&<span className="act-note">{show(C.hintNote)}</span>}</div>
       :<div className={`act-feedback ${right?'act-feedback-right':'act-feedback-miss'}`} role="status"><strong>{show(right?C.right:C.wrong)}</strong><p>{show(q.why)}</p>{right&&sp.hint&&<p className="act-note">{show(C.hintNote)}</p>}
        <div className="act-actions">{sp.done?<button type="button" className="act-btn act-btn-go act-btn-big" onClick={next}>🏀 {show(C.ball)}</button>:<button type="button" className="act-btn act-btn-go" onClick={()=>set({spot:{...sp,n:sp.n+1,pick:-1,checked:false,hint:false}})}>{show(C.nextQ)}</button>}</div></div>}
-    </section><div className="act-actions actl-nav">{back}</div></>)}
+    </section></>)}
 
   if(slide.kind==='hoop')return wrap(<HoopOnce key="first" left={hoop[0]} onLeft={n=>set({hoop:[n,hoop[1]]})} onDone={next} used={C.ballUsed} next={C.next} title={C.ball} help={C.ballHelp} show={show}/>)
 
   if(slide.kind==='beat'){const g=l.beat
-   if(g.over)return wrap(<section className={`pb-final ${g.you>g.def?'pb-final-win':''}`} role="status"><span className="pb-led-label">{show(C.final)}</span><Scoreboard you={g.you} def={g.def} show={show}/><p>{show(g.you>g.def?C.beaten:C.close)}</p><div className="act-actions"><button type="button" className="act-btn act-btn-go act-btn-big" onClick={next}>{show(C.toSkill)}</button>{back}</div></section>)
+   if(g.over)return wrap(<section className={`pb-final ${g.you>g.def?'pb-final-win':''}`} role="status">{back}<span className="pb-led-label">{show(C.final)}</span><Scoreboard you={g.you} def={g.def} show={show}/><p>{show(g.you>g.def?C.beaten:C.close)}</p><div className="act-actions"><button type="button" className="act-btn act-btn-go act-btn-big" onClick={next}>{show(C.toSkill)}</button></div></section>)
    const q=cfg.beat(g.game,g.part,l.spot.seed),right=g.checked&&g.pick===q.answer,lastPart=g.part===cfg.beatParts-1
    const done=[...Array(g.part)].map((_,k)=>{const pq=cfg.beat(g.game,k,l.spot.seed);return {ask:pq.ask,ans:pq.choices[pq.answer]}})
    const check=()=>{const ok=g.pick===q.answer;set({beat:{...g,checked:true,you:g.you+(ok&&!g.missed?2:0),def:g.def+(ok?0:2),missed:g.missed||!ok}})}
    const advance=()=>set({beat:lastPart?(g.game===0?{...g,game:1,part:0,pick:-1,checked:false,missed:false}:{...g,over:true}):{...g,part:g.part+1,pick:-1,checked:false,missed:false}})
    return wrap(<><header className="actl-head pb-beat-head"><h2>{show(C.beatTitle)}</h2><p>{show(C.beatHelp)}</p><Scoreboard you={g.you} def={g.def} show={show} label={show(g.game===0?C.game1:C.game2)}/></header>
-    <section className={`act-paper actl-card pb-beat ${g.game===0?'pb-beat-boss':''}`}><Problem segs={q.segs} mark={g.checked||g.missed} show={show}/>
+    <section className={`act-paper actl-card pb-beat ${g.game===0?'pb-beat-boss':''}`}>{back}<Problem segs={q.segs} mark={g.checked||g.missed} show={show}/>
      {done.length>0&&<ol className="actl-done">{done.map((d,k)=><li key={k}><span>{show(d.ask)}</span> <b>{show(d.ans)}</b></li>)}</ol>}
      <h3 className="actl-ask"><span className="actl-num">{g.part+1}</span> {show(q.ask)}</h3>
      <Choices q={q} pick={g.pick} checked={g.checked} onPick={i=>set({beat:{...g,pick:i}})} show={show}/>
      {!g.checked?<div className="act-actions"><button type="button" className="act-btn act-btn-court" disabled={g.pick<0} onClick={check}>{show(C.check)}</button></div>
       :<div className={`act-feedback ${right?'act-feedback-right':'act-feedback-miss'}`} role="status"><strong>{show(right?C.right:C.wrong)}</strong><p>{show(q.why)}</p><div className="act-actions">
        {right?<button type="button" className="act-btn act-btn-go" onClick={advance}>{show(C.next)}</button>:<button type="button" className="act-btn act-btn-go" onClick={()=>set({beat:{...g,pick:-1,checked:false}})}>{show(C.tryAgain)}</button>}</div></div>}
-    </section><div className="act-actions actl-nav">{back}</div></>)}
+    </section></>)}
 
   if(slide.kind==='skill'){const k=l.skill
-   if(!l.code)return wrap(<><section className="act-paper actl-card actl-code"><h2>{show(C.skill)}</h2><p>{show(C.skillRule)}</p><p>{show(C.codeHelp)}</p>
+   if(!l.code)return wrap(<><section className="act-paper actl-card actl-code">{back}<h2>{show(C.skill)}</h2><p>{show(C.skillRule)}</p><p>{show(C.codeHelp)}</p>
     <form onSubmit={e=>{e.preventDefault();if(checkDayWord(code,hour,cfg.codeWidget)){setCodeBad(false);set({code:true,skill:{...k,sets:Math.max(1,k.sets)}})}else setCodeBad(true)}}><label>{show(C.codeLabel)}<input value={code} onChange={e=>setCode(e.target.value)} autoCapitalize="characters" autoComplete="off" spellCheck={false} data-no-translate/></label><button type="submit" className="act-btn act-btn-go">{show(C.codeGo)}</button></form>
-    {codeBad&&<p className="act-notice" role="alert">{show(C.codeBad)}</p>}</section><div className="act-actions actl-nav">{back}</div></>)
+    {codeBad&&<p className="act-notice" role="alert">{show(C.codeBad)}</p>}</section></>)
    const qs=cfg.skillSet(k.seed)
    if(k.i>=qs.length){const pct=k.right*10,pass=pct>=skillPassPercent
     return wrap(<section className={`act-paper actl-card actl-result ${pass?'actl-pass':''}`}><h2>{show(C.skill)}</h2><Scoreboard you={k.right} def={qs.length-k.right} show={show}/><p className="actl-score"><b data-no-translate>{k.right}/10</b> · <span data-no-translate>{pct}%</span></p><p>{show(pass?C.passed:C.notPassed)}</p>

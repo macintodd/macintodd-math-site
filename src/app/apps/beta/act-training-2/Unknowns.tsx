@@ -3,6 +3,7 @@ import {useState} from 'react'
 import {useWidgetLanguage} from '@/components/practice/BilingualWidget'
 import {pbCopy as C} from '@/lib/act-playbook'
 import {day2Steps,unknownButtons,unknownCopy as U,unknownLines} from '@/lib/act-training-day2-lesson'
+import BackArrow from '../act-training/BackArrow'
 import {Cue,StepLines} from '../act-training-1/Bits'
 import {Typed,type CustomProps} from '../act-training/Playbook'
 import {CourtScene} from './Scenes'
@@ -19,12 +20,12 @@ export default function Unknowns({seen,onSeen,head,back,next}:CustomProps){
  const on=active===null?null:unknownButtons[active],ready=seen.length>=unknownButtons.length,cue=unknownButtons.findIndex((_,i)=>!seen.includes(i))
  return <div className="pbu">{head}<div data-no-translate>
   <StoryProblem lit={on?.part??''}/>
-  <div className="actl-grid"><section className="act-paper actl-left">
+  <div className="actl-grid"><section className="act-paper actl-left"><BackArrow label={show(C.back)} onClick={back}/>
    <h3 className="pbu-title"><span className="actl-num">1</span><Typed key={show(day2Steps[0].title)} text={show(day2Steps[0].title)}/></h3>
    <div className="pbu-lines"><StepLines key={show(unknownLines[0])} lines={unknownLines.map(show)} next={show(C.next)} all={all||read} onDone={()=>setRead(true)}/></div>
    {read&&<><p className="pbu-help">{show(U.tap)}</p>
     <div className="actl-buttons">{unknownButtons.map((b,i)=><Cue key={b.part} on={i===cue}><button type="button" className={`act-btn pbu-btn pbu-btn-${b.part} ${active===i?`pbu-${b.part}`:seen.includes(i)?'pbu-seen':''}`} aria-pressed={active===i} onClick={()=>{setActive(i);onSeen(i)}}>{show(b.label)}</button></Cue>)}</div></>}
    {on&&<p key={on.part} className={`pbu-callout pbu-${on.part}`} role="status">{show(on.pop)}</p>}
-   <div className="act-actions actl-nav"><button type="button" className="act-btn" onClick={back}>{show(C.back)}</button>{read&&<button type="button" className="act-btn act-btn-go act-btn-big" disabled={!ready} onClick={next}>{show(C.next)}</button>}{read&&!ready&&<span className="act-note">{show(C.tryAll)}</span>}</div>
+   <div className="act-actions actl-nav">{read&&<button type="button" className="act-btn act-btn-go act-btn-big" disabled={!ready} onClick={next}>{show(C.next)}</button>}{read&&!ready&&<span className="act-note">{show(C.tryAll)}</span>}</div>
   </section><aside className="actl-right"><CourtScene active={active} seen={seen} show={show}/></aside></div></div></div>
 }

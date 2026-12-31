@@ -22,7 +22,7 @@ await btn('Start the Playbook').click()
 const skip=process.env.ROUNDS==='skip',endRound=async()=>{if(skip){await p.waitForTimeout(3500);await btn('Skip shooting').click();return}await p.getByRole('button',{name:'Next',exact:true}).waitFor({timeout:75000});await btn('Next').click()}
 // Reopen the saved lesson with some fields changed
 const reopen=async patch=>{await p.evaluate(([s,d])=>{const k='macintodd.progress.'+s,v=JSON.parse(localStorage.getItem(k));Object.assign(v.data.lesson,d);localStorage.setItem(k,JSON.stringify(v))},[slug,patch]);await p.reload();await btn('Resume saved practice').click();await btn('I don’t have a code').click();await p.getByRole('button',{name:/Yes/}).first().click({timeout:3000}).catch(()=>{})}
-let shot=0
+let shot=0,replays=0
 const snap=async name=>{await p.screenshot({path:`${shots}/pb${day}-${String(++shot).padStart(2,'0')}-${name}.png`})}
 for(let guard=0;guard<30;guard++){
  const l=await lesson()
@@ -32,7 +32,11 @@ for(let guard=0;guard<30;guard++){
  if(await p.locator('.pbu-lines').count())while(!await p.locator('.actl-buttons').count()){await p.locator('.actp-bullets').click();const step=p.locator('.actp-step');if(await step.count())await step.click();await p.waitForTimeout(60)}
  if(await p.locator('.actl-right').count()&&await p.locator('.actl-buttons .act-btn').count()){
   const n=await p.locator('.actl-buttons .act-btn').count()
-  for(let i=0;i<n;i++){await p.locator('.actl-buttons .act-btn').nth(i).click();await p.waitForTimeout(i===n-1?3200:1600)}
+  for(let i=0;i<n;i++){await p.locator('.actl-buttons .act-btn').nth(i).click();await p.waitForTimeout(i===n-1?3200:1600)
+   // Replay under a moving drawing: it plays again and ends on the same picture
+   if(await p.locator('.pb-replay').count()){const pic=()=>p.locator('.actl-right .pb-svg').first().innerHTML();await p.waitForTimeout(1600);const end=await pic();await p.locator('.pb-replay button').click();await p.waitForTimeout(150);assert.notEqual(await pic(),end,'Replay plays again');await p.waitForTimeout(3300);assert.equal(await pic(),end,'Replay ends on the same picture');if(!replays++)await snap('replay')}}
+  // Back: a small arrow in the corner of the box, never in the row with Next
+  assert.equal(await p.locator('.actl-nav .actp-back').count(),0)
   await snap('concept');await btn('Next').click();continue}
  if(await p.locator('.acthoop').count()){await p.waitForTimeout(3000);await snap('hoop');const at=(await lesson()).slide;await endRound()
   // One minute only: the time left is saved, there is no way back, and a used minute opens no court
@@ -64,4 +68,4 @@ assert.equal(Q[`day${day}Types`].length,6)
 await btn('Español').click();await p.waitForTimeout(600);await snap('act-es');await btn('English').click()
 await p.setViewportSize({width:768,height:1024});await p.waitForTimeout(400);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'no horizontal overflow on iPad portrait')
 assert.deepEqual(errors,[],errors.join('\n'))
-await b.close();console.log(`ACT Training Day ${day} Playbook walkthrough passed`)
+assert.ok(replays>0,'at least one Replay button');await b.close();console.log(`ACT Training Day ${day} Playbook walkthrough passed`)

@@ -9,7 +9,7 @@ import {AreaScene,CircleEqScene,DistanceScene,LanesScene,MidpointScene,ScoutGrid
 const playbook=makePlaybook({day:8,title:C.title,defense:C.defense,steps:day8Steps,
  scout:{setup:scoutSetup,question:C.scoutQ,wants:C.wants,trap:C.trap,Visual:ScoutGrid},
  slides:[{kind:'scout'},
-  {kind:'concept',step:1,wide:true,title:b('Across, up, straight','De lado, arriba, en línea recta'),help:b('The distance formula is just a² + b² = c² drawn on the court map.','La fórmula de distancia es solo a² + b² = c² dibujado en el mapa de la cancha.'),Scene:DistanceScene,buttons:[
+  {kind:'concept',step:1,wide:true,title:b('Across, up, straight','De lado, arriba, en línea recta'),help:b('The distance formula is just a² + b² = c² drawn on the court map.','La fórmula de distancia es solo a² + b² = c² dibujado en el mapa de la cancha.'),Scene:DistanceScene,replay:[0,1,2],buttons:[
    {label:b('Run across','Corre de lado'),pop:b('x goes from 0 to 9: the player is 9 feet across. That is one leg.','x va de 0 a 9: el jugador está 9 pies de lado. Ese es un cateto.')},
    {label:b('Run up','Corre hacia arriba'),pop:b('y goes from 0 to 12: 12 feet up. That is the other leg, and the corner is a right angle.','y va de 0 a 12: 12 pies hacia arriba. Ese es el otro cateto, y la esquina es un ángulo recto.')},
    {label:b('Cut straight','Corta en línea recta'),pop:b('√(9² + 12²) = √225 = 15 feet. Same as Day 7: across and up are the legs.','√(9² + 12²) = √225 = 15 pies. Igual que el día 7: de lado y arriba son los catetos.')}]},

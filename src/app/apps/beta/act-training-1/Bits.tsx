@@ -6,8 +6,7 @@ import {opening as O,type Check} from '@/lib/act-training-day1-opening'
 export type Say=(s:string)=>string
 export const reduced=()=>typeof window!=='undefined'&&!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-/** Back is rarely needed (teacher, Dec 31 2026): a small arrow in the top right corner of the box, far from Next. */
-export function BackArrow({label,onClick}:{label:string;onClick:()=>void}){return <button type="button" className="actp-back" aria-label={label} title={label} onClick={onClick}><span aria-hidden="true">←</span></button>}
+export {default as BackArrow} from '../act-training/BackArrow'
 
 type Run={s:string;kind:'text'|'bold'|'hi'|'math'|'frac'}
 /** Split a line at its marks: **bold**, ==number with units==, [[math]], {{top|bottom}} fraction. */
