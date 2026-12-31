@@ -5,7 +5,7 @@ import {codeName,connectActCodes,normalizeCode} from '@/lib/act-codes'
 /* Start screen sign-in (teacher plan, Dec 29 2026): the student's own first and last name, then the access code from the
    teacher's printed card. The NAME stays on this device only: it is shown on the widget so teachers can identify students
    walking around the room, and never goes to Firebase. The scoreboards show the code's random code name ("Cosmic Panda");
-   the section comes from the code list; scores post under the code. The code is remembered on this device for next time.
+   the section comes from the code list; scores post under the code. The code is NOT remembered: iPads may be shared (Dec 31).
    Dec 29 (teacher): a signed-in teacher needs no access code (name filled in, e.g. "S Todd", code box shows "teacher"), and
    anyone may practice with NO access code (mode 'guest'): nothing goes to the scoreboard or the teacher report, but the
    record sheet still prints at the end. Without a code, the widgets never send anything (they only send when code is set). */
@@ -13,7 +13,6 @@ export type CodeMode='teacher'|'guest'
 export type CodeIdentity={first:string;last:string;hour:string;code?:string;mode?:CodeMode}
 /** Why practice can't start yet ('' = ready): a name, plus a code, teacher mode or "no access code". */
 export const signInProblem=(v:CodeIdentity)=>!v.first.trim()||!v.last.trim()?'Enter your first and last name.':!v.code&&!v.mode?'Enter the access code from your card.':''
-const KEY='macintodd.act-code'
 type Check='idle'|'checking'|'ok'|'unknown'|'offline'
 export default function CodeSignIn({value,onChange,show,teacher}:{value:CodeIdentity;onChange:(patch:Partial<CodeIdentity>)=>void;show:(s:string)=>string;teacher?:{first:string;last:string}|null}){
  const [text,setText]=useState(value.code??''),[check,setCheck]=useState<Check>(value.code&&value.hour?'ok':'idle'),asked=useRef('')
@@ -24,11 +23,11 @@ export default function CodeSignIn({value,onChange,show,teacher}:{value:CodeIden
    const b=await connectActCodes(),found=await b.checkCode(code)
    if(asked.current!==code)return
    if(!found){setCheck('unknown');onChange({hour:'',code:undefined});return}
-   localStorage.setItem(KEY,code);setCheck('ok');onChange({hour:found.section,code})
+   setCheck('ok');onChange({hour:found.section,code})
   }catch{
    // Server unreachable: practice still works with the code name; the section is unknown
    if(asked.current!==code)return
-   localStorage.setItem(KEY,code);setCheck('offline');onChange({hour:'',code})
+   setCheck('offline');onChange({hour:'',code})
   }
  }
  // Teacher mode on: fill in the teacher's name, no code. Teacher mode off: clear the teacher entry.
@@ -39,9 +38,6 @@ export default function CodeSignIn({value,onChange,show,teacher}:{value:CodeIden
  })
  // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the teacher changes
  },[tName])
- useEffect(()=>{if(value.code||value.mode||teacher)return;void Promise.resolve().then(()=>{const saved=localStorage.getItem(KEY);if(saved){setText(saved);void verify(saved)}})
- // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on the start screen
- },[])
  function type(v:string){const clean=v.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);setText(clean);if(clean.length<6){asked.current='';if(check!=='idle'){setCheck('idle');onChange({hour:'',code:undefined})}}else void verify(clean)}
  const valid=normalizeCode(text),alias=value.code?codeName(value.code):''
  const names=<><div className="skill-welcome-fields code-names">{(['first','last'] as const).map(f=><label key={f}>{show(f==='first'?'First name':'Last name')}
