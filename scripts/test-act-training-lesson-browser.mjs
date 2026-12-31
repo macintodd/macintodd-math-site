@@ -26,16 +26,16 @@ if(part==='1'){
 // Slide 1: the two forms, the word problem with its question, then What is y? b? m? x?, one line at a time
 const row=()=>p.locator('.actp-named').nth(1).locator('.actp-row').getAttribute('aria-label'),lines=async n=>{for(let i=0;i<n;i++){await typed();if(i<n-1)await btn('Next').click()}assert.equal(await p.locator('.actp-bullets li').count(),n)}
 await p.screenshot({path:shots+'/actl-1a-meet.png'});await btn('See example').click();assert.equal(await btn('What is y?').count(),0,'problem first');assert.ok(/Write the model/.test(await p.locator('.actp-problem').innerText()))
-await btn('← Back').click();assert.ok(await btn('See example').count(),'back to the previous view');await btn('See example').click();await p.waitForTimeout(4600);await p.screenshot({path:shots+'/actl-1b-problem.png'});assert.equal(await btn('What is b?').count(),0,'one idea at a time')
+await btn('Back').click();assert.ok(await btn('See example').count(),'back to the previous view');await btn('See example').click();await p.waitForTimeout(4600);await p.screenshot({path:shots+'/actl-1b-problem.png'});assert.equal(await btn('What is b?').count(),0,'one idea at a time')
 await btn('What is y?').click();await p.waitForTimeout(500);assert.equal(await btn('Next').count(),0,'Next waits for the line');assert.equal(await btn('Substitute A → y').count(),0);await lines(2);await p.screenshot({path:shots+'/actl-1c-y.png'});await btn('Substitute A → y').click();assert.equal(await row(),'A =')
 await btn('What is b?').click();await lines(3);await p.waitForTimeout(300);assert.ok(await p.locator('.acttank-point').count());await p.screenshot({path:shots+'/actl-1d-b.png'});await btn('Substitute 40 → b').click();assert.equal(await row(),'A = 40 gallons');assert.equal(await btn('What is m?').count(),0,'clues first');await p.waitForTimeout(1000);await btn('Next').click();await p.waitForTimeout(300);await typed();assert.equal(await p.locator('.actp-clues li').count(),4);await p.screenshot({path:shots+'/actl-1d-clues.png'})
-await btn('What is m?').click();await lines(3);assert.equal(await p.locator('.actp-frac>span').count(),2);await p.waitForTimeout(2500);assert.ok(/50/.test(await p.locator('.acttank-big').innerHTML()),'one minute went by');await p.screenshot({path:shots+'/actl-1e-m.png'});await btn('Substitute 10 → m').click();assert.equal(await row(),'A = 40 + 10x')
+await btn('What is m?').click();await lines(3);assert.equal(await p.locator('.actp-frac>span').count(),2);await p.waitForTimeout(2500);assert.ok(/50/.test(await p.locator('.acttank-big').innerHTML()),'one minute went by');await p.locator('.acttank-replay').click();await p.waitForTimeout(150);assert.ok(/40/.test(await p.locator('.acttank-big').innerHTML()),'replay starts at 40 again');await p.waitForTimeout(2600);assert.ok(/50/.test(await p.locator('.acttank-big').innerHTML()),'and fills one more time');await p.screenshot({path:shots+'/actl-1e-m.png'});await btn('Substitute 10 → m').click();assert.equal(await row(),'A = 40 + 10x')
 await btn('What is x?').click();await lines(3);await p.waitForTimeout(200);await p.screenshot({path:shots+'/actl-1f-x.png'});await btn('Substitute t → x').click();assert.equal(await row(),'A = 40 + 10t')
 for(const m of ['1 minute','2 minutes','3 minutes']){await btn(m).click();await p.waitForTimeout(Number(m[0])*900+300);if(m[0]==='2')await p.waitForTimeout(900),await p.screenshot({path:shots+'/actl-1g-plug2.png'})}
 await p.waitForTimeout(900);assert.ok(/70 gallons/.test(await p.locator('.actp-plug').innerText()));assert.equal(await p.locator('.actp-tally span').count(),3)
 await btn('What is m?').click();assert.equal(await row(),'A = 40 + 10t','looking back keeps the equation');await btn('What is x?').click();await btn('Fill the tank').click();await quick(checks.meet,'/actl-1h-check.png')
 // Slide 2: starting amounts
-for(const n of ['Start with 100 gallons','Start with 30 gallons','Start empty']){await btn(n).click();await p.waitForTimeout(900);if(n.includes('30'))await p.screenshot({path:shots+'/actl-2-start.png'})}
+for(const n of ['Start with 100 gallons','Start with 30 gallons','Start empty']){await btn(n).click();await p.waitForTimeout(60);assert.equal(Number(await p.locator('.acttank-big').innerHTML()),n.includes('100')?100:n.includes('30')?30:0,'the amount is there at once');await p.waitForTimeout(300);if(n.includes('30'))await p.screenshot({path:shots+'/actl-2-start.png'})}
 await quick(checks.start,'/actl-2-check.png')
 // Slide 3: pick a rate, meet (0, 0), tap the red valve on the drawing, fill for 10 minutes
 for(const r of [10,20,50]){await btn(`Fill at ${r} gal/min`).click();await typed();if(r===10)await p.screenshot({path:shots+'/actl-3-origin.png'});await (r===10?p.locator('.acttank-valve').click():p.locator('.actp-valve').click());await p.waitForTimeout(r===50?2500:4900);if(r===50){await p.screenshot({path:shots+'/actl-3-filling.png'});await p.waitForTimeout(2500)}}
@@ -68,7 +68,7 @@ await p.waitForSelector('.acthoop iframe');await p.waitForTimeout(5000);await p.
 const putBack=async patch=>{await p.evaluate(d=>{const k='macintodd.progress.beta/act-training-1',s=JSON.parse(localStorage.getItem(k));Object.assign(s.data.lesson,d);localStorage.setItem(k,JSON.stringify(s))},patch);await p.reload();await btn('Resume saved practice').click();await btn('I don’t have a code').click();await p.getByRole('button',{name:/Yes/}).first().click({timeout:3000}).catch(()=>{})}
 await putBack({slide:4,hoop:[0,60]});assert.ok(await p.getByRole('button',{name:/minute used/}).isDisabled());await p.screenshot({path:shots+'/actl-6-used.png'});await putBack({slide:5,hoop:[0,60]});assert.equal(await p.locator('.acthoop').count(),0);await btn('Next').click()
 // Slide 7: wrap-up, a full problem in Desmos, one line at a time
-assert.equal(await btn('← Back').count(),0,'no way back to basketball')
+assert.equal(await btn('Back').count(),0,'no way back to basketball')
 const read=async n=>{for(let i=0;i<n;i++){await p.locator('.actp-bullets').click();await p.waitForTimeout(150);if(i<n-1)await btn('Next').click()}},shot=n=>p.screenshot({path:`${shots}/actl-7${n}.png`}),fake=!process.env.REAL_DESMOS
 await read(3);await btn('Next').click()
 await read(1);await p.waitForTimeout(fake?200:3000);assert.equal(await btn('Next').count(),0,'type it first');await shot('a-type')
@@ -82,7 +82,7 @@ await read(2);await p.getByRole('button',{name:/Enter it for me/}).click();await
 await read(1);await btn('Show the point for me').click();await p.waitForTimeout(400);await shot('f-point');await answer('1000','34');await btn('Next').click()
 await p.locator('.actp-check .actl-choice').nth(1).click();await btn('Check').click();await btn('Next').click()
 // Slide 8: entering the practice; the Skill Practice word is an extra door
-assert.equal(await p.locator('.actw-splash ol li').count(),6);assert.equal(await btn('← Back').count(),0);await p.waitForTimeout(1700);await p.screenshot({path:shots+'/actl-8-splash.png'})
+assert.equal(await p.locator('.actw-splash ol li').count(),6);assert.equal(await btn('Back').count(),0);await p.waitForTimeout(1700);await p.screenshot({path:shots+'/actl-8-splash.png'})
 await btn('Español').click();await p.waitForTimeout(300);assert.ok(await p.getByText('Ahora entras a la práctica',{exact:false}).count());await btn('English').click()
 await btn('My teacher gave me a Skill Practice word').click()
 // Extra: two guided problems, five parts each

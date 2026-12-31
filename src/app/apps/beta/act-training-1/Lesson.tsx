@@ -7,6 +7,7 @@ import {BlueStar,GoldStar} from '../act-review/ActMarks'
 import HoopRound from '../act-training/HoopRound'
 import type {LessonProps} from '../act-training/Training'
 import {Splash,Wrapup} from './Wrapup'
+import {BackArrow} from './Bits'
 import {CountX,Meet,Rates,Starts,Stories,freshOpening,type OpeningState} from './Opening'
 
 /** Training Day 1 lesson ("The Playbook"). Opening rewritten by teacher request Dec 29 2026 (Opening.tsx):
@@ -69,7 +70,7 @@ export default function Lesson({value,onChange,name,hour,show,onFinish}:LessonPr
  if(l.slide===8){const g=l.guided,q=idQuestion(guidedKinds[g.part],l.id.seed*7+500+g.p*41),right=g.checked&&g.pick===q.answer,lastPart=g.part===guidedKinds.length-1,lastProblem=g.p===1
   const done=[...Array(g.part)].map((_,k)=>{const pq=idQuestion(guidedKinds[k],l.id.seed*7+500+g.p*41);return {ask:pq.ask,ans:pq.choices[pq.answer]}})
   return <div className="actl" ref={lessonTop}><header className="actl-head"><h2>{show(C.guided)} · {show(C.problem)} {g.p+1}/2</h2><p>{show(C.guidedHelp)}</p></header>
-   <section className="act-paper actl-card"><Problem q={q} mark={g.checked||g.misses>0} show={show}/>
+   <section className="act-paper actl-card"><BackArrow label={show(C.back)} onClick={()=>go(7)}/><Problem q={q} mark={g.checked||g.misses>0} show={show}/>
     {done.length>0&&<ol className="actl-done">{done.map((d,k)=><li key={k}><span>{show(d.ask)}</span> <b>{show(d.ans)}</b></li>)}</ol>}
     <h3 className="actl-ask"><span className="actl-num">{g.part+1}</span> {show(q.ask)}</h3>
     <div className="actl-choices" role="radiogroup" aria-label={show(q.ask)}>{q.choices.map((c,i)=><button key={q.id+i} type="button" role="radio" aria-checked={g.pick===i} disabled={g.checked} className={`actl-choice ${g.checked?(i===q.answer?'actl-right':i===g.pick?'actl-wrong':''):''}`} onClick={()=>set({guided:{...g,pick:i}})}><b>{'ABCD'[i]}</b>{show(c)}</button>)}</div>
@@ -79,12 +80,12 @@ export default function Lesson({value,onChange,name,hour,show,onFinish}:LessonPr
        :!lastPart?<button type="button" className="act-btn act-btn-go" onClick={()=>set({guided:{...g,part:g.part+1,pick:-1,checked:false,misses:0}})}>{show(C.next)}</button>
        :!lastProblem?<button type="button" className="act-btn act-btn-go" onClick={()=>set({guided:{p:1,part:0,pick:-1,checked:false,misses:0}})}>{show(C.problem)} 2</button>
        :<button type="button" className="act-btn act-btn-go act-btn-big" onClick={()=>go(9)}>{show(C.skill)}</button>}</div></div>}
-   </section><div className="act-actions actl-nav"><button type="button" className="act-btn" onClick={()=>go(7)}>{show(C.back)}</button></div></div>}
+   </section></div>}
 
  if(l.slide===9){const k=l.skill
-  if(!l.code)return <div className="actl" ref={lessonTop}><section className="act-paper actl-card actl-code"><h2>{show(C.skill)}</h2><p>{show(C.skillRule)}</p><p>{show(C.codeHelp)}</p>
+  if(!l.code)return <div className="actl" ref={lessonTop}><section className="act-paper actl-card actl-code"><BackArrow label={show(C.back)} onClick={()=>go(8)}/><h2>{show(C.skill)}</h2><p>{show(C.skillRule)}</p><p>{show(C.codeHelp)}</p>
    <form onSubmit={e=>{e.preventDefault();if(checkDayWord(code,hour,skillCodeWidget)){setCodeBad(false);set({code:true,skill:{...k,sets:Math.max(1,k.sets)}})}else setCodeBad(true)}}><label>{show(C.codeLabel)}<input value={code} onChange={e=>setCode(e.target.value)} autoCapitalize="characters" autoComplete="off" spellCheck={false} data-no-translate/></label><button type="submit" className="act-btn act-btn-go">{show(C.codeGo)}</button></form>
-   {codeBad&&<p className="act-notice" role="alert">{show(C.codeBad)}</p>}</section><div className="act-actions actl-nav"><button type="button" className="act-btn" onClick={()=>go(8)}>{show(C.back)}</button></div></div>
+   {codeBad&&<p className="act-notice" role="alert">{show(C.codeBad)}</p>}</section></div>
   const qs=skillSet(k.seed)
   if(k.i>=qs.length){const pct=k.right*10,pass=pct>=skillPassPercent
    return <div className="actl" ref={lessonTop}><section className={`act-paper actl-card actl-result ${pass?'actl-pass':''}`}><h2>{show(C.skill)}</h2><p className="actl-score"><b data-no-translate>{k.right}/10</b> · <span data-no-translate>{pct}%</span></p><p>{show(pass?C.passed:C.notPassed)}</p>

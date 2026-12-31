@@ -21,7 +21,7 @@ export const opening={
  openValve:b('Open the valve','Abrir la válvula'),
  fillFor:b('Now put in the minutes. The longer it is open, the more it fills. Tap each one:','Ahora pon los minutos. Mientras más tiempo está abierta, más se llena. Toca cada uno:'),fillBtn:b('Fill the tank','Llenar el tanque'),
  openFor:b('Time valve is open','Tiempo con la válvula abierta'),plug:b('Put the minutes in for t:','Pon los minutos en lugar de t:'),
- gallons:b('gallons','galones'),minute:b('minute','minuto'),minutes:b('minutes','minutos'),
+ replay:b('Replay','Repetir'),gallons:b('gallons','galones'),minute:b('minute','minuto'),minutes:b('minutes','minutos'),
  quick:b('Quick check','Pregunta rápida'),
  checkBtn:b('Check','Revisar'),again:b('Try again','Intenta otra vez'),
  right:b('Correct!','¡Correcto!'),notYet:b('Not yet.','Todavía no.'),
