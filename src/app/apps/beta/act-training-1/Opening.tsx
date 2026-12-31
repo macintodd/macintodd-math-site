@@ -1,13 +1,13 @@
 'use client'
 import {useEffect,useRef,useState,type ReactNode} from 'react'
-import {amountAt,checks,eqText,fillMinutes,filledLine,meetMinutes,meetRate,meetStart,opening as O,originLines,rateChoices,slideHint,slideRight,startChoices,stories,storiesNeeded,storyAmount,meetProblem,meetSteps,modelsBelow,bClues,swapLabel,type StoryPart} from '@/lib/act-training-day1-opening'
+import {countChecks,countMax,countPay,countTaps,countX as X,amountAt,checks,eqText,fillMinutes,filledLine,meetMinutes,meetRate,meetStart,opening as O,originLines,rateChoices,slideHint,slideRight,startChoices,stories,storiesNeeded,storyAmount,meetProblem,meetSteps,modelsBelow,bClues,swapLabel,type StoryPart} from '@/lib/act-training-day1-opening'
 import {lessonCopy as C} from '@/lib/act-training-day1-lesson'
 import TankScene,{type TankLine} from '../act-training/TankScene'
 import {Bold,Cue,QuickCheck,StepLines,TypedList,reduced,useGlide,type Say} from './Bits'
 import StoryScene from './StoryScene'
 /** The four opening slides (teacher rewrite, Dec 29 2026). Colors mean the same thing on every slide:
  *  orange = starting amount, green = rate, purple = x, blue = y (what you are finding). */
-export type OpeningState={meet:number;filled:number[];quick:string[];starts:number[];rates:number[];story:number;storyFound:Record<string,StoryPart[]>;storyX:Record<string,number>;storyDone:string[]}
+export type OpeningState={meet:number;filled:number[];quick:string[];starts:number[];rates:number[];story:number;storyFound:Record<string,StoryPart[]>;storyX:Record<string,number>;storyDone:string[];/** Questions answered on "What is x counting?", and whether the student went on to the problems. */countQ?:number;counted?:boolean}
 export const freshOpening=():OpeningState=>({meet:0,filled:[],quick:[],starts:[],rates:[],story:0,storyFound:{},storyX:{},storyDone:[]})
 type Props={l:OpeningState;set:(p:Partial<OpeningState>)=>void;t:Say;go:(slide:number)=>void;slide:number}
 const lineColor:Record<number,string>={10:'#1f5fc4',20:'#d9731a',50:'#7b3fb3'}
@@ -114,10 +114,29 @@ export function Rates({l,set,t,go,slide}:Props){
   <Nav t={t} go={go} slide={slide} ok={l.quick.includes('rate')} note={all?undefined:t(C.tryAll)}/></>}/>
 }
 
+/** One hour of babysitting on the clock. */
+function Hour({n,t}:{n:number;t:Say}){
+ return <li className="actx-hour"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="26" fill="#fff" stroke="#5a2a86" strokeWidth="5"/><path className="actx-hand" d="M 30 31 V 12" stroke="#d9621f" strokeWidth="4" strokeLinecap="round"/><path d="M 30 30 L 41 36" stroke="#13294b" strokeWidth="4.5" strokeLinecap="round"/><circle cx="30" cy="30" r="3.5" fill="#13294b"/></svg><b>{t(X.hour)} {n}</b><span>+${countPay}</span></li>
+}
+/** Slide 4 opens here (teacher, Dec 31 2026): what is x counting? Work the hours one at a time, then name what x counts in three problems. */
+export function CountX({l,set,t,go,slide}:Props){
+ const got=l.countQ??0,finished=got>=countChecks.length,[typed,setTyped]=useState(got>0),[n,setN]=useState(got>0?countTaps:0),[at,setAt]=useState(Math.min(got,countChecks.length-1)),worked=n>=countTaps
+ return <Shell title={t(X.title)} top={<section className="actp-problem"><p>{t(X.told)}</p><p className="actp-problem-ask">{t(X.asks[0])} <span className={`actl-mark actl-mark-x ${typed&&!worked?'actp-lit':''}`}>{t(X.asks[1])}</span></p></section>}
+  right={<div className="actx-board" role="status"><p className="actx-count"><span className="actl-f-x">x = <b key={n} className={n?'actx-bump':undefined}>{n}</b> {t(n===1?X.hour:X.hours)}</span></p>
+   <ul className="actx-hours">{Array.from({length:n},(_,i)=><Hour key={i} n={i+1} t={t}/>)}{n<countTaps&&Array.from({length:countTaps-n},(_,i)=><li key={`e${i}`} className="actx-hour actx-empty" aria-hidden="true"/>)}</ul>
+   <p className="actp-eqline"><span className="actp-eq"><span className="actl-f-find">y</span><i>=</i><span className="actl-f-rate">{countPay}</span><span className="actl-f-x">{n?`(${n})`:'x'}</span>{n>0&&<><i>=</i><span className="actl-f-find">${countPay*n}</span></>}</span></p></div>} left={<>
+  <StepLines lines={X.lines.map(t)} next={t(C.next)} all={got>0} onDone={()=>setTyped(true)}/>
+  {typed&&<>{!worked&&<p className="actp-say">{t(X.tap)}</p>}{(!worked||got===0&&n<countMax)&&<Cue on={!worked}><button type="button" className={`act-btn act-btn-big ${worked?'':'act-btn-go'}`} onClick={()=>setN(n+1)}>{t(n?X.more:X.work)}</button></Cue>}</>}
+  {worked&&<div className="actx-clue"><p><Bold text={t(X.same)}/></p><p><Bold text={t(X.clue)}/></p></div>}
+  {worked&&<><QuickCheck key={at} q={countChecks[at]} done={got>at} onDone={()=>set({countQ:Math.max(got,at+1)})} t={t}/>
+   {got>at&&at<countChecks.length-1&&<Cue on><button type="button" className="act-btn act-btn-go act-btn-big" onClick={()=>setAt(at+1)}>{t(X.next)}</button></Cue>}</>}
+  <div className="act-actions actl-nav"><button type="button" className="act-btn" onClick={()=>go(slide-1)}>{t(C.back)}</button>{finished&&at===countChecks.length-1&&<Cue on><button type="button" className="act-btn act-btn-go act-btn-big" onClick={()=>set({counted:true})}>{t(X.go)}</button></Cue>}</div></>}/>
+}
+
 /** Slide 4: five everyday linear problems. Find y, b and m in the words, then use the slider to answer a question. */
 export function Stories({l,set,t,go,slide}:Props){
  const s=stories[l.story]??stories[0],found=l.storyFound[s.key]??[],x=l.storyX[s.key]??0,done=l.storyDone.includes(s.key),[last,setLast]=useState<StoryPart|null>(null),[tried,setTried]=useState(-1)
- const parts:{k:StoryPart;label:string}[]=[{k:'find',label:O.findA},{k:'start',label:O.findStart},{k:'rate',label:O.findRate}],nextPart=parts.find(p=>!found.includes(p.k))?.k,ready=!nextPart
+ const parts:{k:StoryPart;label:string}[]=[{k:'find',label:O.findA},{k:'start',label:O.findStart},{k:'rate',label:O.findRate},{k:'x',label:O.findX}],nextPart=parts.find(p=>!found.includes(p.k))?.k,ready=!nextPart
  const slide1=(v:number)=>{setTried(-1);set({storyX:{...l.storyX,[s.key]:Math.max(0,Math.min(s.xMax,v))}})}
  const reveal=(k:StoryPart)=>{setLast(k);if(!found.includes(k))set({storyFound:{...l.storyFound,[s.key]:[...found,k]}})}
  return <Shell wide title={t(O.storyTitle)} help={t(O.storyHelp)} right={<><StoryScene s={s} x={x} word={t}/>
@@ -128,6 +147,6 @@ export function Stories({l,set,t,go,slide}:Props){
   <p className="actl-problem">{s.segs.map((g,i)=><span key={i}><span className={g.tag&&found.includes(g.tag)?`actl-mark actl-mark-${g.tag} ${last===g.tag?'actp-lit':''} ${g.loud?'actp-loud':''}`:g.loud?'actp-loud':undefined}>{t(g.t)}</span> </span>)}</p>
   <div className="actl-buttons">{parts.map(p=><Cue key={p.k} on={nextPart===p.k}><button type="button" className={`act-btn actp-part-${p.k}`} aria-pressed={found.includes(p.k)} onClick={()=>reveal(p.k)}>{t(p.label)}</button></Cue>)}</div>
   {last&&<p className="actl-unit" role="status"><Bold text={t(s.notes[last])}/></p>}
-  <p className="actp-eqline"><span className="actp-eq"><span className="actl-f-find">{found.includes('find')?'y':'?'}</span><i>=</i><span className="actl-f-start">{found.includes('start')?s.start:'?'}</span>{s.rate<0&&found.includes('rate')?<i key="minus" className={`actp-minus ${last==='rate'?'actp-lit':''}`}>−</i>:<i>+</i>}<span className="actl-f-rate">{found.includes('rate')?Math.abs(s.rate):'?'}</span><span className="actl-f-x">x</span></span></p>
-  <Nav t={t} go={go} slide={slide} ok={l.storyDone.length>=storiesNeeded} note={t(O.storyGate)}/></>}/>
+  <p className="actp-eqline"><span className="actp-eq"><span className="actl-f-find">{found.includes('find')?'y':'?'}</span><i>=</i><span className="actl-f-start">{found.includes('start')?s.start:'?'}</span>{s.rate<0&&found.includes('rate')?<i key="minus" className={`actp-minus ${last==='rate'?'actp-lit':''}`}>−</i>:<i>+</i>}<span className="actl-f-rate">{found.includes('rate')?Math.abs(s.rate):'?'}</span><span className={`actl-f-x ${last==='x'?'actp-lit':''}`}>{found.includes('x')?'x':'?'}</span></span></p>
+  <Nav t={t} go={n=>n<slide?set({counted:false}):go(n)} slide={slide} ok={l.storyDone.length>=storiesNeeded} note={t(O.storyGate)}/></>}/>
 }

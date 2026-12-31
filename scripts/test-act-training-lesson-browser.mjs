@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
 import {idKinds,idQuestion,guidedKinds,skillSet,skillCodeWidget} from '../src/lib/act-training-day1-lesson.ts'
-import {checks,stories} from '../src/lib/act-training-day1-opening.ts'
+import {checks,countChecks,stories} from '../src/lib/act-training-day1-opening.ts'
 import {goWord,localDateKey} from '../src/lib/a2-go-word.ts'
 const require=createRequire(import.meta.url),{chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright')
 const base=process.env.BASE_URL||'http://localhost:3024',shots=process.env.SHOTS||'/tmp'
@@ -20,7 +20,7 @@ const signIn=async()=>{const i=p.locator('.code-signin input');await i.nth(0).fi
 await signIn()
 assert.equal(await p.locator('.skill-welcome-skills li').count(),6);assert.ok(await p.locator('.acttest-roll').count());await p.screenshot({path:shots+'/actl-0-start.png'});await btn('Start the Playbook').click()
 assert.equal((await p.locator('.actl-top-name').innerText()).trim(),'Test Student')
-const quick=async(q,shot)=>{const c=p.locator('.actp-check .actl-choice');await c.nth((q.answer+1)%4).click();await btn('Check').click();assert.ok(await p.locator('.actp-hint').count(),'a miss gives a hint');for(const nx of await btn('Next').all())assert.ok(await nx.isDisabled());await c.nth(q.answer).click();await btn('Check').click();assert.ok(await p.locator('.actp-yes').count());await p.screenshot({path:shots+shot});await btn('Next').click()}
+const quick=async(q,shot,next='Next')=>{const c=p.locator('.actp-check .actl-choice');await c.nth((q.answer+1)%q.choices.length).click();await btn('Check').click();assert.ok(await p.locator('.actp-hint').count(),'a miss gives a hint');for(const nx of await btn('Next').all())assert.ok(await nx.isDisabled());await c.nth(q.answer).click();await btn('Check').click();assert.ok(await p.locator('.actp-yes').count());await p.screenshot({path:shots+shot});await btn(next).click()}
 const typed=async()=>{await p.locator('.actp-bullets').click();await p.waitForTimeout(150)}
 if(part==='1'){
 // Slide 1: the two forms, the word problem with its question, then What is y? b? m? x?, one line at a time
@@ -41,13 +41,18 @@ await quick(checks.start,'/actl-2-check.png')
 for(const r of [10,20,50]){await btn(`Fill at ${r} gal/min`).click();await typed();if(r===10)await p.screenshot({path:shots+'/actl-3-origin.png'});await (r===10?p.locator('.acttank-valve').click():p.locator('.actp-valve').click());await p.waitForTimeout(r===50?2500:4900);if(r===50){await p.screenshot({path:shots+'/actl-3-filling.png'});await p.waitForTimeout(2500)}}
 assert.deepEqual((await lesson()).rates,[10,20,50]);await p.screenshot({path:shots+'/actl-3-rate.png'});await quick(checks.rate,'/actl-3-check.png')
 // Slide 4: everyday problems, find A / b / m, then use the slider
-for(const [i,st] of stories.entries()){await p.locator('.actp-tabs button').nth(i).click();for(const n of ['What is y?','Starting amount (b)','Slope (m)'])await btn(n).click()
+// First: what is x counting? One line at a time, work 3 hours, then three quick questions
+await lines(3);assert.equal(await p.locator('.actp-check').count(),0);await p.screenshot({path:shots+'/actl-4a-count.png'})
+await btn('Work 1 hour').click();await btn('Work 1 more hour').click();await btn('Work 1 more hour').click();await p.waitForTimeout(1000);assert.ok(/x = 3 hours[\s\S]*\$36/.test(await p.locator('.actx-board').innerText()));await p.screenshot({path:shots+'/actl-4b-worked.png'})
+for(const [i,c] of countChecks.entries()){await quick(c,`/actl-4c-check${i}.png`,i<2?'Next question':'Go to the problems')}
+await btn('Back').click();await btn('Go to the problems').click()
+for(const [i,st] of stories.entries()){await p.locator('.actp-tabs button').nth(i).click();for(const n of ['What is y?','Starting amount (b)','Slope (m)','What is x?'])await btn(n).click()
  assert.ok(await p.locator('.actl-mark').count()>=3);if(st.key==='drain')assert.equal((await p.locator('.actp-loud').innerText()).trim(),'DRAINS');await btn('Check').click();assert.ok(await p.locator('.actp-hint').count());await p.locator('.actp-slide input').fill(String(st.target));if(i===0)await btn('More').click(),await btn('Less').click()
  await btn('Check').click();assert.ok(await p.locator('.actp-yes').count(),st.key);await p.screenshot({path:`${shots}/actl-4-${st.key}.png`})}
 await btn('Next').click()
 assert.equal((await lesson()).slide,4)
 // Spanish and iPad portrait on the graph slide
-await p.evaluate(()=>{const k='macintodd.progress.beta/act-training-1',s=JSON.parse(localStorage.getItem(k));s.data.lesson.slide=3;localStorage.setItem(k,JSON.stringify(s))});await p.reload();await btn('Resume saved practice').click();await p.getByRole('button',{name:/Yes/}).first().click({timeout:3000}).catch(()=>{});await btn('Español').click();await p.setViewportSize({width:820,height:1180});await p.waitForTimeout(300);assert.ok(await p.getByRole('heading',{name:'Los problemas lineales están en todas partes'}).count());await p.screenshot({path:shots+'/actl-es-portrait.png'})
+await p.evaluate(()=>{const k='macintodd.progress.beta/act-training-1',s=JSON.parse(localStorage.getItem(k));s.data.lesson.slide=3;localStorage.setItem(k,JSON.stringify(s))});await p.reload();await btn('Resume saved practice').click();await p.getByRole('button',{name:/Yes/}).first().click({timeout:3000}).catch(()=>{});await btn('Español').click();await p.setViewportSize({width:820,height:1180});await p.waitForTimeout(300);assert.ok(await p.getByRole('heading',{name:'Los problemas lineales están en todas partes'}).count());await p.screenshot({path:shots+'/actl-es-portrait.png'});await btn('Volver').click();await p.getByRole('heading',{name:'¿Qué está contando x?'}).waitFor();await p.screenshot({path:shots+'/actl-es-count.png'})
 }else{
 // Work saved before the Dec 29 2026 rewrite (slide 3 was "Spot the parts") opens on the same activity
 await p.evaluate(()=>{const k='macintodd.progress.beta/act-training-1',s=JSON.parse(localStorage.getItem(k)),l=s.data.lesson;s.data.lesson={slide:3,found:[0,1,2],starts:[100,30,0],vol:0,rates:[10,20,50],examples:[],id:l.id,guided:l.guided,code:false,skill:l.skill};localStorage.setItem(k,JSON.stringify(s))})
