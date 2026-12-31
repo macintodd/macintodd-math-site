@@ -22,10 +22,10 @@ function streamPath(x:number,y:number,y0:number,y1:number,w:number,t:number){
 function StreamPaint({id,x,w}:{id:string;x:number;w:number}){return <linearGradient id={id} gradientUnits="userSpaceOnUse" x1={x-w/2} y1="0" x2={x+w/2} y2="0"><stop offset="0" stopColor="#a50f2b"/><stop offset=".22" stopColor="#e5303f"/><stop offset=".38" stopColor="#ffc9c0"/><stop offset=".52" stopColor="#f4434c"/><stop offset="1" stopColor="#9c0c27"/></linearGradient>}
 
 /** Punch filling a tank from x0 to x1. Put it inside the tank's clip path. */
-export default function Punch({x0,x1,bottom,level,flow,pulse=false}:{x0:number;x1:number;bottom:number;level:number;/** Pour from (x, y); rate 0 = valve closed. */flow?:Flow;pulse?:boolean}){
- const id=useId().replace(/[^a-zA-Z0-9]/g,''),want=useRef({x0,x1,bottom,level,flow}),paint=useRef<(()=>void)|null>(null)
+export default function Punch({x0,x1,bottom,level,flow,pulse=false,snap=false}:{/** A big change of level is simply there at once: a tank that starts with 30 gallons does not fill to 30. */snap?:boolean;x0:number;x1:number;bottom:number;level:number;/** Pour from (x, y); rate 0 = valve closed. */flow?:Flow;pulse?:boolean}){
+ const id=useId().replace(/[^a-zA-Z0-9]/g,''),want=useRef({x0,x1,bottom,level,flow,snap}),paint=useRef<(()=>void)|null>(null)
  const body=useRef<SVGPathElement>(null),shade=useRef<SVGPathElement>(null),back=useRef<SVGPathElement>(null),rim=useRef<SVGPathElement>(null),stream=useRef<SVGPathElement>(null),plume=useRef<SVGPathElement>(null),foam=useRef<SVGEllipseElement>(null),glints=useRef<SVGGElement>(null),drops=useRef<SVGGElement>(null),bubbles=useRef<SVGGElement>(null)
- useEffect(()=>{want.current={x0,x1,bottom,level,flow};paint.current?.()})
+ useEffect(()=>{want.current={x0,x1,bottom,level,flow,snap};paint.current?.()})
  useEffect(()=>{
   const still=calm(),h=new Float32Array(N),v=new Float32Array(N),drop:Drop[]=Array.from({length:DROPS},()=>({on:false,x:0,y:0,vx:0,vy:0,r:1})),bub:Drop[]=Array.from({length:BUBBLES},()=>({on:false,x:0,y:0,vx:0,vy:0,r:1}))
   let shown=want.current.level,t=0,head=0,headV=0,tail=0,tailV=0,open=false,rate=0,hit=0,raf=0,last=0,due=0
@@ -34,6 +34,7 @@ export default function Punch({x0,x1,bottom,level,flow,pulse=false}:{x0:number;x
   const step=(dt:number)=>{const w=want.current,fl=w.flow,depth=w.bottom-shown
    t+=dt
    // the surface follows the number of gallons; a quick change makes it slosh
+   if(w.snap&&Math.abs(w.level-shown)>18){shown=w.level;h.fill(0);v.fill(0);for(const d of [...drop,...bub])d.on=false}
    const move=(w.level-shown)*Math.min(1,dt*16);shown+=move;if(Math.abs(move)>.6)for(let i=0;i<N;i++)v[i]+=move*2.5*Math.sin(Math.PI*(i/(N-1)-.5))*(t%2>1?1:-1)
    for(let i=0;i<N;i++){const l=h[Math.max(0,i-1)],r=h[Math.min(N-1,i+1)];v[i]+=((l+r-2*h[i])*2600-h[i]*26-v[i]*3.4)*dt}
    for(let i=0;i<N;i++)h[i]=Math.max(-9,Math.min(9,h[i]+v[i]*dt))

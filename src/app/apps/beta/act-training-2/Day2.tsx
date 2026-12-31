@@ -19,7 +19,7 @@ const playbook=makePlaybook({day:2,title:C.title,defense:C.defense,steps:day2Ste
  scout:{setup:scoutSetup,question:C.scoutQ,wants:C.wants,trap:C.trap,Visual:BoxScore},
  slides:[{kind:'scout'},
   {kind:'custom',Slide:Unknowns},
-  {kind:'concept',step:1,title:b('Clue 1: count them','Pista 1: cuéntalas'),help:U.tapClue,Scene:CountScene,Top:CountTop,Lines:CountLines,buttons:[
+  {kind:'concept',step:1,title:b('Clue 1: count them','Pista 1: cuéntalas'),help:U.tapClue,Scene:CountScene,replay:[0],Top:CountTop,Lines:CountLines,buttons:[
    {label:b('Count every basket','Cuenta cada canasta'),pop:b('23 baskets in all.','23 canastas en total.')},
    {label:b('Split into two kinds','Sepáralas en dos tipos'),pop:b('Some are 2-pointers (x), the rest are 3-pointers (y).','Algunas son dobles (x) y las demás triples (y).')},
    {label:b('Write the count clue','Escribe la pista de conteo'),pop:b('x + y = 23. No 2s or 3s in this one.','x + y = 23. Aquí no van los 2 ni los 3.')}]},
@@ -28,11 +28,11 @@ const playbook=makePlaybook({day:2,title:C.title,defense:C.defense,steps:day2Ste
    {tone:'pbu-b',label:b('3-pointers are worth 3','Los triples valen 3'),pop:b('y baskets × 3 points = 3y points.','y canastas × 3 puntos = 3y puntos.')},
    {label:b('Write the value clue','Escribe la pista de valor'),pop:b('2x + 3y = 52. Price × how many, added up.','2x + 3y = 52. Precio × cuántos, sumado.')}]},
   {kind:'spot'},{kind:'hoop'},
-  {kind:'concept',step:3,title:b('Solve it: the Swap','Resuélvelo: el intercambio'),help:b('Pretend every basket was the cheaper kind, then trade up.','Imagina que todas las canastas son del tipo más barato y luego cámbialas.'),Scene:SwapScene,buttons:[
+  {kind:'concept',step:3,title:b('Solve it: the Swap','Resuélvelo: el intercambio'),help:b('Pretend every basket was the cheaper kind, then trade up.','Imagina que todas las canastas son del tipo más barato y luego cámbialas.'),Scene:SwapScene,replay:[2],buttons:[
    {label:b('Make all 23 two-pointers','Haz las 23 dobles'),pop:b('23 × 2 = 46 points. We need 52, so we are 6 short.','23 × 2 = 46 puntos. Necesitamos 52, así que faltan 6.')},
    {label:b('Swap one for a 3','Cambia una por un triple'),pop:b('One swap: 47 points. Every swap adds 3 − 2 = 1 point.','Un intercambio: 47 puntos. Cada intercambio suma 3 − 2 = 1 punto.')},
    {label:b('Swap until we hit 52','Cambia hasta llegar a 52'),pop:b('6 short ÷ 1 per swap = 6 swaps: 6 threes and 23 − 6 = 17 twos.','Faltan 6 ÷ 1 por intercambio = 6 intercambios: 6 triples y 23 − 6 = 17 dobles.')}]},
-  {kind:'concept',step:3,wide:true,title:b('Solve it: where the clues cross','Resuélvelo: donde se cruzan las pistas'),help:b('Each clue is a line of every possible answer. Only one point is on both lines.','Cada pista es una recta con todas las respuestas posibles. Solo un punto está en las dos.'),Scene:CrossScene,buttons:[
+  {kind:'concept',step:3,wide:true,title:b('Solve it: where the clues cross','Resuélvelo: donde se cruzan las pistas'),help:b('Each clue is a line of every possible answer. Only one point is on both lines.','Cada pista es una recta con todas las respuestas posibles. Solo un punto está en las dos.'),Scene:CrossScene,replay:[0,1],buttons:[
    {label:b('Plot clue 1','Grafica la pista 1'),pop:b('Every way to make 23 baskets: (23, 0), (22, 1), (21, 2) …','Todas las maneras de hacer 23 canastas: (23, 0), (22, 1), (21, 2) …')},
    {label:b('Plot clue 2','Grafica la pista 2'),pop:b('Every way to score 52: (26, 0), (23, 2), (20, 4) …','Todas las maneras de anotar 52: (26, 0), (23, 2), (20, 4) …')},
    {label:b('Find the crossing','Busca el cruce'),pop:b('They cross at (17, 6). On the ACT, Desmos can find this point for you.','Se cruzan en (17, 6). En el ACT, Desmos puede encontrar este punto por ti.')}]},

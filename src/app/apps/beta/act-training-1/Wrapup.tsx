@@ -5,7 +5,7 @@ import {lessonCopy as C} from '@/lib/act-training-day1-lesson'
 import {day1Types} from '@/lib/act-training-day1'
 import {useWidgetLanguage} from '@/components/practice/BilingualWidget'
 import {BlueStar,GoldStar} from '../act-review/ActMarks'
-import {Bold,Cue,QuickCheck,StepLines,type Say} from './Bits'
+import {BackArrow,Bold,Cue,QuickCheck,StepLines,type Say} from './Bits'
 import RealDesmos,{type DesmosHandle,type DesmosSeen} from './RealDesmos'
 /** After the shoot-around: a full problem in the real Desmos (teacher, Dec 30), then the screen that opens the ACT practice. */
 
@@ -27,13 +27,13 @@ export function Wrapup({t,done,onCheck,onNext}:{t:Say;done:boolean;onCheck:()=>v
  return <div className="actl actp" ref={top} data-no-translate><header className="actl-head"><h2>{t(W.title)}</h2></header>
   <section className="actp-problem"><p><span aria-hidden="true">🐱 </span>{catProblem.map((g,i)=><span key={i}><span className={mark(g.tag)}>{t(g.t)}</span> </span>)}</p>{q&&<p className="actp-problem-ask">{t(q)}</p>}</section>
   <div className="actl-grid actl-grid-wide">
-  <section className="act-paper actl-left">
+  <section className="act-paper actl-left">{at>0&&<BackArrow label={t(C.back)} onClick={()=>open(at-1)}/>}
    {step&&<StepLines key={at} lines={step.lines.map(t)} next={t(C.next)} all={at<far} onDone={()=>setRead(at)}/>}
    {ready&&task?.kind==='type'&&(has(task.entry)?<p className="actp-yes" role="status">✓ {t(W.seen)}</p>:<div className="actw-task"><p>{t(W.yourTurn)}: <b>{entries[task.entry].show}</b></p><em>{t(W.or)}</em><Cue on><button type="button" className="act-btn act-btn-court actw-enter" disabled={seen.failed} onClick={()=>desmos.current?.enter(task.entry)}>{t(W.enter)} <b>{entries[task.entry].show}</b></button></Cue></div>)}
    {ready&&task?.kind==='window'&&(windowed?<p className="actp-yes" role="status">✓ {t(W.windowOk)}</p>:<div className="actw-task"><p>🔧 <Bold text={t(W.wrench)}/></p><em>{t(W.or)}</em><p>🤏 <Bold text={t(W.pinch)}/></p><em>{t(W.or)}</em><button type="button" className="act-btn act-btn-court" disabled={seen.failed} onClick={()=>desmos.current?.setWindow()}>{t(W.setWindow)}</button></div>)}
    {ready&&task?.kind==='answer'&&<>{task.point&&!solved.includes(at)&&<button type="button" className="act-btn" disabled={seen.failed} onClick={()=>desmos.current?.point(catGoalDay,cat.goal)}>{t(W.showPoint)}</button>}<Answer key={at} want={task.want} unit={task.unit} help={task.help} done={at<far||solved.includes(at)} onDone={()=>setSolved(s=>[...s,at])} t={t}/></>}
    {!step&&<QuickCheck q={wrapCheck} done={done} onDone={onCheck} t={t}/>}
-   <div className="act-actions actl-nav">{at>0&&<button type="button" className="act-btn" onClick={()=>open(at-1)}>← {t(C.back)}</button>}
+   <div className="act-actions actl-nav">
     {step&&ready&&finished&&<Cue on><button type="button" className="act-btn act-btn-go act-btn-big" onClick={()=>open(at+1)}>{t(C.next)}</button></Cue>}
     {!step&&done&&<button type="button" className="act-btn act-btn-go act-btn-big" onClick={onNext}>{t(C.next)}</button>}</div></section>
   <aside className="actl-right"><RealDesmos handle={desmos} onSeen={look} language={language} t={t}/></aside></div></div>
